@@ -23,7 +23,11 @@ jobs:
           java-version: "17"
       - uses: android-actions/setup-android@v3
       - name: Install Android SDK
-        run: sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+        run: sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Alias android-37 platform directory
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$(dirname "$(dirname "$(command -v sdkmanager)")")}"
+          ln -sfn "$SDK_ROOT/platforms/android-37.0" "$SDK_ROOT/platforms/android-37"
       - uses: gradle/actions/setup-gradle@v5
       - name: Run unit tests
         run: ./gradlew --no-daemon :app:testDebugUnitTest
