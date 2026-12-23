@@ -1,0 +1,10 @@
+{
+  "name": "CC Vault — Bibliothèque Sims 4",
+  "short_name": "CC Vault",
+  "lang": "fr-FR",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#151b25",
+  "description": "Catalogue public de CC et mods pour Les Sims 4. Les données personnelles restent dans le navigateur."
+}
