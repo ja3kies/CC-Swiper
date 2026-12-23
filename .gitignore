@@ -1,0 +1,6 @@
+# Do not commit game files or local backups
+*.package
+*.ts4script
+Mods/
+localthumbcache.package
+cc-vault-sauvegarde.json
