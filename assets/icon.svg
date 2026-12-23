@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#151b25"/>
+  <path d="M14 20h36v6H14zm0 18h36v6H14z" fill="#c9ef5b" opacity=".95"/>
+  <text x="32" y="34" text-anchor="middle" dominant-baseline="middle" font-family="Arial,sans-serif" font-size="19" font-weight="900" letter-spacing="-2" fill="#fff">CC</text>
+</svg>
