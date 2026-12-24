@@ -19,6 +19,7 @@ let thumbsById = new Map();
 let urlCache = new Map();
 let favorites = new Set();
 let notes = new Map();
+let previewIndex = new Map();
 let activeQuick = 'all';
 let visibleItems = [];
 let shown = PAGE_SIZE;
@@ -313,6 +314,30 @@ function itemHasPreview(item) {
   const local=(matches.get(item.id)?.thumbIds||[]).some(id=>thumbsById.has(id));
   return local || !!safeHttpUrl(item.previewUrl);
 }
+/* Static build-time preview index (scripts/extract_previews.py). Optional by
+   design: a missing or partial index must never break catalogue rendering. */
+async function loadPreviewIndex() {
+  try {
+    const res = await fetch('./assets/preview-index.ndjson', { cache: 'no-cache' });
+    if (!res.ok) return;
+    const text = await res.text();
+    const map = new Map();
+    for (const line of text.split('\n')) {
+      if (!line.trim()) continue;
+      try { const e = JSON.parse(line); if (e && e.itemId) map.set(e.itemId, e); } catch {}
+    }
+    previewIndex = map;
+  } catch { /* offline or absent: index stays optional (#47) */ }
+}
+function candidatePreview(item) {
+  /* Only a high-confidence, automatically accepted candidate may surface as an
+     image; anything ambiguous stays hidden until manual review (#27, #32, #48). */
+  if (item.previewUrl) return null;
+  const entry = previewIndex.get(item.id);
+  if (!entry || entry.error || entry.confidence !== 'high' || entry.review !== 'accepted') return null;
+  const url = safeHttpUrl(entry.imageUrl);
+  return url ? { url, entry } : null;
+}
 function filteredItems() {
   const q=normName($('searchInput').value);
   const cat=$('categoryFilter').value, creator=$('creatorFilter').value, state=$('statusFilter').value;
@@ -343,16 +368,17 @@ function cardMarkup(item) {
   const ids=(match?.thumbIds||[]).filter(id=>thumbsById.has(id));
   const localSrc=ids.length?getThumbUrl(ids[0]):'';
   const remoteSrc=safeHttpUrl(item.previewUrl);
-  const src=localSrc||remoteSrc;
+  const cand=(!localSrc&&!remoteSrc)?candidatePreview(item):null;
+  const src=localSrc||remoteSrc||(cand?cand.url:'');
   const alt=item.previewAlt||`Aperçu de ${item.title}`;
   const image=src
     ? `${previewImageMarkup(src,alt,localSrc?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`
     : placeholderMarkup(item,match?'PAS D’APERÇU DANS LE CACHE':'APERÇU NON ASSOCIÉ');
-  const creditText=!localSrc&&remoteSrc?(String(item.previewCredit||'').toUpperCase().includes('SEOULSOUL')?'SEOULSOUL':'CC SIMS'):'';
-  const creditBadge=creditText?`<span class="preview-credit">APERÇU · ${creditText}</span>`:'';
+  const creditText=!localSrc&&src?(cand?String(cand.entry.domain||'SOURCE').toUpperCase():(String(item.previewCredit||'').toUpperCase().includes('SEOULSOUL')?'SEOULSOUL':'CC SIMS')):'';
+  const creditBadge=creditText?`<span class="preview-credit">APERÇU${cand?' AUTO':''} · ${creditText}</span>`:'';
   const statusLabel=item.status==='confirmed'?'Confirmé':item.status==='lead'?'Piste':'À vérifier';
-  const previewLabel=localSrc?'Aperçu local':remoteSrc?'Aperçu source':'Sans aperçu';
-  const previewCount=ids.length+(remoteSrc?1:0);
+  const previewLabel=localSrc?'Aperçu local':remoteSrc?'Aperçu source':cand?'Aperçu candidat':'Sans aperçu';
+  const previewCount=ids.length+(remoteSrc?1:0)+(cand?1:0);
   return `<article class="cc-card">
     <button type="button" class="card-open" data-open="${escapeAttr(item.id)}" aria-label="Ouvrir la fiche ${escapeAttr(item.title)}">
       <div class="card-media">${image}${creditBadge}${match?'<span class="installed-tag">DANS MODS</span>':''}${previewCount>1?`<span class="media-counter">${previewCount} aperçus</span>`:''}</div>
@@ -385,16 +411,25 @@ function openDetail(id) {
   const ids=(match?.thumbIds||[]).filter(x=>thumbsById.has(x));
   const remoteSrc=safeHttpUrl(item.previewUrl);
   const links=item.links||[];
+  const cand=(!ids.length&&!remoteSrc)?candidatePreview(item):null;
   const gallery=[];
   for (const thumbId of ids) gallery.push({kind:'local',id:thumbId,src:getThumbUrl(thumbId),alt:`Aperçu ${item.title}`});
   if (remoteSrc && !gallery.some(x=>x.src===remoteSrc)) gallery.push({kind:'remote',src:remoteSrc,alt:item.previewAlt||`Aperçu de ${item.title}`});
+  if (cand && !gallery.some(x=>x.src===cand.url)) gallery.push({kind:'candidate',src:cand.url,alt:item.previewAlt||`Aperçu de ${item.title}`});
   const first=gallery[0];
   const body=$('detailBody');
   const firstImage=first?`${previewImageMarkup(first.src,first.alt,first.kind==='local'?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`:placeholderMarkup(item,'APERÇU NON DISPONIBLE');
   const safeLinks=links.map(link=>({link,url:safeHttpUrl(link.url)})).filter(x=>x.url);
+  const ver=previewIndex.get(id);
+  const verConfirmed=ver&&!ver.error&&ver.review==='confirmed';
+  const verUrl=verConfirmed?safeHttpUrl(ver.sourcePage):'';
+  const verLink=verUrl?`<a href="${escapeAttr(verUrl)}" target="_blank" rel="noopener noreferrer" data-source-kind="preview-verified">Aperçu vérifié sur ${escapeHtml(ver.domain||'la source')} ${iconUse('external-link','icon ext-icon')}</a>`:'';
+  const linksHtml=safeLinks.map(({link,url})=>`<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer" data-source-kind="${escapeAttr(link.kind||'source')}">${escapeHtml(sourceLabel(link))} ${iconUse('external-link','icon ext-icon')}</a>`).join('')+verLink;
+  const verNote=verConfirmed?` Aperçu vérifié le ${new Date(ver.checkedAt).toLocaleDateString('fr-FR')} sur la page source.`:'';
+  const candNote=cand?` Aperçu automatique proposé par ${escapeHtml(cand.entry.domain)} après analyse de la page source : ouvre la fiche du créateur pour le confirmer.`:'';
   body.innerHTML=`<div class="detail-layout">
     <div class="detail-gallery"><div class="detail-main-image" id="detailMainImage">${firstImage}</div><div class="detail-thumbs">${gallery.map((x,i)=>`<button type="button" data-gallery-index="${i}" class="${i===0?'active':''}" aria-label="Afficher l’aperçu ${i+1}"><img src="${escapeAttr(x.src)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div></div>
-    <div class="detail-info"><p class="eyebrow">FICHE DU CONTENU</p><h2 id="detailTitle">${escapeHtml(item.title)}</h2><p class="detail-description">${escapeHtml(item.description||'Aucune description renseignée.')}</p><div class="detail-tags"><span class="detail-tag">${escapeHtml(item.category)}</span><span class="detail-tag">${escapeHtml(item.subcategory||'Sous-catégorie inconnue')}</span><span class="detail-tag">${escapeHtml(item.creator||'Non identifié')}</span><span class="detail-tag">${match?(match.script?'Script .ts4script détecté':'Présent dans Mods'):'Non détecté dans le scan'}</span></div><div class="detail-filename">${escapeHtml(item.filename)}</div><div class="detail-actions">${safeLinks.map(({link,url})=>`<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer" data-source-kind="${escapeAttr(link.kind||'source')}">${escapeHtml(sourceLabel(link))} ${iconUse('external-link','icon ext-icon')}</a>`).join('')||'<span class="detail-footnote">Aucune source associée à cette fiche.</span>'}</div><label class="notes-label" for="detailNotes">Mes notes</label><textarea class="notes-area" id="detailNotes" placeholder="Version, recolor, priorité de mise à jour…">${escapeHtml(notes.get(id)||'')}</textarea><div class="detail-footnote">${gallery.length?`${gallery.length} aperçu(s) disponible(s), dont ${ids.length} issu(s) du cache local.`:'Aucun aperçu actuellement associé.'} Les aperçus issus de sources externes sont crédités et renvoient à leur page ; les noms originaux ne sont jamais modifiés.</div></div>
+    <div class="detail-info"><p class="eyebrow">FICHE DU CONTENU</p><h2 id="detailTitle">${escapeHtml(item.title)}</h2><p class="detail-description">${escapeHtml(item.description||'Aucune description renseignée.')}</p><div class="detail-tags"><span class="detail-tag">${escapeHtml(item.category)}</span><span class="detail-tag">${escapeHtml(item.subcategory||'Sous-catégorie inconnue')}</span><span class="detail-tag">${escapeHtml(item.creator||'Non identifié')}</span><span class="detail-tag">${match?(match.script?'Script .ts4script détecté':'Présent dans Mods'):'Non détecté dans le scan'}</span></div><div class="detail-filename">${escapeHtml(item.filename)}</div><div class="detail-actions">${linksHtml||'<span class="detail-footnote">Aucune source associée à cette fiche.</span>'}</div><label class="notes-label" for="detailNotes">Mes notes</label><textarea class="notes-area" id="detailNotes" placeholder="Version, recolor, priorité de mise à jour…">${escapeHtml(notes.get(id)||'')}</textarea><div class="detail-footnote">${gallery.length?`${gallery.length} aperçu(s) disponible(s), dont ${ids.length} issu(s) du cache local.`:'Aucun aperçu actuellement associé.'}${verNote}${candNote} Les aperçus issus de sources externes sont crédités et renvoient à leur page ; les noms originaux ne sont jamais modifiés.</div></div>
   </div>`;
   body.querySelectorAll('[data-gallery-index]').forEach(btn=>btn.addEventListener('click',()=>{
     body.querySelectorAll('[data-gallery-index]').forEach(x=>x.classList.remove('active'));
@@ -488,6 +523,7 @@ async function start() {
     for (const item of catalog) item._searchText=normName([item.title,item.filename,item.creator,item.category,item.subcategory,item.description].join(' '));
     byFilename=new Map(catalog.map(x=>[normName(x.filename),x])); byId=new Map(catalog.map(x=>[x.id,x]));
     await loadLocalData(); populateFilters(); initEvents(); updateStats(); render();
+    loadPreviewIndex().then(()=>{ if (previewIndex.size) render(); }).catch(()=>{});
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=20261224-3', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
   } catch(err) {
     console.error(err); document.body.innerHTML=`<main style="padding:40px;font-family:system-ui"><h1>Oobega n’a pas pu démarrer</h1><p>${escapeHtml(err.message)}</p><p>Ouvre le site via son serveur local ou son adresse HTTPS, et vérifie que le dossier <code>assets</code> est présent.</p></main>`;
