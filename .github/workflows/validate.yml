@@ -12,10 +12,22 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Validate catalogue and public links
         run: python3 scripts/validate_catalogue.py
       - name: Check JavaScript syntax
-        run: node --check assets/app.js
+        run: |
+          node --check assets/app.js
+          node --check sw.js
+          node --check scripts/browser_smoke.js
+      - name: Install pinned Playwright test dependency
+        run: npm install --prefix /tmp/oobega-browser-test --no-save --no-package-lock --ignore-scripts playwright@1.57.0
+      - name: Install Chromium for browser QA
+        run: /tmp/oobega-browser-test/node_modules/.bin/playwright install --with-deps chromium
+      - name: Run desktop/mobile browser smoke tests
+        env:
+          NODE_PATH: /tmp/oobega-browser-test/node_modules
+        run: node scripts/browser_smoke.js
