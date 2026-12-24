@@ -305,7 +305,7 @@ The fact that a creator page is publicly viewable does **not** automatically aut
 
 | Platform | Verified rule / limitation | Oobega default |
 |---|---|---|
-| **Tumblr** | Tumblr's official developer policy says page scraping — downloading and parsing whole Tumblr pages to build app capabilities beyond the API — is prohibited. Official developer resources document an API and rate limits. | **Official API only.** No HTML crawler for `*.tumblr.com`. Keep disabled until an API key, developer agreement, attribution and permitted use are confirmed. [Developer resources](https://help.tumblr.com/knowledge-base/developer-resources/) · [API/developer policy](https://github.com/tumblr/policy/) |
+| **Tumblr** | The developer agreement prohibits page scraping, requires attribution to the posting blog and original source when supplied, requires notified content changes/removals/visibility changes to be reflected within 24 hours, and caps content storage/cache at 3 days. Official documentation lists default limits of 1,000 calls/hour and 5,000/day per consumer key. | **Official API only.** No HTML crawler. Keep disabled until credentials, agreement and a reliable refresh/deletion lifecycle exist. [Developer resources](https://help.tumblr.com/knowledge-base/developer-resources/) · [API/developer agreement](https://github.com/tumblr/policy/) |
 | **Patreon** | Patreon Security Policy prohibits crawling, scraping or indexing information on Patreon unless Patreon has first approved the use. | **Link-out only** unless written permission and an authorized integration are obtained. Do not scrape public creator pages. [Security Policy](https://www.patreon.com/policy/security) |
 | **The Sims Resource (TSR)** | TSR Terms prohibit data mining, robots and similar data-gathering or extraction methods. | **Link-out only** unless TSR gives explicit written authorization or an applicable approved data route. [Terms](https://www.thesimsresource.com/terms/) |
 | **CurseForge** | CurseForge offers an API, but the 3rd-party API terms surfaced in this review restrict caching API data and using API data to build directly or indirectly competing services. Oobega must not assume a catalogue cache is permitted. | **No unofficial crawler.** Do not persist API results or images unless the current terms and a written approval explicitly permit Oobega's exact purpose. [3rd-party API terms](https://support.curseforge.com/support/solutions/articles/9000207405-curseforge-3rd-party-api-terms-and-conditions) · [API information](https://support.curseforge.com/support/solutions/articles/9000208346-about-the-curseforge-api-and-how-to-apply-for-a-key) |
@@ -335,4 +335,20 @@ The fact that a creator page is publicly viewable does **not** automatically aut
 - [Patreon Security Policy](https://www.patreon.com/policy/security) — crawling/scraping/indexing restriction.
 - [The Sims Resource Terms](https://www.thesimsresource.com/terms/) — prohibition on data mining and automated collection.
 - [CurseForge 3rd-party API Terms](https://support.curseforge.com/support/solutions/articles/9000207405-curseforge-3rd-party-api-terms-and-conditions) — API restrictions on caching and competing services.
+
+
+
+### Catalogue source-link audit (main branch, 24 December 2026)
+
+A machine-readable count was made across all six catalogue chunks (5,084 records). These are link references, not proof of permission to crawl or reuse images:
+
+| Source family | Records referencing the source | Distinct profile/page URLs or hosts | Current policy / implementation status |
+|---|---:|---:|---|
+| Tumblr creator profiles | 190 | 11 blog hosts | No HTML scraping. Official API only, disabled until credentials and the refresh/deletion requirements can be met. |
+| Patreon | 746 | 12 URLs | Link out only unless prior approval and a documented authorized integration exist. |
+| CurseForge | 426 | Multiple project/profile pages | No unofficial scraping; API terms require a separate legal/product review before use. |
+| CC Sims preview source | 88 | Existing preview host | Existing catalogue image references are not new crawler permission. Review current source terms before adding extraction. |
+| SEOULSOUL preview source | 2 | Existing preview host | Existing references only; review current source terms before automated enrichment. |
+
+**Important distinction:** the catalogue's 190 Tumblr references currently point to creator-profile URLs. They are not 190 identified Tumblr item posts. A future API adapter would need to discover candidate posts from each creator blog, match them conservatively against item titles and creators, preserve attribution, expire data within the contract window and remove content when the API indicates it is no longer available. A profile link alone must never be treated as an item-specific preview.
 
