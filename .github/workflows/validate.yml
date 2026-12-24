@@ -17,5 +17,11 @@ jobs:
         uses: actions/checkout@v6
       - name: Validate catalogue and public links
         run: python3 scripts/validate_catalogue.py
+      - name: Verify static preview index and its tests
+        run: |
+          python3 scripts/build_preview_index.py --check
+          python3 scripts/test_build_preview_index.py
       - name: Check JavaScript syntax
-        run: node --check assets/app.js
+        run: |
+          node --check assets/app.js
+          node --check sw.js
