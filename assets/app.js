@@ -280,8 +280,10 @@ function sourceLabel(link) {
   if (kind === 'collection') return 'Collection source';
   return link?.label || 'Source';
 }
+const CATEGORY_GLYPH={'CAS':'♦','Build & Buy':'⌂','Gameplay':'⚙','Interface':'▤','À examiner':'?'};
 function placeholderMarkup(item, message='APERÇU NON DISPONIBLE', hidden=false) {
-  return `<div class="placeholder" data-image-fallback="true"${hidden?' hidden':''}><div class="placeholder-mark">${escapeHtml((item.category||'CC').slice(0,1))}</div><small>${escapeHtml(message)}</small></div>`;
+  const glyph=CATEGORY_GLYPH[item.category]||(item.title||'CC').replace(/^[^0-9A-Za-zÀ-ÿ]+/,'').slice(0,1)||'CC';
+  return `<div class="placeholder" data-image-fallback="true"${hidden?' hidden':''}><div class="placeholder-mark">${escapeHtml(glyph)}</div><small>${escapeHtml(message)}</small></div>`;
 }
 function previewImageMarkup(src, alt, fallbackSrc='') {
   if (!src) return '';
@@ -398,7 +400,14 @@ function openDetail(id) {
     const selected=gallery[Number(btn.dataset.galleryIndex)];
     $('detailMainImage').innerHTML=`${previewImageMarkup(selected.src,selected.alt,selected.kind==='local'?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`;
   }));
-  $('detailNotes').addEventListener('change',async e=>{ notes.set(id,e.target.value); await saveNotes(); showToast('Note enregistrée localement.'); });
+  const notesArea=$('detailNotes');
+  const initialNote=notes.get(id)||'';
+  let noteTimer;
+  notesArea.addEventListener('input',()=>{ notes.set(id,notesArea.value); clearTimeout(noteTimer); noteTimer=setTimeout(()=>saveNotes(),400); });
+  $('detailDialog').addEventListener('close',()=>{
+    clearTimeout(noteTimer);
+    if (notes.get(id)!==initialNote) { saveNotes(); showToast('Note enregistrée localement.'); }
+  },{once:true});
   $('detailDialog').showModal();
 }
 function resetFilters() {
@@ -431,12 +440,19 @@ function initEvents() {
   $('restoreButton').addEventListener('click',()=>$('restoreInput').click());
   $('restoreInput').addEventListener('change',restoreBackup);
   document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('searchInput').focus();}});
+  const detailDialog=$('detailDialog');
+  detailDialog.addEventListener('click',e=>{
+    if (e.target!==detailDialog) return;
+    const r=detailDialog.getBoundingClientRect();
+    const inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+    if (!inside) detailDialog.close();
+  });
 }
 async function exportBackup() {
   const [thumbRows,matchRows]=await Promise.all([idbGetAll('thumbs'),idbGetAll('matches')]);
   const payload={version:1,exportedAt:new Date().toISOString(),favorites:[...favorites],notes:[...notes],matches:matchRows,thumbnailInfo:thumbRows.map(({id,type,group,instance,bytes})=>({id,type,group,instance,bytes}))};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='cc-vault-sauvegarde.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+  const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='oobega-sauvegarde.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1500);
   showToast('Sauvegarde JSON exportée. Pour les images, garde aussi le cache du jeu.');
 }
 async function restoreBackup(e) {
@@ -472,7 +488,7 @@ async function start() {
     await loadLocalData(); populateFilters(); initEvents(); updateStats(); render();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
   } catch(err) {
-    console.error(err); document.body.innerHTML=`<main style="padding:40px;font-family:system-ui"><h1>CC Vault n’a pas pu démarrer</h1><p>${escapeHtml(err.message)}</p><p>Ouvre le site via son serveur local ou son adresse HTTPS, et vérifie que le dossier <code>assets</code> est présent.</p></main>`;
+    console.error(err); document.body.innerHTML=`<main style="padding:40px;font-family:system-ui"><h1>Oobega n’a pas pu démarrer</h1><p>${escapeHtml(err.message)}</p><p>Ouvre le site via son serveur local ou son adresse HTTPS, et vérifie que le dossier <code>assets</code> est présent.</p></main>`;
   }
 }
 start();

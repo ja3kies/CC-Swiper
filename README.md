@@ -1,23 +1,25 @@
-# CC Vault — catalogue public Sims 4
+# Oobega — le petit monde de tes CC Sims 4
 
-CC Vault est une bibliothèque web statique, libre et consultable publiquement pour explorer un inventaire de CC et de mods des Sims 4.
+**Oobega** est une bibliothèque web statique, libre et consultable publiquement pour explorer un inventaire de CC et de mods des Sims 4. Le catalogue est public ; les miniatures importées, les correspondances avec ton dossier Mods, tes favoris et tes notes restent dans ton navigateur.
 
 ## Site public
 
 **https://ja3kies.github.io/CC-Swiper/**
 
-Le dépôt est `ja3kies/CC-Swiper`. GitHub Pages publie la branche `main` depuis la racine du dépôt.
+**Design system :** [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md) — palette, tokens, contrast et règles d’usage.
+
+Le dépôt conserve pour le moment son identifiant historique `ja3kies/CC-Swiper` afin de ne pas interrompre l'URL GitHub Pages.
 
 ## Contenu public et données locales
 
 - **Catalogue public :** 5 084 fiches, leurs noms de fichiers originaux, titres, catégories, créateurs, descriptions, statuts et liens vers les pages de contenu/créateurs.
-- **Aperçus publics :** 90 fiches référencent actuellement 24 images distinctes créditées à CC Sims ou SEOULSOUL. Les images restent hébergées par leurs sources ; CC Vault ne les re-téléverse pas. Les cartes indiquent le crédit et les fiches ouvrent la source de l'aperçu.
+- **Aperçus publics :** 90 fiches référencent actuellement 24 images distinctes créditées à CC Sims ou SEOULSOUL. Les images restent hébergées par leurs sources ; Oobega ne les re-téléverse pas. Les cartes indiquent le crédit et les fiches ouvrent la source de l'aperçu.
 - **Données locales :** les miniatures importées depuis `localthumbcache.package`, les correspondances établies avec le dossier `Mods`, les favoris et les notes restent dans le navigateur qui les importe.
 - **Jamais publiés par l'application :** fichiers `.package`, fichiers `.ts4script`, cache du jeu, favoris, notes et sauvegardes personnelles.
 
-Les aperçus distants dépendent de la disponibilité des sites sources et de leur politique de diffusion d'images. Si une image ne se charge plus, CC Vault affiche un emplacement de remplacement et conserve le lien vers la source. Pour faire retirer ou corriger un crédit, il faut contacter le propriétaire du site source ou modifier la fiche dans le catalogue.
+Les aperçus distants dépendent de la disponibilité des sites sources et de leur politique de diffusion d'images. Si une image ne se charge plus, Oobega affiche un emplacement de remplacement et conserve le lien vers la source. Pour faire retirer ou corriger un crédit, il faut contacter le propriétaire du site source ou modifier la fiche dans le catalogue.
 
-Les 2 475 miniatures détectées dans le cache fourni (2 472 ressources CAS et 3 miniatures de corps) ne sont pas toutes associées à des noms de fichiers dans le dépôt public : la correspondance dépend du scan local du dossier `Mods`. Le site ne prétend donc pas fournir une image pour chacune des 5 084 entrées.
+Les 2 475 miniatures détectées dans le cache fourni (2 472 ressources CAS et 3 miniatures de corps) ne sont pas toutes associées à des noms de fichiers dans le dépôt public : la correspondance dépend du scan local du dossier `Mods`. Oobega ne prétend donc pas fournir une image pour chacune des 5 084 entrées.
 
 ## Fonctionnalités
 
@@ -56,4 +58,4 @@ Le contrôle automatisé `scripts/validate_catalogue.py` vérifie le nombre de f
 
 ## Licence et droits
 
-Le code de CC Vault est distribué sous licence MIT (voir `LICENSE`). La licence MIT ne s'applique pas aux créations, noms, marques, textes ou images des créateurs tiers. Ceux-ci restent soumis aux droits et conditions de leurs ayants droit. CC Vault référence les sources et ne distribue aucun fichier `.package` de créateur.
+Le code d'Oobega est distribué sous licence MIT (voir `LICENSE`). La licence MIT ne s'applique pas aux créations, noms, marques, textes ou images des créateurs tiers. Ceux-ci restent soumis aux droits et conditions de leurs ayants droit. Oobega référence les sources et ne distribue aucun fichier `.package` de créateur.
