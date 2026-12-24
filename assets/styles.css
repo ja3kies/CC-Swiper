@@ -90,7 +90,6 @@ button { color: inherit; }
   display:flex; align-items:center; gap:7px; margin:0 0 10px;
   color:#4c8f35; font-size:10px; font-weight:1000; letter-spacing:.15em;
 }
-.eyebrow-sparkle { color:#e7a74f; font-size:14px; }
 h1,h2,h3,p { margin-top:0; }
 h1 {
   margin:0 0 11px;
@@ -559,11 +558,12 @@ body::before {
 .cc-card:hover .card-media img { transform:scale(1.025); }
 .card-media img { transition:transform .28s cubic-bezier(.2,.7,.25,1); }
 .card-meta span:first-child::before {
-  content:"✦";
+  content:"";
   display:inline-block;
-  margin-right:4px;
-  color:#82bd55;
-  font-size:9px;
+  width:5px; height:5px;
+  margin-right:5px;
+  border-radius:50%;
+  background:#82bd55;
   vertical-align:1px;
 }
 .card-bottom { align-items:center; }
@@ -585,14 +585,6 @@ body::before {
   0% { transform:scale(.82); }
   65% { transform:scale(1.16); }
   100% { transform:scale(1); }
-}
-.placeholder-mark { position:relative; }
-.placeholder-mark::after {
-  content:"✦";
-  position:absolute;
-  top:-8px; right:-8px;
-  color:#e3b45e;
-  font-size:11px;
 }
 .detail-dialog[open] { animation:oobega-dialog-in .2s ease-out both; }
 @keyframes oobega-dialog-in {
@@ -715,7 +707,6 @@ body {
 
 /* Headings and summary surfaces */
 .eyebrow { color: var(--oobega-teal); }
-.eyebrow-sparkle { color: var(--oobega-pink-strong); }
 h1, .catalogue-heading h2 { color: var(--oobega-ink); }
 h1 span { color: var(--oobega-teal); }
 .intro-copy, .catalogue-subtitle { color: var(--oobega-muted); }
@@ -917,7 +908,7 @@ kbd {
 }
 .card-meta { color: var(--oobega-muted); }
 .card-meta span:first-child { color: var(--oobega-teal); }
-.card-meta span:first-child::before { color: var(--oobega-pink-strong); }
+.card-meta span:first-child::before { background: var(--oobega-pink-strong); }
 .card-content h3 { color: var(--oobega-ink); }
 .card-filename { color: var(--oobega-muted); }
 .card-bottom { border-top-color: var(--oobega-border); }
@@ -1028,4 +1019,31 @@ kbd {
 ::selection {
   color: var(--oobega-ink);
   background: var(--oobega-lime);
+}
+
+/* ICONS — vendored Hugeicons Free (Stroke Rounded, MIT), 24px grid.
+   Sprite lives inline in index.html (symbols #i-*); no CDN, no emoji/Unicode icons.
+   See assets/icons/LICENSE-hugeicons.md for provenance. */
+.icon {
+  width:1em; height:1em;
+  display:inline-block; flex:0 0 auto;
+  vertical-align:-0.14em;
+  color:inherit;
+}
+.top-action .icon { width:14px; height:14px; }
+.search-box > .icon { width:17px; height:17px; color:var(--oobega-teal); }
+.stat-icon .icon { width:16px; height:16px; }
+.step-illustration .icon { width:15px; height:15px; }
+.file-button .icon { width:13px; height:13px; }
+.chip-symbol .icon { width:14px; height:14px; }
+.empty-mark .icon { width:26px; height:26px; }
+.placeholder-mark .icon { width:25px; height:25px; }
+.favorite-button .icon { width:16px; height:16px; }
+.dialog-close .icon { width:16px; height:16px; }
+.load-more-button .icon, .secondary-button .icon { width:13px; height:13px; }
+.detail-actions .icon { width:11px; height:11px; margin-left:3px; vertical-align:-1px; }
+.local-dot {
+  width:7px; height:7px; flex:0 0 auto;
+  border-radius:50%; background:#c8f6a4;
+  box-shadow:0 0 0 3px rgba(200,246,164,.18);
 }
