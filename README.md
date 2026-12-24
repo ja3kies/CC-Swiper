@@ -8,6 +8,8 @@
 
 **Design system :** [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md) — palette, tokens, contrast et règles d’usage.
 
+**Étude produit et références :** [docs/OOBEGA-RESEARCH-REFERENCES.md](./docs/OOBEGA-RESEARCH-REFERENCES.md) — benchmark Sims 4, DBPF, CC, UX, accessibilité, Hugeicons et métadonnées d’images.
+
 Le dépôt conserve pour le moment son identifiant historique `ja3kies/CC-Swiper` afin de ne pas interrompre l'URL GitHub Pages.
 
 ## Contenu public et données locales
