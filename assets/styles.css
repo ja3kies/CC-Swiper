@@ -186,8 +186,15 @@ code { padding:2px 5px; border:1px solid #d6e8f2; border-radius:5px; color:#315d
   box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 2px 4px rgba(23,36,58,.12);
 }
 .step-status { display:inline-block; color:#7791a3; font-size:9px; line-height:1.35; font-weight:750; }
-.setup-step.complete { border-color:#b7dca0; background:linear-gradient(145deg,#fbfff7,#f0fae9); }
-.setup-step.complete .step-number { background:linear-gradient(180deg,#a8e76f,#69bb39); color:#fff; }
+.setup-step.complete {
+  border-color: var(--oobega-success);
+  background: var(--oobega-success-soft);
+}
+.setup-step.complete .step-number {
+  background: var(--oobega-success);
+  color: #fff;
+  border-color: var(--oobega-success);
+}
 .progress-wrap { margin-top:14px; padding:10px 2px 0; }
 .progress-label { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; color:#68859a; font-size:10px; font-weight:750; }
 .progress-label strong { color:#43862e; font-weight:950; font-variant-numeric:tabular-nums; }
