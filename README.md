@@ -6,6 +6,8 @@
 
 **https://ja3kies.github.io/CC-Swiper/**
 
+**Design system :** [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md) — palette, tokens, contrast et règles d’usage.
+
 Le dépôt conserve pour le moment son identifiant historique `ja3kies/CC-Swiper` afin de ne pas interrompre l'URL GitHub Pages.
 
 ## Contenu public et données locales
