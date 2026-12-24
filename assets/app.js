@@ -61,6 +61,54 @@ function showToast(message) {
   const el=$('toast'); el.textContent=message; el.classList.add('show');
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),3600);
 }
+async function copyFilename(button) {
+  const value = String(button.dataset.copy || '');
+  if (!value) return;
+
+  let copied = false;
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(value);
+      copied = true;
+    } catch { /* Fall back to the selection-based copy path below. */ }
+  }
+
+  if (!copied) {
+    const field = document.createElement('textarea');
+    field.value = value;
+    field.setAttribute('readonly', '');
+    field.tabIndex = -1;
+    field.style.position = 'fixed';
+    field.style.left = '-9999px';
+    field.style.top = '0';
+    document.body.append(field);
+    field.select();
+    try { copied = document.execCommand('copy'); } catch { copied = false; }
+    field.remove();
+  }
+
+  if (!copied) {
+    showToast('Copie indisponible ici. Ouvre la fiche pour sélectionner le nom.');
+    button.focus({preventScroll:true});
+    return;
+  }
+
+  const copyIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>';
+  const checkIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"></path></svg>';
+  clearTimeout(button.copyResetTimer);
+  button.classList.add('is-copied');
+  button.innerHTML = checkIcon;
+  button.setAttribute('aria-label', 'Nom de fichier copié');
+  showToast('Nom de fichier copié.');
+  button.focus({preventScroll:true});
+  button.copyResetTimer = window.setTimeout(() => {
+    if (!button.isConnected) return;
+    button.classList.remove('is-copied');
+    button.innerHTML = copyIcon;
+    button.setAttribute('aria-label', 'Copier le nom du fichier');
+  }, 1400);
+}
+
 function setProgress(label, percent) {
   $('progressWrap').hidden=false; $('progressLabel').textContent=label;
   $('progressPercent').textContent=`${Math.round(percent)} %`; $('progressBar').style.width=`${Math.max(0,Math.min(100,percent))}%`;
@@ -351,12 +399,14 @@ function cardMarkup(item) {
   const statusLabel=item.status==='confirmed'?'Confirmé':item.status==='lead'?'Piste':'À vérifier';
   const previewLabel=localSrc?'Aperçu local':remoteSrc?'Aperçu source':'Sans aperçu';
   const previewCount=ids.length+(remoteSrc?1:0);
+  const isFavorite=favorites.has(item.id);
   return `<article class="cc-card">
     <button type="button" class="card-open" data-open="${escapeAttr(item.id)}" aria-label="Ouvrir la fiche ${escapeAttr(item.title)}">
       <div class="card-media">${image}${creditBadge}${match?'<span class="installed-tag">DANS MODS</span>':''}${previewCount>1?`<span class="media-counter">${previewCount} aperçus</span>`:''}</div>
-      <div class="card-content"><div class="card-meta"><span>${escapeHtml(item.category)}</span><span>${escapeHtml(item.creator||'Non identifié')}</span></div><h3>${escapeHtml(item.title)}</h3><div class="card-filename">${escapeHtml(item.filename)}</div><div class="card-bottom"><span class="status ${escapeAttr(item.status)}">${statusLabel}</span><span class="card-preview-state">${previewLabel}</span></div></div>
+      <div class="card-content"><div class="card-meta"><span class="card-category">${escapeHtml(item.category)}</span><span class="card-creator">${escapeHtml(item.creator||'Non identifié')}</span></div><h3>${escapeHtml(item.title)}</h3><div class="card-filename" title="${escapeAttr(item.filename)}">${escapeHtml(item.filename)}</div><div class="card-bottom"><span class="status ${escapeAttr(item.status)}">${statusLabel}</span><span class="card-preview-state">${previewLabel}</span></div></div>
     </button>
-    <button type="button" class="favorite-button ${favorites.has(item.id)?'is-favorite':''}" data-fav="${escapeAttr(item.id)}" aria-pressed="${favorites.has(item.id)}" aria-label="${favorites.has(item.id)?'Retirer des':'Ajouter aux'} favoris">${favorites.has(item.id)?'★':'☆'}</button>
+    <button type="button" class="favorite-button ${isFavorite?'is-favorite':''}" data-fav="${escapeAttr(item.id)}" aria-pressed="${isFavorite}" aria-label="${isFavorite?'Retirer des':'Ajouter aux'} favoris">${isFavorite?'♥':'♡'}</button>
+    <button type="button" class="copy-filename-button" data-copy="${escapeAttr(item.filename)}" aria-label="Copier le nom du fichier" title="Copier le nom du fichier"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button>
   </article>`;
 }
 function render() {
@@ -430,6 +480,8 @@ function initEvents() {
   },true);
   document.querySelectorAll('[data-quick]').forEach(btn=>btn.addEventListener('click',()=>{activeQuick=btn.dataset.quick;shown=PAGE_SIZE;document.querySelectorAll('[data-quick]').forEach(x=>{const active=x===btn;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active));});render();}));
   $('cardGrid').addEventListener('click',e=>{
+    const copy=e.target.closest('[data-copy]');
+    if(copy){e.preventDefault();e.stopPropagation();copyFilename(copy);return;}
     const fav=e.target.closest('[data-fav]');
     if(fav){const id=fav.dataset.fav; favorites.has(id)?favorites.delete(id):favorites.add(id); saveFavorites(); render(); return;}
     const open=e.target.closest('[data-open]'); if(open) openDetail(open.dataset.open);
@@ -486,7 +538,7 @@ async function start() {
     for (const item of catalog) item._searchText=normName([item.title,item.filename,item.creator,item.category,item.subcategory,item.description].join(' '));
     byFilename=new Map(catalog.map(x=>[normName(x.filename),x])); byId=new Map(catalog.map(x=>[x.id,x]));
     await loadLocalData(); populateFilters(); initEvents(); updateStats(); render();
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=20261224', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=20261224-discovery1', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
   } catch(err) {
     console.error(err); document.body.innerHTML=`<main style="padding:40px;font-family:system-ui"><h1>Oobega n’a pas pu démarrer</h1><p>${escapeHtml(err.message)}</p><p>Ouvre le site via son serveur local ou son adresse HTTPS, et vérifie que le dossier <code>assets</code> est présent.</p></main>`;
   }
