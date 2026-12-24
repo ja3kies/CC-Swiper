@@ -296,3 +296,43 @@ Do not add destructive Mods-folder management, a full installer/downloader, a fu
 - Do not reuse competitor branding, layouts, images or source code. Learn from capabilities and interaction patterns; design an original Oobega solution.
 
 **Last reviewed:** 24 December 2026.
+
+---
+
+## 10. Source-platform authorization matrix (verified 24 December 2026)
+
+The fact that a creator page is publicly viewable does **not** automatically authorize an automated crawler, a metadata mirror, hotlinking or republication of its media. These decisions are separate from technical reachability.
+
+| Platform | Verified rule / limitation | Oobega default |
+|---|---|---|
+| **Tumblr** | Tumblr's official developer policy says page scraping — downloading and parsing whole Tumblr pages to build app capabilities beyond the API — is prohibited. Official developer resources document an API and rate limits. | **Official API only.** No HTML crawler for `*.tumblr.com`. Keep disabled until an API key, developer agreement, attribution and permitted use are confirmed. [Developer resources](https://help.tumblr.com/knowledge-base/developer-resources/) · [API/developer policy](https://github.com/tumblr/policy/) |
+| **Patreon** | Patreon Security Policy prohibits crawling, scraping or indexing information on Patreon unless Patreon has first approved the use. | **Link-out only** unless written permission and an authorized integration are obtained. Do not scrape public creator pages. [Security Policy](https://www.patreon.com/policy/security) |
+| **The Sims Resource (TSR)** | TSR Terms prohibit data mining, robots and similar data-gathering or extraction methods. | **Link-out only** unless TSR gives explicit written authorization or an applicable approved data route. [Terms](https://www.thesimsresource.com/terms/) |
+| **CurseForge** | CurseForge offers an API, but the 3rd-party API terms surfaced in this review restrict caching API data and using API data to build directly or indirectly competing services. Oobega must not assume a catalogue cache is permitted. | **No unofficial crawler.** Do not persist API results or images unless the current terms and a written approval explicitly permit Oobega's exact purpose. [3rd-party API terms](https://support.curseforge.com/support/solutions/articles/9000207405-curseforge-3rd-party-api-terms-and-conditions) · [API information](https://support.curseforge.com/support/solutions/articles/9000208346-about-the-curseforge-api-and-how-to-apply-for-a-key) |
+| **SimFileShare** | Its FAQ explains that it is a file host, not a browsable public catalogue; users cannot list all hosted files. | **Creator-provided direct link only.** Do not build a site-wide crawler or infer filenames. [FAQ](https://simfileshare.net/support/faq/) · [Terms](https://www.simfileshare.net/tou/) |
+| **Mod The Sims** | This review did not establish an explicit site-wide permission for automated item-page extraction. Individual creators publish their own usage terms. | **Link-out only until site rules/robots and creator-specific conditions are checked and documented.** [Site](https://modthesims.info/) |
+| **CC Sims / SEOULSOUL / other creator blogs** | A reachable page or successful pilot request is not proof of crawler permission or image reuse rights. Each domain's terms, robots, rate limits and media rights must be reviewed separately. | **Per-domain adapter only after review.** Store the dated authorization rationale and attribution rules with the adapter. |
+
+### What this means for Tumblr and other creator channels
+
+- Tumblr posts may be discovered through the official API only when Oobega has suitable credentials and the app use complies with Tumblr's developer agreement. Do not parse Tumblr HTML as a shortcut.
+- Do not use the official Tumblr API as a way to evade an unavailable API feature or a stated platform limitation.
+- Patreon and TSR are not part of the automatic extraction allowlist by default.
+- SimFileShare is best represented as the creator's download destination attached to a creator post, not as an item-discovery source.
+- For creator sites without an approved API or clear permission, keep a human-facing link and allow manual metadata entry instead of automated extraction.
+- Recheck terms before enabling an adapter; platform rules can change. Record the date and source of every policy review.
+
+### Security references
+
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/) — common web application risks.
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) — practical defensive implementation guidance.
+- [OWASP SSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html) — network egress and SSRF controls.
+- [OWASP XSS Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) — safe DOM and untrusted content handling.
+- [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) — size, type and file processing controls.
+- [OWASP Software Supply Chain Security](https://owasp.org/www-project-software-component-verification-standard/) — dependency and provenance risk.
+- [GitHub Actions security hardening](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions) — workflow permissions, token scope and third-party actions.
+- [Tumblr API/developer policy](https://github.com/tumblr/policy/) — API restrictions including prohibition on page scraping.
+- [Patreon Security Policy](https://www.patreon.com/policy/security) — crawling/scraping/indexing restriction.
+- [The Sims Resource Terms](https://www.thesimsresource.com/terms/) — prohibition on data mining and automated collection.
+- [CurseForge 3rd-party API Terms](https://support.curseforge.com/support/solutions/articles/9000207405-curseforge-3rd-party-api-terms-and-conditions) — API restrictions on caching and competing services.
+
