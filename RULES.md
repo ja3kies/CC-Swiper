@@ -264,3 +264,80 @@ Ces recommandations complètent les principes fondamentaux présentés précéde
 - Contrôler les tableaux, colonnes numériques, formulaires, cartes de CC, états vides et appel à l’action dans leur contexte réel.
 - Ne pas appliquer les recommandations de couleur ou d'espacement au détriment de l'accessibilité, de la cohérence du design system ou de la densité utile.
 - Lorsqu’une recommandation est ambiguë ou dépend du contexte, expliciter l’interprétation retenue. Ne pas lui attribuer une précision que la source ne fournit pas.
+
+
+---
+
+# Addendum — Product craft, anti-vibecoding and preview intelligence (2026)
+
+This addendum extends the existing interface rules. It does not replace the principles above or the current Oobega design system.
+
+Reference index: [docs/OOBEGA-RESEARCH-REFERENCES.md](docs/OOBEGA-RESEARCH-REFERENCES.md).
+
+## P0 — Distinctive product design, not generic generated UI
+
+1. **Design for Oobega's actual job.** Oobega is a visual Sims 4 CC discovery catalogue with local collection intelligence. The catalogue, creator provenance and previews are the product. Do not turn the home screen into a generic analytics dashboard or a clone of a desktop file manager.
+2. **No decorative UI without a job.** Every badge, stat, card, border, gradient, glow, illustration and animation must clarify identity, hierarchy, state, navigation or action. Remove anything that does none of these.
+3. **Reject AI-slop patterns.** Avoid generic SaaS grids, rows of meaningless metric cards, glass panels, random sparkles, neon glow, gradient on every control, arbitrary blobs, emoji-as-icons, oversized empty hero sections and collections of identical rounded cards. A visual flourish must be intentional and specific to Oobega.
+4. **One signature detail is stronger than many generic effects.** Use the approved Oobega identity, expressive but disciplined typography, the turquoise/pink/lime system and creator imagery. Do not invent a second mascot, redraw the logo or substitute the former gem icon.
+5. **Content-first composition.** Reduce the distance between page entry and useful CC results. The catalogue should not be pushed below the fold by an oversized hero or onboarding section after setup is complete.
+6. **Create hierarchy through size, position, contrast and spacing before adding more containers.** Avoid nested cards and panels that merely box everything.
+7. **Competitor research is evidence, not a template.** Extract the user problem, capability and interaction principle from a reference, then design an original Oobega solution. Never copy logos, screenshots, proprietary code or distinctive layouts.
+
+## P0 — Design system integrity
+
+8. **Use semantic design tokens.** Colors, text roles, surfaces, borders, focus, spacing, radius, elevation and motion must come from named tokens. Do not introduce local one-off hex values for new components.
+9. **Respect the Oobega palette roles.** Turquoise owns primary actions and focus; strong pink is selective expressive emphasis; lime is a small signature accent; deep ink carries information; light neutral/mint surfaces support content. Do not use bright turquoise, bright pink or lime as small text on white when contrast fails.
+10. **Keep one icon language.** Use free Hugeicons Stroke Rounded icons on their 24px grid, with consistent sizes and stroke treatment. No emoji, Unicode glyphs or mixed icon libraries as production UI. Vendor only used SVGs locally, preserve the required MIT copyright notice and do not load an icon CDN at runtime.
+11. **Icons must have accessible names or be decorative.** Use aria-label/title for icon-only actions; mark redundant icons aria-hidden. Never make an icon the only explanation for an unfamiliar action.
+12. **Do not add a framework just to use an icon library.** The current application is vanilla HTML/CSS/JS. Prefer checked-in SVG assets or inline SVG markup.
+13. **Keep typography purposeful.** Use a limited hierarchy, readable line lengths, deliberate weights and consistent baseline alignment. Do not style every label in uppercase or tiny tracked text.
+14. **Use whitespace as structure, not waste.** Apply the existing spacing rhythm consistently. Group related controls; separate unrelated workflows. Preserve a high information-to-noise ratio on catalogue screens.
+15. **Motion is functional.** Transitions should clarify state and hierarchy, remain brief and respect prefers-reduced-motion. No looping decorative animation or motion that delays interaction.
+
+## P0 — Accessibility and interaction quality
+
+16. **Meet WCAG 2.2 AA for normal text.** Verify contrast rather than judging by eye. Aim for 4.5:1 for normal text and 3:1 for large text and meaningful non-text UI boundaries.
+17. **Never encode status by color alone.** Confirmed, lead, unknown, installed, missing and error states need visible text and/or a meaningful icon in addition to color.
+18. **Visible keyboard focus is mandatory.** Test Tab, Shift+Tab, Enter, Space and Escape. Focus must not disappear behind custom styling or be lost when dialogs open/close.
+19. **Prefer native semantic HTML.** Buttons should be buttons, links should navigate, labels must be associated with fields, and custom controls must meet their expected keyboard and ARIA behavior.
+20. **Use adequate hit areas.** Follow WCAG 2.2 target-size guidance and favor comfortable touch targets on mobile; do not shrink icon-only buttons to fit a desktop layout.
+21. **Feedback must be honest and immediate.** Show progress only when measured, success only after success, and precise errors with a recovery action. Do not use fake percentages, fake scan counts or vague “something went wrong” messages.
+22. **Every asynchronous surface needs states.** Design loading, empty, error, offline, stale, permission-denied and partial-result states where relevant.
+23. **Preserve user control.** Filters must be removable/resettable; dialogs must close predictably; destructive actions must be separated from safe actions and require proportionate confirmation.
+24. **Do not lose work.** Notes, search state, filters and local operations should survive interruptions where feasible. Explain when an operation cannot be resumed.
+
+## P1 — CC catalogue and imagery
+
+25. **Previews are first-class content.** The image, item title, creator and category should form a scannable card. Do not treat previews as decorative wallpaper.
+26. **Preserve image integrity.** Keep a predictable media frame, preserve useful aspect ratio, avoid cropping the item-defining region, and provide a neutral fallback. Do not upscale tiny source images as if they were high quality.
+27. **Do not invent a preview.** Never use a creator avatar, website logo, ad banner or unrelated recommendation as an item's image. If no item-specific image is verified, show an unresolved/missing preview state.
+28. **Expose provenance.** A public image must keep its source page URL and creator/source attribution when available. Clearly distinguish local extracted thumbnails from public creator-page imagery.
+29. **Respect rights and source policies.** Do not bypass login, paywalls, anti-bot controls or access restrictions. Respect site terms and robots guidance. Do not rehost third-party art without permission or a suitable licence.
+30. **No arbitrary client-side scraping.** GitHub Pages is static and browser fetches are constrained by CORS. Use an allowlisted, rate-limited build-time enrichment process for public creator pages; the frontend should consume a validated static index.
+31. **Store image confidence and extraction provenance.** The metadata model must record the item ID, source page, resolved image URL, domain, extraction method, alt/title, credit, confidence, review status, checked timestamp and failure state.
+32. **Treat OpenGraph as a candidate, not proof.** og:image may be a logo, profile image or site banner. Match page title, creator and image context to the item; ambiguous results go to manual review.
+33. **Use a bounded pilot before bulk enrichment.** Test a representative sample across domains, measure candidate quality and failure causes, then scale only after evidence supports the adapter.
+34. **Do not let image enrichment alter the user's private data.** Public preview metadata belongs in public catalogue/build assets; personal cache thumbnails and local matches stay inside the browser's existing IndexedDB model.
+
+## P1 — Engineering and agent execution
+
+35. **Read the project instructions first.** Follow AGENTS.md, CLAUDE.md, RULES.md, DESIGN-SYSTEM.md and relevant SKILL.md files; deeper scoped instructions take precedence where applicable.
+36. **Use one lead agent.** At most two subagents may be used for independent read-only research or review. Never spawn multiple agents to edit the same files or run redundant full-repository analyses.
+37. **Read narrowly.** Search file names and symbols, inspect targeted ranges and use concise summaries. Do not load all 5,084 catalogue entries or dump the entire application into context when a schema sample or targeted grep is enough.
+38. **Do not repeat broad research already documented.** Start with the research references file; perform only targeted searches for genuinely unresolved or changed facts.
+39. **Make incremental, reviewable changes.** Separate UI work, preview-pipeline work and data migrations into coherent commits. Avoid simultaneous unrelated rewrites.
+40. **Protect the existing data model.** Keep IndexedDB database name cc-vault-local and preserve favorites, notes, thumbnails, local scan matches and backup/restore. Do not modify local personal files or upload them.
+41. **No speculative dependencies.** Use native platform capabilities where practical. Add a dependency only when a specific need, maintenance status, licence, bundle impact and alternative have been evaluated.
+42. **Validate each layer.** Run catalogue validation, JavaScript syntax checks, relevant unit/integration tests, and browser checks at representative desktop/mobile widths. Inspect console/network errors and keyboard operation.
+43. **Report actual evidence.** Distinguish tests run from manual inspection and assumptions. Do not claim browser validation, source extraction success or deployment success without observing it.
+44. **Do not merge or publish without authorization.** Work in a task branch, create a reviewable PR, keep it draft until the user approves, and never force-push or overwrite another person's changes.
+
+## P1 — Image pipeline acceptance criteria
+
+45. A pilot must demonstrate a source-page extraction on more than one supported domain, with source attribution, meaningful alt text and a stable fallback.
+46. The extractor must skip duplicate page URLs, cache prior results, bound network concurrency and retry only transient errors.
+47. A failed parse, blocked page or inaccessible image must never break catalogue rendering.
+48. An ambiguous image candidate must remain unverified; do not silently attach it to the wrong CC.
+49. Tests must cover missing og:image, a page-logo og:image, multiple product images, lazy-loaded srcset, redirect, 404, non-image response, timeouts, duplicate URL and malformed source URL.
+50. The enrichment workflow must be manual/scheduled or incremental, not a full scrape on every CSS/HTML change.
