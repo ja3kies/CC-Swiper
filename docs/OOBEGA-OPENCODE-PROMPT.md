@@ -1,1 +1,0 @@
-[Le prompt Markdown complet est fourni dans le fichier de cette livraison.]
