@@ -398,7 +398,14 @@ function openDetail(id) {
     const selected=gallery[Number(btn.dataset.galleryIndex)];
     $('detailMainImage').innerHTML=`${previewImageMarkup(selected.src,selected.alt,selected.kind==='local'?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`;
   }));
-  $('detailNotes').addEventListener('change',async e=>{ notes.set(id,e.target.value); await saveNotes(); showToast('Note enregistrée localement.'); });
+  const notesArea=$('detailNotes');
+  const initialNote=notes.get(id)||'';
+  let noteTimer;
+  notesArea.addEventListener('input',()=>{ notes.set(id,notesArea.value); clearTimeout(noteTimer); noteTimer=setTimeout(()=>saveNotes(),400); });
+  $('detailDialog').addEventListener('close',()=>{
+    clearTimeout(noteTimer);
+    if (notes.get(id)!==initialNote) { saveNotes(); showToast('Note enregistrée localement.'); }
+  },{once:true});
   $('detailDialog').showModal();
 }
 function resetFilters() {
@@ -431,6 +438,13 @@ function initEvents() {
   $('restoreButton').addEventListener('click',()=>$('restoreInput').click());
   $('restoreInput').addEventListener('change',restoreBackup);
   document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('searchInput').focus();}});
+  const detailDialog=$('detailDialog');
+  detailDialog.addEventListener('click',e=>{
+    if (e.target!==detailDialog) return;
+    const r=detailDialog.getBoundingClientRect();
+    const inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+    if (!inside) detailDialog.close();
+  });
 }
 async function exportBackup() {
   const [thumbRows,matchRows]=await Promise.all([idbGetAll('thumbs'),idbGetAll('matches')]);
