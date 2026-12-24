@@ -1,5 +1,5 @@
-const CACHE='oobega-static-v2';
-const ASSETS=['./','./index.html','./assets/styles.css','./assets/app.js',...Array.from({length:6},(_,i)=>`./assets/catalogue-${String(i+1).padStart(2,'0')}.ndjson`),'./manifest.webmanifest','./assets/icon.svg'];
+const CACHE='oobega-static-v4';
+const ASSETS=['./','./index.html','./assets/styles.css','./assets/app.js','./assets/preview-index.ndjson',...Array.from({length:6},(_,i)=>`./assets/catalogue-${String(i+1).padStart(2,'0')}.ndjson`),'./manifest.webmanifest','./assets/icon.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{

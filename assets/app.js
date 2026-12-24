@@ -11,6 +11,7 @@ const PAGE_SIZE = 48;
 
 let db;
 let catalog = [];
+let previewIndex = new Map();
 let byFilename = new Map();
 let byId = new Map();
 let matches = new Map();
@@ -61,6 +62,54 @@ function showToast(message) {
   const el=$('toast'); el.textContent=message; el.classList.add('show');
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),3600);
 }
+async function copyFilename(button) {
+  const value = String(button.dataset.copy || '');
+  if (!value) return;
+
+  let copied = false;
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(value);
+      copied = true;
+    } catch { /* Fall back to the selection-based copy path below. */ }
+  }
+
+  if (!copied) {
+    const field = document.createElement('textarea');
+    field.value = value;
+    field.setAttribute('readonly', '');
+    field.tabIndex = -1;
+    field.style.position = 'fixed';
+    field.style.left = '-9999px';
+    field.style.top = '0';
+    document.body.append(field);
+    field.select();
+    try { copied = document.execCommand('copy'); } catch { copied = false; }
+    field.remove();
+  }
+
+  if (!copied) {
+    showToast('Copie indisponible ici. Ouvre la fiche pour sélectionner le nom.');
+    button.focus({preventScroll:true});
+    return;
+  }
+
+  const copyIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>';
+  const checkIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"></path></svg>';
+  clearTimeout(button.copyResetTimer);
+  button.classList.add('is-copied');
+  button.innerHTML = checkIcon;
+  button.setAttribute('aria-label', 'Nom de fichier copié');
+  showToast('Nom de fichier copié.');
+  button.focus({preventScroll:true});
+  button.copyResetTimer = window.setTimeout(() => {
+    if (!button.isConnected) return;
+    button.classList.remove('is-copied');
+    button.innerHTML = copyIcon;
+    button.setAttribute('aria-label', 'Copier le nom du fichier');
+  }, 1400);
+}
+
 function setProgress(label, percent) {
   $('progressWrap').hidden=false; $('progressLabel').textContent=label;
   $('progressPercent').textContent=`${Math.round(percent)} %`; $('progressBar').style.width=`${Math.max(0,Math.min(100,percent))}%`;
@@ -268,6 +317,67 @@ function safeHttpUrl(value) {
     return url.protocol === 'https:' ? url.href : '';
   } catch { return ''; }
 }
+
+const PREVIEW_IMAGE_HOSTS = new Set(['ccsims.com','seoul-soul.com']);
+function safePreviewUrl(value) {
+  const safe = safeHttpUrl(value);
+  if (!safe) return '';
+  try {
+    const hostname = new URL(safe, location.href).hostname.toLowerCase().replace(/\.$/, '');
+    return PREVIEW_IMAGE_HOSTS.has(hostname) ? safe : '';
+  } catch { return ''; }
+}
+async function loadPreviewIndex() {
+  const loaded = new Map();
+  const invalidIds = new Set();
+  try {
+    const response = await fetch('./assets/preview-index.ndjson', {cache:'no-cache'});
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const source = await response.text();
+    if (source.length > 512 * 1024) throw new Error('Index trop volumineux');
+
+    for (const [index, line] of source.split(/\r?\n/).entries()) {
+      if (!line.trim()) continue;
+      let record;
+      try { record = JSON.parse(line); }
+      catch { console.warn(`Index d'aperçus : ligne ${index + 1} ignorée (JSON invalide).`); continue; }
+
+      if (!record || record.schemaVersion !== 1 || typeof record.id !== 'string' ||
+          typeof record.previewAlt !== 'string' || !record.previewAlt.trim() ||
+          typeof record.previewCredit !== 'string' || !record.previewCredit.trim()) continue;
+      const url = safePreviewUrl(record.previewUrl);
+      const sourceUrl = safeHttpUrl(record.sourcePageUrl);
+      if (!url || !sourceUrl) continue;
+
+      if (loaded.has(record.id) || invalidIds.has(record.id)) {
+        loaded.delete(record.id);
+        invalidIds.add(record.id);
+        continue;
+      }
+      loaded.set(record.id, {
+        url,
+        alt: record.previewAlt,
+        credit: record.previewCredit,
+        sourceUrl
+      });
+    }
+    previewIndex = loaded;
+  } catch (error) {
+    previewIndex = new Map();
+    console.warn('Index d’aperçus indisponible ; repli sur le catalogue existant.', error);
+  }
+}
+function candidatePreview(item) {
+  const indexed = previewIndex.get(item.id);
+  if (indexed) return indexed;
+  return {
+    url: safePreviewUrl(item.previewUrl),
+    alt: typeof item.previewAlt === 'string' && item.previewAlt.trim()
+      ? item.previewAlt : `Aperçu de ${item.title}`,
+    credit: typeof item.previewCredit === 'string' ? item.previewCredit : '',
+    sourceUrl: ''
+  };
+}
 function sourceLabel(link) {
   const kind = link?.kind || '';
   const url = safeHttpUrl(link?.url);
@@ -309,7 +419,7 @@ async function rematchStoredPackages() {
 }
 function itemHasPreview(item) {
   const local=(matches.get(item.id)?.thumbIds||[]).some(id=>thumbsById.has(id));
-  return local || !!safeHttpUrl(item.previewUrl);
+  return local || !!candidatePreview(item).url;
 }
 function filteredItems() {
   const q=normName($('searchInput').value);
@@ -340,23 +450,26 @@ function cardMarkup(item) {
   const match=matches.get(item.id);
   const ids=(match?.thumbIds||[]).filter(id=>thumbsById.has(id));
   const localSrc=ids.length?getThumbUrl(ids[0]):'';
-  const remoteSrc=safeHttpUrl(item.previewUrl);
+  const preview=candidatePreview(item);
+  const remoteSrc=preview.url;
   const src=localSrc||remoteSrc;
-  const alt=item.previewAlt||`Aperçu de ${item.title}`;
+  const alt=preview.alt;
   const image=src
     ? `${previewImageMarkup(src,alt,localSrc?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`
     : placeholderMarkup(item,match?'PAS D’APERÇU DANS LE CACHE':'APERÇU NON ASSOCIÉ');
-  const creditText=!localSrc&&remoteSrc?(String(item.previewCredit||'').toUpperCase().includes('SEOULSOUL')?'SEOULSOUL':'CC SIMS'):'';
+  const creditText=!localSrc&&remoteSrc?(String(preview.credit||'').toUpperCase().includes('SEOULSOUL')?'SEOULSOUL':'CC SIMS'):'';
   const creditBadge=creditText?`<span class="preview-credit">APERÇU · ${creditText}</span>`:'';
   const statusLabel=item.status==='confirmed'?'Confirmé':item.status==='lead'?'Piste':'À vérifier';
   const previewLabel=localSrc?'Aperçu local':remoteSrc?'Aperçu source':'Sans aperçu';
   const previewCount=ids.length+(remoteSrc?1:0);
+  const isFavorite=favorites.has(item.id);
   return `<article class="cc-card">
     <button type="button" class="card-open" data-open="${escapeAttr(item.id)}" aria-label="Ouvrir la fiche ${escapeAttr(item.title)}">
       <div class="card-media">${image}${creditBadge}${match?'<span class="installed-tag">DANS MODS</span>':''}${previewCount>1?`<span class="media-counter">${previewCount} aperçus</span>`:''}</div>
-      <div class="card-content"><div class="card-meta"><span>${escapeHtml(item.category)}</span><span>${escapeHtml(item.creator||'Non identifié')}</span></div><h3>${escapeHtml(item.title)}</h3><div class="card-filename">${escapeHtml(item.filename)}</div><div class="card-bottom"><span class="status ${escapeAttr(item.status)}">${statusLabel}</span><span class="card-preview-state">${previewLabel}</span></div></div>
+      <div class="card-content"><div class="card-meta"><span class="card-category">${escapeHtml(item.category)}</span><span class="card-creator">${escapeHtml(item.creator||'Non identifié')}</span></div><h3>${escapeHtml(item.title)}</h3><div class="card-filename" title="${escapeAttr(item.filename)}">${escapeHtml(item.filename)}</div><div class="card-bottom"><span class="status ${escapeAttr(item.status)}">${statusLabel}</span><span class="card-preview-state">${previewLabel}</span></div></div>
     </button>
-    <button type="button" class="favorite-button ${favorites.has(item.id)?'is-favorite':''}" data-fav="${escapeAttr(item.id)}" aria-pressed="${favorites.has(item.id)}" aria-label="${favorites.has(item.id)?'Retirer des':'Ajouter aux'} favoris">${favorites.has(item.id)?'★':'☆'}</button>
+    <button type="button" class="favorite-button ${isFavorite?'is-favorite':''}" data-fav="${escapeAttr(item.id)}" aria-pressed="${isFavorite}" aria-label="${isFavorite?'Retirer des':'Ajouter aux'} favoris">${isFavorite?'♥':'♡'}</button>
+    <button type="button" class="copy-filename-button" data-copy="${escapeAttr(item.filename)}" aria-label="Copier le nom du fichier" title="Copier le nom du fichier"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button>
   </article>`;
 }
 function render() {
@@ -381,11 +494,12 @@ function openDetail(id) {
   const item=byId.get(id); if (!item) return;
   const match=matches.get(id);
   const ids=(match?.thumbIds||[]).filter(x=>thumbsById.has(x));
-  const remoteSrc=safeHttpUrl(item.previewUrl);
+  const preview=candidatePreview(item);
+  const remoteSrc=preview.url;
   const links=item.links||[];
   const gallery=[];
   for (const thumbId of ids) gallery.push({kind:'local',id:thumbId,src:getThumbUrl(thumbId),alt:`Aperçu ${item.title}`});
-  if (remoteSrc && !gallery.some(x=>x.src===remoteSrc)) gallery.push({kind:'remote',src:remoteSrc,alt:item.previewAlt||`Aperçu de ${item.title}`});
+  if (remoteSrc && !gallery.some(x=>x.src===remoteSrc)) gallery.push({kind:'remote',src:remoteSrc,alt:preview.alt});
   const first=gallery[0];
   const body=$('detailBody');
   const firstImage=first?`${previewImageMarkup(first.src,first.alt,first.kind==='local'?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`:placeholderMarkup(item,'APERÇU NON DISPONIBLE');
@@ -430,6 +544,8 @@ function initEvents() {
   },true);
   document.querySelectorAll('[data-quick]').forEach(btn=>btn.addEventListener('click',()=>{activeQuick=btn.dataset.quick;shown=PAGE_SIZE;document.querySelectorAll('[data-quick]').forEach(x=>{const active=x===btn;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active));});render();}));
   $('cardGrid').addEventListener('click',e=>{
+    const copy=e.target.closest('[data-copy]');
+    if(copy){e.preventDefault();e.stopPropagation();copyFilename(copy);return;}
     const fav=e.target.closest('[data-fav]');
     if(fav){const id=fav.dataset.fav; favorites.has(id)?favorites.delete(id):favorites.add(id); saveFavorites(); render(); return;}
     const open=e.target.closest('[data-open]'); if(open) openDetail(open.dataset.open);
@@ -485,8 +601,9 @@ async function start() {
     if (new Set(filenames).size!==catalog.length || new Set(ids).size!==catalog.length) throw new Error('Le catalogue contient des noms de fichiers ou des identifiants en doublon.');
     for (const item of catalog) item._searchText=normName([item.title,item.filename,item.creator,item.category,item.subcategory,item.description].join(' '));
     byFilename=new Map(catalog.map(x=>[normName(x.filename),x])); byId=new Map(catalog.map(x=>[x.id,x]));
+    await loadPreviewIndex();
     await loadLocalData(); populateFilters(); initEvents(); updateStats(); render();
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=20261224', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=20261224-previewindex1', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
   } catch(err) {
     console.error(err); document.body.innerHTML=`<main style="padding:40px;font-family:system-ui"><h1>Oobega n’a pas pu démarrer</h1><p>${escapeHtml(err.message)}</p><p>Ouvre le site via son serveur local ou son adresse HTTPS, et vérifie que le dossier <code>assets</code> est présent.</p></main>`;
   }

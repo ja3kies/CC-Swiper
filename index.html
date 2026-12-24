@@ -8,8 +8,8 @@
   <title>Oobega — Le petit monde de tes CC</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg?v=20261224">
   <link rel="manifest" href="./manifest.webmanifest?v=20261224">
-  <link rel="stylesheet" href="./assets/styles.css?v=20261224">
-  <script src="./assets/app.js?v=20261224" defer></script>
+  <link rel="stylesheet" href="./assets/styles.css?v=20261224-previewindex1">
+  <script src="./assets/app.js?v=20261224-previewindex1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -59,7 +59,7 @@
   <main class="shell">
     <section class="intro-row" aria-labelledby="pageTitle">
       <div class="intro-copy-wrap">
-        <p class="eyebrow"><span class="eyebrow-sparkle" aria-hidden="true">✦</span> TON PETIT UNIVERS DE CC</p>
+        <p class="eyebrow">TON PETIT UNIVERS DE CC</p>
         <h1 id="pageTitle">Tout ton contenu,<br><span>à ta façon.</span></h1>
         <p class="intro-copy">Retrouve tes créations préférées, explore de nouvelles pépites et garde ta collection bien à toi.</p>
       </div>
@@ -137,7 +137,7 @@
     <section class="catalogue-section" aria-labelledby="catalogueTitle">
       <div class="catalogue-heading">
         <div>
-          <p class="eyebrow"><span class="eyebrow-sparkle" aria-hidden="true">✦</span> TA COLLECTION</p>
+          <p class="eyebrow">TA COLLECTION</p>
           <h2 id="catalogueTitle">Explore les CC</h2>
           <p class="catalogue-subtitle">Un petit coup de cœur ? Garde-le sous la main.</p>
         </div>
@@ -150,24 +150,24 @@
           <input id="searchInput" type="search" placeholder="Chercher un CC, un créateur, un fichier…" autocomplete="off" aria-label="Rechercher dans le catalogue">
           <kbd>Ctrl K</kbd>
         </label>
-        <select id="categoryFilter" aria-label="Filtrer par catégorie">
+        <label class="filter-field"><span>Catégorie</span><select id="categoryFilter" aria-label="Filtrer par catégorie">
           <option value="">Toutes les catégories</option>
-        </select>
-        <select id="creatorFilter" aria-label="Filtrer par créateur">
+        </select></label>
+        <label class="filter-field"><span>Créateur</span><select id="creatorFilter" aria-label="Filtrer par créateur">
           <option value="">Tous les créateurs</option>
-        </select>
-        <select id="statusFilter" aria-label="Filtrer par statut">
+        </select></label>
+        <label class="filter-field"><span>Vérification</span><select id="statusFilter" aria-label="Filtrer par statut">
           <option value="">Tous les statuts</option>
           <option value="confirmed">Confirmé</option>
           <option value="lead">Piste</option>
           <option value="unknown">À vérifier</option>
-        </select>
-        <select id="sortSelect" aria-label="Trier les résultats">
+        </select></label>
+        <label class="filter-field"><span>Trier par</span><select id="sortSelect" aria-label="Trier les résultats">
           <option value="title">Nom A → Z</option>
           <option value="creator">Créateur A → Z</option>
           <option value="category">Catégorie</option>
           <option value="filename">Nom de fichier</option>
-        </select>
+        </select></label>
       </div>
 
       <div class="quick-filters" aria-label="Filtres rapides">
@@ -178,7 +178,7 @@
         <button type="button" class="chip" data-quick="review" aria-pressed="false"><span class="chip-symbol" aria-hidden="true">✧</span> À vérifier <span id="reviewCount">0</span></button>
       </div>
 
-      <div class="card-grid" id="cardGrid" aria-live="polite"></div>
+      <div class="card-grid" id="cardGrid" aria-label="Résultats du catalogue" aria-live="polite"></div>
 
       <div class="empty-state" id="emptyState" hidden>
         <div class="empty-mark" aria-hidden="true">✿</div>
