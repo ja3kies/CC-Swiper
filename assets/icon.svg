@@ -1,5 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#151b25"/>
-  <path d="M14 20h36v6H14zm0 18h36v6H14z" fill="#c9ef5b" opacity=".95"/>
-  <text x="32" y="34" text-anchor="middle" dominant-baseline="middle" font-family="Arial,sans-serif" font-size="19" font-weight="900" letter-spacing="-2" fill="#fff">CC</text>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b5f27d"/>
+      <stop offset=".55" stop-color="#7ac943"/>
+      <stop offset="1" stop-color="#3d9635"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="#eaf7df" stroke="#9ccc70" stroke-width="2"/>
+  <path d="M32 9 49 23 40 49 32 56 24 49 15 23Z" fill="url(#g)" stroke="#397e2b" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M32 9 49 23H15Z" fill="url(#shine)"/>
+  <path d="M15 23 32 32 32 56 24 49Z" fill="#fff" opacity=".15"/>
+  <path d="M32 32 49 23 40 49 32 56Z" fill="#347f32" opacity=".17"/>
+  <path d="m25 18 7-5 6 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
 </svg>

@@ -436,7 +436,7 @@ async function exportBackup() {
   const [thumbRows,matchRows]=await Promise.all([idbGetAll('thumbs'),idbGetAll('matches')]);
   const payload={version:1,exportedAt:new Date().toISOString(),favorites:[...favorites],notes:[...notes],matches:matchRows,thumbnailInfo:thumbRows.map(({id,type,group,instance,bytes})=>({id,type,group,instance,bytes}))};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='cc-vault-sauvegarde.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+  const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='oobega-sauvegarde.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1500);
   showToast('Sauvegarde JSON exportée. Pour les images, garde aussi le cache du jeu.');
 }
 async function restoreBackup(e) {
@@ -472,7 +472,7 @@ async function start() {
     await loadLocalData(); populateFilters(); initEvents(); updateStats(); render();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
   } catch(err) {
-    console.error(err); document.body.innerHTML=`<main style="padding:40px;font-family:system-ui"><h1>CC Vault n’a pas pu démarrer</h1><p>${escapeHtml(err.message)}</p><p>Ouvre le site via son serveur local ou son adresse HTTPS, et vérifie que le dossier <code>assets</code> est présent.</p></main>`;
+    console.error(err); document.body.innerHTML=`<main style="padding:40px;font-family:system-ui"><h1>Oobega n’a pas pu démarrer</h1><p>${escapeHtml(err.message)}</p><p>Ouvre le site via son serveur local ou son adresse HTTPS, et vérifie que le dossier <code>assets</code> est présent.</p></main>`;
   }
 }
 start();
