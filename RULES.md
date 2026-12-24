@@ -432,3 +432,102 @@ This section is mandatory for every code change, including small UI changes, gen
 65. **Require an independent review for security-sensitive changes.** Changes touching network fetches, imports, file parsing, IndexedDB migrations, authentication, permissions, GitHub Actions, deployment or CSP need a second read-only review focused on abuse cases and unintended side effects.
 66. **Keep the implementation smaller than the imagined feature.** Ship the smallest authorized, observable, reversible slice; add complexity only when real user needs and verified evidence justify it.
 
+---
+
+# Addendum — Refactoring UI, Apple HIG, design books & Oobega micro-interactions
+
+Référentiel détaillé : [docs/UI-DESIGN-PLAYBOOK.md](docs/UI-DESIGN-PLAYBOOK.md). Ces règles complètent les règles existantes ; elles ne remplacent ni le design system Oobega ni les exigences de sécurité et d'accessibilité.
+
+## P0 — Méthode de design et hiérarchie
+
+67. **Inspecter avant de concevoir.** Identifier le HTML/CSS/JS réellement utilisé, les tokens, composants, breakpoints et contraintes avant toute modification. Le système existant prime sur les exemples de livres ou de skills.
+68. **Concevoir la tâche avant le shell.** Partir d'une tâche réelle (chercher, prévisualiser, ajouter aux favoris, retrouver un fichier) plutôt que d'une sidebar ou d'un dashboard abstrait.
+69. **Livrer la plus petite version utile.** Ne pas maquetter des fonctionnalités non implémentées. Itérer sur le produit réel et éviter les fonctions périphériques qui empêchent la livraison du besoin principal.
+70. **Hiérarchie avant décoration.** Classer les contenus en primaire, secondaire et tertiaire ; classer les actions en une principale et quelques actions secondaires/tertiaires.
+71. **Renforcer un élément en atténuant ses concurrents.** Ne pas augmenter sans fin taille, saturation ou ombre pour rendre une chose importante.
+72. **Limiter les degrés de hiérarchie.** Trois niveaux lisibles suffisent généralement ; documenter les exceptions au lieu de multiplier les nuances.
+73. **Séparer sémantique et apparence.** Choisir les balises HTML selon leur sens ; régler leur style visuel séparément.
+74. **Concevoir en niveaux de gris avant la couleur.** La hiérarchie, les groupes et les états doivent rester compréhensibles sans la palette de marque.
+75. **Une échelle par famille de valeurs.** Typographie, espacements, tailles, rayons, bordures, opacité, élévation et z-index viennent de tokens définis. Justifier toute valeur isolée.
+76. **Espace de groupe supérieur à l'espace interne.** L'espace autour des groupes dépasse clairement celui entre leurs éléments : formulaire, métadonnées, titres, toolbar et listes.
+77. **La grille sert le contenu.** Utiliser les alignements pour créer cohérence, mais autoriser les ruptures éditoriales rares et justifiées. Ne pas décaler au hasard.
+78. **Dimensionner selon le contenu.** Préférer largeur optimale/max-width à l'étirement systématique. Ne pas forcer un contenu dense dans une colonne étroite ni agrandir artificiellement un formulaire court.
+79. **Éviter la proportionnalité mécanique sur mobile.** Les gros éléments peuvent devoir se réduire plus vite que les petits ; conserver la hiérarchie au lieu de réduire toute la page uniformément.
+80. **Aligner les tailles différentes sur la ligne de base** lorsque cela facilite la comparaison.
+81. **Gérer la mesure du texte.** Viser environ 45–75 caractères par ligne pour le texte courant, puis adapter au contexte, à la langue et au type de contenu. Ne pas appliquer cette mesure automatiquement aux tableaux.
+82. **Limiter poids et couleurs de texte.** Utiliser des niveaux sémantiques cohérents ; éviter les graisses trop légères pour les textes d'interface.
+83. **Ne pas utiliser de gris générique sur une surface colorée.** Définir une couleur dérivée de la surface et contrôler le contraste ; l'opacité n'est pas un substitut à la hiérarchie.
+84. **Une action primaire visuelle par vue.** Les actions secondaires et tertiaires ne doivent pas rivaliser avec elle. Une action destructive n'est pas automatiquement dominante.
+85. **La densité est un choix, pas un défaut.** Un écran dense peut être correct si ses groupes, ses colonnes et son rythme sont intentionnels ; l'espace vide excessif n'est pas une vertu en soi.
+
+## P0 — Couleurs, profondeur, images et finition
+
+86. **La couleur amplifie une structure claire.** Elle ne doit jamais être le seul moyen de comprendre une catégorie, un statut ou une action.
+87. **Définir dominante, soutien et accent.** Les couleurs de marque n'ont pas toutes le même poids ; l'accent doit rester rare.
+88. **Respecter le système Oobega.** Réutiliser les rôles sémantiques turquoise, rose, lime, encre et surfaces. Ne pas introduire une nouvelle palette par inspiration isolée.
+89. **Vérifier la couleur en contexte.** Ne pas appliquer la psychologie des couleurs comme une loi universelle ; tester les combinaisons sur les vrais contenus.
+90. **La profondeur décrit une relation.** Les ombres sont réservées aux niveaux d'élévation et aux interactions, pas appliquées sur chaque carte.
+91. **Cohérence de la lumière.** Si un élément est en relief ou en creux, ses indices visuels suivent un modèle cohérent ; éviter les effets photoréalistes inutiles.
+92. **Réduire les bordures.** Séparer d'abord par l'espacement, puis par la surface, puis par une bordure si nécessaire.
+93. **Donner à chaque image sa bonne taille et son bon cadrage.** Pas d'agrandissement d'un petit asset flou, de screenshot réduit à l'illisible ou de recadrage qui masque l'identité du CC.
+94. **Art direction des images.** Vérifier que cadrage, orientation et espace autour du sujet guident le regard vers l'information associée.
+95. **Texte sur image : résoudre le problème à la source.** Ajuster cadrage, placement, overlay ou contraste de l'image avant d'ajouter une ombre de texte excessive.
+96. **Les états vides sont des états de produit.** Prévoir une explication et une prochaine action utile ; masquer les filtres et commandes sans effet quand la collection est vide.
+97. **Personnaliser un composant seulement avec une raison.** Les menus, sélecteurs et cartes peuvent être enrichis si cela améliore la compréhension, pas pour prouver l'originalité.
+
+## P0 — Principes Apple HIG transposés au Web
+
+98. **Purpose :** chaque vue sert un besoin clair et met la tâche prioritaire à portée.
+99. **Agency :** préserver la liberté d'exploration, les filtres modifiables, l'annulation et le contexte ; rendre les parcours guidés échappables.
+100. **Responsibility :** expliquer la confidentialité, minimiser les données collectées et ne jamais envoyer les données personnelles locales au catalogue public.
+101. **Familiarity :** appliquer de façon stable les mêmes comportements aux boutons, menus, champs et cartes ; ne pas inventer des gestes sans alternative.
+102. **Flexibility :** prendre en charge clavier, souris, tactile et technologies d'assistance ; adapter le contenu sans supprimer la fonction.
+103. **Simplicity :** retirer ce qui n'aide ni la tâche ni la compréhension, sans appauvrir les fonctionnalités utiles.
+104. **Craft :** vérifier vrais contenus, états, performances et tailles d'écran ; reprendre le travail après livraison si des problèmes sont découverts.
+105. **Delight :** donner de la personnalité aux détails utiles ; jamais ralentir, masquer ou détourner l'attention de la tâche.
+106. **Recherche principale visible.** Fournir un point d'entrée clairement identifiable, avec périmètre explicite, filtres visibles et suggestions utiles lorsque les données le permettent.
+107. **Toolbars sans surcharge.** Regrouper les actions par fonction et déplacer les actions secondaires dans un menu de débordement si nécessaire.
+108. **Boutons avec press state.** Un bouton personnalisé doit réagir visiblement à l'activation ; sa zone tactile doit être généreuse et son libellé explicite.
+109. **Menus contextuels ciblés.** Un menu ne contient que les commandes liées à l'élément concerné ; actions courantes en premier, indisponibles masquées, destructives à la fin, pas de sous-menus profonds.
+
+## P0 — Sémantique et accessibilité des interactions
+
+110. **HTML natif avant ARIA.** Préférer boutons, liens, champs, accordéons et contrôles natifs. Ajouter ARIA uniquement lorsque la sémantique manque.
+111. **Rôles stables, états exacts.** Les rôles décrivent le contrôle ; les états comme aria-expanded, aria-checked et aria-busy reflètent son comportement réel.
+112. **Navigation clavier complète.** Tab, Shift+Tab, Enter, Space et Escape fonctionnent dans les parcours concernés ; l'ordre de focus est logique.
+113. **Focus toujours visible.** Ne jamais supprimer l'indication de focus sans alternative ; utiliser un indicateur contrasté, visible et non recouvert.
+114. **Dialogues avec gestion du focus.** À l'ouverture, placer le focus au bon endroit ; à la fermeture, le restaurer au déclencheur lorsque possible.
+115. **Annonces live mesurées.** Utiliser des messages courts pour les résultats d'opérations asynchrones importantes ; ne pas annoncer chaque frappe ou incrément de compteur.
+116. **Ne pas improviser les composants composites.** Tabs, carrousels, sliders, menus, tooltips et accordéons suivent un modèle clavier/lecteur d'écran vérifié.
+117. **Progressive enhancement.** Le contenu et sa structure restent compréhensibles avant l'ajout des styles et scripts ; les améliorations enrichissent la base sans la remplacer.
+
+## P0 — Micro-interactions et motion
+
+118. **Chaque micro-interaction est un couple déclencheur → retour.** Elle confirme un geste, montre un état, prévient une erreur, guide l'attention ou exprime la marque.
+119. **Feedback local et immédiat.** Montrer le résultat près du contrôle ou du contenu concerné ; adapter l'intensité à l'importance de l'action.
+120. **Une seule grammaire de motion.** Utiliser quelques durées et courbes partagées ; pas d'animation différente pour chaque composant.
+121. **Respecter prefers-reduced-motion.** Remplacer déplacements importants et zooms par des états statiques ou des fondus sobres ; ne jamais communiquer une information uniquement par le mouvement.
+122. **Privilégier transform et opacity.** Éviter les animations qui déclenchent un recalcul de layout à chaque frame ; ne jamais bloquer une action pendant une transition.
+123. **Hover n'est jamais le seul accès.** Tout effet révélé au survol est aussi disponible au focus clavier et au toucher.
+124. **Favoris réversibles.** Le cœur peut se remplir et effectuer une légère impulsion unique ; le second appui retire le favori sans confirmation.
+125. **Copie explicite.** Après copie d'un nom de fichier, remplacer brièvement l'icône par une coche et annoncer « Copié » ; fournir un fallback sélectionnable en cas d'échec.
+126. **Ajout à une collection satisfaisant.** Une miniature peut rejoindre visuellement la pile de la collection ; désactiver le mouvement en mode réduit ou pour les actions de masse.
+127. **Filtres synchronisés.** La puce active, le compteur et la grille reflètent le même état ; pas de rechargement visuel complet.
+128. **Transition carte → détail.** Préserver l'identité de l'image entre la carte et la fiche, le scroll et le focus ; le retour ramène au contexte d'origine.
+129. **Scan local honnête.** La progression reflète le travail réel ; les nouvelles correspondances peuvent être signalées une fois, sans scintillement continu.
+130. **Images chargées progressivement.** Conserver le ratio pendant le chargement, afficher un placeholder cohérent et révéler l'image sans déplacer le contenu.
+131. **Import/export explicite.** Montrer l'état réel, la réussite ou l'erreur et les moyens de récupération ; aucun pourcentage fictif.
+132. **Signature de marque rare.** Une micro-surprise propre à Oobega peut ponctuer une réussite ou un état vide, sans mascotte concurrente ni animation permanente.
+133. **Pas d'animation gadget.** Pas de loops, confettis répétés, parallaxe, flash, son automatique ou animation qui empêche d'utiliser l'interface.
+134. **Plus l'interaction est répétée, plus le feedback est discret.** Les animations de recherche et de filtrage doivent devenir presque imperceptibles après les premières utilisations.
+135. **Un feedback animé a toujours un équivalent accessible.** État sémantique, texte, icône et annonce adaptée communiquent le résultat sans exiger de voir le mouvement.
+
+## P1 — Audit et acceptation
+
+136. **Audit dans l'ordre causal.** Hiérarchie → espacement → typographie → couleur → profondeur → images → finition. Ne pas polir une structure qui ne fonctionne pas.
+137. **Tester les cas limites.** Longs titres, noms de créateurs, absence d'images, zéro résultat, grand volume, lenteur, hors ligne, erreur et interruption.
+138. **Vérifier au moins trois largeurs.** Desktop, tablette et mobile ; tester la grille et les toolbars réellement.
+139. **Inspecter l'interface rendue.** Les captures d'écran et interactions réelles sont indispensables ; la lecture du CSS seule ne prouve pas la qualité du rendu.
+140. **Documenter les écarts.** Distinguer règles issues d'un ouvrage, recommandations externes, seuils WCAG et décisions Oobega. Ne jamais présenter une valeur indicative comme une norme.
+
+Le détail des raisons, exemples et références est dans docs/UI-DESIGN-PLAYBOOK.md.
