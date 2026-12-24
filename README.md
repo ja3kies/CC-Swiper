@@ -1,37 +1,34 @@
 # CC Vault — catalogue public Sims 4
 
-CC Vault est une application web statique et libre pour explorer un catalogue de CC et de mods des Sims 4.
+CC Vault est une bibliothèque web statique, libre et consultable publiquement pour explorer un inventaire de CC et de mods des Sims 4.
 
-## Activer le site public
-
-Les fichiers sont déjà installés sur la branche `main` de ce dépôt. Il reste à activer GitHub Pages une seule fois :
-
-1. Ouvrir [Settings → Pages](https://github.com/ja3kies/CC-Swiper/settings/pages).
-2. Dans **Build and deployment**, choisir **Deploy from a branch**.
-3. Sélectionner la branche `main` et le dossier `/(root)`.
-4. Cliquer sur **Save**.
-
-Après la publication, l'adresse du site sera :
+## Site public
 
 **https://ja3kies.github.io/CC-Swiper/**
 
+Le dépôt est `ja3kies/CC-Swiper`. GitHub Pages publie la branche `main` depuis la racine du dépôt.
+
 ## Contenu public et données locales
 
-- **Public :** les 5 084 noms de fichiers, titres, catégories, créateurs, descriptions, statuts et liens sources des six fichiers `assets/catalogue-*.ndjson`.
-- **Local à chaque navigateur :** miniatures importées depuis `localthumbcache.package`, correspondances avec le dossier `Mods`, favoris et notes.
-- **Non publié :** fichiers `.package`, fichiers `.ts4script`, cache du jeu et sauvegardes personnelles.
+- **Catalogue public :** 5 084 fiches, leurs noms de fichiers originaux, titres, catégories, créateurs, descriptions, statuts et liens vers les pages de contenu/créateurs.
+- **Aperçus publics :** 90 fiches référencent actuellement 24 images distinctes créditées à CC Sims ou SEOULSOUL. Les images restent hébergées par leurs sources ; CC Vault ne les re-téléverse pas. Les cartes indiquent le crédit et les fiches ouvrent la source de l'aperçu.
+- **Données locales :** les miniatures importées depuis `localthumbcache.package`, les correspondances établies avec le dossier `Mods`, les favoris et les notes restent dans le navigateur qui les importe.
+- **Jamais publiés par l'application :** fichiers `.package`, fichiers `.ts4script`, cache du jeu, favoris, notes et sauvegardes personnelles.
 
-Les aperçus importés depuis le cache restent sur l'appareil qui les importe. Ils ne sont pas encore partagés avec les autres visiteurs. Pour que tout le monde voie les mêmes aperçus, il faudra préparer un lot d'images et de correspondances publiques, en respectant les droits des créateurs.
+Les aperçus distants dépendent de la disponibilité des sites sources et de leur politique de diffusion d'images. Si une image ne se charge plus, CC Vault affiche un emplacement de remplacement et conserve le lien vers la source. Pour faire retirer ou corriger un crédit, il faut contacter le propriétaire du site source ou modifier la fiche dans le catalogue.
+
+Les 2 475 miniatures détectées dans le cache fourni (2 472 ressources CAS et 3 miniatures de corps) ne sont pas toutes associées à des noms de fichiers dans le dépôt public : la correspondance dépend du scan local du dossier `Mods`. Le site ne prétend donc pas fournir une image pour chacune des 5 084 entrées.
 
 ## Fonctionnalités
 
-- Recherche plein texte dans l'inventaire.
-- Filtres par catégorie, créateur et fiabilité des informations.
-- Favoris et notes sauvegardés dans le navigateur.
-- Import local du cache du jeu pour extraire les miniatures.
-- Scan local du dossier `Mods` pour reconnaître les fichiers et faire correspondre les miniatures.
+- Recherche plein texte avec tri et filtres par catégorie, créateur et niveau de vérification.
+- Favoris et notes sauvegardés localement dans IndexedDB.
+- Import du cache du jeu et extraction des miniatures dans le navigateur.
+- Scan local du dossier `Mods` pour reconnaître les fichiers et faire correspondre les miniatures aux identifiants DBPF.
 - Export/import d'une sauvegarde JSON des favoris, notes et correspondances.
-- Application statique, sans compte utilisateur, serveur applicatif, publicité ni analytics.
+- Aperçus publics avec crédits et liens vers les sources ; profils créateurs, boutiques et pages Tumblr lorsqu'ils ont été identifiés.
+- Service worker avec actualisation réseau et repli hors ligne pour les ressources du site.
+- Aucun compte utilisateur, serveur applicatif, outil d'analyse, publicité ou framework distant.
 
 ## Utilisation locale des aperçus
 
@@ -43,20 +40,20 @@ Avec Python 3, depuis le dossier contenant `index.html` :
 python -m http.server 8000
 ```
 
-Puis ouvrir `http://localhost:8000` dans Chrome ou Edge.
+Puis ouvrir `http://localhost:8000` dans Chrome ou Edge sur ordinateur.
 
 1. Importer `Documents/Electronic Arts/Les Sims 4/localthumbcache.package`.
 2. Choisir ensuite le dossier `Mods` complet dans le sélecteur de dossier.
 3. Les correspondances sont calculées dans le navigateur ; aucun fichier de jeu n'est téléversé.
 
-Le sélecteur de dossier requiert un navigateur de bureau basé sur Chromium. Les fichiers originaux ne sont ni modifiés ni téléversés.
+Le sélecteur de dossier utilise l'API de sélection de dossiers de Chromium. Les fichiers originaux ne sont ni modifiés ni téléversés.
 
-## Inventaire de départ
+## Données et qualité
 
-Le catalogue contient 5 084 noms de fichiers distincts. Les noms originaux `.package` et `.ts4script` sont conservés tels qu'ils figuraient dans l'inventaire source. Certaines métadonnées sont des pistes à vérifier plutôt que des informations confirmées.
+Le catalogue contient 5 084 noms de fichiers distincts. Les noms originaux `.package` et `.ts4script` sont conservés tels qu'ils figuraient dans l'inventaire source. Certaines métadonnées sont des pistes à vérifier plutôt que des informations confirmées. Un profil n'est ajouté que lorsqu'une destination publique a pu être identifiée ; les créateurs ambigus ne reçoivent pas de lien deviné.
 
-Le cache analysé pour préparer le projet contient 2 472 ressources de miniatures CAS et 3 miniatures de corps. Il ne contient pas de miniatures Construction/Achat détectées ; il ne faut donc pas promettre un aperçu pour chaque entrée.
+Le contrôle automatisé `scripts/validate_catalogue.py` vérifie le nombre de fiches, l'unicité des identifiants et noms, les URL HTTPS, les crédits d'images et la présence des ressources du site. Il est lancé à chaque push ou pull request par GitHub Actions.
 
 ## Licence et droits
 
-Le code de CC Vault est distribué sous licence MIT (voir `LICENSE`). Les fichiers du jeu, contenus personnalisés, noms, marques et images restent soumis aux droits de leurs ayants droit. Le dépôt ne contient pas les packages des créateurs.
+Le code de CC Vault est distribué sous licence MIT (voir `LICENSE`). La licence MIT ne s'applique pas aux créations, noms, marques, textes ou images des créateurs tiers. Ceux-ci restent soumis aux droits et conditions de leurs ayants droit. CC Vault référence les sources et ne distribue aucun fichier `.package` de créateur.

@@ -26,6 +26,8 @@ let toastTimer;
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat('fr-FR');
+const collator = new Intl.Collator('fr-FR',{sensitivity:'base',numeric:true});
+let searchTimer;
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -160,15 +162,16 @@ async function importCache(file) {
       } catch { errors++; }
     },(done,total)=>setProgress(`Extraction des aperçus · ${nf.format(done)} / ${nf.format(total)}`,done/total*100));
     if (!extracted.length) throw new Error('Les ressources images n’ont pas pu être décodées.');
+    revokeUrls();
     await idbClear('thumbs');
     for (let i=0;i<extracted.length;i+=160) await idbPutBatch('thumbs',extracted.slice(i,i+160));
     await loadLocalData();
     await rematchStoredPackages();
     const cas=extracted.filter(e=>e.type===TYPE_CAS_THUMB).length;
-    $('cacheStatus').textContent=`${nf.format(extracted.length)} miniatures importées · ${nf.format(cas)} CAS`;
+    $('cacheStatus').textContent=`${nf.format(extracted.length)} miniatures importées · ${nf.format(cas)} CAS${errors?` · ${nf.format(errors)} ignorées`:''}`;
     $('cacheStep').classList.add('complete');
     finishProgress(); updateStats(); render();
-    showToast(`${nf.format(extracted.length)} aperçus importés dans le navigateur.`);
+    showToast(`${nf.format(extracted.length)} aperçus importés${errors?` · ${nf.format(errors)} ressources ignorées`:''}.`);
   } catch(err) {
     finishProgress(); $('cacheStatus').textContent='Échec de l’import'; showToast(`Import impossible : ${err.message}`);
   }
@@ -178,12 +181,19 @@ async function scanMods(fileList) {
   const files=Array.from(fileList).filter(f=>/\.(package|ts4script)$/i.test(f.name));
   if (!files.length) { showToast('Aucun fichier .package ou .ts4script trouvé dans le dossier choisi.'); return; }
   const known=files.filter(f=>byFilename.has(normName(f.name)));
-  const uniqueFiles=Array.from(new Map(known.map(f=>[normName(f.name),f])).values());
-  if (!uniqueFiles.length) {
-    $('modsStatus').textContent=`${nf.format(files.length)} fichiers lus · aucun nom ne correspond au catalogue`;
-    showToast('Aucun nom de fichier du dossier ne correspond aux 5 084 fiches du catalogue.'); return;
+  const groups=new Map();
+  for (const file of known) {
+    const key=normName(file.name);
+    const group=groups.get(key)||[];
+    group.push(file); groups.set(key,group);
   }
-  $('modsStatus').textContent=`Scan de ${nf.format(uniqueFiles.length)} fichiers indexés…`;
+  const ambiguousNames=[...groups.values()].filter(group=>group.length>1).length;
+  const uniqueFiles=[...groups.values()].filter(group=>group.length===1).map(group=>group[0]);
+  if (!uniqueFiles.length) {
+    $('modsStatus').textContent=`${nf.format(files.length)} fichiers lus · aucun nom unique ne correspond${ambiguousNames?` · ${nf.format(ambiguousNames)} noms ambigus`:''}`;
+    showToast('Aucun nom de fichier unique du dossier ne correspond au catalogue. Les doublons sont ignorés pour éviter les fausses associations.'); return;
+  }
+  $('modsStatus').textContent=`Scan de ${nf.format(uniqueFiles.length)} fichiers indexés${ambiguousNames?` · ${nf.format(ambiguousNames)} noms dupliqués ignorés`:''}…`;
   await idbClear('matches'); matches.clear();
   const toSave=[]; let matchedNames=0, withImages=0, parseErrors=0;
   await runPool(uniqueFiles,5,async(file)=>{
@@ -218,10 +228,10 @@ async function scanMods(fileList) {
   },(done,total)=>setProgress(`Scan du dossier Mods · ${nf.format(done)} / ${nf.format(total)}`,done/total*100));
   for (let i=0;i<toSave.length;i+=200) await idbPutBatch('matches',toSave.slice(i,i+200));
   await loadLocalData(); finishProgress();
-  $('modsStatus').textContent=`${nf.format(matchedNames)} fichiers reconnus · ${nf.format(withImages)} avec aperçu${parseErrors?` · ${parseErrors} erreurs`:''}`;
+  $('modsStatus').textContent=`${nf.format(matchedNames)} fichiers reconnus · ${nf.format(withImages)} avec aperçu${ambiguousNames?` · ${nf.format(ambiguousNames)} doublons ignorés`:''}${parseErrors?` · ${nf.format(parseErrors)} erreurs`:''}`;
   $('modsStep').classList.add('complete');
   updateStats(); render();
-  showToast(`${nf.format(matchedNames)} fichiers du catalogue reconnus, ${nf.format(withImages)} avec aperçu.`);
+  showToast(`${nf.format(matchedNames)} fichiers reconnus, ${nf.format(withImages)} avec aperçu${ambiguousNames?` · ${nf.format(ambiguousNames)} noms en doublon ignorés`:''}.`);
 }
 
 async function loadLocalData() {
@@ -252,6 +262,31 @@ function populateFilters() {
 }
 function escapeHtml(s) { return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function escapeAttr(s) { return escapeHtml(s).replace(/`/g,'&#96;'); }
+function safeHttpUrl(value) {
+  try {
+    const url = new URL(String(value || ''), location.href);
+    return url.protocol === 'https:' ? url.href : '';
+  } catch { return ''; }
+}
+function sourceLabel(link) {
+  const kind = link?.kind || '';
+  const url = safeHttpUrl(link?.url);
+  if (kind === 'creator-profile' && url.includes('.tumblr.com/')) return 'Tumblr du créateur';
+  if (kind === 'creator-profile') return 'Profil du créateur';
+  if (kind === 'cc-page') return 'Page du CC';
+  if (kind === 'preview-source') return 'Source de l’aperçu';
+  if (kind === 'creator-shop') return 'Boutique du créateur';
+  if (kind === 'creator-downloads') return 'Téléchargements';
+  if (kind === 'collection') return 'Collection source';
+  return link?.label || 'Source';
+}
+function placeholderMarkup(item, message='APERÇU NON DISPONIBLE', hidden=false) {
+  return `<div class="placeholder" data-image-fallback="true"${hidden?' hidden':''}><div class="placeholder-mark">${escapeHtml((item.category||'CC').slice(0,1))}</div><small>${escapeHtml(message)}</small></div>`;
+}
+function previewImageMarkup(src, alt, fallbackSrc='') {
+  if (!src) return '';
+  return `<img class="preview-image" data-preview-image="true"${fallbackSrc?` data-fallback-src="${escapeAttr(fallbackSrc)}"`:''} src="${escapeAttr(src)}" alt="${escapeAttr(alt)}" loading="lazy" decoding="async">`;
+}
 function resolveThumbIds(record) {
   const refs=[];
   for (const instance of record.casInstances||[]) {
@@ -270,7 +305,10 @@ async function rematchStoredPackages() {
   for (let i=0;i<rows.length;i+=200) await idbPutBatch('matches',rows.slice(i,i+200));
   await loadLocalData();
 }
-function itemHasPreview(item) { return (matches.get(item.id)?.thumbIds||[]).some(id=>thumbsById.has(id)); }
+function itemHasPreview(item) {
+  const local=(matches.get(item.id)?.thumbIds||[]).some(id=>thumbsById.has(id));
+  return local || !!safeHttpUrl(item.previewUrl);
+}
 function filteredItems() {
   const q=normName($('searchInput').value);
   const cat=$('categoryFilter').value, creator=$('creatorFilter').value, state=$('statusFilter').value;
@@ -283,7 +321,7 @@ function filteredItems() {
     if (activeQuick==='installed' && !matches.has(item.id)) return false;
     if (activeQuick==='review' && item.status==='confirmed') return false;
     if (q) {
-      const hay=normName([item.title,item.filename,item.creator,item.category,item.subcategory,item.description].join(' '));
+      const hay=item._searchText || normName([item.title,item.filename,item.creator,item.category,item.subcategory,item.description].join(' '));
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -292,20 +330,31 @@ function filteredItems() {
   rows.sort((a,b)=>{
     const av=sort==='creator'?a.creator:sort==='category'?a.category:sort==='filename'?a.filename:a.title;
     const bv=sort==='creator'?b.creator:sort==='category'?b.category:sort==='filename'?b.filename:b.title;
-    return String(av).localeCompare(String(bv),'fr',{sensitivity:'base',numeric:true});
+    return collator.compare(String(av),String(bv));
   });
   return rows;
 }
 function cardMarkup(item) {
-  const match=matches.get(item.id); const ids=(match?.thumbIds||[]).filter(id=>thumbsById.has(id));
-  const first=ids[0]; const img=first?`<img src="${getThumbUrl(first)}" alt="Aperçu de ${escapeAttr(item.title)}" loading="lazy">`:`<div class="placeholder"><div class="placeholder-mark">${escapeHtml((item.category||'CC').slice(0,1))}</div><small>${match?'PAS D’APERÇU DANS LE CACHE':'APERÇU NON ASSOCIÉ'}</small></div>`;
+  const match=matches.get(item.id);
+  const ids=(match?.thumbIds||[]).filter(id=>thumbsById.has(id));
+  const localSrc=ids.length?getThumbUrl(ids[0]):'';
+  const remoteSrc=safeHttpUrl(item.previewUrl);
+  const src=localSrc||remoteSrc;
+  const alt=item.previewAlt||`Aperçu de ${item.title}`;
+  const image=src
+    ? `${previewImageMarkup(src,alt,localSrc?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`
+    : placeholderMarkup(item,match?'PAS D’APERÇU DANS LE CACHE':'APERÇU NON ASSOCIÉ');
+  const creditText=!localSrc&&remoteSrc?(String(item.previewCredit||'').toUpperCase().includes('SEOULSOUL')?'SEOULSOUL':'CC SIMS'):'';
+  const creditBadge=creditText?`<span class="preview-credit">APERÇU · ${creditText}</span>`:'';
   const statusLabel=item.status==='confirmed'?'Confirmé':item.status==='lead'?'Piste':'À vérifier';
+  const previewLabel=localSrc?'Aperçu local':remoteSrc?'Aperçu source':'Sans aperçu';
+  const previewCount=ids.length+(remoteSrc?1:0);
   return `<article class="cc-card">
-    <button class="card-open" data-open="${item.id}" aria-label="Ouvrir la fiche ${escapeAttr(item.title)}">
-      <div class="card-media">${img}${match?'<span class="installed-tag">DANS MODS</span>':''}${ids.length>1?`<span class="media-counter">${ids.length} aperçus</span>`:''}</div>
-      <div class="card-content"><div class="card-meta"><span>${escapeHtml(item.category)}</span><span>${escapeHtml(item.creator||'Non identifié')}</span></div><h3>${escapeHtml(item.title)}</h3><div class="card-filename">${escapeHtml(item.filename)}</div><div class="card-bottom"><span class="status ${escapeAttr(item.status)}">${statusLabel}</span><span class="card-preview-state">${ids.length?'Aperçu disponible':'Sans aperçu'}</span></div></div>
+    <button type="button" class="card-open" data-open="${escapeAttr(item.id)}" aria-label="Ouvrir la fiche ${escapeAttr(item.title)}">
+      <div class="card-media">${image}${creditBadge}${match?'<span class="installed-tag">DANS MODS</span>':''}${previewCount>1?`<span class="media-counter">${previewCount} aperçus</span>`:''}</div>
+      <div class="card-content"><div class="card-meta"><span>${escapeHtml(item.category)}</span><span>${escapeHtml(item.creator||'Non identifié')}</span></div><h3>${escapeHtml(item.title)}</h3><div class="card-filename">${escapeHtml(item.filename)}</div><div class="card-bottom"><span class="status ${escapeAttr(item.status)}">${statusLabel}</span><span class="card-preview-state">${previewLabel}</span></div></div>
     </button>
-    <button class="favorite-button ${favorites.has(item.id)?'is-favorite':''}" data-fav="${item.id}" aria-label="${favorites.has(item.id)?'Retirer des':'Ajouter aux'} favoris">${favorites.has(item.id)?'★':'☆'}</button>
+    <button type="button" class="favorite-button ${favorites.has(item.id)?'is-favorite':''}" data-fav="${escapeAttr(item.id)}" aria-pressed="${favorites.has(item.id)}" aria-label="${favorites.has(item.id)?'Retirer des':'Ajouter aux'} favoris">${favorites.has(item.id)?'★':'☆'}</button>
   </article>`;
 }
 function render() {
@@ -328,30 +377,49 @@ function updateStats() {
 }
 function openDetail(id) {
   const item=byId.get(id); if (!item) return;
-  const match=matches.get(id); const ids=(match?.thumbIds||[]).filter(x=>thumbsById.has(x));
-  const first=ids[0];
+  const match=matches.get(id);
+  const ids=(match?.thumbIds||[]).filter(x=>thumbsById.has(x));
+  const remoteSrc=safeHttpUrl(item.previewUrl);
   const links=item.links||[];
+  const gallery=[];
+  for (const thumbId of ids) gallery.push({kind:'local',id:thumbId,src:getThumbUrl(thumbId),alt:`Aperçu ${item.title}`});
+  if (remoteSrc && !gallery.some(x=>x.src===remoteSrc)) gallery.push({kind:'remote',src:remoteSrc,alt:item.previewAlt||`Aperçu de ${item.title}`});
+  const first=gallery[0];
   const body=$('detailBody');
+  const firstImage=first?`${previewImageMarkup(first.src,first.alt,first.kind==='local'?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`:placeholderMarkup(item,'APERÇU NON DISPONIBLE');
+  const safeLinks=links.map(link=>({link,url:safeHttpUrl(link.url)})).filter(x=>x.url);
   body.innerHTML=`<div class="detail-layout">
-    <div class="detail-gallery"><div class="detail-main-image" id="detailMainImage">${first?`<img src="${getThumbUrl(first)}" alt="Aperçu ${escapeAttr(item.title)}">`:'<div class="placeholder"><div class="placeholder-mark">'+escapeHtml((item.category||'CC').slice(0,1))+'</div><small>APERÇU NON DISPONIBLE</small></div>'}</div><div class="detail-thumbs">${ids.map((x,i)=>`<button data-thumb="${escapeAttr(x)}" class="${i===0?'active':''}" aria-label="Afficher l’aperçu ${i+1}"><img src="${getThumbUrl(x)}" alt=""></button>`).join('')}</div></div>
-    <div class="detail-info"><p class="eyebrow">FICHE DU CONTENU</p><h2>${escapeHtml(item.title)}</h2><p class="detail-description">${escapeHtml(item.description||'Aucune description renseignée.')}</p><div class="detail-tags"><span class="detail-tag">${escapeHtml(item.category)}</span><span class="detail-tag">${escapeHtml(item.subcategory||'Sous-catégorie inconnue')}</span><span class="detail-tag">${escapeHtml(item.creator||'Non identifié')}</span><span class="detail-tag">${match?(match.script?'Script .ts4script détecté':'Présent dans Mods'):'Non détecté dans le scan'}</span></div><div class="detail-filename">${escapeHtml(item.filename)}</div><div class="detail-actions">${links.map((x)=>`<a href="${escapeAttr(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.label)} ↗</a>`).join('')||'<span class="detail-footnote">Aucune source associée à cette fiche.</span>'}</div><label class="notes-label" for="detailNotes">Mes notes</label><textarea class="notes-area" id="detailNotes" placeholder="Version, recolor, priorité de mise à jour…">${escapeHtml(notes.get(id)||'')}</textarea><div class="detail-footnote">${ids.length?`${ids.length} aperçu(s) retrouvé(s) dans le cache.`:'Aucun identifiant de miniature correspondant dans le cache importé.'} Les noms de fichiers originaux ne sont jamais modifiés.</div></div>
+    <div class="detail-gallery"><div class="detail-main-image" id="detailMainImage">${firstImage}</div><div class="detail-thumbs">${gallery.map((x,i)=>`<button type="button" data-gallery-index="${i}" class="${i===0?'active':''}" aria-label="Afficher l’aperçu ${i+1}"><img src="${escapeAttr(x.src)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div></div>
+    <div class="detail-info"><p class="eyebrow">FICHE DU CONTENU</p><h2 id="detailTitle">${escapeHtml(item.title)}</h2><p class="detail-description">${escapeHtml(item.description||'Aucune description renseignée.')}</p><div class="detail-tags"><span class="detail-tag">${escapeHtml(item.category)}</span><span class="detail-tag">${escapeHtml(item.subcategory||'Sous-catégorie inconnue')}</span><span class="detail-tag">${escapeHtml(item.creator||'Non identifié')}</span><span class="detail-tag">${match?(match.script?'Script .ts4script détecté':'Présent dans Mods'):'Non détecté dans le scan'}</span></div><div class="detail-filename">${escapeHtml(item.filename)}</div><div class="detail-actions">${safeLinks.map(({link,url})=>`<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer" data-source-kind="${escapeAttr(link.kind||'source')}">${escapeHtml(sourceLabel(link))} ↗</a>`).join('')||'<span class="detail-footnote">Aucune source associée à cette fiche.</span>'}</div><label class="notes-label" for="detailNotes">Mes notes</label><textarea class="notes-area" id="detailNotes" placeholder="Version, recolor, priorité de mise à jour…">${escapeHtml(notes.get(id)||'')}</textarea><div class="detail-footnote">${gallery.length?`${gallery.length} aperçu(s) disponible(s), dont ${ids.length} issu(s) du cache local.`:'Aucun aperçu actuellement associé.'} Les aperçus issus de sources externes sont crédités et renvoient à leur page ; les noms originaux ne sont jamais modifiés.</div></div>
   </div>`;
-  body.querySelectorAll('[data-thumb]').forEach(btn=>btn.addEventListener('click',()=>{
-    body.querySelectorAll('[data-thumb]').forEach(x=>x.classList.remove('active')); btn.classList.add('active');
-    $('detailMainImage').innerHTML=`<img src="${getThumbUrl(btn.dataset.thumb)}" alt="Aperçu ${escapeAttr(item.title)}">`;
+  body.querySelectorAll('[data-gallery-index]').forEach(btn=>btn.addEventListener('click',()=>{
+    body.querySelectorAll('[data-gallery-index]').forEach(x=>x.classList.remove('active'));
+    btn.classList.add('active');
+    const selected=gallery[Number(btn.dataset.galleryIndex)];
+    $('detailMainImage').innerHTML=`${previewImageMarkup(selected.src,selected.alt,selected.kind==='local'?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`;
   }));
   $('detailNotes').addEventListener('change',async e=>{ notes.set(id,e.target.value); await saveNotes(); showToast('Note enregistrée localement.'); });
   $('detailDialog').showModal();
 }
 function resetFilters() {
   $('searchInput').value=''; $('categoryFilter').value=''; $('creatorFilter').value=''; $('statusFilter').value=''; $('sortSelect').value='title'; activeQuick='all'; shown=PAGE_SIZE;
-  document.querySelectorAll('[data-quick]').forEach(b=>b.classList.toggle('active',b.dataset.quick==='all')); render();
+  document.querySelectorAll('[data-quick]').forEach(b=>{const active=b.dataset.quick==='all';b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));}); render();
 }
 function initEvents() {
   $('cacheInput').addEventListener('change',e=>{ const file=e.target.files?.[0]; if(file) importCache(file); e.target.value=''; });
   $('modsInput').addEventListener('change',e=>{ const files=e.target.files; if(files?.length) scanMods(files); });
-  for (const id of ['searchInput','categoryFilter','creatorFilter','statusFilter','sortSelect']) $(id).addEventListener(id==='searchInput'?'input':'change',()=>{shown=PAGE_SIZE;render();});
-  document.querySelectorAll('[data-quick]').forEach(btn=>btn.addEventListener('click',()=>{activeQuick=btn.dataset.quick;shown=PAGE_SIZE;document.querySelectorAll('[data-quick]').forEach(x=>x.classList.toggle('active',x===btn));render();}));
+  $('searchInput').addEventListener('input',()=>{ clearTimeout(searchTimer); searchTimer=setTimeout(()=>{shown=PAGE_SIZE;render();},90); });
+  for (const id of ['categoryFilter','creatorFilter','statusFilter','sortSelect']) $(id).addEventListener('change',()=>{shown=PAGE_SIZE;render();});
+  document.addEventListener('error',event=>{
+    const img=event.target;
+    if (!(img instanceof HTMLImageElement) || !img.matches('[data-preview-image]')) return;
+    const fallback=safeHttpUrl(img.dataset.fallbackSrc);
+    if (fallback && img.src!==fallback) { img.dataset.fallbackSrc=''; img.src=fallback; return; }
+    img.hidden=true;
+    const placeholder=img.parentElement?.querySelector('[data-image-fallback]');
+    if (placeholder) placeholder.hidden=false;
+  },true);
+  document.querySelectorAll('[data-quick]').forEach(btn=>btn.addEventListener('click',()=>{activeQuick=btn.dataset.quick;shown=PAGE_SIZE;document.querySelectorAll('[data-quick]').forEach(x=>{const active=x===btn;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active));});render();}));
   $('cardGrid').addEventListener('click',e=>{
     const fav=e.target.closest('[data-fav]');
     if(fav){const id=fav.dataset.fav; favorites.has(id)?favorites.delete(id):favorites.add(id); saveFavorites(); render(); return;}
@@ -368,17 +436,20 @@ async function exportBackup() {
   const [thumbRows,matchRows]=await Promise.all([idbGetAll('thumbs'),idbGetAll('matches')]);
   const payload={version:1,exportedAt:new Date().toISOString(),favorites:[...favorites],notes:[...notes],matches:matchRows,thumbnailInfo:thumbRows.map(({id,type,group,instance,bytes})=>({id,type,group,instance,bytes}))};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='cc-vault-sauvegarde.json'; a.click(); URL.revokeObjectURL(url);
+  const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='cc-vault-sauvegarde.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1500);
   showToast('Sauvegarde JSON exportée. Pour les images, garde aussi le cache du jeu.');
 }
 async function restoreBackup(e) {
   const file=e.target.files?.[0]; e.target.value=''; if(!file) return;
   try {
+    if (file.size > 25 * 1024 * 1024) throw new Error('La sauvegarde dépasse la limite de 25 Mo.');
     const data=JSON.parse(await file.text());
     if(data.version!==1) throw new Error('Version de sauvegarde inconnue');
-    favorites=new Set(data.favorites||[]); notes=new Map(data.notes||[]);
+    const validIds=new Set(byId.keys());
+    favorites=new Set((Array.isArray(data.favorites)?data.favorites:[]).filter(id=>validIds.has(id)));
+    notes=new Map((Array.isArray(data.notes)?data.notes:[]).filter(entry=>Array.isArray(entry)&&entry.length===2&&validIds.has(entry[0])&&typeof entry[1]==='string').map(([id,note])=>[id,note.slice(0,4000)]));
     await idbPut('prefs',{key:'favorites',value:[...favorites]}); await idbPut('prefs',{key:'notes',value:[...notes]});
-    if(Array.isArray(data.matches)){await idbClear('matches'); for(let i=0;i<data.matches.length;i+=200) await idbPutBatch('matches',data.matches.slice(i,i+200));}
+    if(Array.isArray(data.matches)){const valid=data.matches.filter(m=>m&&byId.has(m.itemId)&&byId.get(m.itemId).filename===m.filename&&Array.isArray(m.thumbIds));await idbClear('matches'); for(let i=0;i<valid.length;i+=200) await idbPutBatch('matches',valid.slice(i,i+200));}
     await loadLocalData(); updateStats(); render(); showToast('Sauvegarde restaurée. Réimporte le cache si les images ne sont pas présentes dans ce navigateur.');
   } catch(err) { showToast(`Sauvegarde impossible : ${err.message}`); }
 }
@@ -393,6 +464,10 @@ async function start() {
     const lines = await Promise.all(responses.map(r=>r.text()));
     catalog = lines.flatMap(part=>part.split('\n').filter(Boolean).map(line=>JSON.parse(line)));
     if (catalog.length !== 5084) throw new Error(`Catalogue incomplet : ${catalog.length} entrées chargées au lieu de 5 084`);
+    const filenames=catalog.map(x=>normName(x.filename));
+    const ids=catalog.map(x=>x.id);
+    if (new Set(filenames).size!==catalog.length || new Set(ids).size!==catalog.length) throw new Error('Le catalogue contient des noms de fichiers ou des identifiants en doublon.');
+    for (const item of catalog) item._searchText=normName([item.title,item.filename,item.creator,item.category,item.subcategory,item.description].join(' '));
     byFilename=new Map(catalog.map(x=>[normName(x.filename),x])); byId=new Map(catalog.map(x=>[x.id,x]));
     await loadLocalData(); populateFilters(); initEvents(); updateStats(); render();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});

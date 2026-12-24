@@ -1,0 +1,21 @@
+name: Validate CC Vault
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Validate catalogue and public links
+        run: python3 scripts/validate_catalogue.py
+      - name: Check JavaScript syntax
+        run: node --check assets/app.js
