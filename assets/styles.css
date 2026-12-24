@@ -418,7 +418,8 @@ kbd { flex:0 0 auto; padding:3px 5px; border:1px solid #d7e7f0; border-radius:5p
 .search-box:focus-within { border-color:#69b2d8; box-shadow:0 0 0 3px rgba(46,159,230,.12); }
 @media (max-width:1180px) {
   .card-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .toolbar { grid-template-columns:minmax(200px,1fr) repeat(2,minmax(130px,auto)); }
+  .toolbar { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .search-box { grid-column:1 / -1; }
 }
 @media (max-width:900px) {
   .intro-row { align-items:flex-start; flex-direction:column; gap:20px; }
