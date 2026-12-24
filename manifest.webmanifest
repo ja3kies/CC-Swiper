@@ -4,7 +4,7 @@
   "lang": "fr-FR",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#dceefb",
-  "theme_color": "#dceefb",
+  "background_color": "#F2F9F8",
+  "theme_color": "#087A78",
   "description": "Explore et organise ton catalogue de CC et mods Sims 4. Tes données personnelles restent dans ton navigateur."
 }
