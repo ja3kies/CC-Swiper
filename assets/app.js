@@ -11,6 +11,7 @@ const PAGE_SIZE = 48;
 
 let db;
 let catalog = [];
+let previewIndex = new Map();
 let byFilename = new Map();
 let byId = new Map();
 let matches = new Map();
@@ -316,6 +317,67 @@ function safeHttpUrl(value) {
     return url.protocol === 'https:' ? url.href : '';
   } catch { return ''; }
 }
+
+const PREVIEW_IMAGE_HOSTS = new Set(['ccsims.com','seoul-soul.com']);
+function safePreviewUrl(value) {
+  const safe = safeHttpUrl(value);
+  if (!safe) return '';
+  try {
+    const hostname = new URL(safe, location.href).hostname.toLowerCase().replace(/\.$/, '');
+    return PREVIEW_IMAGE_HOSTS.has(hostname) ? safe : '';
+  } catch { return ''; }
+}
+async function loadPreviewIndex() {
+  const loaded = new Map();
+  const invalidIds = new Set();
+  try {
+    const response = await fetch('./assets/preview-index.ndjson', {cache:'no-cache'});
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const source = await response.text();
+    if (source.length > 512 * 1024) throw new Error('Index trop volumineux');
+
+    for (const [index, line] of source.split(/\r?\n/).entries()) {
+      if (!line.trim()) continue;
+      let record;
+      try { record = JSON.parse(line); }
+      catch { console.warn(`Index d'aperçus : ligne ${index + 1} ignorée (JSON invalide).`); continue; }
+
+      if (!record || record.schemaVersion !== 1 || typeof record.id !== 'string' ||
+          typeof record.previewAlt !== 'string' || !record.previewAlt.trim() ||
+          typeof record.previewCredit !== 'string' || !record.previewCredit.trim()) continue;
+      const url = safePreviewUrl(record.previewUrl);
+      const sourceUrl = safeHttpUrl(record.sourcePageUrl);
+      if (!url || !sourceUrl) continue;
+
+      if (loaded.has(record.id) || invalidIds.has(record.id)) {
+        loaded.delete(record.id);
+        invalidIds.add(record.id);
+        continue;
+      }
+      loaded.set(record.id, {
+        url,
+        alt: record.previewAlt,
+        credit: record.previewCredit,
+        sourceUrl
+      });
+    }
+    previewIndex = loaded;
+  } catch (error) {
+    previewIndex = new Map();
+    console.warn('Index d’aperçus indisponible ; repli sur le catalogue existant.', error);
+  }
+}
+function candidatePreview(item) {
+  const indexed = previewIndex.get(item.id);
+  if (indexed) return indexed;
+  return {
+    url: safePreviewUrl(item.previewUrl),
+    alt: typeof item.previewAlt === 'string' && item.previewAlt.trim()
+      ? item.previewAlt : `Aperçu de ${item.title}`,
+    credit: typeof item.previewCredit === 'string' ? item.previewCredit : '',
+    sourceUrl: ''
+  };
+}
 function sourceLabel(link) {
   const kind = link?.kind || '';
   const url = safeHttpUrl(link?.url);
@@ -357,7 +419,7 @@ async function rematchStoredPackages() {
 }
 function itemHasPreview(item) {
   const local=(matches.get(item.id)?.thumbIds||[]).some(id=>thumbsById.has(id));
-  return local || !!safeHttpUrl(item.previewUrl);
+  return local || !!candidatePreview(item).url;
 }
 function filteredItems() {
   const q=normName($('searchInput').value);
@@ -388,13 +450,14 @@ function cardMarkup(item) {
   const match=matches.get(item.id);
   const ids=(match?.thumbIds||[]).filter(id=>thumbsById.has(id));
   const localSrc=ids.length?getThumbUrl(ids[0]):'';
-  const remoteSrc=safeHttpUrl(item.previewUrl);
+  const preview=candidatePreview(item);
+  const remoteSrc=preview.url;
   const src=localSrc||remoteSrc;
-  const alt=item.previewAlt||`Aperçu de ${item.title}`;
+  const alt=preview.alt;
   const image=src
     ? `${previewImageMarkup(src,alt,localSrc?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`
     : placeholderMarkup(item,match?'PAS D’APERÇU DANS LE CACHE':'APERÇU NON ASSOCIÉ');
-  const creditText=!localSrc&&remoteSrc?(String(item.previewCredit||'').toUpperCase().includes('SEOULSOUL')?'SEOULSOUL':'CC SIMS'):'';
+  const creditText=!localSrc&&remoteSrc?(String(preview.credit||'').toUpperCase().includes('SEOULSOUL')?'SEOULSOUL':'CC SIMS'):'';
   const creditBadge=creditText?`<span class="preview-credit">APERÇU · ${creditText}</span>`:'';
   const statusLabel=item.status==='confirmed'?'Confirmé':item.status==='lead'?'Piste':'À vérifier';
   const previewLabel=localSrc?'Aperçu local':remoteSrc?'Aperçu source':'Sans aperçu';
@@ -431,11 +494,12 @@ function openDetail(id) {
   const item=byId.get(id); if (!item) return;
   const match=matches.get(id);
   const ids=(match?.thumbIds||[]).filter(x=>thumbsById.has(x));
-  const remoteSrc=safeHttpUrl(item.previewUrl);
+  const preview=candidatePreview(item);
+  const remoteSrc=preview.url;
   const links=item.links||[];
   const gallery=[];
   for (const thumbId of ids) gallery.push({kind:'local',id:thumbId,src:getThumbUrl(thumbId),alt:`Aperçu ${item.title}`});
-  if (remoteSrc && !gallery.some(x=>x.src===remoteSrc)) gallery.push({kind:'remote',src:remoteSrc,alt:item.previewAlt||`Aperçu de ${item.title}`});
+  if (remoteSrc && !gallery.some(x=>x.src===remoteSrc)) gallery.push({kind:'remote',src:remoteSrc,alt:preview.alt});
   const first=gallery[0];
   const body=$('detailBody');
   const firstImage=first?`${previewImageMarkup(first.src,first.alt,first.kind==='local'?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`:placeholderMarkup(item,'APERÇU NON DISPONIBLE');
@@ -538,7 +602,7 @@ async function start() {
     for (const item of catalog) item._searchText=normName([item.title,item.filename,item.creator,item.category,item.subcategory,item.description].join(' '));
     byFilename=new Map(catalog.map(x=>[normName(x.filename),x])); byId=new Map(catalog.map(x=>[x.id,x]));
     await loadLocalData(); populateFilters(); initEvents(); updateStats(); render();
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=20261224-discovery1', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=20261224-previewindex1', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
   } catch(err) {
     console.error(err); document.body.innerHTML=`<main style="padding:40px;font-family:system-ui"><h1>Oobega n’a pas pu démarrer</h1><p>${escapeHtml(err.message)}</p><p>Ouvre le site via son serveur local ou son adresse HTTPS, et vérifie que le dossier <code>assets</code> est présent.</p></main>`;
   }
