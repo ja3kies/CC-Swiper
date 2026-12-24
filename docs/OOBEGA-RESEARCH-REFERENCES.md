@@ -352,3 +352,62 @@ A machine-readable count was made across all six catalogue chunks (5,084 records
 
 **Important distinction:** the catalogue's 190 Tumblr references currently point to creator-profile URLs. They are not 190 identified Tumblr item posts. A future API adapter would need to discover candidate posts from each creator blog, match them conservatively against item titles and creators, preserve attribution, expire data within the contract window and remove content when the API indicates it is no longer available. A profile link alone must never be treated as an item-specific preview.
 
+---
+
+## 12. Design references — Refactoring UI, Apple HIG, open EPUBs and micro-interactions
+
+### Refactoring UI skill
+
+[edisonmbli/refactoring-ui-skill](https://github.com/edisonmbli/refactoring-ui-skill) was reviewed at repository level. It is an **unofficial, independent skill**. Its [ATTRIBUTION.md](https://github.com/edisonmbli/refactoring-ui-skill/blob/main/ATTRIBUTION.md) says it does not reproduce the book's text or 284 illustrations; the repository MIT licence does not grant rights to the separate commercial book [Refactoring UI](https://www.refactoringui.com) by Adam Wathan and Steve Schoger.
+
+References reviewed include:
+- the skill entry file, with stack/token detection, twelve design laws and build/refine/audit workflows;
+- hierarchy: text tiers, label/value treatment and action ranking;
+- layout and spacing: spacing scales, group relationships, width and responsive behavior;
+- typography: type scale, line length, baseline alignment and line-height;
+- color: color ramps, saturation, hue and contrast;
+- depth: light source, elevation and shadow systems;
+- images: image quality, frame sizing and user-supplied media;
+- finishing touches: empty states, accent treatment and fewer borders;
+- design tokens, component recipes, audit rubric, antipatterns and extensions beyond the book.
+
+The skill itself distinguishes principles attributed to the book from later additions such as focus, reduced motion, dark-mode depth and target sizing. Oobega should preserve that attribution distinction; this document is an original synthesis, not a reproduction.
+
+### Apple Human Interface Guidelines
+
+Official pages reviewed:
+- [Design principles](https://developer.apple.com/design/human-interface-guidelines/design-principles): Purpose, Agency, Responsibility, Familiarity, Flexibility, Simplicity, Craft and Delight.
+- [Motion](https://developer.apple.com/design/human-interface-guidelines/motion): motion should clarify, remain brief and respect user preferences.
+- [Feedback](https://developer.apple.com/design/human-interface-guidelines/feedback): feedback should be current, proportional, contextual and recoverable.
+- [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons): clear function and label, adequate hit area, meaningful press state and restrained prominent actions.
+- [Toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars): group controls and avoid overcrowding; lower-priority actions can move to overflow on smaller screens.
+- [Searching](https://developer.apple.com/design/human-interface-guidelines/searching): prominent search, clear scope and useful suggestions/recent terms when relevant.
+- [Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus): concise item-specific commands, common actions first and destructive actions last.
+
+These are Apple-platform guidelines. Oobega adopts their underlying experience principles but implements web-appropriate semantic HTML, keyboard behavior and responsive controls rather than copying platform-specific widgets.
+
+### Open EPUB titles and companion editions reviewed
+
+The publisher pages list EPUB download formats. The binary EPUB archives were not unpacked in this environment; the review used the official HTML companion editions and their published chapters.
+
+| Book | Publisher/author | Licence | Topics reviewed |
+|---|---|---|---|
+| [Designing for the Web](https://designingfortheweb.co.uk/) | Mark Boulton | CC BY-NC-ND 4.0 | design process, research, typography, colour, layout, grid systems and art direction. |
+| [Graphic Design and Print Production Fundamentals](https://opentextbc.ca/graphicdesign/) | Graphic Communications Open Textbook Collective | CC BY 4.0 except noted | negative space, figure/ground, contrast, hierarchy, scale, proximity, Gestalt, alignment, symmetry, rhythm and repetition. |
+| [Web Design Primer](https://pressbooks.library.torontomu.ca/webdesign/) | Richard Adams and Ahmed Sagarwala | CC BY 4.0 except noted | semantic HTML, progressive enhancement, responsive design, image optimization and web animation. |
+| [Web Accessibility for Developers](https://pressbooks.library.torontomu.ca/wafd/) | Digital Education Strategies, The Chang School | CC BY-SA 4.0 except noted | roles/states/properties, keyboard, landmarks, live regions, toggle buttons, suggestions, tooltips, progress bars, accordions, tabs and carousels. |
+
+**Applied synthesis:**
+- *Designing for the Web*: choose type and colour for audience and purpose; establish a grid and use intentional breaks for emphasis; use image framing and looking-room to direct the eye.
+- *Graphic Design and Print Production Fundamentals*: use negative space actively; separate focal points; use contrast, scale, proximity, similarity, continuity, repetition and alignment to create readable relationships.
+- *Web Design Primer*: content and semantic HTML precede visual styling; accessibility and device diversity belong in the brief; deliver images at appropriate sizes; historical Flash/jQuery examples are not modern implementation guidance.
+- *Web Accessibility for Developers*: native semantics first, ARIA as a supplement; roles describe control type while states describe current status; keyboard and screen-reader behavior need explicit tests; progressive enhancement keeps the base content useful.
+
+### Micro-interaction and motion references
+
+- [NN/G — Microinteractions in User Experience](https://www.nngroup.com/articles/microinteractions/): micro-interactions are trigger/feedback pairs with one purpose and a contextual response; useful for system status, error prevention and brand character.
+- [NN/G — The Role of Animation and Motion in UX](https://www.nngroup.com/articles/animation-purpose-ux/): animation should be brief and subtle; use it for feedback, state changes and navigation cues, not as entertainment.
+- [NN/G — Executing UX Animations](https://www.nngroup.com/articles/animation-duration/): define trigger, transformation, duration and easing; frequently repeated motion should be increasingly unobtrusive.
+- [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/) and [MDN prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion): support reduced motion and provide equivalent non-motion feedback.
+
+Detailed Oobega-specific motion tokens, suggested interactions (favourites, copy, collections, filters, card-to-detail, local scans, image loading and import/export) and anti-patterns are documented in [docs/UI-DESIGN-PLAYBOOK.md](./UI-DESIGN-PLAYBOOK.md).
