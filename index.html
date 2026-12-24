@@ -1,145 +1,57 @@
-<!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#151b25">
-  <meta name="description" content="Bibliothèque personnelle de CC et mods pour Les Sims 4. Catalogue local, aperçus extraits du cache du jeu, sources des créateurs.">
-  <title>CC Vault — Bibliothèque Sims 4</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./assets/styles.css">
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="CC Vault, accueil">
-      <span class="brand-mark">CC</span>
-      <span class="brand-copy"><strong>CC VAULT</strong><small>SIMS 4 · CATALOGUE PUBLIC</small></span>
-    </a>
-    <div class="topbar-right">
-      <span class="privacy-pill"><span class="privacy-dot"></span>Données personnelles locales · aucun upload</span>
-      <button class="icon-button" id="backupButton" title="Exporter ma sauvegarde" aria-label="Exporter ma sauvegarde">⇧</button>
-      <button class="icon-button" id="restoreButton" title="Importer une sauvegarde" aria-label="Importer une sauvegarde">↧</button>
-      <input type="file" id="restoreInput" accept="application/json,.json" hidden>
-    </div>
-  </header>
-
-  <main class="shell">
-    <section class="intro-row">
-      <div>
-        <p class="eyebrow">TON INVENTAIRE, TES RÈGLES</p>
-        <h1>La bibliothèque <span>CC & mods</span></h1>
-        <p class="intro-copy">Un catalogue public de CC et mods Sims 4. Les aperçus importés, les favoris et les notes restent dans ton navigateur.</p>
-      </div>
-      <div class="stats" aria-live="polite">
-        <div class="stat"><strong id="totalStat">5 084</strong><span>fichiers indexés</span></div>
-        <div class="stat"><strong id="previewStat">—</strong><span>aperçus associés</span></div>
-        <div class="stat"><strong id="installedStat">—</strong><span>présents dans Mods</span></div>
-      </div>
-    </section>
-
-    <section class="setup-panel" aria-labelledby="setupTitle">
-      <div class="setup-heading">
-        <div>
-          <p class="eyebrow">CONFIGURATION LOCALE</p>
-          <h2 id="setupTitle">Connecter ta collection</h2>
-        </div>
-        <span class="local-only">Les fichiers restent sur ton appareil</span>
-      </div>
-      <div class="setup-steps">
-        <article class="setup-step" id="cacheStep">
-          <div class="step-number">01</div>
-          <div class="step-content">
-            <h3>Importer le cache d’images</h3>
-            <p>Choisis <code>localthumbcache.package</code> pour récupérer les aperçus créés par le jeu.</p>
-            <label class="file-button" for="cacheInput">Choisir le cache <span>↗</span></label>
-            <input id="cacheInput" type="file" accept=".package,application/octet-stream" hidden>
-            <div class="step-status" id="cacheStatus">En attente du fichier</div>
-          </div>
-        </article>
-        <article class="setup-step" id="modsStep">
-          <div class="step-number">02</div>
-          <div class="step-content">
-            <h3>Scanner ton dossier Mods</h3>
-            <p>Le site lit les index des .package ; les .ts4script sont aussi repérés comme installés.</p>
-            <label class="file-button" for="modsInput">Choisir le dossier Mods <span>↗</span></label>
-            <input id="modsInput" type="file" webkitdirectory directory multiple hidden>
-            <div class="step-status" id="modsStatus">En attente du dossier</div>
-          </div>
-        </article>
-      </div>
-      <div class="progress-wrap" id="progressWrap" hidden>
-        <div class="progress-label"><span id="progressLabel">Lecture des fichiers…</span><strong id="progressPercent">0 %</strong></div>
-        <div class="progress-track"><span id="progressBar"></span></div>
-      </div>
-      <details class="how-it-works">
-        <summary>Comment ça marche ?</summary>
-        <p>Le cache contient les images, mais pas les noms lisibles des fichiers CC. Le scan local lit uniquement les index DBPF de tes fichiers <code>.package</code> et associe leurs identifiants aux images du cache. Les fichiers d’origine ne sont ni modifiés ni téléversés.</p>
-        <p>Pour les aperçus CAS, la correspondance est directe. Les aperçus Construction/Achat ne seront présents que si le cache fourni llntient leurs miniatures.</p>
-      </details>
-    </section>
-
-    <section class="catalogue-section" aria-labelledby="catalogueTitle">
-      <div class="catalogue-heading">
-        <div>
-          <p class="eyebrow">EXPLORER</p>
-          <h2 id="catalogueTitle">Tout ton contenu</h2>
-        </div>
-        <div class="result-count" id="resultCount" aria-live="polite">5 084 entrées</div>
-      </div>
-      <div class="toolbar">
-        <label class="search-box">
-          <span aria-hidden="true">⌕</span>
-          <input type="search" id="searchInput" placeholder="Rechercher un CC, un créateur, un nom de fichier…" autocomplete="off">
-          <kbd>⌘ K</kbd>
-        </label>
-        <select id="categoryFilter" aria-label="Filtrer par catégorie">
-          <option value="">Toutes les catégories</option>
-        </select>
-        <select id="creatorFilter" aria-label="Filtrer par créateur">
-          <option value="">Tous les créateurs</option>
-        </select>
-        <select id="statusFilter" aria-label="Filtrer par fiabilité">
-          <option value="">Tous les statuts</option>
-          <option value="confirmed">Confirmé</option>
-          <option value="lead">Piste</option>
-          <option value="unknown">À vérifier</option>
-        </select>
-        <select id="sortSelect" aria-label="Trier le catalogue">
-          <option value="title">Nom A → Z</option>
-          <option value="creator">Créateur A → Z</option>
-          <option value="category">Catégorie</option>
-          <option value="filename">Nom de fichier</option>
-        </select>
-      </div>
-      <div class="quick-filters">
-        <button class="chip active" data-quick="all">Tout <span id="allCount">5 084</span></button>
-        <button class="chip" data-quick="favorites">Favoris <span id="favoritesCount">0</span></button>
-        <button class="chip" data-quick="withPreview">Avec aperçu <span id="withPreviewCount">0</span></buttton>
-        <button class="chip" data-quick="installed">Dans Mods <span id="withInstalledCount">0</span></buttton>
-        <button class="chip" data-quick="review">Ð vérifier <span id="reviewCount">0</span></button>
-      </div>
-      <div class="card-grid" id="cardGrid" aria-live="polite"></div>
-      <div class="empty-state" id="emptyState" hidden>
-        <div class="empty-mark">⊑</div>
-        <h3>Aucun résultat</h3>
-        <p>Essaie une autre recherche ou retire un filtre.</p>
-        <button class="secondary-button" id="resetFilters">Rénitialiser les filtres</button>
-      </div>
-      <div class="load-more-wrap"><button id="loadMore" class="secondary-button">Afficher plus</button></div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <span>CC VAULT » projet libre & catalogue public</span>
-    <span>Les contenus appartiennent à leurs créateurs respectifs. Les sources sont conservées sur chaque fiche.</span>
-  </footer>
-
-  <dialog id="detailDialog" class="detail-dialog">
-    <form method="dialog"><button class="dialog-close" aria-label="Fermer">×</button></form>
-    <div id="detailBody"></div>
-  </dialog>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="./assets/app.js" defer></script>
-</body>
-</html>
+CC Vault — Bibliothèque Sims 4
+CC
+CC VAULTSIMS 4 · CATALOGUE PUBLIC
+Mods et préférences restent locaux
+⇧
+↧
+TON INVENTAIRE, TES RÈGLES
+La bibliothèque CC & mods
+Un catalogue public de CC et mods Sims 4. Les aperçus issus des pages sources sont visibles par tous ; ton cache, ton dossier Mods, tes favoris et tes notes restent dans ton navigateur.
+5 084fichiers indexés
+—fiches avec aperçu
+—présents dans Mods
+CONFIGURATION LOCALE
+Connecter ta collection
+Les fichiers restent sur ton appareil
+01
+Importer le cache d’images
+Choisis localthumbcache.package pour récupérer les aperçus créés par le jeu.
+Choisir le cache ↗
+En attente du fichier
+02
+Scanner ton dossier Mods
+Le site lit les index des .package ; les .ts4script sont repérés comme installés, sans être envoyés.
+Choisir le dossier Mods ↗
+En attente du dossier
+Lecture des fichiers…0 %
+Comment ça marche ?
+Le cache contient les images, mais pas les noms lisibles des fichiers CC. Le scan local lit uniquement les index DBPF de tes fichiers .package et associe leurs identifiants aux images du cache. Les fichiers d’origine ne sont ni modifiés ni téléversés.
+Pour les aperçus CAS, la correspondance est directe. Les aperçus Construction/Achat ne seront présents que si le cache fourni contient leurs miniatures.
+EXPLORER
+Tout ton contenu
+5 084 entrées
+⌕
+Ctrl K / ⌘ K
+Toutes les catégories
+Tous les créateurs
+Tous les statuts
+Confirmé
+Piste
+À vérifier
+Nom A → Z
+Créateur A → Z
+Catégorie
+Nom de fichier
+Tout 5 084
+Favoris 0
+Avec aperçu 0
+Dans Mods 0
+À vérifier 0
+∅
+Aucun résultat
+Essaie une autre recherche ou retire un filtre.
+Réinitialiser les filtres
+Afficher plus
+CC VAULT · projet libre & catalogue public
+Les contenus appartiennent à leurs créateurs respectifs. Les sources renvoient aux créateurs ; les aperçus externes sont crédités sur chaque fiche.
+×

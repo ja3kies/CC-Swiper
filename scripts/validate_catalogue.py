@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Deterministic validation for the public CC Vault catalogue."""
+from __future__ import annotations
+import json
+from pathlib import Path
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets"
+EXPECTED = 5084
+rows = []
+for index in range(1, 7):
+    path = ASSETS / f"catalogue-{index:02d}.ndjson"
+    if not path.is_file():
+        raise SystemExit(f"Missing catalogue chunk: {path}")
+    with path.open(encoding="utf-8") as handle:
+        for line_no, line in enumerate(handle, 1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise SystemExit(f"{path.name}:{line_no}: {exc}") from exc
+            rows.append(row)
+
+if len(rows) != EXPECTED:
+    raise SystemExit(f"Expected {EXPECTED} records, got {len(rows)}")
+for field in ("id", "filename"):
+    values = [str(row.get(field, "")) for row in rows]
+    if any(not value for value in values):
+        raise SystemExit(f"Empty required field: {field}")
+    if len(set(values)) != len(values):
+        raise SystemExit(f"Duplicate values in {field}")
+
+allowed_kinds = {"cc-page", "creator-profile", "preview-source", "creator-shop", "creator-downloads", "collection"}
+for row in rows:
+    for link in row.get("links", []):
+        parsed = urlparse(str(link.get("url", "")))
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise SystemExit(f"Unsafe or malformed link in {row['filename']}: {link.get('url')}")
+        if link.get("kind") not in allowed_kinds:
+            raise SystemExit(f"Unknown link kind in {row['filename']}: {link.get('kind')}")
+    preview = row.get("previewUrl")
+    if preview:
+        parsed = urlparse(str(preview))
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise SystemExit(f"Unsafe preview URL in {row['filename']}: {preview}")
+        if parsed.hostname not in {"ccsims.com", "seoul-soul.com"}:
+            raise SystemExit(f"Unapproved public preview host in {row['filename']}: {parsed.hostname}")
+        if not row.get("previewAlt") or not row.get("previewCredit"):
+            raise SystemExit(f"Preview missing alt text or credit: {row['filename']}")
+        source_links = [link for link in row.get("links", []) if link.get("kind") in {"preview-source", "cc-page"}]
+        if not source_links:
+            raise SystemExit(f"Preview missing source or item-page link: {row['filename']}")
+
+for required in (ROOT / "index.html", ASSETS / "app.js", ASSETS / "styles.css", ROOT / "sw.js", ROOT / "manifest.webmanifest", ASSETS / "icon.svg"):
+    if not required.is_file() or required.stat().st_size == 0:
+        raise SystemExit(f"Missing or empty site asset: {required.relative_to(ROOT)}")
+
+previews = sum(bool(row.get("previewUrl")) for row in rows)
+link_records = sum(bool(row.get("links")) for row in rows)
+total_links = sum(len(row.get("links", [])) for row in rows)
+creator_records = sum(any(link.get("kind") == "creator-profile" for link in row.get("links", [])) for row in rows)
+tumblr_records = sum(any(link.get("kind") == "creator-profile" and ".tumblr.com" in link.get("url", "") for link in row.get("links", [])) for row in rows)
+print(f"OK: {len(rows)} records; {previews} public previews; {link_records} records with links; {total_links} links; {creator_records} creator profiles; {tumblr_records} Tumblr destinations.")
