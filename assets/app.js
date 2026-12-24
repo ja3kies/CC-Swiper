@@ -280,8 +280,10 @@ function sourceLabel(link) {
   if (kind === 'collection') return 'Collection source';
   return link?.label || 'Source';
 }
+const CATEGORY_GLYPH={'CAS':'♦','Build & Buy':'⌂','Gameplay':'⚙','Interface':'▤','À examiner':'?'};
 function placeholderMarkup(item, message='APERÇU NON DISPONIBLE', hidden=false) {
-  return `<div class="placeholder" data-image-fallback="true"${hidden?' hidden':''}><div class="placeholder-mark">${escapeHtml((item.category||'CC').slice(0,1))}</div><small>${escapeHtml(message)}</small></div>`;
+  const glyph=CATEGORY_GLYPH[item.category]||(item.title||'CC').replace(/^[^0-9A-Za-zÀ-ÿ]+/,'').slice(0,1)||'CC';
+  return `<div class="placeholder" data-image-fallback="true"${hidden?' hidden':''}><div class="placeholder-mark">${escapeHtml(glyph)}</div><small>${escapeHtml(message)}</small></div>`;
 }
 function previewImageMarkup(src, alt, fallbackSrc='') {
   if (!src) return '';
