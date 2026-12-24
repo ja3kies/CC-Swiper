@@ -52,22 +52,10 @@ button { color: inherit; }
   justify-content: space-between;
   gap: 20px;
 }
-.brand { display:flex; align-items:center; gap:11px; text-decoration:none; color:inherit; }
-.brand-mark {
-  width: 43px; height: 43px; display:grid; place-items:center;
-  border-radius: 14px; padding: 4px;
-  background: linear-gradient(155deg, #fff 0%, #e8f8dc 55%, #c9efac 100%);
-  border: 1px solid #a6d77e;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 3px 7px rgba(58,126,45,.18);
-}
-.brand-mark svg { width:100%; height:100%; filter: drop-shadow(0 1px 1px rgba(45,103,34,.18)); }
+.brand { display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-decoration:none; color:inherit; }
+.brand-logo { display:block; width:auto; height:44px; }
 .brand-copy { display:grid; gap:0; }
-.brand-copy strong {
-  font-family: "Trebuchet MS", "Avenir Next", ui-rounded, sans-serif;
-  font-size: 25px; line-height: .96; letter-spacing: -.055em; font-weight: 900;
-  color: #214f70;
-}
-.brand-copy small { margin-top:5px; color:#63849a; font-size:9px; font-weight:900; letter-spacing:.15em; }
+.brand-copy small { color:#63849a; font-size:9px; font-weight:900; letter-spacing:.15em; }
 .topbar-right { display:flex; align-items:center; gap:13px; }
 .privacy-pill {
   display:flex; align-items:center; gap:8px; border:1px solid #c9e2d2;
@@ -347,7 +335,7 @@ kbd { flex:0 0 auto; padding:3px 5px; border:1px solid #d7e7f0; border-radius:5p
 .footer p { flex:1; margin:0; text-align:center; line-height:1.45; }
 .footer-brand { display:flex; align-items:center; gap:6px; color:#2e6384; white-space:nowrap; }
 .footer-brand strong { color:#2e6384; font-family:"Trebuchet MS",sans-serif; font-size:13px; font-weight:1000; }
-.footer-gem { color:#69b83d; }
+.footer-logo { display:block; height:22px; width:auto; border-radius:6px; }
 .footer-note { text-align:right; }
 .detail-dialog {
   width:min(930px,calc(100% - 28px)); max-height:90vh; overflow:auto;
@@ -432,8 +420,7 @@ kbd { flex:0 0 auto; padding:3px 5px; border:1px solid #d7e7f0; border-radius:5p
 @media (max-width:640px) {
   .topbar-inner { width:calc(100% - 28px); min-height:66px; }
   .topbar { min-height:66px; }
-  .brand-mark { width:38px; height:38px; }
-  .brand-copy strong { font-size:22px; }
+  .brand-logo { height:36px; }
   .brand-copy small { font-size:7px; }
   .topbar-right { gap:7px; }
   .privacy-pill { padding:8px; }
@@ -519,10 +506,9 @@ body::before {
   background:linear-gradient(90deg, transparent, rgba(122,201,67,.62) 18%, rgba(46,159,230,.32) 54%, transparent 88%);
   pointer-events:none;
 }
-.brand-mark { transition:transform .2s ease, box-shadow .2s ease; }
-.brand:hover .brand-mark {
-  transform:translateY(-2px) rotate(-3deg);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 5px 11px rgba(58,126,45,.22);
+.brand-logo { transition:transform .2s ease; }
+.brand:hover .brand-logo {
+  transform:translateY(-2px);
 }
 .setup-panel { transition:box-shadow .2s ease, border-color .2s ease; }
 .setup-panel:hover { border-color:#9fcbe4; box-shadow:0 13px 30px rgba(37,91,126,.12); }
@@ -625,7 +611,7 @@ body::before {
 }
 @media (prefers-reduced-motion:reduce) {
   .progress-track span::after, .favorite-button.is-favorite, .detail-dialog[open] { animation:none !important; }
-  .brand-mark, .setup-step, .step-number, .card-media img { transition:none !important; }
+  .brand-logo, .setup-step, .step-number, .card-media img { transition:none !important; }
 }
 
 
@@ -698,16 +684,7 @@ body {
   border-bottom-color: var(--oobega-border);
   box-shadow: 0 3px 18px rgba(23, 36, 58, .055);
 }
-.brand-mark {
-  background: linear-gradient(135deg, var(--oobega-teal-bright), var(--oobega-pink));
-  border-color: rgba(8, 122, 120, .25);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.88), 0 3px 8px rgba(23,36,58,.12);
-}
-.brand-copy strong { color: var(--oobega-ink); }
 .brand-copy small { color: var(--oobega-muted); }
-.brand:hover .brand-mark {
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.92), 0 5px 12px rgba(8,122,120,.2);
-}
 .topbar::after {
   background: linear-gradient(90deg, transparent, rgba(22,207,195,.72) 24%, rgba(242,61,156,.55) 66%, transparent 92%);
 }
@@ -980,7 +957,7 @@ kbd {
   background: rgba(255,255,255,.78);
 }
 .footer-brand, .footer-brand strong { color: var(--oobega-ink); }
-.footer-gem { color: var(--oobega-lime); }
+.footer-logo { border-radius:6px; }
 .detail-dialog {
   border-color: var(--oobega-border);
   color: var(--oobega-ink);
