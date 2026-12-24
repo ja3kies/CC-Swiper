@@ -341,3 +341,94 @@ Reference index: [docs/OOBEGA-RESEARCH-REFERENCES.md](docs/OOBEGA-RESEARCH-REFER
 48. An ambiguous image candidate must remain unverified; do not silently attach it to the wrong CC.
 49. Tests must cover missing og:image, a page-logo og:image, multiple product images, lazy-loaded srcset, redirect, 404, non-image response, timeouts, duplicate URL and malformed source URL.
 50. The enrichment workflow must be manual/scheduled or incremental, not a full scrape on every CSS/HTML change.
+
+---
+
+# Addendum — Secure engineering, threat model & anti-vibecoding controls (2026)
+
+This section is mandatory for every code change, including small UI changes, generated code, scripts, GitHub Actions and data-enrichment jobs. Security is a design constraint, not a final polish step.
+
+## P0 — Security before implementation
+
+1. **Threat-model every new trust boundary.** Before implementation, identify assets, actors, entry points, trust boundaries, attacker-controlled inputs, sensitive data, expected abuse cases and the impact of failure. Keep the threat model proportional but explicit.
+2. **Treat all external content as hostile input.** Creator pages, API responses, preview URLs, filenames, package metadata, JSON imports, image metadata and catalogue records can be malformed or malicious. Never trust a field because it came from a known website or a generated dataset.
+3. **Never execute Mods or uploaded content.** Oobega may inspect data as bytes, but must never execute .package/.ts4script content, embedded code, scripts, shell fragments or files selected by an untrusted source.
+4. **No secrets in the frontend or repository.** API keys, OAuth tokens, signing keys and credentials belong only in the minimum required GitHub Actions secret or protected environment. Never put them in HTML, JavaScript, catalogue files, commits, logs, test fixtures or screenshots. Assume every value shipped to GitHub Pages is public.
+5. **Least privilege by default.** GitHub Actions workflows should declare the smallest possible permissions. Separate read-only validation from publishing. Give write/deploy permissions only to the job that needs them, and only for the required environment and duration.
+6. **Do not expose secrets to untrusted pull-request code.** Never use `pull_request_target` to check out and execute code from a contributor branch with write permissions or secrets. Do not deploy previews from untrusted forks with production credentials.
+7. **Pin third-party GitHub Actions to a verified full commit SHA.** Do not rely on mutable major-version tags for privileged workflows. Review action ownership, repository, release history, permissions and transitive dependencies before adoption.
+8. **Keep the dependency surface small.** Prefer the standard library and platform primitives where practical. For every added dependency, review maintenance, ownership, licence, install scripts, transitive tree, known vulnerabilities and bundle/build impact. Pin versions and keep lockfiles reproducible.
+9. **No hidden telemetry.** Do not add analytics, fingerprinting, remote error reporting or background uploads. Public catalogue enrichment must not transmit local Mods paths, local thumbnails, favorites, notes, backups or personal library metadata.
+10. **Fail closed on security uncertainty.** If a source is unauthorized, blocked, malformed, ambiguous or outside the documented allowlist, skip it and record a safe reason. Never downgrade to a less secure method automatically.
+
+## P0 — Network, URL and crawler security
+
+11. **Use an exact hostname allowlist.** Do not accept arbitrary hosts or broad substring checks such as `hostname.includes("tumblr.com")`. Match exact hostnames or carefully validated subdomains with a dot-boundary. Keep page hosts and image/CDN hosts in separate lists.
+12. **Require HTTPS.** Reject HTTP, protocol-relative URLs, non-web schemes, URL credentials, malformed ports, control characters, encoded control characters and unexpected URL forms. Reject `javascript:`, `data:`, `file:`, `blob:`, `ftp:` and custom schemes in external-source fields.
+13. **Defend against SSRF and DNS rebinding.** Resolve hosts and reject loopback, private, link-local, multicast, unspecified, reserved and IPv4-mapped IPv6 addresses. Revalidate every redirect target. Where a server-side runner performs requests, pin the resolved address for the connection or use an egress layer that prevents private-network access; a preflight DNS check followed by a fresh unpinned lookup is not sufficient protection.
+14. **Block redirects to unapproved destinations.** Limit redirect hops, reject loops, revalidate scheme/hostname/IP on every hop and never follow a redirect from an approved public host to localhost, a private IP, cloud metadata endpoint or a non-approved domain.
+15. **Do not fetch arbitrary image URLs on behalf of users.** The extractor may only inspect page URLs from validated catalogue records and approved source adapters. Image URLs extracted from a page must independently pass scheme/host checks before being emitted.
+16. **Bound every network operation.** Set connect/read timeouts, maximum response bytes, maximum page count, total run budget, bounded concurrency, per-host delays and bounded retries. Honor `Retry-After`; back off on 429/5xx and stop on repeated blocking. Never retry a 403, robots denial or policy refusal as if it were transient.
+17. **Use an honest, identifiable User-Agent.** Identify Oobega and provide a project/contact URL where practical. Do not impersonate a browser, rotate identities, use residential proxies, conceal location or attempt to evade rate limits.
+18. **Respect robots.txt and terms independently.** Robots permission is not legal permission; a path not disallowed is not proof that scraping is authorized. Review the current terms, API agreement, creator licence and privacy implications before enabling an adapter.
+19. **Never bypass access controls.** Do not evade login, OAuth, paywalls, CAPTCHA, anti-bot pages, signed URL expiry, geographic restrictions, rate limits, DRM or other technical controls. A 403/429 is a stop signal, not a challenge.
+20. **Do not use public CORS proxies or proxy chains.** They can expose URLs/data, undermine source identity and create SSRF/privacy risks. Use official APIs or a controlled, documented build-time request path.
+21. **Never parse or execute remote HTML as application markup.** Parse only bounded text and explicitly selected metadata. Do not insert creator HTML, SVG, CSS, scripts or iframe code into the Oobega DOM.
+22. **Validate response type and size.** Reject unexpected content types, oversized bodies, invalid character encodings, malformed JSON, suspicious compression ratios and pages that exceed parsing limits. A server claiming `image/*` is not sufficient proof that the content is a safe image.
+23. **Use separate, documented page and media policies.** A permitted page URL does not imply that every embedded CDN URL is permitted. Preserve the source page and creator attribution; do not hotlink or rehost an image where terms or licensing do not allow it.
+
+## P0 — Browser, DOM and content security
+
+24. **Do not build HTML from untrusted strings.** Prefer `textContent`, safe DOM construction and fixed templates. If rich text is essential, use a maintained sanitizer with a narrow allowlist and tests. HTML escaping alone must not be bypassed later by a second rendering path.
+25. **Never use eval-like execution.** No `eval`, `new Function`, string-based timers, dynamic script injection or interpreting imported catalogue/backup fields as code.
+26. **Use safe external-link behavior.** External links opened in a new tab must use `rel="noopener noreferrer"`; display a clear source-domain label and avoid misleading link text. Validate URLs before assigning them to `href` or `src`.
+27. **Adopt a restrictive Content Security Policy where hosting allows it.** Prefer self-hosted scripts, styles and icons; prohibit `unsafe-eval`; avoid broad wildcards; explicitly document any required remote image origins. If GitHub Pages headers are unavailable, use a carefully tested meta CSP as a partial control and document its limits.
+28. **Avoid unsafe SVG ingestion.** Do not inline arbitrary third-party SVG. Use raster images or sanitized, locally controlled assets; never treat an SVG from an untrusted URL as trusted markup.
+29. **Protect against resource exhaustion.** Bound search input length, parsing depth, regex complexity, JSON import sizes, image dimensions, archive expansion, worker duration and DOM nodes. Avoid catastrophic-backtracking regular expressions.
+30. **Keep browser storage data scoped and validated.** Validate imported backup schemas and record ownership/identity before writes. Do not trust an imported `itemId`, filename, thumbnail ID or status. Use transactional writes and recoverable migrations.
+31. **Preserve user data with migrations and rollback.** Do not rename or recreate `cc-vault-local` casually. Every IndexedDB schema change requires a migration plan, compatibility test, backup/restore test and recovery path. Never clear stores as a shortcut.
+32. **Treat local file names and paths as untrusted.** Normalize and constrain paths to an explicitly selected root. Prevent traversal, symlink escape, drive/UNC path surprises and shell injection. Never concatenate file names into shell commands.
+33. **Protect archive and binary parsers.** If archives or package resources are inspected, cap entry count, nesting, file size, decompressed size and processing time. Reject path traversal and symlink entries. Parse read-only and fail safely on corrupt/truncated data.
+34. **Do not leak local paths or content in diagnostics.** Redact usernames, absolute Mods paths, file contents, creator access tokens and personal metadata from console logs, CI output, reports and screenshots.
+
+## P0 — Source-specific authorization matrix
+
+35. **Tumblr: official API only, never page scraping.** Tumblr's developer agreement explicitly prohibits downloading and parsing whole Tumblr pages to build app features beyond the API. Any Tumblr integration must use an approved official API/oEmbed route, follow its current developer agreement, rate limits and attribution requirements, and remain disabled until a registered key/authorization is available. Do not crawl `*.tumblr.com` HTML.
+36. **Patreon: no scraping or indexing without prior permission.** Patreon’s Security Policy expressly prohibits crawling, scraping or indexing Patreon information unless Patreon has first approved the use. Treat Patreon links as link-out only unless written permission and an authorized integration are secured.
+37. **The Sims Resource: no automated data mining by default.** Its Terms prohibit data mining, robots and similar data-gathering/extraction methods. Do not crawl TSR for metadata or images unless a separate written authorization or explicitly approved API/license supersedes that restriction.
+38. **CurseForge: no unofficial scraping or cached API mirror.** Use only an integration explicitly permitted for Oobega's use case. Review current third-party API terms before requesting/storing data: terms surfaced during research restrict saving/caching API data and building competing services. A 403 must never trigger a proxy, browser impersonation or alternate scraping path.
+39. **SimFileShare: use as a creator-provided file host, not as a catalogue.** Its FAQ says users cannot browse a directory of all uploaded files. Follow the creator's direct link; do not invent a site-wide discovery crawler.
+40. **Mod The Sims and other creator sites: verify before enabling.** If current site-level terms, robots policy, API documentation and relevant creator terms have not been reviewed, allow only a human-facing link-out. Do not assume a public page grants automated extraction rights.
+41. **CC Sims, SEOULSOUL and every additional host: explicit per-domain review.** Each adapter needs a dated record of the reviewed terms/robots policy, permitted route, rate limit, allowed fields, media policy and contact/attribution obligations. A previously successful HTTP request or a 200 response is not evidence of permission.
+
+## P0 — Build, CI and release security
+
+42. **Separate validation, enrichment and deployment.** Validation must be read-only. Enrichment must run with bounded network access and no production deploy permissions. Deployment receives only the validated static artifact and the minimum Pages permission it needs.
+43. **Do not run untrusted data-generation code with deployment secrets.** Never expose repository secrets to workflows triggered by untrusted forks, issue comments or arbitrary pull-request code.
+44. **Validate generated artifacts before publication.** Check schema, URL allowlists, record counts, duplicate IDs, attribution, image hosts, file sizes and expected diffs. Publish atomically; do not leave a partially written manifest.
+45. **Keep provenance and audit output.** Record source URL, host, adapter/parser version, extraction method, checked time, decision, confidence and a safe failure code. Do not store full HTML or unnecessary personal data.
+46. **Make enrichment idempotent and incremental.** A rerun over the same source must not duplicate records, alter unrelated catalogue entries or trigger an unbounded crawl. Keep a dry-run and bounded `--limit` mode.
+47. **Use a rollback path.** Preserve the last known-good preview index and deployment artifact. A failed enrichment must not replace a working catalogue with an empty/partial index.
+48. **Run security tests, not only happy-path tests.** Include malformed URLs, userinfo, encoded hosts, DNS/private IP, redirect chains, redirect to private IP, oversized bodies, invalid content types, malformed JSON-LD, hostile HTML strings, path traversal, archive bombs, import schema mismatch, stale/partial manifests and 403/429 handling.
+49. **Keep CI output non-sensitive.** Use synthetic fixtures; never attach private Mods folders, local thumbnails, backups or real user paths to CI artifacts.
+50. **Document residual risk.** A passing test suite does not prove a system secure. State the threat classes covered, tests executed, unresolved risks and any source integration intentionally disabled.
+
+## P0 — Anti-vibecoding: failure modes and required countermeasures
+
+51. **Do not confuse a convincing UI with a working feature.** Every visible control must have a real, tested behavior, state transition and error path. Remove dead buttons, fake integrations and decorative settings.
+52. **Do not accept happy-path-only implementations.** Test empty data, malformed input, slow/offline network, permission denial, duplicates, partial failure, cancellation, reloads and recovery.
+53. **Do not write tests that merely repeat the implementation.** Include independent expected values, adversarial fixtures and regression cases. A mock proves only the mocked contract; use a small number of deterministic integration tests for real boundaries.
+54. **Do not weaken tests to make a build green.** Never delete assertions, skip failing tests without explanation, swallow exceptions, or change expected results to match incorrect behavior.
+55. **Do not trust generated dependencies or copied snippets.** Check official documentation, version compatibility, licensing, maintenance and security advisories. Generated code is a proposal, not a trusted library.
+56. **Do not make speculative architecture changes.** No framework migration, state rewrite, new backend, worker, database or dependency unless a documented requirement justifies it and a migration/rollback plan exists.
+57. **Do not produce giant unreviewable rewrites.** Make focused diffs. Preserve established behavior unless it is intentionally changed. Explain every data model, routing, cache or storage migration.
+58. **Do not hide uncertainty behind polished language.** Label inferred metadata, unverified sources and TODOs. Never claim a source was checked, a test passed, a browser was inspected or a deployment succeeded unless there is recorded evidence.
+59. **Do not substitute visual inspection for accessibility testing.** Verify semantics, keyboard, screen reader names, focus, contrast and reduced motion; do not claim accessibility because the page looks clean.
+60. **Do not confuse linting with security.** Syntax checks and formatters do not detect authorization errors, XSS, SSRF, path traversal, unsafe redirects, broken privacy boundaries or dependency compromise.
+61. **Do not silently ignore failures.** Catch only errors that have a meaningful recovery path; surface a safe message and preserve prior data. Never convert a network error into a fake “no results” state.
+62. **Do not add unbounded automation.** Every crawler, scan, import or loop needs an explicit scope, ceiling, cancellation/timeout behavior and rate limit.
+63. **Do not let AI make irreversible decisions.** Destructive operations, data deletion, permission changes, account actions and publication require explicit, context-appropriate user intent.
+64. **Do not call work complete after a local-only check.** Verify the same build command, data fixtures, workflow permissions and deployment path used in production. Report local tests and remote CI separately.
+65. **Require an independent review for security-sensitive changes.** Changes touching network fetches, imports, file parsing, IndexedDB migrations, authentication, permissions, GitHub Actions, deployment or CSP need a second read-only review focused on abuse cases and unintended side effects.
+66. **Keep the implementation smaller than the imagined feature.** Ship the smallest authorized, observable, reversible slice; add complexity only when real user needs and verified evidence justify it.
+
