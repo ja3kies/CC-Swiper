@@ -601,6 +601,7 @@ async function start() {
     if (new Set(filenames).size!==catalog.length || new Set(ids).size!==catalog.length) throw new Error('Le catalogue contient des noms de fichiers ou des identifiants en doublon.');
     for (const item of catalog) item._searchText=normName([item.title,item.filename,item.creator,item.category,item.subcategory,item.description].join(' '));
     byFilename=new Map(catalog.map(x=>[normName(x.filename),x])); byId=new Map(catalog.map(x=>[x.id,x]));
+    await loadPreviewIndex();
     await loadLocalData(); populateFilters(); initEvents(); updateStats(); render();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=20261224-previewindex1', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
   } catch(err) {
