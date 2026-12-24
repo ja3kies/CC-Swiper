@@ -280,10 +280,12 @@ function sourceLabel(link) {
   if (kind === 'collection') return 'Collection source';
   return link?.label || 'Source';
 }
-const CATEGORY_GLYPH={'CAS':'♦','Build & Buy':'⌂','Gameplay':'⚙','Interface':'▤','À examiner':'?'};
+const CATEGORY_ICON={'CAS':'t-shirt','Build & Buy':'armchair','Gameplay':'gamepad-01','Interface':'monitor','À examiner':'help-circle'};
+function iconUse(name,cls='icon'){return `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;}
 function placeholderMarkup(item, message='APERÇU NON DISPONIBLE', hidden=false) {
-  const glyph=CATEGORY_GLYPH[item.category]||(item.title||'CC').replace(/^[^0-9A-Za-zÀ-ÿ]+/,'').slice(0,1)||'CC';
-  return `<div class="placeholder" data-image-fallback="true"${hidden?' hidden':''}><div class="placeholder-mark">${escapeHtml(glyph)}</div><small>${escapeHtml(message)}</small></div>`;
+  const icon=CATEGORY_ICON[item.category];
+  const mark=icon?iconUse(icon):(item.title||'CC').replace(/^[^0-9A-Za-zÀ-ÿ]+/,'').slice(0,1)||'CC';
+  return `<div class="placeholder" data-image-fallback="true"${hidden?' hidden':''}><div class="placeholder-mark">${icon?mark:escapeHtml(mark)}</div><small>${escapeHtml(message)}</small></div>`;
 }
 function previewImageMarkup(src, alt, fallbackSrc='') {
   if (!src) return '';
@@ -356,7 +358,7 @@ function cardMarkup(item) {
       <div class="card-media">${image}${creditBadge}${match?'<span class="installed-tag">DANS MODS</span>':''}${previewCount>1?`<span class="media-counter">${previewCount} aperçus</span>`:''}</div>
       <div class="card-content"><div class="card-meta"><span>${escapeHtml(item.category)}</span><span>${escapeHtml(item.creator||'Non identifié')}</span></div><h3>${escapeHtml(item.title)}</h3><div class="card-filename">${escapeHtml(item.filename)}</div><div class="card-bottom"><span class="status ${escapeAttr(item.status)}">${statusLabel}</span><span class="card-preview-state">${previewLabel}</span></div></div>
     </button>
-    <button type="button" class="favorite-button ${favorites.has(item.id)?'is-favorite':''}" data-fav="${escapeAttr(item.id)}" aria-pressed="${favorites.has(item.id)}" aria-label="${favorites.has(item.id)?'Retirer des':'Ajouter aux'} favoris">${favorites.has(item.id)?'★':'☆'}</button>
+    <button type="button" class="favorite-button ${favorites.has(item.id)?'is-favorite':''}" data-fav="${escapeAttr(item.id)}" aria-pressed="${favorites.has(item.id)}" aria-label="${favorites.has(item.id)?'Retirer des':'Ajouter aux'} favoris">${iconUse('heart','icon fav-icon')}</button>
   </article>`;
 }
 function render() {
@@ -392,7 +394,7 @@ function openDetail(id) {
   const safeLinks=links.map(link=>({link,url:safeHttpUrl(link.url)})).filter(x=>x.url);
   body.innerHTML=`<div class="detail-layout">
     <div class="detail-gallery"><div class="detail-main-image" id="detailMainImage">${firstImage}</div><div class="detail-thumbs">${gallery.map((x,i)=>`<button type="button" data-gallery-index="${i}" class="${i===0?'active':''}" aria-label="Afficher l’aperçu ${i+1}"><img src="${escapeAttr(x.src)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div></div>
-    <div class="detail-info"><p class="eyebrow">FICHE DU CONTENU</p><h2 id="detailTitle">${escapeHtml(item.title)}</h2><p class="detail-description">${escapeHtml(item.description||'Aucune description renseignée.')}</p><div class="detail-tags"><span class="detail-tag">${escapeHtml(item.category)}</span><span class="detail-tag">${escapeHtml(item.subcategory||'Sous-catégorie inconnue')}</span><span class="detail-tag">${escapeHtml(item.creator||'Non identifié')}</span><span class="detail-tag">${match?(match.script?'Script .ts4script détecté':'Présent dans Mods'):'Non détecté dans le scan'}</span></div><div class="detail-filename">${escapeHtml(item.filename)}</div><div class="detail-actions">${safeLinks.map(({link,url})=>`<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer" data-source-kind="${escapeAttr(link.kind||'source')}">${escapeHtml(sourceLabel(link))} ↗</a>`).join('')||'<span class="detail-footnote">Aucune source associée à cette fiche.</span>'}</div><label class="notes-label" for="detailNotes">Mes notes</label><textarea class="notes-area" id="detailNotes" placeholder="Version, recolor, priorité de mise à jour…">${escapeHtml(notes.get(id)||'')}</textarea><div class="detail-footnote">${gallery.length?`${gallery.length} aperçu(s) disponible(s), dont ${ids.length} issu(s) du cache local.`:'Aucun aperçu actuellement associé.'} Les aperçus issus de sources externes sont crédités et renvoient à leur page ; les noms originaux ne sont jamais modifiés.</div></div>
+    <div class="detail-info"><p class="eyebrow">FICHE DU CONTENU</p><h2 id="detailTitle">${escapeHtml(item.title)}</h2><p class="detail-description">${escapeHtml(item.description||'Aucune description renseignée.')}</p><div class="detail-tags"><span class="detail-tag">${escapeHtml(item.category)}</span><span class="detail-tag">${escapeHtml(item.subcategory||'Sous-catégorie inconnue')}</span><span class="detail-tag">${escapeHtml(item.creator||'Non identifié')}</span><span class="detail-tag">${match?(match.script?'Script .ts4script détecté':'Présent dans Mods'):'Non détecté dans le scan'}</span></div><div class="detail-filename">${escapeHtml(item.filename)}</div><div class="detail-actions">${safeLinks.map(({link,url})=>`<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer" data-source-kind="${escapeAttr(link.kind||'source')}">${escapeHtml(sourceLabel(link))} ${iconUse('external-link','icon ext-icon')}</a>`).join('')||'<span class="detail-footnote">Aucune source associée à cette fiche.</span>'}</div><label class="notes-label" for="detailNotes">Mes notes</label><textarea class="notes-area" id="detailNotes" placeholder="Version, recolor, priorité de mise à jour…">${escapeHtml(notes.get(id)||'')}</textarea><div class="detail-footnote">${gallery.length?`${gallery.length} aperçu(s) disponible(s), dont ${ids.length} issu(s) du cache local.`:'Aucun aperçu actuellement associé.'} Les aperçus issus de sources externes sont crédités et renvoient à leur page ; les noms originaux ne sont jamais modifiés.</div></div>
   </div>`;
   body.querySelectorAll('[data-gallery-index]').forEach(btn=>btn.addEventListener('click',()=>{
     body.querySelectorAll('[data-gallery-index]').forEach(x=>x.classList.remove('active'));
@@ -486,7 +488,7 @@ async function start() {
     for (const item of catalog) item._searchText=normName([item.title,item.filename,item.creator,item.category,item.subcategory,item.description].join(' '));
     byFilename=new Map(catalog.map(x=>[normName(x.filename),x])); byId=new Map(catalog.map(x=>[x.id,x]));
     await loadLocalData(); populateFilters(); initEvents(); updateStats(); render();
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=20261224', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=20261224-3', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
   } catch(err) {
     console.error(err); document.body.innerHTML=`<main style="padding:40px;font-family:system-ui"><h1>Oobega n’a pas pu démarrer</h1><p>${escapeHtml(err.message)}</p><p>Ouvre le site via son serveur local ou son adresse HTTPS, et vérifie que le dossier <code>assets</code> est présent.</p></main>`;
   }
