@@ -152,9 +152,12 @@ async function run() {
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.querySelector('#detailDialog')?.open === false);
     await page.waitForFunction(() => (document.querySelector('#toast')?.textContent || '').includes('Note enregistrée localement'));
+    await page.waitForTimeout(250);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await waitForCatalogue(page);
     await page.locator('#cardGrid [data-open="' + itemId + '"]').click();
     await page.waitForFunction(() => document.querySelector('#detailDialog')?.open === true);
-    assert.equal(await page.locator('#detailNotes').inputValue(), noteText, 'notes persist after closing and reopening the detail');
+    assert.equal(await page.locator('#detailNotes').inputValue(), noteText, 'notes persist in IndexedDB across reload');
 
     // Keyboard shortcut and responsive geometry.
     await page.keyboard.press('Escape');
