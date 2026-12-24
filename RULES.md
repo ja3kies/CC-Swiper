@@ -219,3 +219,48 @@ L'impression globale d'une expérience dépend fortement de ses moments les plus
 7. **Justification :** pour toute refonte importante, relier les décisions majeures aux lois pertinentes et expliquer brièvement les compromis ; ne pas produire une liste artificielle des 20 lois dans chaque réponse.
 
 **Principe directeur :** une bonne interface rend l'essentiel évident, réduit l'effort inutile, guide sans contraindre et laisse l'utilisateur garder le contrôle.
+
+
+## Priorité P0 — 20 règles pratiques de typographie, couleur et finition UI
+
+Ces 20 règles sont tirées de la transcription fournie par l'utilisateur. La légende du TikTok attribue 12 conseils aux threads de Dan Liu (« 10 practical tips for improving your text layout » et « 10 practical tips for choosing colors ») et 8 aux règles d'Emil Kowalski sur aiforui.dev. La transcription ne précise pas individuellement l'auteur de chaque conseil : ne pas inventer cette attribution.
+
+Ces règles complètent les 20 lois de design précédentes. Elles doivent être vérifiées concrètement dans les écrans, composants, états et parcours de CC Swiper. Les valeurs sont des repères visuels, pas des contraintes mathématiques à appliquer aveuglément : vérifier le rendu réel, la lisibilité et l'accessibilité.
+
+### Typographie et lisibilité
+
+1. **Aligner les longs paragraphes à gauche.** Ne pas centrer les paragraphes longs : l'alignement à gauche facilite le retour à la ligne suivante et la lecture. Réserver le centrage aux contenus courts qui s'y prêtent.
+2. **Dimensionner le texte des boutons proportionnellement.** Comme repère de départ, la hauteur du texte peut représenter environ la moitié de la hauteur du bouton. Ajuster selon la police, la densité, la taille tactile et la plateforme ; ne jamais réduire la lisibilité.
+3. **Garder le texte courant en graisse normale.** Utiliser principalement une graisse régulière pour le body text. Réserver le gras aux titres, emphases et informations qui doivent ressortir : si tout est en gras, rien ne ressort.
+4. **Donner aux titres une interligne plus serrée que celle du texte courant.** Les headlines peuvent avoir une line-height plus compacte ; le body text doit conserver assez d'espace pour être lu confortablement.
+5. **Utiliser la casse phrase (sentence case) pour les libellés.** Sur les fonds colorés en particulier, préférer « Ajouter à la bibliothèque » à une capitalisation de chaque mot (« Ajouter À La Bibliothèque »). Garder une convention cohérente dans toute l'application.
+6. **Aligner les textes de tailles différentes sur leur ligne de base.** Dans un même groupe typographique, aligner les chiffres, unités, libellés ou éléments de tailles différentes sur la baseline plutôt que de les centrer verticalement.
+7. **Placer les libellés au-dessus des champs.** Ne pas utiliser un placeholder comme seul label : il disparaît à la saisie. Le champ doit garder un libellé visible au-dessus de lui, avec le placeholder réservé à un exemple ou une indication complémentaire.
+8. **Aligner les chiffres par leurs chiffres significatifs.** Dans les colonnes et valeurs empilées (prix, tailles, compteurs, totaux), utiliser un alignement numérique cohérent afin que les chiffres se comparent facilement. Pour les nombres de même nature, privilégier l'alignement à droite ou tabulaire lorsque cela convient.
+9. **Utiliser une unité d'espacement liée à la petite taille de texte.** La transcription dit : « Space it by the smaller text height » (0:52), sans préciser clairement quels éléments doivent être espacés. Ne pas en déduire une règle universelle : lorsqu'un groupe associe deux tailles de texte, tester un espacement de référence basé sur la hauteur du plus petit texte et vérifier visuellement le résultat.
+
+### Couleurs et profondeur
+
+10. **Éviter le gris parfaitement neutre lorsqu'il paraît terne.** Un gris légèrement teinté, par exemple vers le bleu, peut mieux s'intégrer à une interface froide. Choisir la teinte selon la palette réelle de CC Swiper et vérifier le contraste.
+11. **Teinter le texte plutôt que d'utiliser systématiquement le noir pur.** Employer des couleurs de texte légèrement teintées et adaptées au thème, tout en maintenant un contraste suffisant. Ne pas remplacer le noir par une teinte faible qui nuit à la lecture.
+12. **Conserver la même famille de teinte dans les nuances d'une couleur.** Faire varier principalement la luminosité et, si nécessaire, la saturation sans laisser chaque nuance dériver vers une autre hue. Les palettes doivent rester cohérentes entre états et composants.
+13. **Construire les ombres avec plusieurs couches subtiles.** Éviter une ombre unique, forte et artificielle. Combiner si utile plusieurs ombres discrètes avec des flous et opacités différents ; préférer l'absence d'ombre à un effet excessif.
+14. **Atténuer les couleurs de marque dans les tableaux.** Les couleurs de marque ne doivent pas dominer les données tabulaires. Les utiliser avec retenue pour les accents ou états utiles, et préserver la hiérarchie des lignes, colonnes et valeurs.
+
+### Espacement, actions et hiérarchie
+
+15. **Éloigner les actions destructives des actions de validation.** Garder « Supprimer » physiquement et visuellement à distance de « Enregistrer » ou d'une action positive afin de réduire les erreurs de manipulation. Une confirmation reste nécessaire lorsque le risque le justifie.
+16. **Prévoir davantage de padding horizontal et supérieur.** Ne pas compresser le contenu contre les bords : donner une marge latérale et supérieure confortable, puis harmoniser les espacements avec la grille globale. Vérifier les petits écrans pour éviter de gaspiller l'espace utile.
+17. **En mode sombre, donner plus d'espace au-dessus d'un titre qu'en dessous.** Utiliser une séparation supérieure plus généreuse pour distinguer le titre du contenu précédent, tout en le gardant visuellement lié au contenu qui suit. Ajuster selon la hiérarchie et le contexte, sans appliquer un ratio arbitraire.
+18. **Rendre les boutons explicites.** Ne pas utiliser des libellés génériques comme « Submit » ou « Valider » lorsqu'une action plus précise est possible. Nommer le résultat réel : « Ajouter à ma bibliothèque », « Enregistrer les filtres », « Importer les fichiers », etc.
+19. **Donner un CTA utile aux états vides des pages d'accueil ou de destination.** Un état vide doit expliquer brièvement pourquoi il n'y a aucun contenu et proposer une prochaine action pertinente (rechercher, importer, ajouter, réinitialiser). Ne pas ajouter de CTA artificiel si aucune action utile n'existe.
+20. **Rendre le CTA principal nettement visible.** Le conseil source recommande de le rendre « way bigger than what feels normal ». Pour CC Swiper, interpréter cela comme une présence visuelle et une zone tactile suffisamment généreuses pour l'action principale, pas comme un bouton démesuré. Respecter la hiérarchie, les tailles tactiles accessibles et l'équilibre de l'écran.
+
+### Vérification obligatoire
+
+- Vérifier les tailles réelles de texte, hauteurs de boutons, line-height, baseline, padding et espacements sur les appareils et tailles d'écran ciblés.
+- Vérifier les contrastes en thèmes clair et sombre, y compris les textes secondaires, placeholders, surfaces teintées et états désactivés.
+- Tester les actions destructives et positives côte à côte dans leurs vrais parcours, pas uniquement dans une maquette isolée.
+- Contrôler les tableaux, colonnes numériques, formulaires, cartes de CC, états vides et CTA dans leur contexte réel.
+- Ne pas appliquer les recommandations de couleur ou d'espacement au détriment de l'accessibilité, de la cohérence du design system ou de la densité utile.
+- Si une règle est ambiguë ou dépend du contexte, documenter l'interprétation retenue plutôt que d'inventer une précision absente de la source.
