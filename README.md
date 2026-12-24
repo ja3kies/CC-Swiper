@@ -12,6 +12,8 @@
 
 **Playbook UI :** [docs/UI-DESIGN-PLAYBOOK.md](./docs/UI-DESIGN-PLAYBOOK.md) — Refactoring UI, Apple HIG, livres EPUB ouverts, composition et micro-interactions.
 
+**Pipeline d'aperçus :** [docs/PREVIEW-PIPELINE.md](./docs/PREVIEW-PIPELINE.md) — index statique et limites d'autorisation des sources.
+
 Le dépôt conserve pour le moment son identifiant historique `ja3kies/CC-Swiper` afin de ne pas interrompre l'URL GitHub Pages.
 
 ## Contenu public et données locales
