@@ -313,7 +313,7 @@ function placeholderMarkup(item, message='APERÇU NON DISPONIBLE', hidden=false)
 }
 function previewImageMarkup(src, alt, fallbackSrc='') {
   if (!src) return '';
-  return `<img class="preview-image" data-preview-image="true"${fallbackSrc?` data-fallback-src="${escapeAttr(fallbackSrc)}"`:''} src="${escapeAttr(src)}" alt="${escapeAttr(alt)}" loading="lazy" decoding="async">`;
+  return `<img class="preview-image" data-preview-image="true"${fallbackSrc?` data-fallback-src="${escapeAttr(fallbackSrc)}"`:''} src="${escapeAttr(src)}" alt="${escapeAttr(alt)}" width="400" height="300" loading="lazy" decoding="async">`;
 }
 function resolveThumbIds(record) {
   const refs=[];
