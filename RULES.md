@@ -264,3 +264,30 @@ Ces recommandations complètent les principes fondamentaux présentés précéde
 - Contrôler les tableaux, colonnes numériques, formulaires, cartes de CC, états vides et appel à l’action dans leur contexte réel.
 - Ne pas appliquer les recommandations de couleur ou d'espacement au détriment de l'accessibilité, de la cohérence du design system ou de la densité utile.
 - Lorsqu’une recommandation est ambiguë ou dépend du contexte, expliciter l’interprétation retenue. Ne pas lui attribuer une précision que la source ne fournit pas.
+
+
+## Priorité P0 — Réutilisation des solutions expertes (Reuse, Compose, Refine)
+
+### Règle absolue : ne pas réinventer ce qui existe déjà
+
+Oobega doit systématiquement privilégier les composants, bibliothèques, outils, patterns et solutions techniques déjà conçus, maintenus et éprouvés par des spécialistes. Le travail consiste d'abord à sélectionner, intégrer, composer, adapter et améliorer ces briques — pas à réimplémenter leurs fonctionnalités from scratch.
+
+**Règles obligatoires :**
+1. **Recherche avant développement :** avant de créer un composant, une interaction, un utilitaire ou une infrastructure, rechercher les solutions existantes adaptées au besoin et à la stack du projet.
+2. **Pas de composants UI from scratch :** ne pas recréer boutons, champs, menus, popovers, dialogues, tooltips, onglets, accordéons, listes, tableaux, notifications, sélecteurs ou autres composants déjà disponibles dans une bibliothèque fiable.
+3. **Bibliothèques UI prioritaires :** privilégier shadcn/ui et ses primitives Radix UI lorsque compatibles avec l'architecture. Chakra UI ou Material UI sont des alternatives acceptables si elles répondent mieux au besoin réel.
+4. **Réutiliser l'écosystème existant :** examiner d'abord les dépendances, composants et patterns déjà présents dans le dépôt. Ne pas ajouter une deuxième bibliothèque pour une fonction déjà couverte de manière satisfaisante.
+5. **Composer plutôt que dupliquer :** assembler les composants existants et les adapter au design system Oobega (tokens, variantes, tailles, états, styles), sans fork ni copie inutile de leur implémentation.
+6. **Privilégier les solutions professionnelles :** réutiliser les bibliothèques reconnues, les standards de plateforme, les API natives et les outils spécialisés plutôt que développer des alternatives maison.
+7. **Pas de dépendance ajoutée sans justification :** vérifier la maintenance, la licence, l'accessibilité, la compatibilité, le poids, la sécurité et le coût de maintenance avant toute adoption.
+8. **Exceptions limitées :** une implémentation spécifique n'est autorisée que si aucune solution existante adaptée n'existe, si les solutions disponibles ne satisfont pas une exigence essentielle, ou si leur intégration crée une complexité disproportionnée. Documenter brièvement la recherche et la raison de l'exception.
+9. **Ne pas confondre personnalisation et réécriture :** une identité visuelle propre à Oobega doit être obtenue par composition, thèmes, tokens, variantes et styles, pas par la reconstruction de composants standards.
+10. **Combiner les expertises :** s'appuyer sur le travail complémentaire de professionnels (design systems, accessibilité, ergonomie, sécurité, performance, architecture et ingénierie) lorsque cela améliore la qualité du produit. Vérifier les recommandations dans le contexte réel d'Oobega au lieu de les appliquer aveuglément.
+
+### Adaptation à la stack actuelle
+
+Le dépôt est actuellement une application web statique sans configuration npm/package.json à sa racine. Il ne faut donc pas introduire shadcn/ui, Radix UI, Chakra UI ou Material UI sans une décision d'architecture préalable. Avant toute migration, évaluer le coût et les bénéfices d'une adoption par rapport au fonctionnement statique existant, aux contraintes GitHub Pages et aux fonctionnalités déjà en place.
+
+### Principe directeur
+
+**Reuse, Compose, Refine.** Réutiliser le meilleur de l'existant, composer des solutions cohérentes, puis les affiner pour Oobega. Le développement from scratch est l'exception documentée, jamais le réflexe.
