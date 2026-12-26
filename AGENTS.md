@@ -7,3 +7,7 @@
 - Ne jamais injecter les données package dans innerHTML.
 - Pour chaque changement du parseur, ajouter tests de limites, données malformées, compression et fixtures réelles.
 - Pour chaque changement UI, vérifier clavier, focus, contrastes, responsive, reduced motion et états loading/error/success/empty.
+- Pour l'évolution CC Vault, lire `docs/CC-VAULT-PRODUCT-BRIEF.md` et `docs/CC-VAULT-SNOOTYSIMS-RESEARCH.md` avant de modifier l'architecture ou l'interface.
+- Préserver Recolor Studio comme module existant ; ne pas en faire l'ensemble du produit.
+- Distinguer créateur, catalogue de découverte, source de référence, hébergeur et fichier téléchargeable dans toute intégration.
+- Les intégrations doivent utiliser des API/flux autorisés ; aucun contournement de paywall, d'authentification ou d'anti-bot.
