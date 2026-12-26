@@ -19,6 +19,7 @@ let thumbsById = new Map();
 let urlCache = new Map();
 let favorites = new Set();
 let notes = new Map();
+let previewIndex = new Map();
 let activeQuick = 'all';
 let visibleItems = [];
 let shown = PAGE_SIZE;
@@ -173,7 +174,22 @@ async function importCache(file) {
     finishProgress(); updateStats(); render();
     showToast(`${nf.format(extracted.length)} aperçus importés${errors?` · ${nf.format(errors)} ressources ignorées`:''}.`);
   } catch(err) {
-    finishProgress(); $('cacheStatus').textContent='Échec de l’import'; showToast(`Import impossible : ${err.message}`);
+      /* Erreurs categorisees pour un meilleur feedback user */
+      let errorMsg = err.message || 'Erreur inconnue';
+      let recovery = '';
+      if (err.message && err.message.includes('En-tete DBPF incomplet')) {
+        errorMsg = 'Le fichier selectionne n\'est pas un cache DBPF valide';
+        recovery = 'Verifiez que localthumbcache.package est presente';
+      } else if (err.message && err.message.includes('Aucune miniature connue')) {
+        errorMsg = 'Aucune miniature trouvee dans le cache';
+        recovery = 'Assurez-vous que le cache contient des fichiers CAS';
+      } else if (err.message && err.message.includes('Compression non prise en charge')) {
+        errorMsg = 'Type de compression non supporté';
+        recovery = 'Mise a jour du navigateur recommandee';
+      }
+      finishProgress();
+      $('cacheStatus').textContent = 'Echec de l\'import';
+      showToast(`Import impossible : ${errorMsg}${recovery ? ' • ' + recovery : ''}`);
   }
 }
 
@@ -280,12 +296,20 @@ function sourceLabel(link) {
   if (kind === 'collection') return 'Collection source';
   return link?.label || 'Source';
 }
-const CATEGORY_ICON={'CAS':'t-shirt','Build & Buy':'armchair','Gameplay':'gamepad-01','Interface':'monitor','À examiner':'help-circle'};
-function iconUse(name,cls='icon'){return `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;}
+const CATEGORY_ICON = {
+  'CAS': 'tshirt',
+  'Build & Buy': 'box',
+  'Gameplay': 'controller',
+  'Interface': 'monitor',
+  'À examiner': 'help-circle'
+};;
+function iconUse(name,cls='icon',ariaLabel=""){const ariaAttr = ariaLabel ? ` aria-label="${ariaLabel}" ` : ' aria-hidden="true" '; return `<svg class="${cls}"${ariaAttr}><use href="#i-${name}"></use></svg>`;}
 function placeholderMarkup(item, message='APERÇU NON DISPONIBLE', hidden=false) {
   const icon=CATEGORY_ICON[item.category];
-  const mark=icon?iconUse(icon):(item.title||'CC').replace(/^[^0-9A-Za-zÀ-ÿ]+/,'').slice(0,1)||'CC';
-  return `<div class="placeholder" data-image-fallback="true"${hidden?' hidden':''}><div class="placeholder-mark">${icon?mark:escapeHtml(mark)}</div><small>${escapeHtml(message)}</small></div>`;
+  // Utiliser le nom Hugeicons ou fallback vers le titre du CC
+  const iconName = icon || (item.title || 'CC').replace(/^[^0-9A-Za-zÀ-ÿ]+/,'').slice(0,1) || 'CC';
+  const mark = icon ? iconUse(icon, 'icon', `Catégorie ${item.category}`) : escapeHtml(iconName);
+  return `<div class="placeholder" data-image-fallback="true"${hidden?' hidden':''}><div class="placeholder-mark">${mark}</div><small>${escapeHtml(message)}</small></div>`;
 }
 function previewImageMarkup(src, alt, fallbackSrc='') {
   if (!src) return '';
@@ -312,6 +336,30 @@ async function rematchStoredPackages() {
 function itemHasPreview(item) {
   const local=(matches.get(item.id)?.thumbIds||[]).some(id=>thumbsById.has(id));
   return local || !!safeHttpUrl(item.previewUrl);
+}
+/* Static build-time preview index (scripts/extract_previews.py). Optional by
+   design: a missing or partial index must never break catalogue rendering. */
+async function loadPreviewIndex() {
+  try {
+    const res = await fetch('./assets/preview-index.ndjson', { cache: 'no-cache' });
+    if (!res.ok) return;
+    const text = await res.text();
+    const map = new Map();
+    for (const line of text.split('\n')) {
+      if (!line.trim()) continue;
+      try { const e = JSON.parse(line); if (e && e.itemId) map.set(e.itemId, e); } catch {}
+    }
+    previewIndex = map;
+  } catch { /* offline or absent: index stays optional (#47) */ }
+}
+function candidatePreview(item) {
+  /* Only a high-confidence, automatically accepted candidate may surface as an
+     image; anything ambiguous stays hidden until manual review (#27, #32, #48). */
+  if (item.previewUrl) return null;
+  const entry = previewIndex.get(item.id);
+  if (!entry || entry.error || entry.confidence !== 'high' || entry.review !== 'accepted') return null;
+  const url = safeHttpUrl(entry.imageUrl);
+  return url ? { url, entry } : null;
 }
 function filteredItems() {
   const q=normName($('searchInput').value);
@@ -343,16 +391,17 @@ function cardMarkup(item) {
   const ids=(match?.thumbIds||[]).filter(id=>thumbsById.has(id));
   const localSrc=ids.length?getThumbUrl(ids[0]):'';
   const remoteSrc=safeHttpUrl(item.previewUrl);
-  const src=localSrc||remoteSrc;
+  const cand=(!localSrc&&!remoteSrc)?candidatePreview(item):null;
+  const src=localSrc||remoteSrc||(cand?cand.url:'');
   const alt=item.previewAlt||`Aperçu de ${item.title}`;
   const image=src
     ? `${previewImageMarkup(src,alt,localSrc?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`
     : placeholderMarkup(item,match?'PAS D’APERÇU DANS LE CACHE':'APERÇU NON ASSOCIÉ');
-  const creditText=!localSrc&&remoteSrc?(String(item.previewCredit||'').toUpperCase().includes('SEOULSOUL')?'SEOULSOUL':'CC SIMS'):'';
-  const creditBadge=creditText?`<span class="preview-credit">APERÇU · ${creditText}</span>`:'';
+  const creditText=!localSrc&&src?(cand?String(cand.entry.domain||'SOURCE').toUpperCase():(String(item.previewCredit||'').toUpperCase().includes('SEOULSOUL')?'SEOULSOUL':'CC SIMS')):'';
+  const creditBadge=creditText?`<span class="preview-credit">APERÇU${cand?' AUTO':''} · ${creditText}</span>`:'';
   const statusLabel=item.status==='confirmed'?'Confirmé':item.status==='lead'?'Piste':'À vérifier';
-  const previewLabel=localSrc?'Aperçu local':remoteSrc?'Aperçu source':'Sans aperçu';
-  const previewCount=ids.length+(remoteSrc?1:0);
+  const previewLabel=localSrc?'Aperçu local':remoteSrc?'Aperçu source':cand?'Aperçu candidat':'Sans aperçu';
+  const previewCount=ids.length+(remoteSrc?1:0)+(cand?1:0);
   return `<article class="cc-card">
     <button type="button" class="card-open" data-open="${escapeAttr(item.id)}" aria-label="Ouvrir la fiche ${escapeAttr(item.title)}">
       <div class="card-media">${image}${creditBadge}${match?'<span class="installed-tag">DANS MODS</span>':''}${previewCount>1?`<span class="media-counter">${previewCount} aperçus</span>`:''}</div>
@@ -385,16 +434,25 @@ function openDetail(id) {
   const ids=(match?.thumbIds||[]).filter(x=>thumbsById.has(x));
   const remoteSrc=safeHttpUrl(item.previewUrl);
   const links=item.links||[];
+  const cand=(!ids.length&&!remoteSrc)?candidatePreview(item):null;
   const gallery=[];
   for (const thumbId of ids) gallery.push({kind:'local',id:thumbId,src:getThumbUrl(thumbId),alt:`Aperçu ${item.title}`});
   if (remoteSrc && !gallery.some(x=>x.src===remoteSrc)) gallery.push({kind:'remote',src:remoteSrc,alt:item.previewAlt||`Aperçu de ${item.title}`});
+  if (cand && !gallery.some(x=>x.src===cand.url)) gallery.push({kind:'candidate',src:cand.url,alt:item.previewAlt||`Aperçu de ${item.title}`});
   const first=gallery[0];
   const body=$('detailBody');
   const firstImage=first?`${previewImageMarkup(first.src,first.alt,first.kind==='local'?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`:placeholderMarkup(item,'APERÇU NON DISPONIBLE');
   const safeLinks=links.map(link=>({link,url:safeHttpUrl(link.url)})).filter(x=>x.url);
+  const ver=previewIndex.get(id);
+  const verConfirmed=ver&&!ver.error&&ver.review==='confirmed';
+  const verUrl=verConfirmed?safeHttpUrl(ver.sourcePage):'';
+  const verLink=verUrl?`<a href="${escapeAttr(verUrl)}" target="_blank" rel="noopener noreferrer" data-source-kind="preview-verified">Aperçu vérifié sur ${escapeHtml(ver.domain||'la source')} ${iconUse('external-link','icon ext-icon')}</a>`:'';
+  const linksHtml=safeLinks.map(({link,url})=>`<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer" data-source-kind="${escapeAttr(link.kind||'source')}">${escapeHtml(sourceLabel(link))} ${iconUse('external-link','icon ext-icon')}</a>`).join('')+verLink;
+  const verNote=verConfirmed?` Aperçu vérifié le ${new Date(ver.checkedAt).toLocaleDateString('fr-FR')} sur la page source.`:'';
+  const candNote=cand?` Aperçu automatique proposé par ${escapeHtml(cand.entry.domain)} après analyse de la page source : ouvre la fiche du créateur pour le confirmer.`:'';
   body.innerHTML=`<div class="detail-layout">
     <div class="detail-gallery"><div class="detail-main-image" id="detailMainImage">${firstImage}</div><div class="detail-thumbs">${gallery.map((x,i)=>`<button type="button" data-gallery-index="${i}" class="${i===0?'active':''}" aria-label="Afficher l’aperçu ${i+1}"><img src="${escapeAttr(x.src)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div></div>
-    <div class="detail-info"><p class="eyebrow">FICHE DU CONTENU</p><h2 id="detailTitle">${escapeHtml(item.title)}</h2><p class="detail-description">${escapeHtml(item.description||'Aucune description renseignée.')}</p><div class="detail-tags"><span class="detail-tag">${escapeHtml(item.category)}</span><span class="detail-tag">${escapeHtml(item.subcategory||'Sous-catégorie inconnue')}</span><span class="detail-tag">${escapeHtml(item.creator||'Non identifié')}</span><span class="detail-tag">${match?(match.script?'Script .ts4script détecté':'Présent dans Mods'):'Non détecté dans le scan'}</span></div><div class="detail-filename">${escapeHtml(item.filename)}</div><div class="detail-actions">${safeLinks.map(({link,url})=>`<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer" data-source-kind="${escapeAttr(link.kind||'source')}">${escapeHtml(sourceLabel(link))} ${iconUse('external-link','icon ext-icon')}</a>`).join('')||'<span class="detail-footnote">Aucune source associée à cette fiche.</span>'}</div><label class="notes-label" for="detailNotes">Mes notes</label><textarea class="notes-area" id="detailNotes" placeholder="Version, recolor, priorité de mise à jour…">${escapeHtml(notes.get(id)||'')}</textarea><div class="detail-footnote">${gallery.length?`${gallery.length} aperçu(s) disponible(s), dont ${ids.length} issu(s) du cache local.`:'Aucun aperçu actuellement associé.'} Les aperçus issus de sources externes sont crédités et renvoient à leur page ; les noms originaux ne sont jamais modifiés.</div></div>
+    <div class="detail-info"><p class="eyebrow">FICHE DU CONTENU</p><h2 id="detailTitle">${escapeHtml(item.title)}</h2><p class="detail-description">${escapeHtml(item.description||'Aucune description renseignée.')}</p><div class="detail-tags"><span class="detail-tag">${escapeHtml(item.category)}</span><span class="detail-tag">${escapeHtml(item.subcategory||'Sous-catégorie inconnue')}</span><span class="detail-tag">${escapeHtml(item.creator||'Non identifié')}</span><span class="detail-tag">${match?(match.script?'Script .ts4script détecté':'Présent dans Mods'):'Non détecté dans le scan'}</span></div><div class="detail-filename">${escapeHtml(item.filename)}</div><div class="detail-actions">${linksHtml||'<span class="detail-footnote">Aucune source associée à cette fiche.</span>'}${match?recolorButtonMarkup(item):''}</div><label class="notes-label" for="detailNotes">Mes notes</label><textarea class="notes-area" id="detailNotes" placeholder="Version, recolor, priorité de mise à jour…">${escapeHtml(notes.get(id)||'')}</textarea><div class="detail-footnote">${gallery.length?`${gallery.length} aperçu(s) disponible(s), dont ${ids.length} issu(s) du cache local.`:'Aucun aperçu actuellement associé.'}${verNote}${candNote} Les aperçus issus de sources externes sont crédités et renvoient à leur page ; les noms originaux ne sont jamais modifiés.</div></div>
   </div>`;
   body.querySelectorAll('[data-gallery-index]').forEach(btn=>btn.addEventListener('click',()=>{
     body.querySelectorAll('[data-gallery-index]').forEach(x=>x.classList.remove('active'));
@@ -436,6 +494,10 @@ function initEvents() {
     if(fav){const id=fav.dataset.fav; favorites.has(id)?favorites.delete(id):favorites.add(id); saveFavorites(); render(); return;}
     const open=e.target.closest('[data-open]'); if(open) openDetail(open.dataset.open);
   });
+  document.addEventListener('click',e=>{
+    const recolorBtn=e.target.closest('[data-recolor]');
+    if(recolorBtn){const id=recolorBtn.dataset.recolor; const item=byId.get(id); if(item) openRecolor(item);}
+  });
   $('loadMore').addEventListener('click',()=>{shown+=PAGE_SIZE;render();});
   $('resetFilters').addEventListener('click',resetFilters);
   $('backupButton').addEventListener('click',exportBackup);
@@ -472,6 +534,461 @@ async function restoreBackup(e) {
   } catch(err) { showToast(`Sauvegarde impossible : ${err.message}`); }
 }
 
+// ============================================================================
+// OUTIL RECOLORER — inspiré par Mod Collective Recolor Tool
+// Choisir une création → ajuster les couleurs → exporter .package
+// Tout reste local, aucun fichier n'est modifié ni téléversé.
+// ============================================================================
+
+const TYPE_COLOR_SWATCH = 0x00B2D882; // Sims 4 color swatch resource type
+
+let recolorFile = null;
+let recolorEntries = [];
+let recolorSwatches = [];
+let recolorModifiedBlobs = new Map();
+let recolorPreviewUrl = null;
+let recolorColorTimer = null;
+
+async function openRecolor(item) {
+  const match = matches.get(item.id);
+  if (!match) { showToast('Ce CC doit être détecté dans tes Mods pour être recoloré.'); return; }
+
+  $('recolorBody').innerHTML = `
+    <div class="recolor-header">
+      <div>
+        <h3 class="recolor-title">Recolorer « ${escapeHtml(item.title)} »</h3>
+        <p class="recolor-subtitle">Sélectionne le fichier .package d'origine, ajuste les couleurs et exporte ton look.</p>
+      </div>
+    </div>
+    <div class="recolor-body">
+      <div class="recolor-sidebar">
+        <div class="recolor-panel">
+          <h4>Fichier source</h4>
+          <div class="recolor-file-wrap">
+            <label class="recolor-file-label" for="recolorFileInput">
+              <svg class="icon" aria-hidden="true"><use href="#i-folder-01"></use></svg> Choisir le .package
+            </label>
+            <input id="recolorFileInput" type="file" accept=".package" hidden>
+            <div class="recolor-file-name" id="recolorFileName">Aucun fichier sélectionné</div>
+          </div>
+          <div class="recolor-swatches" id="recolorSwatchesList"></div>
+          <div class="recolor-empty" id="recolorEmpty" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-help-circle"></use></svg>
+            <p>Aucune couleur détectée</p>
+          </div>
+        </div>
+      </div>
+      <div class="recolor-preview">
+        <div class="recolor-preview-wrap" id="recolorPreviewWrap">
+          <div class="recolor-preview-label">Aperçu du fichier modifié</div>
+          <img class="recolor-preview-image" id="recolorPreviewImage" src="" alt="Aperçu">
+          <div class="recolor-actions">
+            <button type="button" class="recolor-btn recolor-btn-secondary" id="recolorResetBtn" disabled>Réinitialiser</button>
+            <button type="button" class="recolor-btn recolor-btn-primary" id="recolorExportBtn" disabled>Exporter .package</button>
+          </div>
+          <div class="recolor-status" id="recolorStatus">Prêt</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  $('recolorFileInput').addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await loadRecolorPackage(file);
+  });
+  $('recolorResetBtn').addEventListener('click', resetRecolor);
+  $('recolorExportBtn').addEventListener('click', exportRecolorPackage);
+
+  // Cleanup on dialog close
+  $('recolorDialog').addEventListener('close', cleanupRecolor, { once: true });
+
+  $('recolorDialog').showModal();
+}
+
+function cleanupRecolor() {
+  if (recolorPreviewUrl) { URL.revokeObjectURL(recolorPreviewUrl); recolorPreviewUrl = null; }
+  if (recolorColorTimer) { clearTimeout(recolorColorTimer); recolorColorTimer = null; }
+  recolorModifiedBlobs.clear();
+  recolorFile = null;
+  recolorEntries = [];
+  recolorSwatches = [];
+}
+
+async function loadRecolorPackage(file) {
+  recolorFile = file;
+  $('recolorFileName').textContent = file.name;
+  $('recolorStatus').textContent = 'Lecture du fichier…';
+
+  try {
+    const entries = await readIndex(file);
+    recolorEntries = entries;
+
+    // Detect color swatches by Sims 4 resource type
+    const swatchEntries = entries.filter(e => e.type === TYPE_COLOR_SWATCH && e.compressedSize > 0);
+    recolorSwatches = swatchEntries.map((e, i) => ({
+      resourceId: resourceId(e.type, e.group, instanceHex(e.hi, e.lo)),
+      type: e.type, group: hex32(e.group), instance: instanceHex(e.hi, e.lo),
+      blob: null, originalColor: null, currentColor: null, index: i
+    }));
+
+    // Extract each swatch blob and detect its color
+    for (const swatch of recolorSwatches) {
+      const entry = recolorEntries.find(e => resourceId(e.type, e.group, instanceHex(e.hi, e.lo)) === swatch.resourceId);
+      if (entry) {
+        const blob = await extractResource(file, entry);
+        swatch.blob = blob;
+        const arrayBuffer = await blob.arrayBuffer();
+        const color = detectColorFromBytes(new Uint8Array(arrayBuffer));
+        swatch.originalColor = color;
+        swatch.currentColor = color;
+      }
+    }
+
+    recolorModifiedBlobs.clear();
+    renderRecolor();
+    $('recolorStatus').textContent = `${recolorSwatches.length} couleur(s) détectée(s)`;
+
+  } catch (err) {
+    showToast(`Impossible de lire le fichier : ${err.message}`);
+    $('recolorStatus').textContent = 'Erreur de lecture.';
+  }
+}
+
+function detectColorFromBytes(bytes) {
+  if (bytes.length < 4) return null;
+  // Look for the first meaningful non-black/non-white RGB triplet
+  const limit = Math.min(bytes.length - 3, 128);
+  for (let offset = 0; offset < limit; offset++) {
+    const r = bytes[offset], g = bytes[offset + 1], b = bytes[offset + 2];
+    // Skip black, white, and common null padding
+    if ((r === 0 && g === 0 && b === 0) || (r === 255 && g === 255 && b === 255)) continue;
+    if (r > 240 && g > 240 && b > 240) continue; // near-white
+    if (r < 15 && g < 15 && b < 15) continue; // near-black
+    return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
+  }
+  return null;
+}
+
+function renderRecolor() {
+  const list = $('recolorSwatchesList');
+  const empty = $('recolorEmpty');
+
+  if (!recolorSwatches.length) {
+    list.hidden = true;
+    empty.hidden = false;
+    return;
+  }
+  list.hidden = false;
+  empty.hidden = true;
+
+  list.innerHTML = recolorSwatches.map((swatch, i) => {
+    const isModified = recolorModifiedBlobs.has(swatch.resourceId);
+    const color = swatch.currentColor || '#ffffff';
+    return `
+      <div class="recolor-swatch ${isModified ? 'modified' : ''}">
+        <label class="recolor-swatch-label">
+          <span class="recolor-swatch-visually-hidden">Nuance #${i + 1} — couleur actuelle ${color}</span>
+          <input type="color" class="recolor-color-input" value="${color}" data-index="${i}"
+            aria-label="Couleur de la nuance #${i + 1}">
+        </label>
+        <div class="recolor-swatch-info">
+          <div class="recolor-swatch-name">Nuance #${i + 1}</div>
+          <div class="recolor-swatch-type">Type ${hex32(swatch.type)} · ${(swatch.blob?.size || 0)} octets</div>
+        </div>
+        <button type="button" class="recolor-reset-btn" data-index="${i}" title="Réinitialiser cette nuance" aria-label="Réinitialiser la nuance #${i + 1}">
+          <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  list.querySelectorAll('.recolor-color-input').forEach(input => {
+    input.addEventListener('input', e => {
+      const idx = Number(e.target.dataset.index);
+      const color = e.target.value;
+      recolorSwatches[idx].currentColor = color;
+      if (recolorColorTimer) clearTimeout(recolorColorTimer);
+      recolorColorTimer = setTimeout(() => {
+        applyRecolorColor(idx, color);
+        updateRecolorUI();
+      }, 150);
+    });
+  });
+
+  list.querySelectorAll('.recolor-reset-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const idx = Number(e.target.dataset.index);
+      const swatch = recolorSwatches[idx];
+      swatch.currentColor = swatch.originalColor || '#ffffff';
+      recolorModifiedBlobs.delete(swatch.resourceId);
+      e.target.closest('.recolor-swatch').querySelector('.recolor-color-input').value = swatch.currentColor;
+      if (recolorColorTimer) clearTimeout(recolorColorTimer);
+      updateRecolorUI();
+    });
+  });
+
+  updateRecolorUI();
+}
+
+async function applyRecolorColor(index, colorHex) {
+  const swatch = recolorSwatches[index];
+  if (!swatch.blob) return;
+
+  const r = parseInt(colorHex.slice(1, 3), 16);
+  const g = parseInt(colorHex.slice(3, 5), 16);
+  const b = parseInt(colorHex.slice(5, 7), 16);
+
+  const blob = swatch.blob;
+  const type = blob.type || '';
+
+  if (type.startsWith('image/')) {
+    const modifiedBlob = await applyColorTintToImage(blob, r, g, b);
+    recolorModifiedBlobs.set(swatch.resourceId, modifiedBlob);
+  } else {
+    const modifiedBlob = await modifyColorBytes(blob, r, g, b);
+    recolorModifiedBlobs.set(swatch.resourceId, modifiedBlob);
+  }
+
+  // Update preview with first modified image
+  const firstModified = [...recolorModifiedBlobs.values()][0];
+  if (firstModified && firstModified.type.startsWith('image/')) {
+    if (recolorPreviewUrl) URL.revokeObjectURL(recolorPreviewUrl);
+    recolorPreviewUrl = URL.createObjectURL(firstModified);
+    $('recolorPreviewImage').src = recolorPreviewUrl;
+  }
+}
+
+async function applyColorTintToImage(blob, r, g, b) {
+  return new Promise(resolve => {
+    const img = new Image();
+    const url = URL.createObjectURL(blob);
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth || 64;
+      canvas.height = img.naturalHeight || 64;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = imageData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        data[i] = Math.min(255, Math.floor(data[i] * r / 255));
+        data[i + 1] = Math.min(255, Math.floor(data[i + 1] * g / 255));
+        data[i + 2] = Math.min(255, Math.floor(data[i + 2] * b / 255));
+      }
+      ctx.putImageData(imageData, 0, 0);
+      canvas.toBlob(modBlob => {
+        URL.revokeObjectURL(url);
+        resolve(modBlob || blob);
+      }, 'image/png');
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(blob); };
+    img.src = url;
+  });
+}
+
+async function modifyColorBytes(blob, r, g, b) {
+  const ab = await blob.arrayBuffer();
+  const modified = new Uint8Array(ab);
+  let replaced = false;
+  // Replace all non-black/non-white RGB triplets with the target color
+  for (let i = 0; i < modified.length - 2; i++) {
+    const cr = modified[i], cg = modified[i + 1], cb = modified[i + 2];
+    if ((cr === 0 && cg === 0 && cb === 0) || (cr === 255 && cg === 255 && cb === 255)) continue;
+    if (cr > 240 && cg > 240 && cb > 240) continue;
+    if (cr < 15 && cg < 15 && cb < 15) continue;
+    modified[i] = r; modified[i + 1] = g; modified[i + 2] = b;
+    replaced = true;
+  }
+  if (!replaced) {
+    // Fallback: set first 3 bytes
+    modified[0] = r; modified[1] = g; modified[2] = b;
+  }
+  return new Blob([modified], { type: blob.type || 'application/octet-stream' });
+}
+
+function updateRecolorUI() {
+  const hasModifications = recolorModifiedBlobs.size > 0;
+  $('recolorResetBtn').disabled = !hasModifications;
+  $('recolorExportBtn').disabled = !hasModifications;
+
+  document.querySelectorAll('.recolor-swatch').forEach((el, i) => {
+    const swatch = recolorSwatches[i];
+    if (recolorModifiedBlobs.has(swatch.resourceId)) el.classList.add('modified');
+    else el.classList.remove('modified');
+  });
+}
+
+function resetRecolor() {
+  recolorModifiedBlobs.clear();
+  recolorSwatches.forEach(swatch => {
+    swatch.currentColor = swatch.originalColor || '#ffffff';
+  });
+  if (recolorPreviewUrl) { URL.revokeObjectURL(recolorPreviewUrl); recolorPreviewUrl = null; }
+  $('recolorPreviewImage').src = '';
+  renderRecolor();
+  showToast('Modifications réinitialisées.');
+}
+
+async function exportRecolorPackage() {
+  if (!recolorFile || recolorModifiedBlobs.size === 0) return;
+  $('recolorStatus').textContent = 'Création du fichier…';
+
+  try {
+    const newPackage = await buildModifiedPackage();
+    const url = URL.createObjectURL(newPackage);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = recolorFile.name.replace(/\.package$/i, '_recolore.package');
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast('Fichier .package recoloré exporté.');
+    $('recolorStatus').textContent = 'Export terminé.';
+  } catch (err) {
+    showToast(`Erreur lors de l'export : ${err.message}`);
+    $('recolorStatus').textContent = 'Erreur d\'export.';
+  }
+}
+
+async function buildModifiedPackage() {
+  // Read original file fully
+  const originalData = await recolorFile.arrayBuffer();
+  const headerBytes = new Uint8Array(originalData.slice(0, 96));
+  const h = new DataView(headerBytes.buffer, headerBytes.byteOffset, headerBytes.byteLength);
+
+  const count = h.getUint32(0x24, true);
+  const shortOffset = h.getUint32(0x28, true);
+  const indexSize = h.getUint32(0x2c, true);
+
+  // Re-read index from original to get entry details
+  const indexBuffer = await recolorFile.slice(shortOffset, shortOffset + indexSize).arrayBuffer();
+  const v = new DataView(indexBuffer);
+  const flags = v.getUint32(0, true);
+  let p = 4;
+  const constants = {};
+  for (const [bit, name] of [[1, 'type'], [2, 'group'], [4, 'hi']]) {
+    if (flags & bit) { constants[name] = v.getUint32(p, true); p += 4; }
+  }
+
+  // Collect all resources (original or modified)
+  const resources = [];
+  for (let i = 0; i < count; i++) {
+    const e = {};
+    for (const [bit, name] of [[1, 'type'], [2, 'group'], [4, 'hi']]) {
+      if (Object.hasOwn(constants, name)) e[name] = constants[name];
+      else { e[name] = v.getUint32(p, true); p += 4; }
+    }
+    e.lo = v.getUint32(p, true); p += 4;
+    e.offset = v.getUint32(p, true); p += 4;
+    const compressed = v.getUint32(p, true); p += 4;
+    e.compressedSize = compressed & 0x7fffffff;
+    e.extended = !!(compressed & 0x80000000);
+    e.uncompressedSize = v.getUint32(p, true); p += 4;
+    if (e.extended) { e.compression = v.getUint16(p, true); e.committed = v.getUint16(p + 2, true); p += 4; }
+    else { e.compression = 0; e.committed = 0; }
+
+    const resourceIdStr = resourceId(e.type, e.group, instanceHex(e.hi, e.lo));
+    const modifiedBlob = recolorModifiedBlobs.get(resourceIdStr);
+
+    if (modifiedBlob) {
+      resources.push({ entry: e, data: await modifiedBlob.arrayBuffer(), isModified: true });
+    } else {
+      // Write unmodified resources as raw bytes from the file (preserves original compression)
+      const raw = await recolorFile.slice(e.offset, e.offset + e.compressedSize).arrayBuffer();
+      resources.push({ entry: e, data: raw, isModified: false });
+    }
+  }
+
+  // Build new DBPF
+  const newResources = [];
+  let dataCursor = 96; // After header
+  let indexPayload = new Uint8Array(4); // flags
+  indexPayload[0] = flags & 0xff;
+  indexPayload[1] = (flags >> 8) & 0xff;
+  indexPayload[2] = (flags >> 16) & 0xff;
+  indexPayload[3] = (flags >> 24) & 0xff;
+
+  for (const res of resources) {
+    // Type, group, hi (skip if constant)
+    for (const [bit, name] of [[1, 'type'], [2, 'group'], [4, 'hi']]) {
+      if (Object.hasOwn(constants, name)) continue;
+      const val = res.entry[name];
+      indexPayload = concatUint8(indexPayload, uint32ToBytes(val));
+    }
+    // lo
+    indexPayload = concatUint8(indexPayload, uint32ToBytes(res.entry.lo));
+    // offset
+    indexPayload = concatUint8(indexPayload, uint32ToBytes(dataCursor));
+    const dataLen = res.data.byteLength;
+    const isModified = res.isModified;
+
+    // For modified resources: write uncompressed (compression=0, no extended)
+    // For unmodified: preserve original compression flags
+    let compFlag;
+    let compression;
+    let committed;
+    if (isModified) {
+      compFlag = 0; // uncompressed
+      compression = 0;
+      committed = 0;
+    } else {
+      compFlag = res.entry.extended ? 0x80000000 : 0;
+      compression = res.entry.compression || 0;
+      committed = res.entry.committed || 0;
+    }
+
+    // compressed size + extended flag
+    indexPayload = concatUint8(indexPayload, uint32ToBytes(dataLen | compFlag));
+    // uncompressed size
+    indexPayload = concatUint8(indexPayload, uint32ToBytes(dataLen));
+    // extended metadata (only if extended flag is set)
+    if (res.entry.extended && !isModified) {
+      indexPayload = concatUint8(indexPayload, uint16ToBytes(compression));
+      indexPayload = concatUint8(indexPayload, uint16ToBytes(committed));
+    }
+
+    newResources.push(res.data);
+    dataCursor += dataLen;
+  }
+
+  // Update header: count and index size
+  const newHeader = new Uint8Array(headerBytes);
+  newHeader[0x24] = count & 0xff; newHeader[0x25] = (count >> 8) & 0xff;
+  newHeader[0x26] = (count >> 16) & 0xff; newHeader[0x27] = (count >> 24) & 0xff;
+  newHeader[0x28] = 0x60 & 0xff; newHeader[0x29] = (0x60 >> 8) & 0xff;
+  newHeader[0x2a] = (0x60 >> 16) & 0xff; newHeader[0x2b] = (0x60 >> 24) & 0xff;
+  newHeader[0x2c] = indexPayload.length & 0xff; newHeader[0x2d] = (indexPayload.length >> 8) & 0xff;
+  newHeader[0x2e] = (indexPayload.length >> 16) & 0xff; newHeader[0x2f] = (indexPayload.length >> 24) & 0xff;
+
+  // Concatenate: header + index + resources
+  const parts = [newHeader, indexPayload, ...newResources];
+  const totalSize = parts.reduce((sum, part) => sum + part.byteLength, 0);
+  const result = new Uint8Array(totalSize);
+  let offset = 0;
+  for (const part of parts) { result.set(part, offset); offset += part.byteLength; }
+
+  return new Blob([result], { type: 'application/octet-stream' });
+}
+
+function uint32ToBytes(n) {
+  return new Uint8Array([n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff, (n >>> 24) & 0xff]);
+}
+function uint16ToBytes(n) {
+  return new Uint8Array([n & 0xff, (n >> 8) & 0xff]);
+}
+function concatUint8(a, b) {
+  const c = new Uint8Array(a.length + b.length);
+  c.set(a, 0); c.set(b, a.length);
+  return c;
+}
+
+// Add "Recolorer" button to detail view for installed items
+function recolorButtonMarkup(item) {
+  const match = matches.get(item.id);
+  if (!match) return '';
+  return `<button type="button" class="recolor-detail-btn" data-recolor="${escapeHtml(item.id)}" title="Ouvrir l'outil Recolorer" aria-label="Ouvrir l'outil Recolorer pour ${escapeHtml(item.title)}">${iconUse('refresh','icon recolor-icon')}<span>Recolorer</span></button>`;
+}
+
 async function start() {
   try {
     db=await openDB();
@@ -488,6 +1005,7 @@ async function start() {
     for (const item of catalog) item._searchText=normName([item.title,item.filename,item.creator,item.category,item.subcategory,item.description].join(' '));
     byFilename=new Map(catalog.map(x=>[normName(x.filename),x])); byId=new Map(catalog.map(x=>[x.id,x]));
     await loadLocalData(); populateFilters(); initEvents(); updateStats(); render();
+    loadPreviewIndex().then(()=>{ if (previewIndex.size) render(); }).catch(()=>{});
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=20261224-3', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
   } catch(err) {
     console.error(err); document.body.innerHTML=`<main style="padding:40px;font-family:system-ui"><h1>Oobega n’a pas pu démarrer</h1><p>${escapeHtml(err.message)}</p><p>Ouvre le site via son serveur local ou son adresse HTTPS, et vérifie que le dossier <code>assets</code> est présent.</p></main>`;
