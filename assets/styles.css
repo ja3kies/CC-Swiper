@@ -404,13 +404,13 @@ kbd { flex:0 0 auto; padding:3px 5px; border:1px solid #d7e7f0; border-radius:5p
 .notes-area:focus { border-color:#66afd8; box-shadow:0 0 0 3px rgba(46,159,230,.12); }
 .detail-footnote { margin-top:7px; color:#8199a9; font-size:9px; line-height:1.5; }
 .toast {
-  position:fixed; bottom:20px; left:50%; z-index:20; max-width:min(90vw,600px);
+  position:fixed; inset:auto auto 20px 50%; margin:0; max-width:min(90vw,600px);
   padding:11px 16px; border:1px solid #a8c8dd; border-radius:12px;
   color:#fff; background:#285b7b; font-size:11px; font-weight:800; text-align:center;
   opacity:0; pointer-events:none; transform:translate(-50%,18px);
   box-shadow:0 8px 24px rgba(15,61,91,.2); transition:opacity .2s,transform .2s;
 }
-.toast.show { opacity:1; transform:translate(-50%,0); }
+.toast.show, .toast:popover-open { opacity:1; pointer-events:auto; transform:translate(-50%,0); }
 .placeholder[hidden],.preview-image[hidden] { display:none !important; }
 .card-media>.placeholder { position:absolute; inset:0; }
 .detail-main-image .preview-image { object-fit:contain; }
