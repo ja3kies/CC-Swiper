@@ -59,3 +59,10 @@ Le contrôle automatisé `scripts/validate_catalogue.py` vérifie le nombre de f
 ## Licence et droits
 
 Le code d'Oobega est distribué sous licence MIT (voir `LICENSE`). La licence MIT ne s'applique pas aux créations, noms, marques, textes ou images des créateurs tiers. Ceux-ci restent soumis aux droits et conditions de leurs ayants droit. Oobega référence les sources et ne distribue aucun fichier `.package` de créateur.
+## UI architecture and reuse-first decisions
+
+Oobega remains a dependency-free static application served by GitHub Pages. Its interface uses browser-provided, accessible primitives wherever they cover the interaction: semantic buttons and form controls, native `<details>` disclosures, and `<dialog>` for the CC detail view. The toast uses the native Popover API with a class-based fallback for browsers without support. These platform components provide interaction and accessibility behavior without introducing a second UI runtime.
+
+Domain-specific catalogue cards, Sims 4 DBPF parsing, IndexedDB persistence, and the local Mods/cache matching pipeline remain application code because they encode Oobega-specific behavior rather than generic UI controls. Do not replace them with a general-purpose component library.
+
+Before adding a dependency, check whether a native browser primitive or an existing project utility already solves the need. Adopt shadcn/ui/Radix only as part of an intentional framework/build migration; the current static architecture has no npm toolchain and should not load a remote UI framework just to obtain standard controls.
