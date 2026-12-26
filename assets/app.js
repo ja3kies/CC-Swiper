@@ -477,6 +477,8 @@ function resetFilters() {
 function initEvents() {
   $('cacheInput').addEventListener('change',e=>{ const file=e.target.files?.[0]; if(file) importCache(file); e.target.value=''; });
   $('modsInput').addEventListener('change',e=>{ const files=e.target.files; if(files?.length) scanMods(files); });
+  $('quickCache').addEventListener('click',()=>$('cacheInput').click());
+  $('quickMods').addEventListener('click',()=>$('modsInput').click());
   $('searchInput').addEventListener('input',()=>{ clearTimeout(searchTimer); searchTimer=setTimeout(()=>{shown=PAGE_SIZE;render();},90); });
   for (const id of ['categoryFilter','creatorFilter','statusFilter','sortSelect']) $(id).addEventListener('change',()=>{shown=PAGE_SIZE;render();});
   document.addEventListener('error',event=>{
