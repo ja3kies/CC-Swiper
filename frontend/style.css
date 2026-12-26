@@ -303,7 +303,7 @@
   color: #155724;
 }
 
-.recolor-status.error {
+.recolor.status.error {
   background: #f8d7da;
   color: #721c24;
 }
@@ -323,24 +323,27 @@
   margin-top: 2rem;
 }
 
-/* -- Skip Link -- */
-.skip-link {
-  position: absolute;
-  left: -999px;
-  top: auto;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
+.creator-links {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 0.5rem;
 }
 
-.skip-link:focus {
-  left: 0;
-  top: 0;
-  width: auto;
-  height: auto;
-  overflow: visible;
-  clip: auto;
+.creator-links a {
+  color: var(--plumbob);
+  text-decoration: none;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  background: rgba(122, 201, 67, 0.1);
+  border: 1px solid var(--plumbob);
+  border-radius: 4px;
+  transition: all 0.15s ease;
+}
+
+.creator-links a:hover {
+  background: var(--plumbob);
+  color: white;
 }
 
 /* -- Overscroll Behavior -- */
@@ -400,4 +403,45 @@ a:hover {
   .btn-secondary {
     width: 100%;
   }
+}
+
+/* -- Swatch Creator Styles -- */
+.swagger-card .swatch-creator {
+  display: flex;
+  gap: 0.25rem;
+  align-self: center;
+  justify-self: center;
+  margin-top: 0.25rem;
+}
+
+.swagger-card .creator-tumblr {
+  color: var(--plumbob);
+  text-decoration: none;
+  font-size: 0.65rem;
+  padding: 0.1rem 0.3rem;
+  background: rgba(122, 201, 67, 0.1);
+  border: 1px solid var(--plumbob);
+  border-radius: 3px;
+  transition: all 0.15s ease;
+}
+
+.swagger-card .creator-tumblr:hover {
+  background: var(--plumbob);
+  color: white;
+}
+
+.swagger-card .creator-patreon {
+  color: #F06292;
+  text-decoration: none;
+  font-size: 0.65rem;
+  padding: 0.1rem 0.3rem;
+  background: rgba(240, 98, 146, 0.1);
+  border: 1px solid #F06292;
+  border-radius: 3px;
+  transition: all 0.15s ease;
+}
+
+.swagger-card .creator-patreon:hover {
+  background: #F06292;
+  color: white;
 }

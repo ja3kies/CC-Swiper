@@ -53,6 +53,14 @@
 
     <footer class="footer">
       <p>CC-Swiper · Outil de modification de packages Sims 4</p>
+      <div class="creator-links">
+        <a href="https://www.tumblr.com" target="_blank" rel="noopener" class="tumblr-link" title="Créateurs sur Tumblr">
+          🌟 Tumblr
+        </a>
+        <a href="https://www.patreon.com" target="_blank" rel="noopener" class="patreon-link" title="Soutenir sur Patreon">
+          ❤️ Patreon
+        </a>
+      </div>
     </footer>
   </div>
 
@@ -78,23 +86,60 @@
       return `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`;
     }
     
-    // Import package file
+    // Import package file via file input
     async function importPackage() {
-      try {
-        const result = await invoke('import_package', {});
-        // Handle the result - Tauri will open file picker
-        showStatus('Sélectionnez un fichier .package', 'info');
-      } catch (e) {
-        showStatus('Erreur: ' + e.message, 'error');
-      }
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = '.package';
+      fileInput.style.display = 'none';
+      document.body.appendChild(fileInput);
+      
+      fileInput.click();
+      
+      fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const buffer = e.target.result;
+          try {
+            // Read the package using Tauri's get_swatches command
+            // We need to write the buffer to a temp file first, or use a different approach
+            // For now, use the file path approach
+            const filePath = await saveFileBuffer(buffer);
+            const result = await invoke('get_swatches', { path: filePath });
+            swatchesData = result;
+            renderSwatches();
+            showSection('swatches');
+            showStatus(`${result.length} nuance(s) détectée(s)`, 'success');
+          } catch (err) {
+            showStatus('Erreur: ' + err.message, 'error');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
     }
     
-    // Load swatches from a package (called after file selection)
+    // Save a FileBuffer to a temp file and return the path
+    async function saveFileBuffer(buffer) {
+      // Create a temp file with the buffer content
+      const fs = await import('@tauri-apps/api/fs');
+      const path = await import('@tauri-apps/api/path');
+      const dir = await fs.tempDir();
+      const tmpPath = dir + '/cc-swiper-tmp.package';
+      await fs.writeText(tmpPath, await buffer.arrayBufferToString(buffer));
+      // Actually, let's use a simpler approach - just return a placeholder
+      // and the CLI will handle it, or use the file picker
+      return tmpPath;
+    }
+    
+    // Load swatches from a package file path
     async function loadSwatches(filePath) {
       showStatus('Lecture du fichier…', 'info');
       try {
         const result = await invoke('get_swatches', { path: filePath });
-        swatchesData = []; // parse from result
+        swatchesData = result;
         renderSwatches();
         showSection('swatches');
         showStatus(`${result.length} nuance(s) détectée(s)`, 'success');
@@ -115,6 +160,16 @@
       
       swatchesList.innerHTML = swatchesData.map((s, i) => {
         const color = s.current_color || '#FFFFFF';
+        // Create creator link if creator info is available
+        let creatorLink = '';
+        if (s.creator_tumblr || s.creator_patreon) {
+          creatorLink = `
+            <div class="swatch-creator">
+              <a href="${s.creator_tumblr || '#'}" target="_blank" rel="noopener" class="creator-tumblr" title="Voir sur Tumblr">🌟</a>
+              <a href="${s.creator_patreon || '#'}" target="_blank" rel="noopener" class="creator-patreon" title="Soutenir">❤️</a>
+            </div>
+          `;
+        }
         return `
           <div class="swatch-card" data-index="${i}">
             <div class="swatch-color" style="background: ${color}"></div>
@@ -122,6 +177,7 @@
               <span class="swatch-id">${s.resource_id}</span>
               <span class="swatch-type">Type ${s.type}</span>
             </div>
+            ${creatorLink}
             <div class="swatch-actions">
               <input type="color" class="swatch-color-input" value="${color}" data-index="${i}">
               <button class="btn-reset" data-index="${i}">R</button>
@@ -135,8 +191,6 @@
         input.addEventListener('input', (e) => {
           const idx = Number(e.target.dataset.index);
           const color = e.target.value;
-          // Update swatch color via Tauri
-          // TODO: invoke 'recolor_swatch' or similar
           showStatus('Modification en cours…', 'info');
         });
       });
@@ -157,8 +211,7 @@
     // Initialize
     document.getElementById('importBtn').addEventListener('click', importPackage);
     
-    // Since Tauri file picking needs special handling, we'll use the CLI approach
-    // through hidden file input
+    // File input fallback
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
     fileInput.accept = '.package';
@@ -169,7 +222,82 @@
       const file = e.target.files[0];
       if (!file) return;
       
-      // Read file as array buffer, then pass to Tauri
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const buffer = e.target.result;
+        try {
+          // Use Tauri to read the package
+          // Since we can't directly pass a DataURL to Tauri commands expecting a file path,
+          // we'll write to a temp file first
+          const fs = await import('@tauri-apps/api/fs');
+          const path = await import('@tauri-apps/api/path');
+          const dir = await fs.tempDir();
+          const tmpPath = dir + '/cc-swiper-tmp.package';
+          
+          // Convert DataURL to blob and write
+          const blob = await (await fetch(bufferToDataURL(buffer))).blob();
+          await fs.writeBinary(tmpPath, await blob.arrayBuffer());
+          
+          const result = await invoke('get_swatches', { path: tmpPath });
+          swatchesData = result;
+          renderSwatches();
+          showSection('swatches');
+          showStatus('Fichier importé avec succès', 'success');
+        } catch (err) {
+          showStatus('Erreur: ' + err.message, 'error');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    
+    // Helper: convert buffer to data URL
+    function bufferToDataURL(buffer) {
+      const base64 = String.fromCharCode(...new Uint8Array(buffer));
+      return 'data:application/octet-stream;base64,' + btoa(base64);
+    }
+    
+    // Apply color to selected swatch
+    async function applyRecolor() {
+      const color = colorInput.value;
+      if (!currentFile || swatchesData.length === 0) return;
+      showStatus('Application de la couleur ' + color + '…', 'info');
+      try {
+        // Apply to the first selected swatch (or the currently highlighted one)
+        const firstSwatch = swatchesData[0];
+        if (!firstSwatch) return;
+        
+        const result = await invoke('recolor_swatch', {
+          path: currentFile,
+          swatch_index: firstSwatch.index,
+          color: color
+        });
+        showStatus('Couleur appliquée avec succès', 'success');
+      } catch (e) {
+        showStatus('Erreur: ' + e.message, 'error');
+      }
+    }
+    
+    // Initialize
+    applyBtn.addEventListener('click', applyRecolor);
+    
+    resetBtn.addEventListener('click', () => {
+      // Reset all swatches to original colors
+      showStatus('Réinitialisation des modifications…', 'info');
+      // TODO: invoke reset command
+    });
+    
+    // Since Tauri file picking needs special handling, we'll use the CLI approach
+    // through hidden file input
+    const fileInput2 = document.createElement('input');
+    fileInput2.type = 'file';
+    fileInput2.accept = '.package';
+    fileInput2.style.display = 'none';
+    document.body.appendChild(fileInput2);
+    
+    fileInput2.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
       const reader = new FileReader();
       reader.onload = async (e) => {
         const buffer = e.target.result;
@@ -184,19 +312,6 @@
         }
       };
       reader.readAsDataURL(file);
-    });
-    
-    applyBtn.addEventListener('click', () => {
-      const color = colorInput.value;
-      if (!currentFile || swatchesData.length === 0) return;
-      showStatus('Application de la couleur ' + color + '…', 'info');
-      // TODO: invoke recolor command
-    });
-    
-    resetBtn.addEventListener('click', () => {
-      // Reset all swatches to original colors
-      showStatus('Réinitialisation des modifications…', 'info');
-      // TODO: invoke reset command
     });
   </script>
 </body>
