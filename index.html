@@ -12,13 +12,16 @@
   <script src="./assets/app.js?v=20261224-4" defer></script>
 </head>
 <body>
+  <!-- Skip link vers le contenu principal -->
+  <a class="skip-link" href="#main-content">Aller au contenu principal</a>
+
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="./" aria-label="Oobega, accueil">
         <div class="plumbob" aria-hidden="true"></div>
         <img class="brand-logo" src="./assets/brand/oobega-logo-source.png?v=20261224-2" alt="Oobega" width="132" height="44">
         <span class="brand-copy">
-          <small>BOUTIQUE CC · THE SIMS 4</small>
+          <small translate="no">BOUTIQUE CC · THE SIMS 4</small>
         </span>
       </a>
 
@@ -37,7 +40,7 @@
     </div>
   </header>
 
-  <main class="shell">
+  <main class="shell" id="main-content">
     <!-- Hero : vitrine de la boutique -->
     <section class="hero" aria-labelledby="heroTitle">
       <div class="hero-inner">
@@ -126,7 +129,7 @@
       <div class="toolbar" role="search">
         <label class="search-box shop-search">
           <svg class="icon" aria-hidden="true"><use href="#i-search-01"></use></svg>
-          <input id="searchInput" type="search" placeholder="Chercher une pièce, un créateur…" autocomplete="off" aria-label="Rechercher dans le catalogue">
+          <input id="searchInput" name="search" type="search" placeholder="Chercher une pièce, un créateur…" autocomplete="off" aria-label="Rechercher dans le catalogue">
           <kbd>Ctrl K</kbd>
         </label>
         <select id="categoryFilter" aria-label="Filtrer par catégorie">
@@ -176,7 +179,7 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <div class="plumbob-sm" aria-hidden="true"></div>
-        <strong>oobega</strong><span>· ta boutique de CC Sims 4</span>
+        <strong translate="no">oobega</strong><span>· ta boutique de CC Sims 4</span>
       </div>
       <p>Les créations appartiennent à leurs créateurs. Sources et crédits sur chaque fiche.</p>
       <span class="footer-note">Projet libre · Tes données restent sur ton appareil.</span>
