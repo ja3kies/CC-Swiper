@@ -8,6 +8,12 @@ const THUMB_TYPES = new Set([0x3C1AF1F2, 0x3C2A8647, 0x5B282D45, 0x8E71065D, 0x9
 const TYPE_CAS_THUMB = 0x3C1AF1F2;
 const TYPE_BUY_THUMB = 0x3C2A8647;
 const PAGE_SIZE = 48;
+const CF_API = 'https://api.curseforge.com/v1';
+const CF_GAME_ID = 78062;
+const CF_CLASSES = [
+  { id: 5339, category: 'CAS' },
+  { id: 5437, category: 'Build & Buy' }
+];
 
 let db;
 let catalog = [];
@@ -20,6 +26,12 @@ let urlCache = new Map();
 let favorites = new Set();
 let notes = new Map();
 let previewIndex = new Map();
+let previewIds = new Set();
+let reviewCountValue = 0;
+let curseforgeKey = '';
+let cfItems = [];
+let cfImporting = false;
+let creatorProfileByCreator = new Map();
 let activeQuick = 'all';
 let visibleItems = [];
 let shown = PAGE_SIZE;
@@ -161,7 +173,7 @@ async function importCache(file) {
         const instance=instanceHex(e.hi,e.lo);
         extracted.push({id:resourceId(e.type,e.group,instance),type:e.type,group:hex32(e.group),instance,blob,bytes:blob.size});
       } catch { errors++; }
-    },(done,total)=>setProgress(`Extraction des aperçus · ${nf.format(done)} / ${nf.format(total)}`,done/total*100));
+    },(done,total)=>setProgress(`Extraction des aperçus : ${nf.format(done)} / ${nf.format(total)}`,done/total*100));
     if (!extracted.length) throw new Error('Les ressources images n’ont pas pu être décodées.');
     revokeUrls();
     await idbClear('thumbs');
@@ -169,10 +181,10 @@ async function importCache(file) {
     await loadLocalData();
     await rematchStoredPackages();
     const cas=extracted.filter(e=>e.type===TYPE_CAS_THUMB).length;
-    $('cacheStatus').textContent=`${nf.format(extracted.length)} miniatures importées · ${nf.format(cas)} CAS${errors?` · ${nf.format(errors)} ignorées`:''}`;
+    $('cacheStatus').textContent=`${nf.format(extracted.length)} miniatures importées, ${nf.format(cas)} CAS${errors?`, ${nf.format(errors)} ignorées`:''}`;
     $('cacheStep').classList.add('complete');
     finishProgress(); updateStats(); render();
-    showToast(`${nf.format(extracted.length)} aperçus importés${errors?` · ${nf.format(errors)} ressources ignorées`:''}.`);
+    showToast(`${nf.format(extracted.length)} aperçus importés${errors?`, ${nf.format(errors)} ressources ignorées`:''}.`);
   } catch(err) {
       /* Erreurs categorisees pour un meilleur feedback user */
       let errorMsg = err.message || 'Erreur inconnue';
@@ -206,10 +218,10 @@ async function scanMods(fileList) {
   const ambiguousNames=[...groups.values()].filter(group=>group.length>1).length;
   const uniqueFiles=[...groups.values()].filter(group=>group.length===1).map(group=>group[0]);
   if (!uniqueFiles.length) {
-    $('modsStatus').textContent=`${nf.format(files.length)} fichiers lus · aucun nom unique ne correspond${ambiguousNames?` · ${nf.format(ambiguousNames)} noms ambigus`:''}`;
+    $('modsStatus').textContent=`${nf.format(files.length)} fichiers lus, aucun nom unique ne correspond${ambiguousNames?`, ${nf.format(ambiguousNames)} noms ambigus`:''}`;
     showToast('Aucun nom de fichier unique du dossier ne correspond au catalogue. Les doublons sont ignorés pour éviter les fausses associations.'); return;
   }
-  $('modsStatus').textContent=`Scan de ${nf.format(uniqueFiles.length)} fichiers indexés${ambiguousNames?` · ${nf.format(ambiguousNames)} noms dupliqués ignorés`:''}…`;
+  $('modsStatus').textContent=`Scan de ${nf.format(uniqueFiles.length)} fichiers indexés${ambiguousNames?`, ${nf.format(ambiguousNames)} noms dupliqués ignorés`:''}…`;
   await idbClear('matches'); matches.clear();
   const toSave=[]; let matchedNames=0, withImages=0, parseErrors=0;
   await runPool(uniqueFiles,5,async(file)=>{
@@ -241,13 +253,13 @@ async function scanMods(fileList) {
       toSave.push(record); matchedNames++;
       if (unique.length) withImages++;
     } catch { parseErrors++; }
-  },(done,total)=>setProgress(`Scan du dossier Mods · ${nf.format(done)} / ${nf.format(total)}`,done/total*100));
+  },(done,total)=>setProgress(`Scan du dossier Mods : ${nf.format(done)} / ${nf.format(total)}`,done/total*100));
   for (let i=0;i<toSave.length;i+=200) await idbPutBatch('matches',toSave.slice(i,i+200));
   await loadLocalData(); finishProgress();
-  $('modsStatus').textContent=`${nf.format(matchedNames)} fichiers reconnus · ${nf.format(withImages)} avec aperçu${ambiguousNames?` · ${nf.format(ambiguousNames)} doublons ignorés`:''}${parseErrors?` · ${nf.format(parseErrors)} erreurs`:''}`;
+  $('modsStatus').textContent=`${nf.format(matchedNames)} fichiers reconnus, ${nf.format(withImages)} avec aperçu${ambiguousNames?`, ${nf.format(ambiguousNames)} doublons ignorés`:''}${parseErrors?`, ${nf.format(parseErrors)} erreurs`:''}`;
   $('modsStep').classList.add('complete');
   updateStats(); render();
-  showToast(`${nf.format(matchedNames)} fichiers reconnus, ${nf.format(withImages)} avec aperçu${ambiguousNames?` · ${nf.format(ambiguousNames)} noms en doublon ignorés`:''}.`);
+  showToast(`${nf.format(matchedNames)} fichiers reconnus, ${nf.format(withImages)} avec aperçu${ambiguousNames?`, ${nf.format(ambiguousNames)} noms en doublon ignorés`:''}.`);
 }
 
 async function loadLocalData() {
@@ -260,6 +272,9 @@ async function loadLocalData() {
   matches=new Map(matchRows.map(m=>[m.itemId,m]));
   const f=prefRows.find(x=>x.key==='favorites'); favorites=new Set(f?.value||[]);
   const n=prefRows.find(x=>x.key==='notes'); notes=new Map(n?.value||[]);
+  const cfKey=prefRows.find(x=>x.key==='curseforgeApiKey'); curseforgeKey=cfKey?.value||'';
+  const cfRows=prefRows.find(x=>x.key==='curseforgeItems'); cfItems=Array.isArray(cfRows?.value)?cfRows.value:[];
+  rebuildPreviewIds();
 }
 function saveFavorites() { return idbPut('prefs',{key:'favorites',value:[...favorites]}); }
 function saveNotes() { return idbPut('prefs',{key:'notes',value:[...notes]}); }
@@ -276,7 +291,8 @@ function populateFilters() {
   $('categoryFilter').innerHTML='<option value="">Toutes les catégories</option>'+cats.map(x=>`<option value="${escapeAttr(x)}">${escapeHtml(x)}</option>`).join('');
   $('creatorFilter').innerHTML='<option value="">Tous les créateurs</option>'+creators.map(x=>`<option value="${escapeAttr(x)}">${escapeHtml(x)}</option>`).join('');
 }
-function escapeHtml(s) { return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const HTML_ESCAPES={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+function escapeHtml(s) { return String(s??'').replace(/[&<>"']/g,c=>HTML_ESCAPES[c]); }
 function escapeAttr(s) { return escapeHtml(s).replace(/`/g,'&#96;'); }
 function safeHttpUrl(value) {
   try {
@@ -304,7 +320,7 @@ const CATEGORY_ICON = {
   'À examiner': 'help-circle'
 };;
 function iconUse(name,cls='icon',ariaLabel=""){const ariaAttr = ariaLabel ? ` aria-label="${ariaLabel}" ` : ' aria-hidden="true" '; return `<svg class="${cls}"${ariaAttr}><use href="#i-${name}"></use></svg>`;}
-function placeholderMarkup(item, message='APERÇU NON DISPONIBLE', hidden=false) {
+function placeholderMarkup(item, message='Aperçu non disponible', hidden=false) {
   const icon=CATEGORY_ICON[item.category];
   // Utiliser le nom Hugeicons ou fallback vers le titre du CC
   const iconName = icon || (item.title || 'CC').replace(/^[^0-9A-Za-zÀ-ÿ]+/,'').slice(0,1) || 'CC';
@@ -313,7 +329,7 @@ function placeholderMarkup(item, message='APERÇU NON DISPONIBLE', hidden=false)
 }
 function previewImageMarkup(src, alt, fallbackSrc='') {
   if (!src) return '';
-  return `<img class="preview-image" data-preview-image="true"${fallbackSrc?` data-fallback-src="${escapeAttr(fallbackSrc)}"`:''} src="${escapeAttr(src)}" alt="${escapeAttr(alt)}" loading="lazy" decoding="async">`;
+  return `<img class="preview-image" data-preview-image="true"${fallbackSrc?` data-fallback-src="${escapeAttr(fallbackSrc)}"`:''} src="${escapeAttr(src)}" alt="${escapeAttr(alt)}" width="400" height="300" loading="lazy" decoding="async">`;
 }
 function resolveThumbIds(record) {
   const refs=[];
@@ -333,9 +349,130 @@ async function rematchStoredPackages() {
   for (let i=0;i<rows.length;i+=200) await idbPutBatch('matches',rows.slice(i,i+200));
   await loadLocalData();
 }
-function itemHasPreview(item) {
-  const local=(matches.get(item.id)?.thumbIds||[]).some(id=>thumbsById.has(id));
-  return local || !!safeHttpUrl(item.previewUrl);
+function itemHasPreview(item) { return previewIds.has(item.id); }
+function rebuildPreviewIds() {
+  previewIds=new Set();
+  for (const item of catalog) {
+    if (safeHttpUrl(item.previewUrl)) { previewIds.add(item.id); continue; }
+    const thumbIds=matches.get(item.id)?.thumbIds||[];
+    for (const id of thumbIds) if (thumbsById.has(id)) { previewIds.add(item.id); break; }
+  }
+}
+function rebuildCreatorProfiles() {
+  creatorProfileByCreator=new Map();
+  for (const item of catalog) {
+    if (!item.creator || item.creator==='Non identifié') continue;
+    if (creatorProfileByCreator.has(item.creator)) continue;
+    for (const link of item.links||[]) {
+      if (link.kind!=='creator-profile') continue;
+      const url=safeHttpUrl(link.url);
+      if (url) { creatorProfileByCreator.set(item.creator,url); break; }
+    }
+  }
+}
+function creatorPageUrl(item) {
+  for (const link of item.links||[]) {
+    if (link.kind!=='creator-profile') continue;
+    const url=safeHttpUrl(link.url);
+    if (url) return url;
+  }
+  if (item.creator && item.creator!=='Non identifié') return creatorProfileByCreator.get(item.creator)||'';
+  return '';
+}
+function mergeCurseForgeIntoCatalog() {
+  catalog=catalog.filter(x=>x.source!=='curseforge');
+  for (const item of cfItems) {
+    if (!item||!item.id) continue;
+    item._searchText=normName([item.title,item.filename,item.creator,item.category,item.subcategory,item.description].join(' '));
+    catalog.push(item);
+  }
+  byFilename=new Map();
+  for (const item of catalog) {
+    const key=normName(item.filename);
+    if (!byFilename.has(key)) byFilename.set(key,item);
+  }
+  byId=new Map(catalog.map(x=>[x.id,x]));
+  reviewCountValue=catalog.filter(x=>x.status!=='confirmed').length;
+  rebuildCreatorProfiles();
+  rebuildPreviewIds();
+}
+function mapCurseForgeMod(mod, cls) {
+  if (!mod || mod.id==null) return null;
+  const author=Array.isArray(mod.authors)&&mod.authors[0];
+  const creator=author?.name||'Non identifié';
+  const authorUrl=author?.url?safeHttpUrl(author.url):'';
+  const pageUrl=safeHttpUrl(mod.links?.websiteUrl||mod.links?.sourceUrl||'');
+  const logoUrl=safeHttpUrl(mod.logo?.thumbnailUrl||mod.logo?.url||'');
+  const links=[];
+  if (pageUrl) links.push({label:'Page du CC',url:pageUrl,kind:'cc-page'});
+  if (authorUrl) links.push({label:'Profil du créateur',url:authorUrl,kind:'creator-profile'});
+  const category=(Array.isArray(mod.categories)&&mod.categories[0]?.name)||'CurseForge';
+  const slug=String(mod.slug||`curseforge-${mod.id}`).replace(/[^\w.-]+/g,'-');
+  return {
+    id:`cf-${mod.id}`,
+    filename:`${slug}.package`,
+    title:String(mod.name||'CC CurseForge'),
+    description:String(mod.summary||''),
+    category:cls.category,
+    subcategory:category,
+    creator,
+    status:'lead',
+    links,
+    previewUrl:logoUrl,
+    previewAlt:`${String(mod.name||'CC CurseForge')} (aperçu CurseForge)`,
+    previewCredit:`CurseForge (${creator})`,
+    source:'curseforge'
+  };
+}
+async function cfFetch(path) {
+  const res=await fetch(`${CF_API}${path}`, { headers:{ 'x-api-key':curseforgeKey, 'Accept':'application/json' } });
+  if (res.status===401 || res.status===403) throw new Error('Clé API CurseForge refusée (401/403).');
+  if (!res.ok) throw new Error(`Erreur API CurseForge (${res.status}).`);
+  return res.json();
+}
+async function saveCurseForgeKey() {
+  const input=$('curseforgeKeyInput');
+  const value=input.value.trim();
+  if (!value) {
+    $('curseforgeStatus').textContent=curseforgeKey?'Clé déjà enregistrée localement.':'Saisis une clé API CurseForge.';
+    return false;
+  }
+  curseforgeKey=value;
+  await idbPut('prefs',{key:'curseforgeApiKey',value});
+  input.value='';
+  input.placeholder='Clé enregistrée localement';
+  $('curseforgeStatus').textContent='Clé enregistrée localement.';
+  showToast('Clé API CurseForge enregistrée sur cet appareil.');
+  return true;
+}
+async function importFromCurseForge() {
+  if (cfImporting) return;
+  const keyInput=$('curseforgeKeyInput');
+  if (keyInput.value.trim()) await saveCurseForgeKey();
+  if (!curseforgeKey) { $('curseforgeStatus').textContent='Ajoute d’abord une clé API CurseForge.'; return; }
+  cfImporting=true;
+  const btn=$('curseforgeImportBtn'); btn.disabled=true;
+  $('curseforgeStatus').textContent='Interrogation de CurseForge…';
+  try {
+    const query=$('curseforgeQueryInput').value.trim();
+    const results=await Promise.all(CF_CLASSES.map(async cls=>{
+      const params=new URLSearchParams({gameId:String(CF_GAME_ID),classId:String(cls.id),index:'0',pageSize:'50',sortField:'2',sortOrder:'desc'});
+      if (query) params.set('searchFilter',query);
+      const json=await cfFetch(`/mods/search?${params.toString()}`);
+      return (json.data||[]).map(mod=>mapCurseForgeMod(mod,cls)).filter(Boolean);
+    }));
+    const mapped=results.flat();
+    if (!mapped.length) { $('curseforgeStatus').textContent='Aucun CC trouvé sur CurseForge.'; return; }
+    cfItems=mapped;
+    await idbPut('prefs',{key:'curseforgeItems',value:cfItems});
+    mergeCurseForgeIntoCatalog();
+    populateFilters(); updateStats(); render();
+    $('curseforgeStatus').textContent=`${nf.format(mapped.length)} CC CurseForge importés.`;
+    showToast(`${nf.format(mapped.length)} CC CurseForge ajoutés au catalogue.`);
+  } catch(err) {
+    $('curseforgeStatus').textContent=err.message||'Import CurseForge impossible.';
+    showToast(`CurseForge : ${err.message||'import impossible'}`);
+  } finally { cfImporting=false; btn.disabled=false; }
 }
 /* Static build-time preview index (scripts/extract_previews.py). Optional by
    design: a missing or partial index must never break catalogue rendering. */
@@ -379,11 +516,8 @@ function filteredItems() {
     return true;
   });
   const sort=$('sortSelect').value;
-  rows.sort((a,b)=>{
-    const av=sort==='creator'?a.creator:sort==='category'?a.category:sort==='filename'?a.filename:a.title;
-    const bv=sort==='creator'?b.creator:sort==='category'?b.category:sort==='filename'?b.filename:b.title;
-    return collator.compare(String(av),String(bv));
-  });
+  const key=sort==='creator'?'creator':sort==='category'?'category':sort==='filename'?'filename':'title';
+  rows.sort((a,b)=>collator.compare(String(a[key]),String(b[key])));
   return rows;
 }
 function cardMarkup(item) {
@@ -395,10 +529,10 @@ function cardMarkup(item) {
   const src=localSrc||remoteSrc||(cand?cand.url:'');
   const alt=item.previewAlt||`Aperçu de ${item.title}`;
   const image=src
-    ? `${previewImageMarkup(src,alt,localSrc?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`
-    : placeholderMarkup(item,match?'PAS D’APERÇU DANS LE CACHE':'APERÇU NON ASSOCIÉ');
-  const creditText=!localSrc&&src?(cand?String(cand.entry.domain||'SOURCE').toUpperCase():(String(item.previewCredit||'').toUpperCase().includes('SEOULSOUL')?'SEOULSOUL':'CC SIMS')):'';
-  const creditBadge=creditText?`<span class="preview-credit">APERÇU${cand?' AUTO':''} · ${creditText}</span>`:'';
+    ? `${previewImageMarkup(src,alt,localSrc?remoteSrc:'')}${placeholderMarkup(item,'Aperçu indisponible',true)}`
+    : placeholderMarkup(item,match?'Pas d’aperçu dans le cache':'Aperçu non associé');
+  const creditText=!localSrc&&src?(cand?String(cand.entry.domain||'source'):(String(item.previewCredit||'').includes('SEOULSOUL')?'SeoulSoul':'CC Sims')):'';
+  const creditBadge=creditText?`<span class="preview-credit">${cand?'Aperçu candidat':'Aperçu'} : ${escapeHtml(creditText)}</span>`:'';
   const statusLabel=item.status==='confirmed'?'Confirmé':item.status==='lead'?'Piste':'À vérifier';
   const previewLabel=localSrc?'Aperçu local':remoteSrc?'Aperçu source':cand?'Aperçu candidat':'Sans aperçu';
   const previewCount=ids.length+(remoteSrc?1:0)+(cand?1:0);
@@ -418,14 +552,15 @@ function render() {
   $('emptyState').hidden=visibleItems.length!==0;
   $('loadMore').hidden=shown>=visibleItems.length || visibleItems.length===0;
   $('allCount').textContent=nf.format(catalog.length);
+  $('favoritesStat').textContent=nf.format(favorites.size);
   $('favoritesCount').textContent=nf.format(favorites.size);
-  $('withPreviewCount').textContent=nf.format(catalog.filter(itemHasPreview).length);
+  $('withPreviewCount').textContent=nf.format(previewIds.size);
   $('withInstalledCount').textContent=nf.format(matches.size);
-  $('reviewCount').textContent=nf.format(catalog.filter(x=>x.status!=='confirmed').length);
+  $('reviewCount').textContent=nf.format(reviewCountValue);
 }
 function updateStats() {
   $('totalStat').textContent=nf.format(catalog.length);
-  $('previewStat').textContent=nf.format(catalog.filter(itemHasPreview).length);
+  $('previewStat').textContent=nf.format(previewIds.size);
   $('installedStat').textContent=nf.format(matches.size);
 }
 function openDetail(id) {
@@ -441,24 +576,31 @@ function openDetail(id) {
   if (cand && !gallery.some(x=>x.src===cand.url)) gallery.push({kind:'candidate',src:cand.url,alt:item.previewAlt||`Aperçu de ${item.title}`});
   const first=gallery[0];
   const body=$('detailBody');
-  const firstImage=first?`${previewImageMarkup(first.src,first.alt,first.kind==='local'?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`:placeholderMarkup(item,'APERÇU NON DISPONIBLE');
+  const firstImage=first?`${previewImageMarkup(first.src,first.alt,first.kind==='local'?remoteSrc:'')}${placeholderMarkup(item,'Aperçu indisponible',true)}`:placeholderMarkup(item,'Aperçu non disponible');
   const safeLinks=links.map(link=>({link,url:safeHttpUrl(link.url)})).filter(x=>x.url);
   const ver=previewIndex.get(id);
   const verConfirmed=ver&&!ver.error&&ver.review==='confirmed';
   const verUrl=verConfirmed?safeHttpUrl(ver.sourcePage):'';
   const verLink=verUrl?`<a href="${escapeAttr(verUrl)}" target="_blank" rel="noopener noreferrer" data-source-kind="preview-verified">Aperçu vérifié sur ${escapeHtml(ver.domain||'la source')} ${iconUse('external-link','icon ext-icon')}</a>`:'';
-  const linksHtml=safeLinks.map(({link,url})=>`<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer" data-source-kind="${escapeAttr(link.kind||'source')}">${escapeHtml(sourceLabel(link))} ${iconUse('external-link','icon ext-icon')}</a>`).join('')+verLink;
+  const creatorUrl=creatorPageUrl(item);
+  const creatorHtml=creatorUrl?`<a class="creator-redirect" href="${escapeAttr(creatorUrl)}" target="_blank" rel="noopener noreferrer" data-source-kind="creator-profile">Page du créateur ${iconUse('external-link','icon ext-icon')}</a>`:'';
+  const otherLinks=safeLinks.filter(({link,url})=>{
+    if (url===creatorUrl && link.kind==='creator-profile') return false;
+    if (creatorUrl && link.kind==='cc-page') return false;
+    return true;
+  });
+  const linksHtml=creatorHtml+otherLinks.map(({link,url})=>`<a href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer" data-source-kind="${escapeAttr(link.kind||'source')}">${escapeHtml(sourceLabel(link))} ${iconUse('external-link','icon ext-icon')}</a>`).join('')+verLink;
   const verNote=verConfirmed?` Aperçu vérifié le ${new Date(ver.checkedAt).toLocaleDateString('fr-FR')} sur la page source.`:'';
   const candNote=cand?` Aperçu automatique proposé par ${escapeHtml(cand.entry.domain)} après analyse de la page source : ouvre la fiche du créateur pour le confirmer.`:'';
   body.innerHTML=`<div class="detail-layout">
     <div class="detail-gallery"><div class="detail-main-image" id="detailMainImage">${firstImage}</div><div class="detail-thumbs">${gallery.map((x,i)=>`<button type="button" data-gallery-index="${i}" class="${i===0?'active':''}" aria-label="Afficher l’aperçu ${i+1}"><img src="${escapeAttr(x.src)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div></div>
-    <div class="detail-info"><p class="eyebrow">FICHE DU CONTENU</p><h2 id="detailTitle">${escapeHtml(item.title)}</h2><p class="detail-description">${escapeHtml(item.description||'Aucune description renseignée.')}</p><div class="detail-tags"><span class="detail-tag">${escapeHtml(item.category)}</span><span class="detail-tag">${escapeHtml(item.subcategory||'Sous-catégorie inconnue')}</span><span class="detail-tag">${escapeHtml(item.creator||'Non identifié')}</span><span class="detail-tag">${match?(match.script?'Script .ts4script détecté':'Présent dans Mods'):'Non détecté dans le scan'}</span></div><div class="detail-filename">${escapeHtml(item.filename)}</div><div class="detail-actions">${linksHtml||'<span class="detail-footnote">Aucune source associée à cette fiche.</span>'}${match?recolorButtonMarkup(item):''}</div><label class="notes-label" for="detailNotes">Mes notes</label><textarea class="notes-area" id="detailNotes" placeholder="Version, recolor, priorité de mise à jour…">${escapeHtml(notes.get(id)||'')}</textarea><div class="detail-footnote">${gallery.length?`${gallery.length} aperçu(s) disponible(s), dont ${ids.length} issu(s) du cache local.`:'Aucun aperçu actuellement associé.'}${verNote}${candNote} Les aperçus issus de sources externes sont crédités et renvoient à leur page ; les noms originaux ne sont jamais modifiés.</div></div>
+    <div class="detail-info"><h2 id="detailTitle">${escapeHtml(item.title)}</h2><p class="detail-description">${escapeHtml(item.description||'Aucune description renseignée.')}</p><div class="detail-tags"><span class="detail-tag">${escapeHtml(item.category)}</span><span class="detail-tag">${escapeHtml(item.subcategory||'Sous-catégorie inconnue')}</span><span class="detail-tag">${escapeHtml(item.creator||'Non identifié')}</span><span class="detail-tag">${match?(match.script?'Script .ts4script détecté':'Présent dans Mods'):'Non détecté dans le scan'}</span></div><div class="detail-filename">${escapeHtml(item.filename)}</div><div class="detail-actions">${linksHtml||'<span class="detail-footnote">Aucune source associée à cette fiche.</span>'}${match?recolorButtonMarkup(item):''}</div><label class="notes-label" for="detailNotes">Mes notes</label><textarea class="notes-area" id="detailNotes" placeholder="Version, recolor, priorité de mise à jour…">${escapeHtml(notes.get(id)||'')}</textarea><div class="detail-footnote">${gallery.length?`${gallery.length} aperçu(s) disponible(s), dont ${ids.length} issu(s) du cache local.`:'Aucun aperçu actuellement associé.'}${verNote}${candNote} Les aperçus issus de sources externes sont crédités et renvoient à leur page ; les noms originaux ne sont jamais modifiés.</div></div>
   </div>`;
   body.querySelectorAll('[data-gallery-index]').forEach(btn=>btn.addEventListener('click',()=>{
     body.querySelectorAll('[data-gallery-index]').forEach(x=>x.classList.remove('active'));
     btn.classList.add('active');
     const selected=gallery[Number(btn.dataset.galleryIndex)];
-    $('detailMainImage').innerHTML=`${previewImageMarkup(selected.src,selected.alt,selected.kind==='local'?remoteSrc:'')}${placeholderMarkup(item,'APERÇU INDISPONIBLE',true)}`;
+    $('detailMainImage').innerHTML=`${previewImageMarkup(selected.src,selected.alt,selected.kind==='local'?remoteSrc:'')}${placeholderMarkup(item,'Aperçu indisponible',true)}`;
   }));
   const notesArea=$('detailNotes');
   const initialNote=notes.get(id)||'';
@@ -477,6 +619,8 @@ function resetFilters() {
 function initEvents() {
   $('cacheInput').addEventListener('change',e=>{ const file=e.target.files?.[0]; if(file) importCache(file); e.target.value=''; });
   $('modsInput').addEventListener('change',e=>{ const files=e.target.files; if(files?.length) scanMods(files); });
+  $('quickCache').addEventListener('click',()=>$('cacheInput').click());
+  $('quickMods').addEventListener('click',()=>$('modsInput').click());
   $('searchInput').addEventListener('input',()=>{ clearTimeout(searchTimer); searchTimer=setTimeout(()=>{shown=PAGE_SIZE;render();},90); });
   for (const id of ['categoryFilter','creatorFilter','statusFilter','sortSelect']) $(id).addEventListener('change',()=>{shown=PAGE_SIZE;render();});
   document.addEventListener('error',event=>{
@@ -491,7 +635,18 @@ function initEvents() {
   document.querySelectorAll('[data-quick]').forEach(btn=>btn.addEventListener('click',()=>{activeQuick=btn.dataset.quick;shown=PAGE_SIZE;document.querySelectorAll('[data-quick]').forEach(x=>{const active=x===btn;x.classList.toggle('active',active);x.setAttribute('aria-pressed',String(active));});render();}));
   $('cardGrid').addEventListener('click',e=>{
     const fav=e.target.closest('[data-fav]');
-    if(fav){const id=fav.dataset.fav; favorites.has(id)?favorites.delete(id):favorites.add(id); saveFavorites(); render(); return;}
+    if(fav){
+      const id=fav.dataset.fav; const nowFav=!favorites.has(id);
+      if(nowFav) favorites.add(id); else favorites.delete(id);
+      saveFavorites();
+      if(activeQuick==='favorites'){ render(); return; }
+      fav.classList.toggle('is-favorite',nowFav);
+      fav.setAttribute('aria-pressed',String(nowFav));
+      fav.setAttribute('aria-label',`${nowFav?'Retirer des':'Ajouter aux'} favoris`);
+      $('favoritesStat').textContent=nf.format(favorites.size);
+      $('favoritesCount').textContent=nf.format(favorites.size);
+      return;
+    }
     const open=e.target.closest('[data-open]'); if(open) openDetail(open.dataset.open);
   });
   document.addEventListener('click',e=>{
@@ -510,6 +665,21 @@ function initEvents() {
     const r=detailDialog.getBoundingClientRect();
     const inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
     if (!inside) detailDialog.close();
+  });
+  const cfDialog=$('curseforgeDialog');
+  $('curseforgeButton').addEventListener('click',()=>{
+    const input=$('curseforgeKeyInput');
+    input.placeholder=curseforgeKey?'Clé enregistrée (laisser vide pour la garder)':'Colle ta clé API ici';
+    $('curseforgeStatus').textContent=curseforgeKey?`Clé enregistrée, ${nf.format(cfItems.length)} CC importés`:'Aucune clé enregistrée.';
+    cfDialog.showModal();
+  });
+  $('curseforgeSaveBtn').addEventListener('click',()=>{ saveCurseForgeKey(); });
+  $('curseforgeImportBtn').addEventListener('click',importFromCurseForge);
+  cfDialog.addEventListener('click',e=>{
+    if (e.target!==cfDialog) return;
+    const r=cfDialog.getBoundingClientRect();
+    const inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+    if (!inside) cfDialog.close();
   });
 }
 async function exportBackup() {
@@ -629,12 +799,12 @@ async function loadRecolorPackage(file) {
     recolorSwatches = swatchEntries.map((e, i) => ({
       resourceId: resourceId(e.type, e.group, instanceHex(e.hi, e.lo)),
       type: e.type, group: hex32(e.group), instance: instanceHex(e.hi, e.lo),
-      blob: null, originalColor: null, currentColor: null, index: i
+      blob: null, originalColor: null, currentColor: null, index: i, entry: e
     }));
 
     // Extract each swatch blob and detect its color
     for (const swatch of recolorSwatches) {
-      const entry = recolorEntries.find(e => resourceId(e.type, e.group, instanceHex(e.hi, e.lo)) === swatch.resourceId);
+      const entry = swatch.entry;
       if (entry) {
         const blob = await extractResource(file, entry);
         swatch.blob = blob;
@@ -688,13 +858,13 @@ function renderRecolor() {
     return `
       <div class="recolor-swatch ${isModified ? 'modified' : ''}">
         <label class="recolor-swatch-label">
-          <span class="recolor-swatch-visually-hidden">Nuance #${i + 1} — couleur actuelle ${color}</span>
+          <span class="recolor-swatch-visually-hidden">Nuance #${i + 1}, couleur actuelle ${color}</span>
           <input type="color" class="recolor-color-input" value="${color}" data-index="${i}"
             aria-label="Couleur de la nuance #${i + 1}">
         </label>
         <div class="recolor-swatch-info">
           <div class="recolor-swatch-name">Nuance #${i + 1}</div>
-          <div class="recolor-swatch-type">Type ${hex32(swatch.type)} · ${(swatch.blob?.size || 0)} octets</div>
+          <div class="recolor-swatch-type">Type ${hex32(swatch.type)}, ${(swatch.blob?.size || 0)} octets</div>
         </div>
         <button type="button" class="recolor-reset-btn" data-index="${i}" title="Réinitialiser cette nuance" aria-label="Réinitialiser la nuance #${i + 1}">
           <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
@@ -902,23 +1072,19 @@ async function buildModifiedPackage() {
   // Build new DBPF
   const newResources = [];
   let dataCursor = 96; // After header
-  let indexPayload = new Uint8Array(4); // flags
-  indexPayload[0] = flags & 0xff;
-  indexPayload[1] = (flags >> 8) & 0xff;
-  indexPayload[2] = (flags >> 16) & 0xff;
-  indexPayload[3] = (flags >> 24) & 0xff;
+  const indexChunks = [uint32ToBytes(flags)];
 
   for (const res of resources) {
     // Type, group, hi (skip if constant)
     for (const [bit, name] of [[1, 'type'], [2, 'group'], [4, 'hi']]) {
       if (Object.hasOwn(constants, name)) continue;
       const val = res.entry[name];
-      indexPayload = concatUint8(indexPayload, uint32ToBytes(val));
+      indexChunks.push(uint32ToBytes(val));
     }
     // lo
-    indexPayload = concatUint8(indexPayload, uint32ToBytes(res.entry.lo));
+    indexChunks.push(uint32ToBytes(res.entry.lo));
     // offset
-    indexPayload = concatUint8(indexPayload, uint32ToBytes(dataCursor));
+    indexChunks.push(uint32ToBytes(dataCursor));
     const dataLen = res.data.byteLength;
     const isModified = res.isModified;
 
@@ -938,18 +1104,19 @@ async function buildModifiedPackage() {
     }
 
     // compressed size + extended flag
-    indexPayload = concatUint8(indexPayload, uint32ToBytes(dataLen | compFlag));
+    indexChunks.push(uint32ToBytes(dataLen | compFlag));
     // uncompressed size
-    indexPayload = concatUint8(indexPayload, uint32ToBytes(dataLen));
+    indexChunks.push(uint32ToBytes(dataLen));
     // extended metadata (only if extended flag is set)
     if (res.entry.extended && !isModified) {
-      indexPayload = concatUint8(indexPayload, uint16ToBytes(compression));
-      indexPayload = concatUint8(indexPayload, uint16ToBytes(committed));
+      indexChunks.push(uint16ToBytes(compression));
+      indexChunks.push(uint16ToBytes(committed));
     }
 
     newResources.push(res.data);
     dataCursor += dataLen;
   }
+  const indexPayload = concatChunks(indexChunks);
 
   // Update header: count and index size
   const newHeader = new Uint8Array(headerBytes);
@@ -976,10 +1143,13 @@ function uint32ToBytes(n) {
 function uint16ToBytes(n) {
   return new Uint8Array([n & 0xff, (n >> 8) & 0xff]);
 }
-function concatUint8(a, b) {
-  const c = new Uint8Array(a.length + b.length);
-  c.set(a, 0); c.set(b, a.length);
-  return c;
+function concatChunks(chunks) {
+  let total = 0;
+  for (const chunk of chunks) total += chunk.length;
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { out.set(chunk, offset); offset += chunk.length; }
+  return out;
 }
 
 // Add "Recolorer" button to detail view for installed items
@@ -1003,10 +1173,11 @@ async function start() {
     const ids=catalog.map(x=>x.id);
     if (new Set(filenames).size!==catalog.length || new Set(ids).size!==catalog.length) throw new Error('Le catalogue contient des noms de fichiers ou des identifiants en doublon.');
     for (const item of catalog) item._searchText=normName([item.title,item.filename,item.creator,item.category,item.subcategory,item.description].join(' '));
+    reviewCountValue=catalog.filter(x=>x.status!=='confirmed').length;
     byFilename=new Map(catalog.map(x=>[normName(x.filename),x])); byId=new Map(catalog.map(x=>[x.id,x]));
-    await loadLocalData(); populateFilters(); initEvents(); updateStats(); render();
+    await loadLocalData(); mergeCurseForgeIntoCatalog(); populateFilters(); initEvents(); updateStats(); render();
     loadPreviewIndex().then(()=>{ if (previewIndex.size) render(); }).catch(()=>{});
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=20261224-3', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js?v=20261227-2', { updateViaCache: 'none' }).then(registration => registration.update()).catch(()=>{});
   } catch(err) {
     console.error(err); document.body.innerHTML=`<main style="padding:40px;font-family:system-ui"><h1>Oobega n’a pas pu démarrer</h1><p>${escapeHtml(err.message)}</p><p>Ouvre le site via son serveur local ou son adresse HTTPS, et vérifie que le dossier <code>assets</code> est présent.</p></main>`;
   }
