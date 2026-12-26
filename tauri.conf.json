@@ -1,0 +1,32 @@
+{
+  "productName": "CC-Swiper",
+  "version": "0.1.0",
+  "identifier": "com.janic.cc-swiper",
+  "copyright": "Copyright © 2026 janic",
+  "build": {
+    "beforeCommand": [],
+    "beforeDevCommand": [],
+    "beforeBuildCommand": []
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "msvc"
+    ],
+    "windows": {
+      "domainName": "localhost",
+      "installer": "null",
+      " Icon": "resources/icon.png"
+    }
+  },
+  "security": {
+    "csp": null
+  },
+  "updater": {
+    "active": false
+  },
+  "paths": {
+    "baseUrl": "./",
+    "persistDataDir": null
+  }
+}

@@ -1,0 +1,403 @@
+/* ==========================================================================
+   CC-Swiper — Design System "Boutique Sims 4"
+   ========================================================================== */
+
+/* -- Root & Shell -- */
+:root {
+  --plumbob: #7AC943;
+  --pink: #F06292;
+  --lime: #C6F226;
+  --blue: #4A90E2;
+  --purple: #A97FFF;
+  --orange: #FF7849;
+  --bg: #F5F0E8;
+  --card: #FFFFFF;
+  --text: #21252A;
+  --muted: #6C757D;
+}
+
+/* Suppression de text-transform:uppercase et letter-spacing excessif */
+.eyebrow,
+.hero-badge,
+.banner-kicker,
+.card-meta,
+.status,
+.recolor-panel h4,
+.recolor-preview-label,
+.recolor-swatch-type {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
+/* Shell avec env(safe-area-inset) */
+.shell {
+  min-height: 100vh;
+  background: var(--bg);
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: border-box;
+}
+
+/* -- Header -- */
+.header {
+  background: var(--card);
+  border-bottom: 1px solid #e0e0e0;
+  padding: 1rem 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.hero-badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  background: var(--plumbob);
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  border-radius: 3px;
+}
+
+.hero-kicker {
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-transform: none;
+}
+
+/* -- Main Content -- */
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+/* -- Swatches Section -- */
+.swatches-section {
+  margin-bottom: 2rem;
+}
+
+.swatches-section h2 {
+  text-wrap: balance;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+
+.swatches-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.swatch-card {
+  background: var(--card);
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  padding: 0.75rem;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.swatch-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.swatch-color {
+  width: 32px;
+  height: 24px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.swatch-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.swatch-id {
+  font-family: inherit;
+  color: var(--text);
+  font-size: 0.85rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.swatch-type {
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.swatch-actions {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.swatch-color-input {
+  width: 32px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  appearance: none;
+  background: white url(data:image/svg+1.1,<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><filter id="hex_gradient"><feGaussianBlur stdDeviation="1"/></filter></svg>) no-repeat center/cover;
+  cursor: pointer;
+}
+
+.swatch-color-input:hover {
+  border-color: var(--plumbob);
+}
+
+.btn-reset {
+  background: none;
+  border: none;
+  color: var(--plumbob);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+/* -- Recolor Section -- */
+.recolor-section {
+  background: var(--card);
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-top: 2rem;
+}
+
+.recolor-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.recolor-preview canvas {
+  background: var(--card);
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  display: block;
+  margin: 0 auto;
+}
+
+.recolor-preview-label {
+  display: block;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.recolor-swatches {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.recolor-swatch {
+  background: var(--card);
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  transition: transform 0.15s ease;
+}
+
+.recolor-swatch:hover {
+  transform: translateY(-1px);
+}
+
+.recolor-swatch .swatch-color {
+  width: 32px;
+  height: 20px;
+  border-radius: 3px;
+}
+
+.recolor-controls {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.recolor-color-input {
+  width: 120px;
+  height: 28px;
+  padding: 0 1rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  background: white;
+}
+
+.recolor-color-input::-webkit-color-swatch-wrapper {
+  height: 26px;
+  border-radius: 4px;
+}
+
+.recolor-color-input::-webkit-color-swatch {
+  border: none;
+}
+
+.btn-primary {
+  background: var(--plumbob);
+  color: white;
+  border: none;
+  padding: 0 1.25rem;
+  height: 32px;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-primary:hover {
+  background: #68a438;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid #e0e0e0;
+  padding: 0 1rem;
+  height: 32px;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  border-color: var(--plumbob);
+}
+
+.recolor-status {
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.recolor-status.success {
+  background: #d4edda;
+  color: #155724;
+}
+
+.recolor-status.error {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.recolor-status.info {
+  background: #d1ecf1;
+  color: #0c5460;
+}
+
+/* -- Footer -- */
+.footer {
+  text-align: center;
+  padding: 1rem 1.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  border-top: 1px solid #e0e0e0;
+  margin-top: 2rem;
+}
+
+/* -- Skip Link -- */
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.skip-link:focus {
+  left: 0;
+  top: 0;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+}
+
+/* -- Overscroll Behavior -- */
+.detail-dialog,
+.recolor-dialog {
+  overscroll-behavior: contain;
+}
+
+/* -- Touch Action -- */
+button,
+input[type="color"],
+input[type="file"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* -- Links -- */
+a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+a:hover {
+  color: #357abd;
+}
+
+/* -- Focus Styles -- */
+*:focus-visible {
+  outline: 2px solid var(--plumbob);
+  outline-offset: 2px;
+}
+
+/* -- Responsive -- */
+@media (max-width: 600px) {
+  .header {
+    padding: 0.75rem;
+  }
+  
+  .container {
+    padding: 1rem;
+  }
+  
+  .swatch-card {
+    grid-template-columns: auto auto 1fr;
+  }
+  
+  .recolor-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .recolor-color-input {
+    width: 100%;
+  }
+  
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+  }
+}
