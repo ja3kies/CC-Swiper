@@ -58,8 +58,22 @@ function idbPutBatch(name, rows) {
   });
 }
 function showToast(message) {
-  const el=$('toast'); el.textContent=message; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),3600);
+  const el=$('toast');
+  el.textContent=message;
+  clearTimeout(toastTimer);
+
+  // Prefer the browser's native Popover API (top layer, no custom stacking context).
+  // Keep the class-based fallback for browsers that do not implement it.
+  if (typeof el.showPopover === 'function') {
+    if (el.matches(':popover-open')) el.hidePopover();
+    el.showPopover();
+    toastTimer=setTimeout(()=>{
+      if (el.matches(':popover-open')) el.hidePopover();
+    },3600);
+  } else {
+    el.classList.add('show');
+    toastTimer=setTimeout(()=>el.classList.remove('show'),3600);
+  }
 }
 function setProgress(label, percent) {
   $('progressWrap').hidden=false; $('progressLabel').textContent=label;
