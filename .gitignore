@@ -1,5 +1,3 @@
-# Target directory
-target
-
-# Cargo lock can be regenerated
-Cargo.lock
+/target/
+/dist/
+/node_modules/
