@@ -1,0 +1,16 @@
+{
+  "name": "oobega-cc-vault",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "audit:visual": "playwright test --project=desktop --project=mobile",
+    "audit:visual:update": "playwright test --update-snapshots"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "^1.58.2",
+    "axe-core": "^4.10.3"
+  }
+}
