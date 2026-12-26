@@ -1,4 +1,4 @@
-mod recolor;
+mod recolor { include!("lib.rs"); }
 use std::{env,fs};
 #[tauri::command] fn inspect_package(bytes:Vec<u8>)->Result<Vec<recolor::SwatchInfo>,String>{recolor::extract_color_swatches(&bytes)}
 #[tauri::command] fn recolor_package_command(bytes:Vec<u8>,swatch_index:usize,color:String)->Result<Vec<u8>,String>{recolor::recolor_package(&bytes,swatch_index,&color)}
