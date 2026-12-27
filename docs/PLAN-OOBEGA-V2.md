@@ -48,6 +48,10 @@ Références : univers Sims 4 (losange « gemme », pastilles rondes façon cré
 
 1. Nom. 2. Sécurité. 3. Coffre et téléchargement. 4. Interface. 5. La cabine. 6. Tests, captures, documentation.
 
+## État
+
+Étapes 1 à 6 faites le 27/12/2026. Vérifié dans Chrome (ordinateur et 390 px) : tenue verrouillée, téléchargement depuis le coffre, effacement des données. Non vérifié : Safari, Firefox, vrais fichiers du jeu, API distantes.
+
 ## Pas fait ici
 
 Comptes, serveur, hébergement de fichiers, OAuth.

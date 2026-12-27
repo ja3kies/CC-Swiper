@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic validation for the public CC Vault catalogue."""
+"""Deterministic validation for the public Oobega catalogue."""
 from __future__ import annotations
 import json
 from pathlib import Path

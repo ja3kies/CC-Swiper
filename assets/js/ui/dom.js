@@ -5,7 +5,10 @@ const render = (v) => v instanceof Raw ? v.s : Array.isArray(v) ? v.map(render).
   : v === false || v == null ? '' : String(v).replace(/[&<>"'`]/g, (c) => ENTITIES[c]);
 export const html = (strings, ...values) => new Raw(strings.reduce((out, s, i) => out + s + (i < values.length ? render(values[i]) : ''), ''));
 export const $ = (sel, root = document) => root.querySelector(sel);
-export const set = (el, content) => { el.innerHTML = render(content); };
+// Trusted Types : avec la CSP, le navigateur refuse tout HTML qui ne sort pas de ce gabarit.
+export const policy = globalThis.trustedTypes?.createPolicy('oobega', { createHTML: (s) => s, createScriptURL: (s) => s })
+  ?? { createHTML: (s) => s, createScriptURL: (s) => s };
+export const set = (el, content) => { el.innerHTML = policy.createHTML(render(content)); };
 export const icon = (name) => html`<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 export const nf = new Intl.NumberFormat('fr-FR');
 export const plural = (n, one, many = one + 's') => `${nf.format(n)} ${n > 1 ? many : one}`;

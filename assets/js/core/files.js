@@ -2,8 +2,8 @@
 // jamais de suppression définitive, déplacement = copie vérifiée puis retrait de l’original.
 import { analyzePackage } from './dbpf.js';
 
-export const INSTALL_DIR = 'CC Vault';
-export const REMOVED_DIR = '_CC Vault retirés';
+export const INSTALL_DIR = 'Oobega';
+export const REMOVED_DIR = '_Oobega retirés';
 const FILE_RE = /^(.*\.(package|ts4script))(\.(disabled|off))?$/i;
 
 export function parseName(name) {

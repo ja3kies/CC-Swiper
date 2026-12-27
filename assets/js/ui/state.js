@@ -3,7 +3,7 @@ import * as db from '../core/db.js';
 import { buildLibrary } from '../core/library.js';
 
 export const state = {
-  catalog: [], previews: new Map(), entries: [], files: [], matches: [], collections: [], thumbs: new Map(),
+  catalog: [], previews: new Map(), entries: [], files: [], matches: [], collections: [], thumbs: new Map(), blobs: [],
   favorites: new Set(), notes: new Map(), items: new Map(), handles: new Map(), rerender: () => {},
 };
 
@@ -27,13 +27,13 @@ export function rebuild() {
 }
 
 export async function reload() {
-  const [thumbs, matches, entries, files, collections, handles, favorites, notes] = await Promise.all([
+  const [thumbs, matches, entries, files, collections, handles, favorites, notes, blobs] = await Promise.all([
     db.getAll('thumbs'), db.getAll('matches'), db.getAll('entries'), db.getAll('files'), db.getAll('collections'),
-    db.getAll('handles'), db.pref('favorites', []), db.pref('notes', []),
+    db.getAll('handles'), db.pref('favorites', []), db.pref('notes', []), db.getAll('blobs'),
   ]);
   for (const u of urls.values()) URL.revokeObjectURL(u);
   urls.clear();
-  Object.assign(state, { thumbs: new Map(thumbs.map((t) => [t.id, t])), matches, entries, files, collections,
+  Object.assign(state, { thumbs: new Map(thumbs.map((t) => [t.id, t])), matches, entries, files, collections, blobs,
     handles: new Map(handles.map((h) => [h.key, h.handle])), favorites: new Set(favorites), notes: new Map(notes) });
   rebuild();
 }

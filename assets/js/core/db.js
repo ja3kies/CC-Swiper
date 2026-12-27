@@ -1,21 +1,21 @@
-// IndexedDB « cc-vault-local ». La v2 ajoute des magasins sans toucher aux trois d’origine.
+// IndexedDB « cc-vault-local ». Les v2 et v3 ajoutent des magasins sans toucher aux trois d’origine.
 const NAME = 'cc-vault-local';
 const STORES = {
   thumbs: { keyPath: 'id' }, matches: { keyPath: 'itemId' }, prefs: { keyPath: 'key' },
   entries: { keyPath: 'id' }, files: { keyPath: 'key' }, collections: { keyPath: 'id' },
-  handles: { keyPath: 'key' }, journal: { keyPath: 'id', autoIncrement: true },
+  handles: { keyPath: 'key' }, blobs: { keyPath: 'id' }, journal: { keyPath: 'id', autoIncrement: true },
 };
 let db;
 
 export function openDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(NAME, 2);
+    const req = indexedDB.open(NAME, 3);
     req.onupgradeneeded = () => {
       for (const [name, options] of Object.entries(STORES)) {
         if (!req.result.objectStoreNames.contains(name)) req.result.createObjectStore(name, options);
       }
     };
-    req.onblocked = () => reject(new Error('Ferme les autres onglets CC Vault pour terminer la mise à jour.'));
+    req.onblocked = () => reject(new Error('Ferme les autres onglets Oobega pour terminer la mise à jour.'));
     req.onsuccess = () => {
       db = req.result;
       db.onversionchange = () => db.close();
@@ -47,3 +47,5 @@ export const replaceWhere = (name, predicate, rows) => tx(name, 'readwrite', (s)
 });
 export const pref = async (key, fallback) => (await get('prefs', key))?.value ?? fallback;
 export const setPref = (key, value) => put('prefs', { key, value });
+/* Vide chaque magasin : plus sûr que supprimer la base, qui attend les autres onglets. */
+export const wipe = () => Promise.all(Object.keys(STORES).map((name) => tx(name, 'readwrite', (s) => s.clear())));

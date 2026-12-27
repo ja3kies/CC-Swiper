@@ -49,7 +49,7 @@ export async function rescan(root, handle) {
 }
 
 export const connect = (root) => guard(async () => {
-  const handle = await window.showDirectoryPicker({ id: `ccvault-${root}`, mode: 'readwrite', startIn: root === 'mods' ? 'documents' : 'downloads' });
+  const handle = await window.showDirectoryPicker({ id: `oobega-${root}`, mode: 'readwrite', startIn: root === 'mods' ? 'documents' : 'downloads' });
   if (root === 'mods' && handle.name.toLowerCase() !== 'mods'
     && !confirm(`Ce dossier s’appelle « ${handle.name} », pas « Mods ». L’utiliser quand même ?`)) return;
   await db.put('handles', { key: root, handle });
@@ -160,11 +160,11 @@ export const mods = {
     const body = $('#modsBody');
     if (!files.length && !connected) {
       return set(body, html`${empty('Montre-nous ton dossier Mods', canWrite
-        ? 'CC Vault lit tes fichiers sur cet ordinateur et n’envoie rien. Il ne modifie un fichier que si tu le demandes.'
+        ? 'Oobega lit tes fichiers sur cet ordinateur et n’envoie rien. Il ne modifie un fichier que si tu le demandes.'
         : 'Ce navigateur permet seulement de lire le dossier. Pour installer ou désactiver, utilise Chrome ou Edge sur ordinateur.',
         canWrite ? html`<button type="button" class="btn primary" data-action="connect" data-root="mods">Choisir mon dossier Mods</button>`
           : html`<label class="btn primary">Lire mon dossier Mods<input type="file" data-files="readonly" webkitdirectory multiple hidden></label>`)}${paths}
-        ${state.matches.length ? html`<p class="note">Ton ancien scan (${plural(state.matches.length, 'pièce')}) reste visible dans Mon Vault.</p>` : ''}`);
+        ${state.matches.length ? html`<p class="note">Ton ancien scan (${plural(state.matches.length, 'pièce')}) reste visible dans Mon coffre.</p>` : ''}`);
     }
     const prefix = p.folder ? p.folder + '/' : '';
     const inside = files.filter((f) => f.path.startsWith(prefix) && (p.folder || !f.removed));

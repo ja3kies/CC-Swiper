@@ -41,7 +41,7 @@ export async function saveRemote(externalId) {
   entry.sourceUrl = entry.url;
   await db.put('entries', entry);
   await changed();
-  toast('Enregistré dans ton Vault.');
+  toast('Enregistré dans ton coffre.');
 }
 
 const searchForm = (p, sorts, extra = '') => html`<form class="remote-search" data-remote>
@@ -53,7 +53,7 @@ export const remote = {
   shell(p) {
     if (p.source === 'tsr') return html`<div class="panel">
       <h2>The Sims Resource n’a pas d’API publique</h2>
-      <p>CC Vault ne copie pas son catalogue. Parcours TSR sur son site, puis colle ici l’adresse d’une pièce : le titre et le numéro sont lus dans l’adresse, et la fiche garde le lien d’origine.</p>
+      <p>Oobega ne copie pas son catalogue. Parcours TSR sur son site, puis colle ici l’adresse d’une pièce : le titre et le numéro sont lus dans l’adresse, et la fiche garde le lien d’origine.</p>
       <div class="row"><a class="btn primary" href="https://www.thesimsresource.com/downloads/browse/category/sims4/" target="_blank" rel="noopener noreferrer">Parcourir TSR ${icon('external-link')}</a>
       <button type="button" class="btn" data-action="add-link">Coller une adresse TSR</button></div></div>
       <div id="remote"></div>`;

@@ -7,7 +7,7 @@ export const collator = new Intl.Collator('fr-FR', { sensitivity: 'base', numeri
 const UNKNOWN = 'Non identifié';
 
 export const STATES = [
-  { key: 'saved', label: 'Inspiration' },
+  { key: 'saved', label: 'Enregistré' },
   { key: 'source', label: 'Source connue' },
   { key: 'downloaded', label: 'Téléchargé' },
   { key: 'installed', label: 'Installé' },
@@ -23,7 +23,7 @@ function blank(id) {
     entry: null, note: '' };
 }
 
-export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map() }) {
+export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [] }) {
   const items = new Map();
   const byName = new Map();
   const byPage = new Map();
@@ -85,7 +85,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
       if (f.disabled) it.disabled = true; else it.installed = true;
     }
   }
-  // Ancien scan (avant CC Vault) : conservé tant qu’aucun nouveau scan n’existe.
+  // Ancien scan (avant Oobega) : conservé tant qu’aucun nouveau scan n’existe.
   if (!files.some((f) => f.root === 'mods')) {
     for (const m of matches) {
       const it = items.get(m.itemId);
@@ -94,6 +94,8 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
       for (const id of m.thumbIds || []) if (!it.thumbIds.includes(id)) it.thumbIds.push(id);
     }
   }
+
+  for (const b of blobs) { const it = items.get(b.itemId); if (it) it.downloaded = true; }
 
   const collected = new Set(collections.flatMap((c) => c.itemIds));
   for (const it of items.values()) {

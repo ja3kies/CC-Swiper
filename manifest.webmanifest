@@ -1,11 +1,11 @@
 {
-  "name": "CC Vault",
-  "short_name": "CC Vault",
+  "name": "Oobega",
+  "short_name": "Oobega",
   "lang": "fr-FR",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f3f5fc",
-  "theme_color": "#111c47",
+  "background_color": "#f4f3ff",
+  "theme_color": "#141044",
   "description": "Découvre, collectionne et gère tes Custom Content Sims 4. Tes fichiers restent sur ton appareil.",
   "icons": [{ "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }
