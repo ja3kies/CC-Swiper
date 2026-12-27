@@ -1,0 +1,155 @@
+// Découvrir, Boutique, Créateurs, Mon Vault. Chaque vue : shell() une fois, update() à chaque changement.
+import { html, set, $, icon, nf, plural } from './dom.js';
+import { card, grid, empty, media, tint } from './card.js';
+import { state, route, link } from './state.js';
+import { query, VIEWS, creators, inVault, collator, norm } from '../core/library.js';
+
+export const PAGE = 48;
+const all = () => [...state.items.values()];
+const catalogueItems = () => all().filter((i) => i.inCatalogue);
+const options = (values, selected, first) => html`<option value="">${first}</option>${values.map((v) => {
+  const [value, label] = Array.isArray(v) ? v : [v, v];
+  return html`<option value="${value}" ${value === selected ? 'selected' : ''}>${label}</option>`;
+})}`;
+export const unique = (items, field) => [...new Set(items.map((i) => i[field]).filter(Boolean))].sort(collator.compare);
+
+function shelf(title, items, href, more = 'Tout voir') {
+  if (!items.length) return '';
+  return html`<section class="shelf"><header><h2>${title}</h2><a href="${href}">${more}</a></header><div class="rail">${items.map(card)}</div></section>`;
+}
+
+export const discover = {
+  title: 'Découvrir',
+  shell: () => html`<div id="discover"></div>`,
+  update() {
+    const items = all();
+    const catalogue = items.filter((i) => i.inCatalogue);
+    const visual = query(catalogue, { preview: true });
+    const mine = items.filter(inVault);
+    const todo = items.filter(VIEWS.todo).slice(0, 12);
+    const recent = items.filter((i) => i.entry).sort((a, b) => String(b.addedAt).localeCompare(a.addedAt)).slice(0, 12);
+    const hero = [...new Map(visual.map((i) => [i.creator, i])).values(), ...visual].filter((v, i, a) => a.indexOf(v) === i).slice(0, 5);
+    const categories = unique(catalogue, 'category');
+    const connected = state.handles.has('mods') || state.files.length || state.matches.length;
+    set($('#discover'), html`
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>Ta garde-robe Sims, enfin rangée.</h1>
+          <p>Retrouve les pièces que tu as repérées, celles que tu as téléchargées et celles qui sont vraiment dans ton jeu.</p>
+          <div class="row"><a class="btn primary" href="#/boutique">Parcourir la boutique</a>
+          <a class="btn" href="#/mods">${connected ? 'Voir mes Mods' : 'Connecter mon dossier Mods'}</a></div>
+        </div>
+        <div class="lookbook">${hero.map((it) => html`<a class="look" href="${link({ item: it.id })}"><span class="card-media">${media(it)}</span><span>${it.title}</span></a>`)}</div>
+      </section>
+      ${mine.length ? '' : html`<section class="starts">
+        <a href="#/mods"><strong>Ton dossier Mods</strong><span>Vois ce qui est installé, avec les vignettes du jeu.</span></a>
+        <a href="#/connexions"><strong>Tes favoris Raindrop</strong><span>Transforme tes épingles Pinterest en liste à retrouver.</span></a>
+        <button type="button" data-action="add-link"><strong>Un lien repéré</strong><span>Colle l’adresse d’une page de CC ou d’une épingle.</span></button>
+      </section>`}
+      ${shelf('À télécharger', todo, '#/vault?view=todo')}
+      ${shelf('Ajoutés récemment', recent, '#/vault?sort=recent')}
+      ${shelf('En images', visual.slice(hero.length, hero.length + 14), '#/boutique?preview=1')}
+      <section class="aisles"><h2>Les rayons</h2><div>${categories.map((c) => {
+        const count = catalogue.filter((i) => i.category === c).length;
+        return html`<a class="aisle t${tint(c)}" href="${`#/boutique?category=${encodeURIComponent(c)}`}"><span>${c}</span><small>${plural(count, 'pièce')}</small></a>`;
+      })}</div></section>
+      <section class="shelf"><header><h2>Les créateurs les plus présents</h2><a href="#/createurs">Tous les créateurs</a></header>
+        <div class="creator-grid">${creators(catalogue).slice(0, 8).map(creatorTile)}</div></section>`);
+  },
+};
+
+const creatorTile = (c) => html`<a class="creator" href="${`#/boutique?creator=${encodeURIComponent(c.name)}`}">
+  <span class="initial t${tint(c.name)}">${[...c.name][0]}${c.image ? html`<img src="${c.image}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
+  <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} installée${c.installed > 1 ? 's' : ''}` : ''}</small></span></a>`;
+
+export const creatorsView = {
+  title: 'Créateurs',
+  shell: (p) => html`<header class="page-head"><h1>Créateurs</h1>
+    <input type="search" data-param="cq" value="${p.cq || ''}" placeholder="Chercher un créateur" aria-label="Chercher un créateur"></header>
+    <div id="creatorList"></div>`,
+  update(p) {
+    const list = creators(all()).filter((c) => norm(c.name).includes(norm(p.cq)));
+    set($('#creatorList'), list.length
+      ? html`<div class="creator-grid">${list.slice(0, 120).map((c) => html`<div class="creator-cell">${creatorTile(c)}
+          <span class="creator-links">${[...c.links.entries()].slice(0, 2).map(([url, l]) => html`<a href="${url}" target="_blank" rel="noopener noreferrer">${l.label || 'Profil'} ${icon('external-link')}</a>`)}</span></div>`)}</div>
+          ${list.length > 120 ? html`<p class="note">120 affichés sur ${nf.format(list.length)}. Affine la recherche pour voir les autres.</p>` : ''}`
+      : empty('Aucun créateur trouvé', 'Vérifie l’orthographe ou efface la recherche.'));
+  },
+};
+
+export const SOURCES = [['', 'Catalogue'], ['curseforge', 'CurseForge'], ['nexus', 'Nexus Mods'], ['tsr', 'The Sims Resource']];
+const filterKeys = ['q', 'category', 'creator', 'state', 'preview'];
+
+export const shop = (remote) => ({
+  title: 'Boutique',
+  key: (p) => p.source || '',
+  shell(p) {
+    const tabs = html`<nav class="tabs" aria-label="Sources">${SOURCES.map(([id, label]) => html`<a href="${`#/boutique${id ? '?source=' + id : ''}`}" aria-current="${(p.source || '') === id}">${label}</a>`)}</nav>`;
+    if (p.source) return html`<header class="page-head"><h1>Boutique</h1></header>${tabs}${remote.shell(p)}`;
+    const items = catalogueItems();
+    return html`<header class="page-head"><h1>Boutique</h1><p id="shopCount" role="status"></p></header>${tabs}
+      <div class="shop">
+        <details class="filters" ${matchMedia('(min-width: 860px)').matches ? 'open' : ''}><summary>Filtrer et trier</summary>
+          <label>Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label>
+          <label>Rayon<select data-param="category">${options(unique(items, 'category'), p.category, 'Tous les rayons')}</select></label>
+          <label>Créateur<select data-param="creator">${options(unique(items, 'creator'), p.creator, 'Tous les créateurs')}</select></label>
+          <label>Où elle en est<select data-param="state">${options([['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon Vault'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']], p.state, 'Peu importe')}</select></label>
+          <label>Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Images d’abord')}</select></label>
+          <label class="check"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''}> Avec une image</label>
+          <a class="clear" href="#/boutique">Effacer les filtres</a>
+        </details>
+        <div><div id="results"></div></div>
+      </div>`;
+  },
+  update(p) {
+    if (p.source) return remote.update(p);
+    // Les champs suivent l’adresse (retour arrière, liens), sauf celui en cours de saisie.
+    for (const el of document.querySelectorAll('.filters [data-param]')) {
+      if (el === document.activeElement) continue;
+      if (el.type === 'checkbox') el.checked = !!p[el.dataset.param]; else el.value = p[el.dataset.param] || '';
+    }
+    const rows = query(catalogueItems(), p);
+    const shown = Number(p.n) || PAGE;
+    $('#shopCount').textContent = plural(rows.length, 'pièce');
+    set($('#results'), rows.length
+      ? html`${grid(rows.slice(0, shown))}${rows.length > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir ${Math.min(PAGE, rows.length - shown)} de plus</button></p>` : ''}`
+      : empty('Rien dans ce rayon', 'Aucune pièce ne correspond à ces filtres.', filterKeys.some((k) => p[k]) ? html`<a class="btn primary" href="#/boutique">Effacer les filtres</a>` : ''));
+  },
+});
+
+export const VAULT_TABS = [['all', 'Tout'], ['inspirations', 'Inspirations'], ['todo', 'À télécharger'], ['downloaded', 'Téléchargés'], ['installed', 'Installés'], ['favorites', 'Favoris']];
+const emptyVault = {
+  all: ['Ton Vault est vide', 'Ajoute un lien, mets une pièce en favori ou connecte ton dossier Mods.'],
+  inspirations: ['Aucune inspiration', 'Une épingle sans page de CC connue arrive ici.'],
+  todo: ['Rien à télécharger', 'Les pièces enregistrées dont la page est connue, mais sans fichier, apparaissent ici.'],
+  downloaded: ['Aucun fichier en attente', 'Les fichiers téléchargés ou désactivés, pas installés, apparaissent ici.'],
+  installed: ['Rien d’installé repéré', 'Connecte ton dossier Mods pour savoir ce qui est dans ton jeu.'],
+  favorites: ['Aucun favori', 'Touche le cœur d’une pièce pour la garder sous la main.'],
+};
+
+export const vault = {
+  title: 'Mon Vault',
+  shell: (p) => html`<header class="page-head"><h1>Mon Vault</h1>
+      <div class="row"><button type="button" class="btn primary" data-action="add-link">Ajouter un lien</button><a class="btn" href="#/connexions">Importer de Raindrop</a></div></header>
+    <nav class="tabs" id="vaultTabs" aria-label="Vues"></nav>
+    <div class="vault-tools"><input type="search" data-param="q" value="${p.q || ''}" placeholder="Chercher dans mon Vault" aria-label="Chercher dans mon Vault">
+      <select data-param="sort" aria-label="Trier">${options([['title', 'Nom'], ['creator', 'Créateur'], ['recent', 'Ajout récent']], p.sort, 'Images d’abord')}</select></div>
+    <div id="collections"></div><div id="results"></div>`,
+  update(p) {
+    const items = all();
+    const view = VIEWS[p.view] ? p.view : 'all';
+    const collection = state.collections.find((c) => c.id === p.collection);
+    set($('#vaultTabs'), VAULT_TABS.map(([id, label]) => html`<a href="${link({ view: id === 'all' ? '' : id, collection: '', n: '' })}" aria-current="${!collection && view === id}">${label} <span>${nf.format(items.filter(VIEWS[id]).length)}</span></a>`));
+    set($('#collections'), html`<div class="chips">${state.collections.map((c) => html`<a class="chip" href="${link({ collection: c.id === p.collection ? '' : c.id, view: '', n: '' })}" aria-current="${c.id === p.collection}">${c.name} <span>${c.itemIds.filter((i) => state.items.has(i)).length}</span></a>`)}
+      <button type="button" class="chip add" data-action="new-collection">Nouvelle collection</button>
+      ${collection ? html`<button type="button" class="chip danger" data-action="delete-collection" data-id="${collection.id}">Supprimer la collection</button>` : ''}</div>`);
+    const base = collection ? items.filter((i) => collection.itemIds.includes(i.id)) : items.filter(VIEWS[view]);
+    const rows = query(base, { q: p.q, sort: p.sort });
+    const shown = Number(p.n) || PAGE;
+    set($('#results'), rows.length
+      ? html`${grid(rows.slice(0, shown))}${rows.length > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir la suite</button></p>` : ''}`
+      : collection ? empty('Collection vide', 'Ouvre une pièce et ajoute-la à cette collection.', html`<a class="btn primary" href="#/boutique">Parcourir la boutique</a>`)
+        : p.q ? empty('Aucun résultat', 'Rien dans cette vue ne correspond à ta recherche.')
+          : empty(...emptyVault[view], view === 'installed' || view === 'downloaded' ? html`<a class="btn primary" href="#/mods">Ouvrir Mes Mods</a>` : html`<button type="button" class="btn primary" data-action="add-link">Ajouter un lien</button>`));
+  },
+};
