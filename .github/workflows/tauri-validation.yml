@@ -1,9 +1,10 @@
 name: Tauri validation
 on:
   pull_request:
-    branches: [master]
   push:
-    branches: [master, fix/rust-tauri-design-system]
+    branches:
+      - fix/rust-tauri-design-system
+      - 'feat/cc-vault-*'
   workflow_dispatch:
 jobs:
   validate:
@@ -18,8 +19,12 @@ jobs:
           node-version: 22
       - name: Install frontend dependencies
         run: npm install
+      - name: Frontend syntax
+        run: node --check frontend/main.js
       - name: Frontend production build
         run: npm run build
+      - name: Rust formatting
+        run: cargo fmt --all -- --check
       - name: Rust tests
         run: cargo test --all-targets
       - name: Rust lint
