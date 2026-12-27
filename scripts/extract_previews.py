@@ -37,14 +37,12 @@ DEFAULT_OUT = "assets/preview-index.ndjson"
 
 USER_AGENT = "OobegaPreviewBot/0.1 (static build enrichment; local project)"
 ALLOWED_DOMAINS = {
+    "www.curseforge.com",
     "curseforge.com",
     "seoul-soul.com",
+    "www.seoul-soul.com",
     "ccsims.com",
-    "patreon.com",
-    "tumblr.com",
-    "cecesimsxo.com",
-    "wixsite.com",
-    "kijiko-catfood.com",
+    "www.ccsims.com",
 }
 MIN_INTERVAL_SECONDS = 1.0  # per-domain politeness delay
 REQUEST_TIMEOUT = 15.0
@@ -52,7 +50,7 @@ MAX_TRANSIENT_RETRIES = 1
 
 IMG_URL_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif")
 BAD_IMAGE_RE = re.compile(
-    r"(logo|avatar|banner|icon|sprite|favicon|gravatar|placeholder|blank|emoji|share|social|teaser)", re.I
+    r"(logo|avatar|banner|icon|sprite|favicon|gravatar|placeholder|blank|emoji|share|social)", re.I
 )
 TRANSIENT_ERRORS = (urllib.error.URLError, TimeoutError, ConnectionError)
 
@@ -154,8 +152,7 @@ class Fetcher:
         if local:
             if not self.allow_local:
                 raise ExtractError("not-allowlisted", parts.hostname)
-        elif not any(parts.hostname.lower() == d or parts.hostname.lower().endswith("." + d)
-                     for d in ALLOWED_DOMAINS):
+        elif parts.hostname.lower() not in ALLOWED_DOMAINS:
             raise ExtractError("not-allowlisted", parts.hostname)
 
     # -- robots ------------------------------------------------------------ #
@@ -410,66 +407,56 @@ def extract_record(item, fetcher, page_cache, verify=True, now=None):
         "ogCandidate": None,
     }
 
-    # try item pages first, then the creator's own shop, downloads, collection or profile
+    # pick the page to fetch: prefer cc-page, then preview-source
     links = item.get("links") or []
-    source_pages = []
-    for kind in ("cc-page", "creator-downloads", "collection", "creator-shop",
-                 "preview-source", "creator-profile"):
+    source_page = None
+    for kind in ("cc-page", "preview-source"):
         for link in links:
-            url = link.get("url")
-            if link.get("kind") == kind and url and url not in source_pages:
-                source_pages.append(url)
-    if not source_pages:
+            if link.get("kind") == kind and link.get("url"):
+                source_page = link["url"]
+                break
+        if source_page:
+            break
+    if not source_page:
         entry["error"] = "no-source-page"
         return entry
+    entry["sourcePage"] = source_page
+    entry["domain"] = (urllib.parse.urlsplit(source_page).hostname or "").lower() or None
 
-    last_error = None
-    for source_page in source_pages:
-        entry["sourcePage"] = source_page
-        entry["domain"] = (urllib.parse.urlsplit(source_page).hostname or "").lower() or None
-        try:
-            fetcher.check_allowed(source_page)
-            if not fetcher.robots_allows(source_page):
-                raise ExtractError("robots-disallowed", source_page)
-            if source_page in page_cache:
-                page, final_url = page_cache[source_page]
-            else:
-                status, final_url, ctype, body = fetcher.get(source_page, want="html")
-                if not (ctype or "").startswith("text/html") and "html" not in (ctype or ""):
-                    raise ExtractError("non-html", ctype)
-                page = parse_page(body, final_url)
-                page_cache[source_page] = (page, final_url)
-            entry["finalUrl"] = final_url
-            chosen = choose_candidate(item, page, source_page,
-                                      existing_preview=item.get("previewUrl"))
-            entry.update({k: chosen[k] for k in
-                          ("imageUrl", "domain", "method", "alt", "pageTitle",
-                           "candidateCount", "confidence", "review", "ogCandidate")})
-            entry["error"] = None
-            if entry["imageUrl"] is None:
-                last_error = chosen.get("error") or "no-image"
-                entry["error"] = last_error
-                continue
-            if verify:
-                entry["finalImage"] = verify_image(fetcher, entry["imageUrl"])
-            else:
-                entry["finalImage"] = entry["imageUrl"]
-            return entry
-        except ExtractError as exc:
-            last_error = exc.kind
-            entry["error"] = exc.kind
-            entry["errorDetail"] = exc.detail[:200]
-            entry["confidence"] = None
-            entry["review"] = "none"
-            continue
-        except Exception as exc:  # never let a parse bug kill the run (#47)
-            entry["error"] = "internal"
-            entry["errorDetail"] = f"{type(exc).__name__}: {exc}"[:200]
-            entry["confidence"] = None
-            entry["review"] = "none"
-            continue
-    if entry.get("error") is None:
-        entry["error"] = last_error or "no-image"
+    try:
+        fetcher.check_allowed(source_page)
+        if not fetcher.robots_allows(source_page):
+            raise ExtractError("robots-disallowed", source_page)
+        if source_page in page_cache:
+            page, final_url = page_cache[source_page]
+        else:
+            status, final_url, ctype, body = fetcher.get(source_page, want="html")
+            if not (ctype or "").startswith("text/html") and "html" not in (ctype or ""):
+                raise ExtractError("non-html", ctype)
+            page = parse_page(body, final_url)
+            page_cache[source_page] = (page, final_url)
+        entry["finalUrl"] = final_url
+        chosen = choose_candidate(item, page, source_page,
+                                  existing_preview=item.get("previewUrl"))
+        entry.update({k: chosen[k] for k in
+                      ("imageUrl", "domain", "method", "alt", "pageTitle",
+                       "candidateCount", "confidence", "review", "ogCandidate")})
+        if entry["imageUrl"] is None and not entry["error"]:
+            entry["error"] = chosen.get("error") or "no-image"
+        if entry["imageUrl"] and verify:
+            entry["finalImage"] = verify_image(fetcher, entry["imageUrl"])
+        elif entry["imageUrl"]:
+            entry["finalImage"] = entry["imageUrl"]
+    except ExtractError as exc:
+        entry["error"] = exc.kind
+        entry["errorDetail"] = exc.detail[:200]
+        entry["confidence"] = None
+        entry["review"] = "none"
+    except Exception as exc:  # never let a parse bug kill the run (#47)
+        entry["error"] = "internal"
+        entry["errorDetail"] = f"{type(exc).__name__}: {exc}"[:200]
+        entry["confidence"] = None
+        entry["review"] = "none"
     return entry
 
 
@@ -510,23 +497,17 @@ def save_index(entries, path):
 
 
 def select_pilot(records, limit):
-    """Bounded pilot (#33): representative sample across creator sources.
+    """Bounded pilot (#33): representative sample across domains.
 
-    Priority: item or creator pages without preview (missing-preview work), then
-    preview-source validations, then pages with preview (link validation). Keeps
-    at most a few identical blocked domains so the pilot stays small.
+    Priority: cc-page without preview (missing-preview work), then cc-page with
+    preview (link validation), then preview-source validations. Keeps at most a
+    few identical blocked domains so the pilot stays small.
     """
-    kinds_order = ("cc-page", "creator-downloads", "collection", "creator-shop",
-                   "preview-source", "creator-profile")
-
     def kinds(rec, kind):
         return [l for l in (rec.get("links") or []) if l.get("kind") == kind and l.get("url")]
 
-    def pages_of(rec):
-        return [l["url"] for k in kinds_order for l in kinds(rec, k)]
-
-    no_preview = [r for r in records if not r.get("previewUrl") and pages_of(r)]
-    with_preview = [r for r in records if r.get("previewUrl") and pages_of(r)]
+    no_preview = [r for r in records if kinds(r, "cc-page") and not r.get("previewUrl")]
+    with_preview = [r for r in records if kinds(r, "cc-page") and r.get("previewUrl")]
     preview_src = [r for r in records if kinds(r, "preview-source") and r.get("previewUrl")
                    and r not in with_preview]
 
@@ -536,7 +517,7 @@ def select_pilot(records, limit):
         for rec in recs:
             if len(selected) >= limit:
                 return
-            pages = pages_of(rec)
+            pages = [l["url"] for k in ("cc-page", "preview-source") for l in kinds(rec, k)]
             page = pages[0] if pages else None
             if not page or page in seen_pages:
                 continue
@@ -547,9 +528,9 @@ def select_pilot(records, limit):
             per_domain[host] = per_domain.get(host, 0) + 1
             selected.append(rec)
 
-    take(no_preview, cap_per_domain=6)      # missing previews across creator pages
+    take(no_preview, cap_per_domain=6)      # missing previews (curseforge sample)
+    take(with_preview, cap_per_domain=6)    # cc-page link validation
     take(preview_src, cap_per_domain=16)    # gallery validation sample
-    take(with_preview, cap_per_domain=6)    # link validation
     take(no_preview)                        # fill remaining budget
     return selected
 

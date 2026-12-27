@@ -1,0 +1,153 @@
+// La bibliothèque unifiée : catalogue, liens ajoutés et fichiers locaux → une liste de fiches.
+import { parseLink, safeUrl } from './links.js';
+import { thumbIdsFor } from './dbpf.js';
+
+export const norm = (v) => String(v || '').normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
+export const collator = new Intl.Collator('fr-FR', { sensitivity: 'base', numeric: true });
+const UNKNOWN = 'Non identifié';
+
+export const STATES = [
+  { key: 'saved', label: 'Enregistré' },
+  { key: 'source', label: 'Source connue' },
+  { key: 'downloaded', label: 'Téléchargé' },
+  { key: 'installed', label: 'Installé' },
+];
+
+const pageOf = (links) => (links || []).find((l) => l.kind === 'cc-page')?.url || '';
+const key = (url) => parseLink(url)?.url || '';
+
+function blank(id) {
+  return { id, title: '', creator: '', category: '', subcategory: '', description: '', filename: '', platform: '',
+    pageUrl: '', pinUrl: '', images: [], thumbIds: [], files: [], links: [], tags: [], status: '', addedAt: '',
+    saved: false, source: false, downloaded: false, installed: false, disabled: false, favorite: false, inCatalogue: false,
+    entry: null, note: '' };
+}
+
+export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [] }) {
+  const items = new Map();
+  const byName = new Map();
+  const byPage = new Map();
+
+  for (const c of catalog) {
+    const it = Object.assign(blank(c.id), {
+      title: c.title, creator: c.creator === UNKNOWN ? '' : c.creator, category: c.category, subcategory: c.subcategory,
+      description: c.description, filename: c.filename, status: c.status, links: c.links || [], inCatalogue: true,
+      pageUrl: safeUrl(pageOf(c.links)),
+    });
+    const own = safeUrl(c.previewUrl);
+    const found = previews.get(c.id);
+    if (own) it.images.push({ url: own, credit: c.previewCredit || '' });
+    else if (found && !found.error && found.confidence === 'high' && ['accepted', 'confirmed'].includes(found.review) && safeUrl(found.imageUrl)) {
+      it.images.push({ url: safeUrl(found.imageUrl), credit: found.domain || '' });
+    }
+    if (it.pageUrl) { it.platform = parseLink(it.pageUrl)?.platform || ''; byPage.set(key(it.pageUrl), it); }
+    items.set(it.id, it);
+    byName.set(norm(c.filename), it);
+  }
+
+  for (const e of entries) {
+    const known = e.sourceUrl ? byPage.get(key(e.sourceUrl)) : null;
+    const it = known || items.get(e.id) || blank(e.id);
+    it.saved = true;
+    it.entry = e;
+    it.pinUrl = e.pinUrl || it.pinUrl;
+    it.tags = [...new Set([...it.tags, ...(e.tags || [])])];
+    it.addedAt = it.addedAt || e.addedAt;
+    if (!known) {
+      Object.assign(it, { title: e.title, creator: e.creator, category: e.category, platform: e.platform,
+        pageUrl: safeUrl(e.sourceUrl) });
+      if (e.sourceUrl) byPage.set(key(e.sourceUrl), it);
+    }
+    if (safeUrl(e.coverUrl) && !it.images.some((i) => i.url === e.coverUrl)) {
+      it.images.push({ url: e.coverUrl, credit: e.pinUrl ? 'Pinterest' : '' });
+    }
+    items.set(it.id, it);
+  }
+
+  const attach = (it, f) => {
+    it.files.push(f);
+    for (const id of thumbIdsFor(f, thumbsByInstance)) if (!it.thumbIds.includes(id)) it.thumbIds.push(id);
+  };
+  for (const f of files) {
+    let it = byName.get(norm(f.name));
+    if (!it) {
+      const id = `file:${norm(f.name)}`;
+      it = items.get(id);
+      if (!it) {
+        it = Object.assign(blank(id), { title: f.name.replace(/\.(package|ts4script)$/i, '').replace(/[_]+/g, ' '), filename: f.name,
+          category: /\.ts4script$/i.test(f.name) ? 'Gameplay' : f.casInstances?.length ? 'CAS' : f.buyInstances?.length ? 'Build & Buy' : '' });
+        items.set(id, it);
+      }
+    }
+    attach(it, f);
+    it.downloaded = true;
+    if (f.root === 'mods' && !f.removed) {
+      if (f.disabled) it.disabled = true; else it.installed = true;
+    }
+  }
+  // Ancien scan (avant Oobega) : conservé tant qu’aucun nouveau scan n’existe.
+  if (!files.some((f) => f.root === 'mods')) {
+    for (const m of matches) {
+      const it = items.get(m.itemId);
+      if (!it) continue;
+      it.installed = it.downloaded = true;
+      for (const id of m.thumbIds || []) if (!it.thumbIds.includes(id)) it.thumbIds.push(id);
+    }
+  }
+
+  for (const b of blobs) { const it = items.get(b.itemId); if (it) it.downloaded = true; }
+
+  const collected = new Set(collections.flatMap((c) => c.itemIds));
+  for (const it of items.values()) {
+    if (it.installed) it.disabled = false;
+    it.favorite = favorites.has(it.id);
+    it.note = notes.get(it.id) || '';
+    it.saved = it.saved || it.favorite || collected.has(it.id) || !!it.note;
+    it.source = !!it.pageUrl;
+    it.search = norm([it.title, it.filename, it.creator, it.category, it.subcategory, it.description, it.tags.join(' ')].join(' '));
+  }
+  return items;
+}
+
+export const inVault = (it) => it.saved || it.downloaded;
+
+export const VIEWS = {
+  all: inVault,
+  inspirations: (it) => !!it.entry && it.entry.kind === 'inspiration',
+  todo: (it) => inVault(it) && it.source && !it.downloaded,
+  downloaded: (it) => it.downloaded && !it.installed,
+  installed: (it) => it.installed,
+  favorites: (it) => it.favorite,
+};
+
+export function query(items, { q = '', category = '', creator = '', state = '', preview = false, sort = 'curated' } = {}) {
+  const terms = norm(q).split(/\s+/).filter(Boolean);
+  const rows = items.filter((it) => (!category || it.category === category)
+    && (!creator || it.creator === creator)
+    && (!state || (state === 'none' ? !inVault(it) : it[state]))
+    && (!preview || it.images.length || it.thumbIds.length)
+    && terms.every((t) => it.search.includes(t)));
+  const visual = (it) => (it.images.length ? 2 : it.thumbIds.length ? 1 : 0);
+  const named = (a, b) => collator.compare(a.title, b.title);
+  const sorts = {
+    curated: (a, b) => visual(b) - visual(a) || (b.pageUrl ? 1 : 0) - (a.pageUrl ? 1 : 0) || named(a, b),
+    title: named,
+    creator: (a, b) => collator.compare(a.creator || '\uffff', b.creator || '\uffff') || named(a, b),
+    recent: (a, b) => String(b.addedAt).localeCompare(String(a.addedAt)) || named(a, b),
+  };
+  return rows.sort(sorts[sort] || sorts.curated);
+}
+
+export function creators(items) {
+  const map = new Map();
+  for (const it of items) {
+    if (!it.creator) continue;
+    const c = map.get(it.creator) || { name: it.creator, count: 0, installed: 0, image: '', links: new Map() };
+    c.count++;
+    if (it.installed) c.installed++;
+    if (!c.image && it.images[0]) c.image = it.images[0].url;
+    for (const l of it.links) if (['creator-profile', 'creator-shop', 'creator-downloads'].includes(l.kind) && safeUrl(l.url)) c.links.set(safeUrl(l.url), l);
+    map.set(it.creator, c);
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count || collator.compare(a.name, b.name));
+}

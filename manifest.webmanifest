@@ -1,14 +1,11 @@
 {
-  "name": "Oobega — Bibliothèque Sims 4",
+  "name": "Oobega",
   "short_name": "Oobega",
   "lang": "fr-FR",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#F2F9F8",
-  "theme_color": "#087A78",
-  "description": "Explore et organise ton catalogue de CC et mods Sims 4. Tes données personnelles restent dans ton navigateur.",
-  "icons": [
-    { "src": "./assets/brand/oobega-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./assets/brand/oobega-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
-  ]
+  "background_color": "#f4f3ff",
+  "theme_color": "#141044",
+  "description": "Découvre, collectionne et gère tes Custom Content Sims 4. Tes fichiers restent sur ton appareil.",
+  "icons": [{ "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

@@ -1,21 +1,26 @@
-const CACHE='oobega-static-v7';
-const ASSETS=['./','./index.html','./assets/styles.css','./assets/app.js',...Array.from({length:6},(_,i)=>`./assets/catalogue-${String(i+1).padStart(2,'0')}.ndjson`),'./manifest.webmanifest','./assets/preview-index.ndjson','./assets/brand/oobega-logo-source.png','./assets/brand/oobega-icon-192.png','./assets/brand/oobega-icon-512.png'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',event=>{
-  const request=event.request;
-  if(request.method!=='GET') return;
-  const url=new URL(request.url);
-  if(url.origin!==location.origin) return;
-  event.respondWith((async()=>{
-    const cache=await caches.open(CACHE);
+// Réseau d’abord, cache en secours hors ligne. Seuls les fichiers du site sont mis en cache :
+// jamais les réponses des plateformes (CurseForge l’interdit, et elles sont personnelles).
+const CACHE = 'oobega-v6';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './assets/styles.css', './assets/app.js', './assets/icon.svg',
+   './assets/fonts/dmsans.woff', './assets/fonts/poppins.woff', './assets/brand/oobega-icon-192.png', './assets/preview-index.ndjson',
+  ...['coffre', 'outfit', 'dbpf', 'db', 'files', 'library', 'links', 'zip'].map((n) => `./assets/js/core/${n}.js`),
+  ...['curseforge', 'http', 'nexus', 'raindrop'].map((n) => `./assets/js/connectors/${n}.js`),
+  ...['cabine', 'coffre', 'card', 'connections', 'detail', 'dom', 'mods', 'remote', 'state', 'views'].map((n) => `./assets/js/ui/${n}.js`),
+  ...[1, 2, 3, 4, 5, 6].map((n) => `./assets/catalogue-0${n}.ndjson`)];
+
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
     try {
-      const fresh=await fetch(request);
-      if(fresh.ok) await cache.put(request,fresh.clone());
+      const fresh = await fetch(e.request);
+      if (fresh.ok) await cache.put(e.request, fresh.clone());
       return fresh;
-    } catch(error) {
-      const cached=await cache.match(request);
-      if(cached) return cached;
+    } catch (error) {
+      const cached = await cache.match(e.request, { ignoreSearch: true });
+      if (cached) return cached;
       throw error;
     }
   })());
