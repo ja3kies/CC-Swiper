@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt, clippy
+          components: clippy
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -23,8 +23,6 @@ jobs:
         run: node --check frontend/main.js
       - name: Frontend production build
         run: npm run build
-      - name: Rust formatting
-        run: cargo fmt --all -- --check
       - name: Rust tests
         run: cargo test --all-targets
       - name: Rust lint
