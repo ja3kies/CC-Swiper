@@ -8,8 +8,8 @@
   <title>Oobega — Boutique CC Sims 4</title>
   <link rel="icon" type="image/png" href="./assets/brand/oobega-icon-192.png?v=20261224-2">
   <link rel="manifest" href="./manifest.webmanifest?v=20261224-2">
-  <link rel="stylesheet" href="./assets/styles.css?v=20261227-2">
-  <script src="./assets/app.js?v=20261227-2" defer></script>
+  <link rel="stylesheet" href="./assets/styles.css?v=20261227-3">
+  <script src="./assets/app.js?v=20261227-3" defer></script>
 </head>
 <body>
   <!-- Skip link vers le contenu principal -->
@@ -115,15 +115,20 @@
       </div>
     </section>
 
-    <!-- Catalogue : rayon vêtements -->
+    <!-- Catalogue : vitrine boutique -->
     <section class="catalogue-section" aria-labelledby="catalogueTitle">
+      <div class="shop-tabs" role="tablist" aria-label="Vues de la boutique">
+        <button type="button" class="shop-tab active" id="tabCatalog" role="tab" aria-selected="true" aria-controls="catalogView">Boutique Oobega</button>
+        <button type="button" class="shop-tab" id="tabCurseforge" role="tab" aria-selected="false" aria-controls="curseforgeShop"><svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg> CurseForge <span class="shop-tab-badge">Nouveautés</span></button>
+      </div>
+
+      <div id="catalogView" role="tabpanel" aria-labelledby="tabCatalog">
       <div class="catalogue-heading">
         <div>
           <h2 id="catalogueTitle">Explore les créations</h2>
           <p class="catalogue-subtitle">Trouve tes pièces préférées et crée ton style.</p>
         </div>
         <div class="catalogue-head-actions">
-          <button type="button" class="btn btn-outline" id="curseforgeButton"><svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg> CurseForge</button>
           <span class="result-count" id="resultCount" aria-live="polite">—</span>
         </div>
       </div>
@@ -174,6 +179,61 @@
       <div class="load-more-wrap">
         <button type="button" class="btn btn-outline load-more-button" id="loadMore" hidden>Voir encore <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg></button>
       </div>
+      </div>
+
+      <!-- Vitrine CurseForge : CC publiés récemment -->
+      <div id="curseforgeShop" role="tabpanel" aria-labelledby="tabCurseforge" hidden>
+        <div class="catalogue-heading">
+          <div>
+            <h2>Nouveautés CurseForge</h2>
+            <p class="catalogue-subtitle">Les CC The Sims 4 publiés récemment sur CurseForge.</p>
+          </div>
+          <div class="catalogue-head-actions">
+            <button type="button" class="btn btn-outline" id="curseforgeRefresh"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg> Actualiser</button>
+            <button type="button" class="btn btn-outline" id="curseforgeChangeKey" hidden>Changer la clé</button>
+            <a class="btn btn-outline" href="https://www.curseforge.com/sims4" target="_blank" rel="noopener noreferrer">Ouvrir CurseForge <svg class="icon" aria-hidden="true"><use href="#i-external-link"></use></svg></a>
+          </div>
+        </div>
+
+        <div class="cf-setup" id="cfSetup">
+          <p class="cf-copy">Entre ta clé API CurseForge pour parcourir les CC récents. La clé reste sur cet appareil et n’est envoyée qu’à l’API CurseForge.</p>
+          <label class="cf-label" for="curseforgeKeyInput">Clé API CurseForge</label>
+          <div class="cf-key-row">
+            <input class="cf-input" id="curseforgeKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Colle ta clé API ici">
+            <button type="button" class="recolor-btn recolor-btn-primary" id="curseforgeSaveBtn">Voir les nouveautés</button>
+          </div>
+          <p class="cf-hint">Crée une clé sur <a href="https://console.curseforge.com/" target="_blank" rel="noopener noreferrer">console.curseforge.com</a>.</p>
+        </div>
+
+        <div class="cf-controls" id="cfControls" hidden>
+          <label class="search-box shop-search">
+            <svg class="icon" aria-hidden="true"><use href="#i-search-01"></use></svg>
+            <input id="curseforgeQueryInput" type="search" autocomplete="off" placeholder="Chercher un CC récent…" aria-label="Rechercher dans le catalogue CurseForge">
+          </label>
+          <select id="curseforgeSortSelect" aria-label="Trier les CC CurseForge">
+            <option value="recent">Publiés récemment</option>
+            <option value="updated">Mis à jour récemment</option>
+            <option value="popular">Populaires</option>
+            <option value="downloads">Plus téléchargés</option>
+          </select>
+        </div>
+
+        <div class="quick-filters cf-chips" id="cfClassChips" hidden>
+          <button type="button" class="chip active" data-cf-class="all" aria-pressed="true">Tout</button>
+          <button type="button" class="chip" data-cf-class="5339" aria-pressed="false"><span class="chip-symbol" aria-hidden="true"><svg class="icon"><use href="#i-t-shirt"></use></svg></span> CAS</button>
+          <button type="button" class="chip" data-cf-class="5437" aria-pressed="false"><span class="chip-symbol" aria-hidden="true"><svg class="icon"><use href="#i-armchair"></use></svg></span> Build &amp; Buy</button>
+        </div>
+
+        <div class="card-grid" id="cfGrid"></div>
+
+        <div class="empty-state" id="cfEmpty" hidden>
+          <div class="plumbob-lg" aria-hidden="true"></div>
+          <h3>Aucun CC CurseForge pour maintenant.</h3>
+          <p>Ajoute une clé API ou change la recherche et les filtres.</p>
+        </div>
+
+        <div class="recolor-status cf-status" id="curseforgeStatus" role="status">Aucune clé enregistrée.</div>
+      </div>
     </section>
   </main>
 
@@ -194,27 +254,6 @@
       <button type="submit" class="dialog-close" aria-label="Fermer la fiche"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
     </form>
     <div id="detailBody"></div>
-  </dialog>
-
-  <!-- Catalogue CurseForge : clé API locale -->
-  <dialog class="detail-dialog cf-dialog" id="curseforgeDialog" aria-label="Catalogue CurseForge">
-    <form method="dialog" class="dialog-close-wrap">
-      <button type="submit" class="dialog-close" aria-label="Fermer la fenêtre CurseForge"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
-    </form>
-    <div class="cf-body">
-      <h2>CurseForge</h2>
-      <p class="cf-copy">Ajoute des CC The Sims 4 depuis CurseForge. Ta clé API reste sur cet appareil et n’est envoyée qu’à l’API CurseForge.</p>
-      <label class="cf-label" for="curseforgeKeyInput">Clé API CurseForge</label>
-      <input class="cf-input" id="curseforgeKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Colle ta clé API ici">
-      <p class="cf-hint">Crée une clé sur <a href="https://console.curseforge.com/" target="_blank" rel="noopener noreferrer">console.curseforge.com</a>.</p>
-      <label class="cf-label" for="curseforgeQueryInput">Recherche (optionnel)</label>
-      <input class="cf-input" id="curseforgeQueryInput" type="search" autocomplete="off" placeholder="Ex. hair, dress, furniture…">
-      <div class="cf-actions">
-        <button type="button" class="recolor-btn recolor-btn-primary" id="curseforgeImportBtn">Importer les CC CurseForge</button>
-        <button type="button" class="recolor-btn recolor-btn-secondary" id="curseforgeSaveBtn">Enregistrer la clé</button>
-      </div>
-      <div class="recolor-status" id="curseforgeStatus">Aucune clé enregistrée.</div>
-    </div>
   </dialog>
 
   <!-- Outil Recolorer : atelier -->
