@@ -14,7 +14,12 @@ export const STATES = [
 ];
 
 const pageOf = (links) => (links || []).find((l) => l.kind === 'cc-page')?.url || '';
-const key = (url) => parseLink(url)?.url || '';
+// La bibliothèque est recalculée à chaque clic : les analyses d’adresses et de textes sont gardées en mémoire.
+const memo = (fn, cache = new Map()) => (v) => cache.get(v) ?? (cache.set(v, fn(v)), cache.get(v));
+const key = memo((url) => parseLink(url)?.url || '');
+const cleanUrl = memo(safeUrl);
+const platformOf = memo((url) => parseLink(url)?.platform || '');
+const searchable = memo(norm);
 
 function blank(id) {
   return { id, title: '', creator: '', category: '', subcategory: '', description: '', filename: '', platform: '',
@@ -32,17 +37,17 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     const it = Object.assign(blank(c.id), {
       title: c.title, creator: c.creator === UNKNOWN ? '' : c.creator, category: c.category, subcategory: c.subcategory,
       description: c.description, filename: c.filename, status: c.status, links: c.links || [], inCatalogue: true,
-      pageUrl: safeUrl(pageOf(c.links)),
+      pageUrl: cleanUrl(pageOf(c.links)),
     });
-    const own = safeUrl(c.previewUrl);
+    const own = cleanUrl(c.previewUrl);
     const found = previews.get(c.id);
     if (own) it.images.push({ url: own, credit: c.previewCredit || '' });
-    else if (found && !found.error && found.confidence === 'high' && ['accepted', 'confirmed'].includes(found.review) && safeUrl(found.imageUrl)) {
-      it.images.push({ url: safeUrl(found.imageUrl), credit: found.domain || '' });
+    else if (found && !found.error && found.confidence === 'high' && ['accepted', 'confirmed'].includes(found.review) && cleanUrl(found.imageUrl)) {
+      it.images.push({ url: cleanUrl(found.imageUrl), credit: found.domain || '' });
     }
-    if (it.pageUrl) { it.platform = parseLink(it.pageUrl)?.platform || ''; byPage.set(key(it.pageUrl), it); }
+    if (it.pageUrl) { it.platform = platformOf(it.pageUrl); byPage.set(key(it.pageUrl), it); }
     items.set(it.id, it);
-    byName.set(norm(c.filename), it);
+    byName.set(searchable(c.filename), it);
   }
 
   for (const e of entries) {
@@ -52,13 +57,13 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     it.entry = e;
     it.pinUrl = e.pinUrl || it.pinUrl;
     it.tags = [...new Set([...it.tags, ...(e.tags || [])])];
-    it.addedAt = it.addedAt || e.addedAt;
+    it.addedAt = it.addedAt || (typeof e.addedAt === 'string' ? e.addedAt : '');
     if (!known) {
       Object.assign(it, { title: e.title, creator: e.creator, category: e.category, platform: e.platform,
-        pageUrl: safeUrl(e.sourceUrl) });
+        pageUrl: cleanUrl(e.sourceUrl) });
       if (e.sourceUrl) byPage.set(key(e.sourceUrl), it);
     }
-    if (safeUrl(e.coverUrl) && !it.images.some((i) => i.url === e.coverUrl)) {
+    if (cleanUrl(e.coverUrl) && !it.images.some((i) => i.url === e.coverUrl)) {
       it.images.push({ url: e.coverUrl, credit: e.pinUrl ? 'Pinterest' : '' });
     }
     items.set(it.id, it);
@@ -69,9 +74,9 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     for (const id of thumbIdsFor(f, thumbsByInstance)) if (!it.thumbIds.includes(id)) it.thumbIds.push(id);
   };
   for (const f of files) {
-    let it = byName.get(norm(f.name));
+    let it = byName.get(searchable(f.name));
     if (!it) {
-      const id = `file:${norm(f.name)}`;
+      const id = `file:${searchable(f.name)}`;
       it = items.get(id);
       if (!it) {
         it = Object.assign(blank(id), { title: f.name.replace(/\.(package|ts4script)$/i, '').replace(/[_]+/g, ' '), filename: f.name,
@@ -104,7 +109,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     it.note = notes.get(it.id) || '';
     it.saved = it.saved || it.favorite || collected.has(it.id) || !!it.note;
     it.source = !!it.pageUrl;
-    it.search = norm([it.title, it.filename, it.creator, it.category, it.subcategory, it.description, it.tags.join(' ')].join(' '));
+    it.search = searchable([it.title, it.filename, it.creator, it.category, it.subcategory, it.description, it.tags.join(' ')].join(' '));
   }
   return items;
 }

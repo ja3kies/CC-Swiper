@@ -89,7 +89,8 @@ export async function exportBackup() {
 export async function restoreBackup(file) {
   if (file.size > 25 * 1024 * 1024) throw new Error('La sauvegarde dépasse 25 Mo.');
   let data;
-  try { data = JSON.parse(await file.text()); } catch { throw new Error('Ce fichier n’est pas une sauvegarde Oobega.'); }
+  // Un objet { toString: 1 } ferait planter l’application à chaque ouverture : on écarte ces clés.
+  try { data = JSON.parse(await file.text(), (k, v) => (['toString', 'valueOf', '__proto__'].includes(k) ? undefined : v)); } catch { throw new Error('Ce fichier n’est pas une sauvegarde Oobega.'); }
   if (data?.version !== 1 && data?.version !== 2) throw new Error('Version de sauvegarde inconnue.');
   const list = (v) => (Array.isArray(v) ? v : []);
   const favorites = new Set([...state.favorites, ...list(data.favorites).filter((v) => typeof v === 'string')]);

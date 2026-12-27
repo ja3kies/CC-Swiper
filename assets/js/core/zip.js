@@ -1,6 +1,9 @@
 // Lecture ZIP minimale (stocké ou deflate) avec vérification CRC32. Les chemins de
 // l’archive sont ignorés : seul le nom du fichier est gardé (pas de « zip slip »).
+import { inflate } from './dbpf.js';
+
 const MAX_ENTRY = 500 * 1024 * 1024;
+const MAX_TOTAL = 1024 * 1024 * 1024;
 const CRC = Uint32Array.from({ length: 256 }, (_, n) => {
   for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
   return n >>> 0;
@@ -23,7 +26,7 @@ export async function unzipMods(file) {
   if (count === 0xffff || offset === 0xffffffff) throw new Error('Archive ZIP64 non prise en charge : extrais-la d’abord');
   const dir = new DataView(await file.slice(offset, offset + size).arrayBuffer());
   const files = [], skipped = [];
-  let p = 0;
+  let p = 0, total = 0;
   for (let i = 0; i < count; i++) {
     if (dir.getUint32(p, true) !== 0x02014b50) throw new Error('Archive ZIP corrompue');
     const flags = dir.getUint16(p + 8, true), method = dir.getUint16(p + 10, true), crc = dir.getUint32(p + 16, true);
@@ -37,11 +40,11 @@ export async function unzipMods(file) {
     if (flags & 1) throw new Error('Archive protégée par mot de passe');
     if (method !== 0 && method !== 8) throw new Error(`Compression ZIP non prise en charge pour ${name}`);
     if (usize > MAX_ENTRY) throw new Error(`${name} dépasse 500 Mo`);
+    if ((total += usize) > MAX_TOTAL) throw new Error('L’archive dépasse 1 Go une fois extraite');
     const head = new DataView(await file.slice(local, local + 30).arrayBuffer());
     const start = local + 30 + head.getUint16(26, true) + head.getUint16(28, true);
     let body = file.slice(start, start + csize);
-    if (method === 8) body = await new Response(body.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
-    const bytes = new Uint8Array(await body.arrayBuffer());
+    const bytes = method === 8 ? await inflate(body, 'deflate-raw', usize) : new Uint8Array(await body.arrayBuffer());
     if (bytes.length !== usize || crc32(bytes) !== crc) throw new Error(`Fichier endommagé dans l’archive : ${name}`);
     files.push(new File([bytes], name));
   }
