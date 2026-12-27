@@ -1,63 +1,41 @@
-# Oobega — le petit monde de tes CC Sims 4
+# CC Vault
 
-**Oobega** est une bibliothèque web statique, libre et consultable publiquement pour explorer un inventaire de CC et de mods des Sims 4. Le catalogue est public ; les miniatures importées, les correspondances avec ton dossier Mods, tes favoris et tes notes restent dans ton navigateur.
+Découvrir, ranger et installer ses CC des Sims 4. Site statique, sans compte ni serveur : tout reste dans le navigateur.
 
-## Site public
+Anciennement « Oobega ». Projet libre, sans lien avec Electronic Arts, Maxis ni les plateformes citées.
 
-**https://ja3kies.github.io/CC-Swiper/**
+## Ce que ça fait
 
-**Design system :** [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md) — palette, tokens, contrast et règles d’usage.
+- **Découvrir / Boutique / Créateurs** : catalogue public de 5 084 fiches (90 avec image), avec liens vers les pages d’origine.
+- **Mon Vault** : favoris, liens ajoutés, collections, notes. États distincts : inspiration, page connue, téléchargé, installé.
+- **Mes Mods** : parcourir le dossier, installer `.package`, `.ts4script`, `.zip`, désactiver, retirer, annuler, trouver les doublons.
+- **Connexions** : Raindrop, CurseForge, import des vignettes de `localthumbcache.package`, sauvegarde.
 
-**Étude produit et références :** [docs/OOBEGA-RESEARCH-REFERENCES.md](./docs/OOBEGA-RESEARCH-REFERENCES.md) — benchmark Sims 4, DBPF, CC, UX, accessibilité, Hugeicons et métadonnées d’images.
+## Sécurité des fichiers
 
-Le dépôt conserve pour le moment son identifiant historique `ja3kies/CC-Swiper` afin de ne pas interrompre l'URL GitHub Pages.
+Jamais d’écrasement ni de suppression définitive. Un fichier retiré va dans `Mods/_CC Vault retirés`. Ferme le jeu avant de déplacer des fichiers. Sims 4 Mod Manager utilise le même dossier : n’agis pas avec les deux en même temps.
 
-## Contenu public et données locales
+## Limites
 
-- **Catalogue public :** 5 084 fiches, leurs noms de fichiers originaux, titres, catégories, créateurs, descriptions, statuts et liens vers les pages de contenu/créateurs.
-- **Aperçus publics :** 90 fiches référencent actuellement 24 images distinctes créditées à CC Sims ou SEOULSOUL. Les images restent hébergées par leurs sources ; Oobega ne les re-téléverse pas. Les cartes indiquent le crédit et les fiches ouvrent la source de l'aperçu.
-- **Données locales :** les miniatures importées depuis `localthumbcache.package`, les correspondances établies avec le dossier `Mods`, les favoris et les notes restent dans le navigateur qui les importe.
-- **Jamais publiés par l'application :** fichiers `.package`, fichiers `.ts4script`, cache du jeu, favoris, notes et sauvegardes personnelles.
+- Écrire dans le dossier Mods demande Chrome ou Edge sur ordinateur. Ailleurs : lecture seule.
+- Le navigateur ne trouve pas le dossier Mods seul : tu le choisis.
+- **Raindrop** : jeton de test personnel, pas d’OAuth (il faudrait un serveur).
+- **CurseForge** : ta propre clé. Leurs conditions interdisent de stocker les données et de publier un produit concurrent : demande leur accord avant de diffuser l’application.
+- **Nexus Mods** : recherche publique seulement.
+- **The Sims Resource** : pas d’API, liens seulement.
+- Les appels réels à Raindrop, CurseForge et Nexus **n’ont pas encore été testés** (réseau bloqué pendant le développement). Le navigateur peut les refuser (CORS).
+- Vignettes et fichiers testés avec des données de synthèse, pas avec un vrai jeu.
 
-Les aperçus distants dépendent de la disponibilité des sites sources et de leur politique de diffusion d'images. Si une image ne se charge plus, Oobega affiche un emplacement de remplacement et conserve le lien vers la source. Pour faire retirer ou corriger un crédit, il faut contacter le propriétaire du site source ou modifier la fiche dans le catalogue.
-
-Les 2 475 miniatures détectées dans le cache fourni (2 472 ressources CAS et 3 miniatures de corps) ne sont pas toutes associées à des noms de fichiers dans le dépôt public : la correspondance dépend du scan local du dossier `Mods`. Oobega ne prétend donc pas fournir une image pour chacune des 5 084 entrées.
-
-## Fonctionnalités
-
-- Recherche plein texte avec tri et filtres par catégorie, créateur et niveau de vérification.
-- Favoris et notes sauvegardés localement dans IndexedDB.
-- Import du cache du jeu et extraction des miniatures dans le navigateur.
-- Scan local du dossier `Mods` pour reconnaître les fichiers et faire correspondre les miniatures aux identifiants DBPF.
-- Export/import d'une sauvegarde JSON des favoris, notes et correspondances.
-- Aperçus publics avec crédits et liens vers les sources ; profils créateurs, boutiques et pages Tumblr lorsqu'ils ont été identifiés.
-- Service worker avec actualisation réseau et repli hors ligne pour les ressources du site.
-- Aucun compte utilisateur, serveur applicatif, outil d'analyse, publicité ou framework distant.
-
-## Utilisation locale des aperçus
-
-Le site doit être servi en HTTP(S), et non ouvert directement avec `file://`.
-
-Avec Python 3, depuis le dossier contenant `index.html` :
+## Développement
 
 ```bash
-python -m http.server 8000
+python3 -m http.server 8000
+node --test tests/*.test.mjs
+python3 scripts/validate_catalogue.py
 ```
 
-Puis ouvrir `http://localhost:8000` dans Chrome ou Edge sur ordinateur.
+Aucune dépendance, aucune étape de build. Conception : [docs/superpowers/specs](./docs/superpowers/specs/).
 
-1. Importer `Documents/Electronic Arts/Les Sims 4/localthumbcache.package`.
-2. Choisir ensuite le dossier `Mods` complet dans le sélecteur de dossier.
-3. Les correspondances sont calculées dans le navigateur ; aucun fichier de jeu n'est téléversé.
+## Droits
 
-Le sélecteur de dossier utilise l'API de sélection de dossiers de Chromium. Les fichiers originaux ne sont ni modifiés ni téléversés.
-
-## Données et qualité
-
-Le catalogue contient 5 084 noms de fichiers distincts. Les noms originaux `.package` et `.ts4script` sont conservés tels qu'ils figuraient dans l'inventaire source. Certaines métadonnées sont des pistes à vérifier plutôt que des informations confirmées. Un profil n'est ajouté que lorsqu'une destination publique a pu être identifiée ; les créateurs ambigus ne reçoivent pas de lien deviné.
-
-Le contrôle automatisé `scripts/validate_catalogue.py` vérifie le nombre de fiches, l'unicité des identifiants et noms, les URL HTTPS, les crédits d'images et la présence des ressources du site. Il est lancé à chaque push ou pull request par GitHub Actions.
-
-## Licence et droits
-
-Le code d'Oobega est distribué sous licence MIT (voir `LICENSE`). La licence MIT ne s'applique pas aux créations, noms, marques, textes ou images des créateurs tiers. Ceux-ci restent soumis aux droits et conditions de leurs ayants droit. Oobega référence les sources et ne distribue aucun fichier `.package` de créateur.
+Code sous licence MIT (`LICENSE`). Elle ne couvre ni les créations, ni les images, ni les marques des créateurs tiers. Polices Anton et DM Sans sous OFL (`assets/fonts`).

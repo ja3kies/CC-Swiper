@@ -14,7 +14,7 @@ Non-objectifs : héberger des fichiers de créateurs, contourner une restriction
 - 5 084 fiches ; **90 seulement ont un aperçu public**. Le design doit donc être beau sans image.
 - Scan Mods par `<input webkitdirectory>` : les fichiers hors catalogue sont ignorés, les noms en double écartés.
 - Outil « Recolorer » : remplace des octets dans des textures DDS (type `0x00B2D882`), en-tête compris.
-  Le fichier exporté est corrompu. **Retiré** ; un test reproduit le défaut.
+  Le fichier exporté est corrompu. **Retiré** ; défaut reproduit à la main (l’en-tête `DDS ` ressort en octets `C8`).
 
 ## Intégrations (recherche du 26/12/2026)
 

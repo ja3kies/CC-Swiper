@@ -1,0 +1,201 @@
+// Connexions : Raindrop, CurseForge, cache du jeu, sauvegarde. Et l’ajout manuel de liens.
+import { html, set, $, icon, toast, plural, nf } from './dom.js';
+import { state, changed, link } from './state.js';
+import * as db from '../core/db.js';
+import { readIndex, readResource, alfaMask, imageMime, thumbIdsFor, THUMB_TYPES, hex32, instanceHex } from '../core/dbpf.js';
+import { entryFromBookmark, mergeEntry, parseLink } from '../core/links.js';
+import * as raindrop from '../connectors/raindrop.js';
+
+export async function saveEntries(incoming, { force = false } = {}) {
+  const existing = new Map((await db.getAll('entries')).map((e) => [e.id, e]));
+  const ignored = new Set(await db.pref('ignoredLinks', []));
+  let added = 0, updated = 0;
+  const rows = [];
+  for (const entry of incoming.filter(Boolean)) {
+    if (!force && ignored.has(entry.id)) continue;
+    ignored.delete(entry.id);
+    const before = existing.get(entry.id);
+    const merged = mergeEntry(before, entry);
+    before ? updated++ : added++;
+    existing.set(entry.id, merged);
+    rows.push(merged);
+  }
+  await db.putMany('entries', rows);
+  await db.setPref('ignoredLinks', [...ignored]);
+  return { added, updated };
+}
+export async function deleteEntry(id) {
+  await db.del('entries', id);
+  // Une synchronisation Raindrop ne doit pas ressusciter un lien supprimé ici.
+  await db.setPref('ignoredLinks', [...new Set([...await db.pref('ignoredLinks', []), id])]);
+}
+
+/* Les vignettes du jeu portent leur transparence dans un masque séparé : on la réapplique. */
+async function thumbBlob(bytes) {
+  const type = imageMime(bytes);
+  if (!type) return null;
+  const mask = alfaMask(bytes);
+  const blob = new Blob([bytes], { type });
+  if (!mask) return blob;
+  try {
+    const [image, alpha] = await Promise.all([createImageBitmap(blob), createImageBitmap(new Blob([mask], { type: 'image/png' }))]);
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(alpha, 0, 0, image.width, image.height);
+    const a = ctx.getImageData(0, 0, image.width, image.height);
+    ctx.drawImage(image, 0, 0);
+    const out = ctx.getImageData(0, 0, image.width, image.height);
+    for (let i = 3; i < out.data.length; i += 4) out.data[i] = a.data[i - 3];
+    ctx.putImageData(out, 0, 0);
+    return await canvas.convertToBlob({ type: 'image/png' });
+  } catch { return blob; }
+}
+
+export async function importCache(file, onProgress) {
+  const entries = (await readIndex(file)).filter((e) => THUMB_TYPES.has(e.type) && e.compressedSize > 0 && e.offset + e.compressedSize <= file.size);
+  if (!entries.length) throw new Error('Aucune vignette trouvée. Choisis le fichier localthumbcache.package.');
+  const rows = [];
+  let skipped = 0;
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    try {
+      const blob = await thumbBlob(await readResource(file, e));
+      const instance = instanceHex(e.hi, e.lo);
+      if (blob) rows.push({ id: `${hex32(e.type)}-${hex32(e.group)}-${instance}`, type: e.type, group: hex32(e.group), instance, blob, bytes: blob.size });
+      else skipped++;
+    } catch { skipped++; }
+    if (i % 50 === 0) onProgress(i, entries.length);
+  }
+  if (!rows.length) throw new Error('Les vignettes n’ont pas pu être décodées.');
+  await db.replaceWhere('thumbs', () => true, rows);
+  // Les pièces de l’ancien scan retrouvent leurs vignettes.
+  const byInstance = new Map();
+  for (const t of rows) { if (!byInstance.has(t.instance)) byInstance.set(t.instance, []); byInstance.get(t.instance).push(t); }
+  await db.putMany('matches', (await db.getAll('matches')).map((m) => ({ ...m, thumbIds: thumbIdsFor(m, byInstance) })));
+  return { count: rows.length, skipped };
+}
+
+export async function exportBackup() {
+  const payload = { version: 2, exportedAt: new Date().toISOString(), favorites: [...state.favorites], notes: [...state.notes],
+    matches: state.matches, entries: state.entries, collections: state.collections };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: 'cc-vault-sauvegarde.json' });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast('Sauvegarde exportée (sans tes jetons de connexion).');
+}
+
+/* La restauration ajoute : rien de ce qui est déjà là n’est effacé. */
+export async function restoreBackup(file) {
+  if (file.size > 25 * 1024 * 1024) throw new Error('La sauvegarde dépasse 25 Mo.');
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { throw new Error('Ce fichier n’est pas une sauvegarde CC Vault.'); }
+  if (data?.version !== 1 && data?.version !== 2) throw new Error('Version de sauvegarde inconnue.');
+  const list = (v) => (Array.isArray(v) ? v : []);
+  const favorites = new Set([...state.favorites, ...list(data.favorites).filter((v) => typeof v === 'string')]);
+  const notes = new Map(list(data.notes).filter((n) => Array.isArray(n) && typeof n[1] === 'string').map(([k, v]) => [k, v.slice(0, 4000)]));
+  for (const [k, v] of state.notes) notes.set(k, v);
+  await db.setPref('favorites', [...favorites]);
+  await db.setPref('notes', [...notes]);
+  const have = new Set(state.matches.map((m) => m.itemId));
+  await db.putMany('matches', list(data.matches).filter((m) => m && typeof m.itemId === 'string' && !have.has(m.itemId) && Array.isArray(m.thumbIds)));
+  const restored = list(data.entries).map((e) => {
+    const main = parseLink(e?.url);
+    if (!main) return null;
+    const source = parseLink(e.sourceUrl);
+    return { ...entryFromBookmark({ link: e.url, title: e.title, cover: e.coverUrl, tags: list(e.tags), raindropId: e.raindropId, created: e.addedAt }),
+      id: `link:${main.url}`, sourceUrl: source?.url || '', platform: (source || main).platform, kind: e.kind === 'cc' ? 'cc' : 'inspiration',
+      pinUrl: main.platform === 'pinterest' ? main.url : '', creator: String(e.creator || ''), category: String(e.category || ''), userSource: !!e.userSource };
+  });
+  await saveEntries(restored, { force: true });
+  const mine = new Map(state.collections.map((c) => [c.id, c]));
+  await db.putMany('collections', list(data.collections).filter((c) => c && typeof c.id === 'string' && typeof c.name === 'string').map((c) => ({
+    id: c.id, name: mine.get(c.id)?.name || c.name.slice(0, 80), itemIds: [...new Set([...(mine.get(c.id)?.itemIds || []), ...list(c.itemIds).filter((i) => typeof i === 'string')])] })));
+}
+
+export async function submitLink(form) {
+  const data = new FormData(form);
+  const entry = entryFromBookmark({ link: data.get('url'), title: data.get('title').trim(), note: data.get('note') });
+  if (!entry) return toast('Cette adresse n’est pas valide. Elle doit commencer par https://');
+  if (data.get('title').trim()) entry.userTitle = true;
+  const { added } = await saveEntries([entry], { force: true });
+  form.reset();
+  form.closest('dialog').close();
+  await changed();
+  toast(added ? (entry.kind === 'cc' ? 'Page de CC ajoutée à ton Vault.' : 'Ajouté dans tes inspirations.') : 'Ce lien était déjà dans ton Vault : mis à jour.',
+    { label: 'Voir', run: () => { location.hash = link({ item: entry.id }); } });
+}
+
+let syncStatus = '';
+export async function syncRaindrop() {
+  const token = await db.pref('raindropToken', '');
+  const collection = await db.pref('raindropCollection', 0);
+  const say = (s) => { syncStatus = s; const el = $('#raindropStatus'); if (el) el.textContent = s; };
+  try {
+    say('Lecture de tes favoris…');
+    const bookmarks = await raindrop.bookmarks(token, collection, (n, total) => say(`${nf.format(n)} favoris lus${total ? ` sur ${nf.format(total)}` : ''}`));
+    const { added, updated } = await saveEntries(bookmarks.map(entryFromBookmark));
+    await db.setPref('raindropSyncedAt', Date.now());
+    syncStatus = '';
+    await changed();
+    toast(`${plural(added, 'nouveau lien', 'nouveaux liens')}, ${updated} mis à jour.`, { label: 'Voir', run: () => { location.hash = '#/vault?sort=recent'; } });
+  } catch (err) { say(err.message); }
+}
+
+let raindropCollections = null;
+export async function loadRaindropCollections(token) {
+  raindropCollections = await raindrop.collections(token);
+}
+export async function disconnect(key) {
+  await db.del('prefs', key);
+  if (key === 'raindropToken') raindropCollections = null;
+  await changed();
+  toast('Déconnecté. Tes fiches restent dans le Vault.');
+}
+
+export const connections = {
+  title: 'Connexions',
+  shell: () => html`<header class="page-head"><h1>Connexions</h1><p>Tout reste dans ce navigateur. CC Vault n’a ni compte ni serveur.</p></header><div id="connectionsBody"></div>`,
+  async update() {
+    const [token, key, chosen, syncedAt] = await Promise.all([db.pref('raindropToken', ''), db.pref('curseforgeKey', ''), db.pref('raindropCollection', 0), db.pref('raindropSyncedAt', 0)]);
+    const body = $('#connectionsBody');
+    if (!body || body.contains(document.activeElement) && document.activeElement.matches('input:not([type=file]), select')) return;
+    const pill = (on) => html`<span class="pill ${on ? 'on' : ''}">${on ? 'Connecté' : 'Non connecté'}</span>`;
+    set(body, html`
+      <section class="conn"><div><h2>Raindrop.io</h2>${pill(token)}</div><div>
+        <p>Enregistre tes épingles Pinterest dans une collection Raindrop, puis importe-les. Une épingle reste une inspiration tant que la page du CC n’est pas connue. Pour qu’elle soit reliée automatiquement, colle l’adresse de la page dans la note du favori.</p>
+        ${token ? html`<div class="row"><select data-pref="raindropCollection" aria-label="Collection à importer">${(raindropCollections || [{ id: chosen, title: chosen ? 'Collection choisie' : 'Tous les favoris' }]).map((c) => html`<option value="${c.id}" ${c.id === chosen ? 'selected' : ''}>${c.title}</option>`)}</select>
+            <button type="button" class="btn primary" data-action="sync">Importer maintenant</button>
+            ${raindropCollections ? '' : html`<button type="button" class="btn" data-action="load-collections">Choisir une collection</button>`}
+            <button type="button" class="btn" data-action="disconnect" data-key="raindropToken">Déconnecter</button></div>
+            ${syncedAt ? html`<p class="note">Dernier import : ${new Date(syncedAt).toLocaleString('fr-FR')}</p>` : ''}`
+          : html`<form data-token="raindropToken"><label for="rdToken">Jeton de test</label><div class="row"><input id="rdToken" name="token" type="password" autocomplete="off" required><button class="btn primary">Connecter</button></div></form>
+            <p class="note">Dans <a href="https://app.raindrop.io/settings/integrations" target="_blank" rel="noopener noreferrer">les intégrations Raindrop</a>, crée une application puis copie son « test token ». Il ne donne accès qu’à ton compte.</p>`}
+        <p id="raindropStatus" role="status">${syncStatus}</p></div></section>
+
+      <section class="conn"><div><h2>CurseForge</h2>${pill(key)}</div><div>
+        <p>Recherche dans le catalogue Sims 4 avec ta propre clé. Les conditions de CurseForge interdisent de stocker ses données : seule l’adresse des pièces enregistrées est conservée.</p>
+        ${key ? html`<div class="row"><a class="btn primary" href="#/boutique?source=curseforge">Chercher sur CurseForge</a><button type="button" class="btn" data-action="disconnect" data-key="curseforgeKey">Oublier la clé</button></div>`
+          : html`<form data-token="curseforgeKey"><label for="cfKey">Clé API</label><div class="row"><input id="cfKey" name="token" type="password" autocomplete="off" required><button class="btn primary">Enregistrer la clé</button></div></form>
+            <p class="note">À créer dans la <a href="https://console.curseforge.com/" target="_blank" rel="noopener noreferrer">console CurseForge</a>. Ne la partage pas.</p>`}</div></section>
+
+      <section class="conn"><div><h2>Vignettes du jeu</h2>${state.thumbs.size ? html`<span class="pill on">${nf.format(state.thumbs.size)} images</span>` : html`<span class="pill">Non importé</span>`}</div><div>
+        <p>Le fichier <code>localthumbcache.package</code>, à côté du dossier Mods, contient les images que le jeu a déjà créées. Elles illustrent tes CC installés quand leur identifiant correspond ; toutes n’ont pas d’image.</p>
+        <label class="btn primary">Importer le cache<input type="file" data-files="cache" accept=".package" hidden></label><p id="cacheStatus" role="status"></p></div></section>
+
+      <section class="conn"><div><h2>Nexus Mods</h2><span class="pill on">Sans compte</span></div><div>
+        <p>Recherche publique. Les liens de fichiers par API sont réservés aux comptes Premium : le téléchargement se fait sur leur site.</p>
+        <a class="btn" href="#/boutique?source=nexus">Chercher sur Nexus Mods</a></div></section>
+
+      <section class="conn"><div><h2>The Sims Resource et Pinterest</h2><span class="pill">Liens seulement</span></div><div>
+        <p>Ni TSR ni Pinterest ne permettent à un site comme celui-ci de lire leurs catalogues. Colle leurs adresses avec « Ajouter un lien », ou passe par Raindrop.</p></div></section>
+
+      <section class="conn"><div><h2>Sims 4 Mod Manager</h2><span class="pill">Même dossier</span></div><div>
+        <p>S4MM n’a pas d’API. CC Vault lit le même dossier Mods, reconnaît les fichiers désactivés (.off, .disabled) et ne change rien sans ta demande. Actualise « Mes Mods » après avoir utilisé S4MM.</p></div></section>
+
+      <section class="conn"><div><h2>Sauvegarde</h2></div><div>
+        <p>Favoris, notes, liens et collections. La restauration ajoute à ce qui existe, sans rien effacer.</p>
+        <div class="row"><button type="button" class="btn" data-action="backup">${icon('download-01')} Exporter</button>
+        <label class="btn">${icon('upload-01')} Restaurer<input type="file" data-files="backup" accept=".json,application/json" hidden></label></div></div></section>`);
+  },
+};
