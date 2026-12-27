@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#7AC943">
+  <meta name="theme-color" content="#087A78">
   <meta name="description" content="Oobega — ta boutique de CC et mods Sims 4. Personnalise, recolore et exporte tes créations. Tout reste sur ton appareil.">
   <title>Oobega — Boutique CC Sims 4</title>
   <link rel="icon" type="image/png" href="./assets/brand/oobega-icon-192.png?v=20261224-2">
   <link rel="manifest" href="./manifest.webmanifest?v=20261224-2">
-  <link rel="stylesheet" href="./assets/styles.css?v=20261224-4">
-  <script src="./assets/app.js?v=20261224-4" defer></script>
+  <link rel="stylesheet" href="./assets/styles.css?v=20261227-2">
+  <script src="./assets/app.js?v=20261227-2" defer></script>
 </head>
 <body>
   <!-- Skip link vers le contenu principal -->
@@ -21,12 +21,12 @@
         <div class="plumbob" aria-hidden="true"></div>
         <img class="brand-logo" src="./assets/brand/oobega-logo-source.png?v=20261224-2" alt="Oobega" width="132" height="44">
         <span class="brand-copy">
-          <small translate="no">BOUTIQUE CC · THE SIMS 4</small>
+          <small>Boutique CC Sims 4</small>
         </span>
       </a>
 
       <div class="topbar-right">
-        <span class="privacy-pill"><span class="privacy-dot"></span><span>100% LOCAL — RIEN N\'EST ENVOYÉ</span></span>
+        <span class="privacy-pill"><span class="privacy-dot"></span><span>100 % local, rien n’est envoyé</span></span>
         <div class="backup-actions">
           <button type="button" class="top-action shop-action" id="backupButton" title="Exporter ta garde-robe (favoris, notes)">
             <svg class="icon" aria-hidden="true"><use href="#i-download-01"></use></svg><span class="action-label">Emporter</span>
@@ -46,9 +46,9 @@
       <div class="hero-inner">
         <div class="hero-badge">
           <span class="plumbob-sm" aria-hidden="true"></span>
-          <span>Nouvelle collection — CC Sims 4</span>
+          <span>Nouvelle collection CC Sims 4</span>
         </div>
-        <h1 id="heroTitle">Ta garde-robe,<br><span>à ta façon.</span></h1>
+        <h1 id="heroTitle">Ta garde-robe,<br>à ta façon.</h1>
         <p class="hero-copy">Importe ton cache, scanne tes Mods, recolore tes pièces préférées et exporte ton look unique.</p>
         <div class="hero-actions">
           <button type="button" class="btn btn-plumbob" id="quickCache">Importer le cache</button>
@@ -59,7 +59,7 @@
         <div class="stat"><strong id="totalStat">—</strong><span>pièces au catalogue</span></div>
         <div class="stat"><strong id="previewStat">—</strong><span>avec aperçu</span></div>
         <div class="stat"><strong id="installedStat">—</strong><span>dans ta garde-robe</span></div>
-        <div class="stat"><strong id="favoritesCount">—</strong><span>coups de cœur</span></div>
+        <div class="stat"><strong id="favoritesStat">—</strong><span>coups de cœur</span></div>
       </div>
     </section>
 
@@ -67,7 +67,7 @@
     <section class="setup-panel" aria-labelledby="setupTitle">
       <div class="setup-banner">
         <div class="setup-banner-copy">
-          <span class="banner-kicker">PRÊTE À JOUER ?</span>
+          <span class="banner-kicker">Prête à jouer ?</span>
           <h2 id="setupTitle">Connecte ta partie</h2>
           <p>Lie tes aperçus en jeu à tes fichiers Mods pour voir chaque pièce dans ta boutique.</p>
         </div>
@@ -119,11 +119,13 @@
     <section class="catalogue-section" aria-labelledby="catalogueTitle">
       <div class="catalogue-heading">
         <div>
-          <p class="eyebrow">LE RAYON</p>
           <h2 id="catalogueTitle">Explore les créations</h2>
           <p class="catalogue-subtitle">Trouve tes pièces préférées et crée ton style.</p>
         </div>
-        <span class="result-count" id="resultCount" aria-live="polite">—</span>
+        <div class="catalogue-head-actions">
+          <button type="button" class="btn btn-outline" id="curseforgeButton"><svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg> CurseForge</button>
+          <span class="result-count" id="resultCount" aria-live="polite">—</span>
+        </div>
       </div>
 
       <div class="toolbar" role="search">
@@ -160,7 +162,7 @@
         <button type="button" class="chip" data-quick="review" aria-pressed="false"><span class="chip-symbol" aria-hidden="true"><svg class="icon"><use href="#i-alert-01"></use></svg></span> À vérifier <span id="reviewCount">—</span></button>
       </div>
 
-      <div class="card-grid" id="cardGrid" aria-live="polite"></div>
+      <div class="card-grid" id="cardGrid"></div>
 
       <div class="empty-state" id="emptyState" hidden>
         <div class="plumbob-lg" aria-hidden="true"></div>
@@ -179,10 +181,10 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <div class="plumbob-sm" aria-hidden="true"></div>
-        <strong translate="no">oobega</strong><span>· ta boutique de CC Sims 4</span>
+        <strong translate="no">oobega</strong><span>ta boutique de CC Sims 4</span>
       </div>
       <p>Les créations appartiennent à leurs créateurs. Sources et crédits sur chaque fiche.</p>
-      <span class="footer-note">Projet libre · Tes données restent sur ton appareil.</span>
+      <span class="footer-note">Projet libre. Tes données restent sur ton appareil.</span>
     </div>
   </footer>
 
@@ -192,6 +194,27 @@
       <button type="submit" class="dialog-close" aria-label="Fermer la fiche"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
     </form>
     <div id="detailBody"></div>
+  </dialog>
+
+  <!-- Catalogue CurseForge : clé API locale -->
+  <dialog class="detail-dialog cf-dialog" id="curseforgeDialog" aria-label="Catalogue CurseForge">
+    <form method="dialog" class="dialog-close-wrap">
+      <button type="submit" class="dialog-close" aria-label="Fermer la fenêtre CurseForge"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
+    </form>
+    <div class="cf-body">
+      <h2>CurseForge</h2>
+      <p class="cf-copy">Ajoute des CC The Sims 4 depuis CurseForge. Ta clé API reste sur cet appareil et n’est envoyée qu’à l’API CurseForge.</p>
+      <label class="cf-label" for="curseforgeKeyInput">Clé API CurseForge</label>
+      <input class="cf-input" id="curseforgeKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Colle ta clé API ici">
+      <p class="cf-hint">Crée une clé sur <a href="https://console.curseforge.com/" target="_blank" rel="noopener noreferrer">console.curseforge.com</a>.</p>
+      <label class="cf-label" for="curseforgeQueryInput">Recherche (optionnel)</label>
+      <input class="cf-input" id="curseforgeQueryInput" type="search" autocomplete="off" placeholder="Ex. hair, dress, furniture…">
+      <div class="cf-actions">
+        <button type="button" class="recolor-btn recolor-btn-primary" id="curseforgeImportBtn">Importer les CC CurseForge</button>
+        <button type="button" class="recolor-btn recolor-btn-secondary" id="curseforgeSaveBtn">Enregistrer la clé</button>
+      </div>
+      <div class="recolor-status" id="curseforgeStatus">Aucune clé enregistrée.</div>
+    </div>
   </dialog>
 
   <!-- Outil Recolorer : atelier -->
