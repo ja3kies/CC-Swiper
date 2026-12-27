@@ -97,6 +97,8 @@ export const installFiles = (list) => guard(async () => {
       else rejected.push(file.name);
     } catch (err) { rejected.push(`${file.name} : ${err.message}`); }
   }
+  const scripts = candidates.filter((f) => /\.ts4script$/i.test(f.name));
+  if (scripts.length && !confirm(`Attention : ${scripts.map((f) => f.name).join(', ')} contient du code qui s’exécute sur ton ordinateur avec le jeu. N’installe que si tu fais confiance au créateur. Continuer ?`)) return;
   for (const file of candidates) {
     try {
       const op = await fs.install(handle, file);

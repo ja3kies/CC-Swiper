@@ -154,3 +154,14 @@ test('un fichier du coffre compte comme téléchargé', async () => {
     favorites: new Set(), notes: new Map(), thumbsByInstance: new Map(), blobs: [{ itemId: 'a' }] });
   assert.equal(items.get('a').downloaded, true);
 });
+
+test('sécurité : décompression bornée et noms maquillés refusés', async () => {
+  const { inflate } = await import('../assets/js/core/dbpf.js');
+  const { deflateRawSync } = await import('node:zlib');
+  const bomb = new Blob([deflateRawSync(Buffer.alloc(1e6))]);
+  await assert.rejects(inflate(bomb, 'deflate-raw', 10));
+  assert.equal((await inflate(bomb, 'deflate-raw', 1e6)).length, 1e6);
+  const { spoofed } = await import('../assets/js/core/files.js');
+  assert.ok(spoofed('robe\u202egpj.package'));
+  assert.ok(!spoofed('Été — robe [v2].package'));
+});
