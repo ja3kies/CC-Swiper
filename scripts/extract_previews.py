@@ -36,16 +36,17 @@ CATALOGUE_GLOB = "assets/catalogue-*.ndjson"
 DEFAULT_OUT = "assets/preview-index.ndjson"
 
 USER_AGENT = "OobegaPreviewBot/0.1 (static build enrichment; local project)"
+# Creator-owned pages only. ccsims.com is banned (AI-generated cover images).
 ALLOWED_DOMAINS = {
     "curseforge.com",
     "seoul-soul.com",
-    "ccsims.com",
     "patreon.com",
     "tumblr.com",
     "cecesimsxo.com",
     "wixsite.com",
     "kijiko-catfood.com",
 }
+BANNED_DOMAINS = {"ccsims.com"}
 MIN_INTERVAL_SECONDS = 1.0  # per-domain politeness delay
 REQUEST_TIMEOUT = 15.0
 MAX_TRANSIENT_RETRIES = 1
@@ -151,6 +152,9 @@ class Fetcher:
         if not parts.hostname:
             raise ExtractError("malformed-url", "missing host")
         local = parts.hostname in ("127.0.0.1", "localhost", "::1")
+        host = parts.hostname.lower()
+        if any(host == d or host.endswith("." + d) for d in BANNED_DOMAINS):
+            raise ExtractError("banned-source", host)
         if local:
             if not self.allow_local:
                 raise ExtractError("not-allowlisted", parts.hostname)
