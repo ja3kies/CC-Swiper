@@ -1,1 +1,60 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>CC-Swiper — Recolor Studio</title><link rel="stylesheet" href="/style.css"></head><body><div class="shell"><header><a class="brand" href="#"><b>◆</b> CC<span>—</span>Swiper <small>STUDIO</small></a><p><i></i> Traitement local · Aucun upload</p></header><main><section class="intro"><div><label>THE SIMS 4 · CREATOR TOOLKIT</label><h1>Recolor <em>Studio.</em></h1><p>Explore les nuances d’un package et crée ta variation sans modifier l’original.</p></div><button id="open" class="primary">＋ Ouvrir un package</button></section><section id="drop" tabindex="0" role="button" aria-label="Choisir un fichier package Sims 4"><strong>↥　Dépose ton fichier .package ici</strong><small>ou utilise le bouton « Ouvrir un package » · traitement local</small><input id="file" type="file" accept=".package" hidden></section><section id="workspace" hidden><div class="heading"><div><label>PACKAGE WORKSPACE</label><h2 id="filename"></h2><small id="meta"></small></div><button id="change">Changer de fichier</button></div><div class="grid"><aside><div class="subhead"><h3>Nuances détectées</h3><span id="count"></span></div><div id="swatches"></div></aside><article><div id="empty"><b>◇</b><h3>Choisis une nuance</h3><p>Sélectionne une ressource à gauche pour préparer ta recoloration.</p></div><div id="detail" hidden><label>COLOR EDITOR</label><h3 id="sid"></h3><small id="rid"></small><div class="preview"><div id="preview"></div><strong id="hex"></strong><small id="original"></small></div><label for="picker">Nouvelle couleur</label><div class="controls"><input id="picker" type="color" value="#7AC943"><input id="hexinput" value="#7AC943" maxlength="7" aria-label="Code hexadécimal"><button id="reset">Reset</button></div><button id="apply" class="primary full">Appliquer et exporter</button></div></article></div></section><p id="status" role="status" aria-live="polite">En attente d’un package Sims 4.</p></main><footer><span>CC-Swiper · Recolor Studio</span><span>Made for creators, with care ✦</span></footer></div><script type="module" src="/main.js"></script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f6f1">
+  <title>CC Vault — Custom Content Library</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="CC Vault, accueil"><span class="brand-mark">✳</span><span>cc<span class="brand-accent">vault</span><small>THE SIMS 4 CC LIBRARY</small></span></a>
+      <div class="nav-label">LIBRARY</div>
+      <nav class="primary-nav" aria-label="Navigation principale">
+        <button class="nav-item" data-view="discover"><span class="nav-icon">⌕</span><span>Discover</span><span class="nav-meta">01</span></button>
+        <button class="nav-item" data-view="vault"><span class="nav-icon">♡</span><span>My Vault</span></button>
+        <button class="nav-item" data-view="mods"><span class="nav-icon">▦</span><span>My Mods</span></button>
+        <button class="nav-item" data-view="downloads"><span class="nav-icon">↓</span><span>Downloads</span></button>
+      </nav>
+      <div class="nav-label nav-label-spaced">WORKSPACE</div>
+      <nav class="primary-nav" aria-label="Outils">
+        <button class="nav-item active" data-view="studio" aria-current="page"><span class="nav-icon">✧</span><span>Studio</span><span class="nav-pill">TOOL</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-status"><span class="status-dot"></span><span><b>Local workspace</b><small>Your files stay on this device</small></span></div>
+        <button class="nav-item settings-item" data-view="connections"><span class="nav-icon">⌘</span><span>Connections</span></button>
+        <button class="nav-item settings-item" data-view="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+        <div class="sidebar-foot">CC VAULT <span>·</span> EARLY BUILD</div>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>CC VAULT</span><span class="crumb-slash">/</span><b id="crumb">STUDIO</b></div>
+        <div class="topbar-right"><span class="privacy-label"><i></i> LOCAL FIRST</span><span class="avatar">J</span></div>
+      </header>
+      <section class="view active-view" id="view-studio">
+        <div class="page-heading">
+          <div><div class="eyebrow">CREATOR TOOLKIT <span>·</span> THE SIMS 4</div><h1>Studio <em>& tools.</em></h1><p>Small creative tools for the details that make your game yours.</p></div>
+          <div class="heading-mark">✳</div>
+        </div>
+        <div class="studio-feature">
+          <div class="feature-copy"><div class="feature-kicker"><span class="feature-icon">◈</span> PACKAGE EDITOR <span class="feature-status">READY</span></div><h2>Recolor<br><em>Studio</em></h2><p>Explore the color swatches inside a package and create your own variation. Your original file stays untouched.</p><button id="open" class="primary-button"><span>＋</span> Open a package</button></div>
+          <div class="feature-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-swatch swatch-a"></div><div class="art-swatch swatch-b"></div><div class="art-swatch swatch-c"></div><div class="art-swatch swatch-d"></div><div class="art-center">✳</div><span class="art-caption">COLOR / FORM / PLAY</span></div>
+        </div>
+        <section class="tool-workspace" id="workspace" hidden>
+          <div class="section-heading"><div><div class="eyebrow">PACKAGE WORKSPACE</div><h2 id="filename"></h2><small id="meta"></small></div><button id="change" class="quiet-button">Change package</button></div>
+          <div class="workspace-grid"><aside class="swatch-panel"><div class="panel-heading"><h3>Detected swatches</h3><span id="count"></span></div><div id="swatches"></div></aside><article class="editor-panel"><div id="empty" class="editor-empty"><span>✧</span><h3>Choose a swatch</h3><p>Select a resource to prepare your recolor.</p></div><div id="detail" hidden><div class="eyebrow">COLOR EDITOR</div><h3 id="sid"></h3><small id="rid"></small><div class="color-preview"><div id="preview"></div><div><strong id="hex"></strong><small id="original"></small></div></div><label for="picker">New color</label><div class="color-controls"><input id="picker" type="color" value="#7AC943"><input id="hexinput" value="#7AC943" maxlength="7" aria-label="Hex color"><button id="reset" class="quiet-button">Reset</button></div><button id="apply" class="primary-button export-button">Apply & export package</button></div></article></div>
+        </section>
+        <div class="dropzone" id="drop" tabindex="0" role="button" aria-label="Choose a Sims 4 package file"><span class="drop-icon">↥</span><span><b>Drop a .package file here</b><small>or choose a file from your device · processed locally</small></span><span class="drop-browse">Browse files ↗</span><input id="file" type="file" accept=".package" hidden></div>
+        <p id="status" role="status" aria-live="polite">Ready when you are.</p>
+      </section>
+      <section class="view coming-view" id="view-placeholder" hidden><div class="eyebrow">CC VAULT WORKSPACE</div><div class="coming-symbol">✳</div><h1 id="coming-title">Discover <em>is growing.</em></h1><p id="coming-copy">This space is part of the CC Vault roadmap. The next step is connecting the existing catalogue and local library without duplicating or risking your data.</p><div class="coming-progress"><span></span></div><small id="coming-status">FOUNDATION IN PROGRESS</small></section>
+      <footer class="app-footer"><span>CC VAULT <span>·</span> MADE FOR SIMMERS</span><span>LOCAL FIRST BY DESIGN</span></footer>
+    </main>
+  </div>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
