@@ -137,7 +137,7 @@ $('apply').addEventListener('click', async () => {
     anchor.href = url;
     anchor.download = `${name.replace(/\.package$/i, '')}-recolor-${$('picker').value.slice(1)}.package`;
     anchor.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1200);
     say('Recolored package exported. The original file is unchanged.', 'success');
   } catch (error) {
     say(`Export failed: ${String(error)}`, 'error');
