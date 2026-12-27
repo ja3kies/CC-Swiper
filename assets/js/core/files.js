@@ -4,6 +4,8 @@ import { analyzePackage } from './dbpf.js';
 
 export const INSTALL_DIR = 'Oobega';
 export const REMOVED_DIR = '_Oobega retirés';
+/* Caractères de contrôle et d’inversion de sens : ils maquillent un nom de fichier. */
+export const spoofed = (name) => /[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/.test(name);
 const FILE_RE = /^(.*\.(package|ts4script))(\.(disabled|off))?$/i;
 
 export function parseName(name) {
@@ -157,7 +159,7 @@ export async function remove(dir, path) {
 }
 export async function install(dir, file) {
   const parsed = parseName(file.name);
-  if (!parsed || parsed.type === 'zip' || parsed.disabled || /[\\/]/.test(file.name)) throw new Error(`Type de fichier non pris en charge : ${file.name}`);
+  if (!parsed || parsed.type === 'zip' || parsed.disabled || /[\\/]/.test(file.name) || spoofed(file.name)) throw new Error(`Type de fichier non pris en charge : ${file.name}`);
   let path = `${INSTALL_DIR}/${file.name}`;
   if (await exists(dir, path)) {
     const current = await (await fileHandle(dir, path)).getFile();

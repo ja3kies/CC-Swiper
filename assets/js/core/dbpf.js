@@ -42,12 +42,22 @@ export async function readIndex(file) {
   return entries;
 }
 
+/* Décompresse sans jamais dépasser la taille annoncée : une « bombe » s’arrête tout de suite. */
+export async function inflate(blob, format, max) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of blob.stream().pipeThrough(new DecompressionStream(format))) {
+    if ((size += chunk.length) > max) throw new Error('Données compressées plus grosses qu’annoncé');
+    chunks.push(chunk);
+  }
+  return new Uint8Array(await new Blob(chunks).arrayBuffer());
+}
+
 export async function readResource(file, e) {
   const raw = await file.slice(e.offset, e.offset + e.compressedSize).arrayBuffer();
   if (e.compression === 0) return new Uint8Array(raw);
   if (e.compression !== 0x5A42) throw new Error(`Compression non prise en charge : 0x${e.compression.toString(16)}`);
-  const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  return inflate(new Blob([raw]), 'deflate', Math.min(e.uncompressedSize, 64 * 1024 * 1024));
 }
 
 export function imageMime(b) {

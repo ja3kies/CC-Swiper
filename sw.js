@@ -1,6 +1,6 @@
 // Réseau d’abord, cache en secours hors ligne. Seuls les fichiers du site sont mis en cache :
 // jamais les réponses des plateformes (CurseForge l’interdit, et elles sont personnelles).
-const CACHE = 'oobega-v6';
+const CACHE = 'oobega-v9';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './assets/styles.css', './assets/app.js', './assets/icon.svg',
    './assets/fonts/dmsans.woff', './assets/fonts/poppins.woff', './assets/brand/oobega-icon-192.png', './assets/preview-index.ndjson',
   ...['coffre', 'outfit', 'dbpf', 'db', 'files', 'library', 'links', 'zip'].map((n) => `./assets/js/core/${n}.js`),
@@ -9,14 +9,14 @@ const ASSETS = ['./', './index.html', './manifest.webmanifest', './assets/styles
   ...[1, 2, 3, 4, 5, 6].map((n) => `./assets/catalogue-0${n}.ndjson`)];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())));
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => /^(oobega|cc-vault)-/.test(k) && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
       const fresh = await fetch(e.request);
-      if (fresh.ok) await cache.put(e.request, fresh.clone());
+      if (fresh.ok && !new URL(e.request.url).search) await cache.put(e.request, fresh.clone());
       return fresh;
     } catch (error) {
       const cached = await cache.match(e.request, { ignoreSearch: true });

@@ -4,7 +4,7 @@ Découvrir, ranger, télécharger et installer ses CC. Site statique, sans compt
 
 ## Ce que ça fait
 
-- **Découvrir / Boutique / Créateurs** : catalogue public de 5 084 fiches (90 avec image), rayons, filtres, liens vers les pages d’origine.
+- **Découvrir / Boutique / Créateurs** : catalogue public de 5 084 fiches (244 avec image), rayons, filtres, liens vers les pages d’origine.
 - **La cabine** : une tenue tirée au sort ; garde une pièce, relance le reste, enregistre la tenue.
 - **Mon coffre** : favoris, liens, collections, notes, et copies de tes fichiers avec bouton **Télécharger**.
 - **Mes Mods** : parcourir, installer `.package`, `.ts4script`, `.zip`, désactiver, retirer, annuler, trouver les doublons.

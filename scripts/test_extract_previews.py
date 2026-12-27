@@ -225,6 +225,11 @@ class ExtractorTests(unittest.TestCase):
                                                "kind": "cc-page"}]))
         self.assertEqual(entry["error"], "not-allowlisted")
 
+    def test_ccsims_is_banned_as_preview_source(self):
+        entry = self.extract(make_item(links=[{"label": "x", "url": "https://ccsims.com/sims-4-hair-cc/",
+                                               "kind": "preview-source"}]))
+        self.assertEqual(entry["error"], "banned-source")
+
     def test_robots_disallowed_page(self):
         entry = self.extract(make_item(page=self.url("/blocked/x")))
         self.assertEqual(entry["error"], "robots-disallowed")
