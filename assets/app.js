@@ -305,11 +305,12 @@ function safeHttpUrl(value) {
 }
 function previewSourceLabel(domain) {
   const d=String(domain||'').toLowerCase();
-  if (d.includes('patreon.com')) return 'Patreon';
+  if (d.includes('patreon')) return 'Patreon';
   if (d.includes('tumblr.com')) return 'Tumblr';
-  if (d.includes('curseforge.com')) return 'CurseForge';
+  if (d.includes('curseforge.com')||d.includes('forgecdn.net')) return 'CurseForge';
   if (d.includes('seoul-soul.com')) return 'SEOULSOUL';
-  if (d.includes('ccsims.com')) return 'CC Sims';
+  if (d.includes('wixstatic.com')||d.includes('wixsite.com')) return 'Site du créateur';
+  if (d.includes('kijiko-catfood.com')) return 'Kijiko';
   return d||'source';
 }
 function sourceLabel(link) {
@@ -602,7 +603,7 @@ function cardMarkup(item) {
   const image=src
     ? `${previewImageMarkup(src,alt,localSrc?remoteSrc:'')}${placeholderMarkup(item,'Aperçu indisponible',true)}`
     : placeholderMarkup(item,match?'Pas d’aperçu dans le cache':'Aperçu non associé');
-  const creditText=!localSrc&&src?(cand?previewSourceLabel(cand.entry.domain):(String(item.previewCredit||'').includes('SEOULSOUL')?'SeoulSoul':'CC Sims')):'';
+  const creditText=!localSrc&&src?(cand?previewSourceLabel(cand.entry.domain):(String(item.previewCredit||'').includes('SEOULSOUL')?'SEOULSOUL':previewSourceLabel(safeHttpUrl(item.previewUrl)||item.previewCredit||''))):'';
   const creditBadge=creditText?`<span class="preview-credit">${cand?'Aperçu candidat':'Aperçu'} : ${escapeHtml(creditText)}</span>`:'';
   const statusLabel=item.status==='confirmed'?'Confirmé':item.status==='lead'?'Piste':'À vérifier';
   const previewLabel=localSrc?'Aperçu local':remoteSrc?'Aperçu source':cand?'Aperçu candidat':'Sans aperçu';
