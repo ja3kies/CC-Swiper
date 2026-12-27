@@ -1,15 +1,17 @@
-# CC Vault — système visuel
+# Oobega — système visuel
 
-La source de vérité est `assets/styles.css` (jetons en tête de fichier). Intentions : voir [la conception](./docs/superpowers/specs/2026-12-26-cc-vault-design.md).
+Source de vérité : les jetons en tête de `assets/styles.css`. Références : univers Sims 4 (losange, pastilles rondes, sans élément officiel EA), parcours façon Zalando, mascotte Oobega, DESIGN.md « Discord » de getdesign.md.
 
 | Jeton | Valeur | Usage |
 |---|---|---|
-| ink | `#111c47` | texte, en-tête |
-| paper | `#f3f5fc` | fond |
-| cobalt | `#2b50d8` | action principale |
-| live | `#0d7a52` | installé |
-| sun | `#ffc53d` | accent |
-| orchid | `#8b52d1` | inspiration, favori |
-| pink | `#d9336f` | favori, alerte douce |
+| ink | `#141044` | texte, en-tête |
+| paper | `#f4f3ff` | fond |
+| cobalt (violet) | `#4f35d2` | action, liens |
+| teal | `#14c4bd` | soulignés, dégradés |
+| gem | `#c6f226` | bouton principal, fond foncé ou texte foncé seulement |
+| pink | `#e0338a` | favoris |
+| live | `#0b7a5c` | installé |
 
-Titres : Anton. Texte : DM Sans. L’image mène ; sans image, une affiche typographique. Navigation en bas sous 860 px.
+Titres : Poppins 700. Texte : DM Sans. Boutons en pilule, fiches arrondies à 16 px.
+
+Mouvement : mascotte qui flotte, cœur qui éclate, fiche qui se soulève, losange qui tourne, tirage de la cabine. Tout s’arrête avec « réduire les animations ».

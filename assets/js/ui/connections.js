@@ -79,7 +79,7 @@ export async function exportBackup() {
   const payload = { version: 2, exportedAt: new Date().toISOString(), favorites: [...state.favorites], notes: [...state.notes],
     matches: state.matches, entries: state.entries, collections: state.collections };
   const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: 'cc-vault-sauvegarde.json' });
+  const a = Object.assign(document.createElement('a'), { href: url, download: 'oobega-sauvegarde.json' });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
   toast('Sauvegarde exportée (sans tes jetons de connexion).');
@@ -89,7 +89,7 @@ export async function exportBackup() {
 export async function restoreBackup(file) {
   if (file.size > 25 * 1024 * 1024) throw new Error('La sauvegarde dépasse 25 Mo.');
   let data;
-  try { data = JSON.parse(await file.text()); } catch { throw new Error('Ce fichier n’est pas une sauvegarde CC Vault.'); }
+  try { data = JSON.parse(await file.text()); } catch { throw new Error('Ce fichier n’est pas une sauvegarde Oobega.'); }
   if (data?.version !== 1 && data?.version !== 2) throw new Error('Version de sauvegarde inconnue.');
   const list = (v) => (Array.isArray(v) ? v : []);
   const favorites = new Set([...state.favorites, ...list(data.favorites).filter((v) => typeof v === 'string')]);
@@ -122,7 +122,7 @@ export async function submitLink(form) {
   form.reset();
   form.closest('dialog').close();
   await changed();
-  toast(added ? (entry.kind === 'cc' ? 'Page de CC ajoutée à ton Vault.' : 'Ajouté dans tes inspirations.') : 'Ce lien était déjà dans ton Vault : mis à jour.',
+  toast(added ? (entry.kind === 'cc' ? 'Page de CC ajoutée à ton coffre.' : 'Ajouté dans tes inspirations.') : 'Ce lien était déjà dans ton coffre : mis à jour.',
     { label: 'Voir', run: () => { location.hash = link({ item: entry.id }); } });
 }
 
@@ -150,12 +150,12 @@ export async function disconnect(key) {
   await db.del('prefs', key);
   if (key === 'raindropToken') raindropCollections = null;
   await changed();
-  toast('Déconnecté. Tes fiches restent dans le Vault.');
+  toast('Déconnecté. Tes fiches restent dans le coffre.');
 }
 
 export const connections = {
   title: 'Connexions',
-  shell: () => html`<header class="page-head"><h1>Connexions</h1><p>Tout reste dans ce navigateur. CC Vault n’a ni compte ni serveur.</p></header><div id="connectionsBody"></div>`,
+  shell: () => html`<header class="page-head"><h1>Connexions</h1><p>Tout reste dans ce navigateur. Oobega n’a ni compte ni serveur.</p></header><div id="connectionsBody"></div>`,
   async update() {
     const [token, key, chosen, syncedAt] = await Promise.all([db.pref('raindropToken', ''), db.pref('curseforgeKey', ''), db.pref('raindropCollection', 0), db.pref('raindropSyncedAt', 0)]);
     const body = $('#connectionsBody');
@@ -191,11 +191,15 @@ export const connections = {
         <p>Ni TSR ni Pinterest ne permettent à un site comme celui-ci de lire leurs catalogues. Colle leurs adresses avec « Ajouter un lien », ou passe par Raindrop.</p></div></section>
 
       <section class="conn"><div><h2>Sims 4 Mod Manager</h2><span class="pill">Même dossier</span></div><div>
-        <p>S4MM n’a pas d’API. CC Vault lit le même dossier Mods, reconnaît les fichiers désactivés (.off, .disabled) et ne change rien sans ta demande. Actualise « Mes Mods » après avoir utilisé S4MM.</p></div></section>
+        <p>S4MM n’a pas d’API. Oobega lit le même dossier Mods, reconnaît les fichiers désactivés (.off, .disabled) et ne change rien sans ta demande. Actualise « Mes Mods » après avoir utilisé S4MM.</p></div></section>
 
       <section class="conn"><div><h2>Sauvegarde</h2></div><div>
         <p>Favoris, notes, liens et collections. La restauration ajoute à ce qui existe, sans rien effacer.</p>
         <div class="row"><button type="button" class="btn" data-action="backup">${icon('download-01')} Exporter</button>
-        <label class="btn">${icon('upload-01')} Restaurer<input type="file" data-files="backup" accept=".json,application/json" hidden></label></div></div></section>`);
+        <label class="btn">${icon('upload-01')} Restaurer<input type="file" data-files="backup" accept=".json,application/json" hidden></label></div></div></section>
+
+      <section class="conn"><div><h2>Mes données</h2></div><div>
+        <p>Efface de ce navigateur tes jetons, favoris, notes, liens, collections et ton coffre de fichiers. Ton dossier Mods n’est pas touché.</p>
+        <button type="button" class="btn danger" data-action="wipe">Effacer mes données</button></div></section>`);
   },
 };

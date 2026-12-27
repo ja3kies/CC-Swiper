@@ -75,7 +75,7 @@ export const safeUrl = (value) => {
   try { const u = new URL(String(value || '')); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; }
 };
 
-/* Un favori (Raindrop ou collé à la main) → une entrée du Vault.
+/* Un favori (Raindrop ou collé à la main) → une entrée du coffre.
    Une épingle reste une inspiration tant qu’aucune page de CC n’est connue. */
 export function entryFromBookmark({ link, title = '', excerpt = '', note = '', cover = '', tags = [], raindropId = null, created = '' }) {
   const main = parseLink(link);

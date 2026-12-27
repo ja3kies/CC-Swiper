@@ -1,5 +1,5 @@
-// CC Vault : démarrage, routage et délégation des événements.
-import { html, set, $, toast } from './js/ui/dom.js';
+// Oobega : démarrage, routage et délégation des événements.
+import { html, set, $, toast, policy } from './js/ui/dom.js';
 import { state, reload, rebuild, route, link, go, changed } from './js/ui/state.js';
 import { discover, shop, creatorsView, vault } from './js/ui/views.js';
 import { remote, saveRemote } from './js/ui/remote.js';
@@ -7,8 +7,10 @@ import { syncDetail, linkSource } from './js/ui/detail.js';
 import * as mods from './js/ui/mods.js';
 import * as conn from './js/ui/connections.js';
 import * as db from './js/core/db.js';
+import * as coffre from './js/ui/coffre.js';
+import { cabine, spin, lock, keep } from './js/ui/cabine.js';
 
-const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections };
+const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine };
 let mounted = '';
 
 function render() {
@@ -19,7 +21,8 @@ function render() {
     set($('#view'), view.shell(params));
     if (mounted) window.scrollTo(0, 0);
     mounted = key;
-    document.title = `${view.title} · CC Vault`;
+    document.title = `${view.title} · Oobega`;
+    document.body.dataset.page = path;
     for (const a of document.querySelectorAll('[data-nav]')) a.setAttribute('aria-current', String(a.dataset.nav === path));
   }
   view.update(params);
@@ -45,7 +48,7 @@ const actions = {
   'add-link': () => $('#linkDialog').showModal(),
   'new-collection': (el) => newCollection(el.dataset.id),
   async 'delete-collection'(el) {
-    if (!confirm('Supprimer cette collection ? Les pièces restent dans ton Vault.')) return;
+    if (!confirm('Supprimer cette collection ? Les pièces restent dans ton coffre.')) return;
     await db.del('collections', el.dataset.id);
     history.replaceState(null, '', '#/vault');
     await changed();
@@ -58,7 +61,7 @@ const actions = {
     await changed();
   },
   async 'delete-entry'(el) {
-    if (!confirm('Supprimer ce lien de ton Vault ? Aucun fichier n’est touché.')) return;
+    if (!confirm('Supprimer ce lien de ton coffre ? Aucun fichier n’est touché.')) return;
     await conn.deleteEntry(el.dataset.id);
     history.replaceState(null, '', link({ item: '' }));
     await changed();
@@ -84,6 +87,18 @@ const actions = {
   },
   disconnect: (el) => conn.disconnect(el.dataset.key),
   backup: () => conn.exportBackup(),
+  'download-stored': (el) => coffre.download(el.dataset.id),
+  'download-local': (el) => coffre.downloadLocal(el.dataset.key),
+  'remove-stored': (el) => coffre.removeStored(el.dataset.id),
+  spin: () => spin(),
+  lock: (el) => lock(el.dataset.slot),
+  'keep-outfit': () => keep(),
+  async wipe() {
+    if (!confirm('Effacer toutes les données d’Oobega dans ce navigateur, y compris le coffre de fichiers ?')) return;
+    await db.wipe();
+    location.hash = '';
+    location.reload();
+  },
 };
 async function runRescan(root) {
   try { await mods.rescan(root); await changed(); toast('Dossier actualisé.'); }
@@ -95,6 +110,7 @@ async function onFiles(input) {
   const kind = input.dataset.files;
   if (!files.length) return;
   try {
+    if (kind === 'coffre') await coffre.add(input.dataset.item, files[0]);
     if (kind === 'install') await mods.installFiles(files);
     if (kind === 'readonly') await mods.scanReadOnly(files);
     if (kind === 'cache') {
@@ -194,6 +210,8 @@ async function fetchLines(url) {
 }
 
 async function start() {
+  // GitHub Pages ne permet pas l’en-tête frame-ancestors : on refuse nous-mêmes l’affichage encadré.
+  if (window.top !== window.self) return set($('#view'), html`<p>Ouvre Oobega directement dans un onglet.</p>`);
   try {
     await db.openDB();
     const parts = await Promise.all(Array.from({ length: 6 }, (_, i) => fetchLines(`./assets/catalogue-0${i + 1}.ndjson`)));
@@ -205,10 +223,10 @@ async function start() {
     await reload();
     bindEvents();
     render();
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register(policy.createScriptURL('./sw.js'), { updateViaCache: 'none' }).catch(() => {});
   } catch (err) {
     console.error(err);
-    set($('#view'), html`<div class="empty"><h2>CC Vault n’a pas pu démarrer</h2><p>${err.message}</p><p>Recharge la page. Tes données locales n’ont pas été modifiées.</p></div>`);
+    set($('#view'), html`<div class="empty"><h2>Oobega n’a pas pu démarrer</h2><p>${err.message}</p><p>Recharge la page. Tes données locales n’ont pas été modifiées.</p></div>`);
   }
 }
 start();

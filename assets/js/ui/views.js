@@ -1,4 +1,4 @@
-// Découvrir, Boutique, Créateurs, Mon Vault. Chaque vue : shell() une fois, update() à chaque changement.
+// Découvrir, Boutique, Créateurs, Mon coffre. Chaque vue : shell() une fois, update() à chaque changement.
 import { html, set, $, icon, nf, plural } from './dom.js';
 import { card, grid, empty, media, tint } from './card.js';
 import { state, route, link } from './state.js';
@@ -34,9 +34,10 @@ export const discover = {
     set($('#discover'), html`
       <section class="hero">
         <div class="hero-copy">
-          <h1>Ta garde-robe Sims, enfin rangée.</h1>
+          <h1>Habille tes Sims. On range le reste.</h1>
           <p>Retrouve les pièces que tu as repérées, celles que tu as téléchargées et celles qui sont vraiment dans ton jeu.</p>
-          <div class="row"><a class="btn primary" href="#/boutique">Parcourir la boutique</a>
+          <div class="row"><a class="btn go" href="#/boutique">Parcourir la boutique</a>
+          <a class="btn" href="#/cabine">Essayer une tenue</a>
           <a class="btn" href="#/mods">${connected ? 'Voir mes Mods' : 'Connecter mon dossier Mods'}</a></div>
         </div>
         <div class="lookbook">${hero.map((it) => html`<a class="look" href="${link({ item: it.id })}"><span class="card-media">${media(it)}</span><span>${it.title}</span></a>`)}</div>
@@ -89,15 +90,15 @@ export const shop = (remote) => ({
     const items = catalogueItems();
     return html`<header class="page-head"><h1>Boutique</h1><p id="shopCount" role="status"></p></header>${tabs}
       <div class="shop">
-        <details class="filters" ${matchMedia('(min-width: 860px)').matches ? 'open' : ''}><summary>Filtrer et trier</summary>
+        <details class="filters" ${matchMedia('(min-width: 860px)').matches ? 'open' : ''}><summary>Filtrer et trier</summary><div class="filter-row">
           <label>Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label>
           <label>Rayon<select data-param="category">${options(unique(items, 'category'), p.category, 'Tous les rayons')}</select></label>
           <label>Créateur<select data-param="creator">${options(unique(items, 'creator'), p.creator, 'Tous les créateurs')}</select></label>
-          <label>Où elle en est<select data-param="state">${options([['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon Vault'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']], p.state, 'Peu importe')}</select></label>
+          <label>Où elle en est<select data-param="state">${options([['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon coffre'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']], p.state, 'Peu importe')}</select></label>
           <label>Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Images d’abord')}</select></label>
           <label class="check"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''}> Avec une image</label>
           <a class="clear" href="#/boutique">Effacer les filtres</a>
-        </details>
+        </div></details>
         <div><div id="results"></div></div>
       </div>`;
   },
@@ -119,7 +120,7 @@ export const shop = (remote) => ({
 
 export const VAULT_TABS = [['all', 'Tout'], ['inspirations', 'Inspirations'], ['todo', 'À télécharger'], ['downloaded', 'Téléchargés'], ['installed', 'Installés'], ['favorites', 'Favoris']];
 const emptyVault = {
-  all: ['Ton Vault est vide', 'Ajoute un lien, mets une pièce en favori ou connecte ton dossier Mods.'],
+  all: ['Ton coffre est vide', 'Ajoute un lien, mets une pièce en favori ou connecte ton dossier Mods.'],
   inspirations: ['Aucune inspiration', 'Une épingle sans page de CC connue arrive ici.'],
   todo: ['Rien à télécharger', 'Les pièces enregistrées dont la page est connue, mais sans fichier, apparaissent ici.'],
   downloaded: ['Aucun fichier en attente', 'Les fichiers téléchargés ou désactivés, pas installés, apparaissent ici.'],
@@ -128,11 +129,11 @@ const emptyVault = {
 };
 
 export const vault = {
-  title: 'Mon Vault',
-  shell: (p) => html`<header class="page-head"><h1>Mon Vault</h1>
+  title: 'Mon coffre',
+  shell: (p) => html`<header class="page-head"><h1>Mon coffre</h1>
       <div class="row"><button type="button" class="btn primary" data-action="add-link">Ajouter un lien</button><a class="btn" href="#/connexions">Importer de Raindrop</a></div></header>
     <nav class="tabs" id="vaultTabs" aria-label="Vues"></nav>
-    <div class="vault-tools"><input type="search" data-param="q" value="${p.q || ''}" placeholder="Chercher dans mon Vault" aria-label="Chercher dans mon Vault">
+    <div class="vault-tools"><input type="search" data-param="q" value="${p.q || ''}" placeholder="Chercher dans mon coffre" aria-label="Chercher dans mon coffre">
       <select data-param="sort" aria-label="Trier">${options([['title', 'Nom'], ['creator', 'Créateur'], ['recent', 'Ajout récent']], p.sort, 'Images d’abord')}</select></div>
     <div id="collections"></div><div id="results"></div>`,
   update(p) {

@@ -75,16 +75,16 @@ test('Bibliothèque : l’ancien scan reste valable tant qu’aucun nouveau scan
 test('Fichiers : installer sans écraser, désactiver, retirer, annuler', async () => {
   const mods = new Dir();
   const a = new File([bytes('A')], 'x.package'), b = new File([bytes('B')], 'x.package');
-  assert.equal((await fs.install(mods, a)).to, 'CC Vault/x.package');
+  assert.equal((await fs.install(mods, a)).to, 'Oobega/x.package');
   assert.equal(await fs.install(mods, a), null);
-  assert.equal((await fs.install(mods, b)).to, 'CC Vault/x (2).package');
-  const off = await fs.disable(mods, 'CC Vault/x.package');
-  assert.equal(off.to, 'CC Vault/x.package.disabled');
+  assert.equal((await fs.install(mods, b)).to, 'Oobega/x (2).package');
+  const off = await fs.disable(mods, 'Oobega/x.package');
+  assert.equal(off.to, 'Oobega/x.package.disabled');
   await fs.undo(mods, off);
-  const gone = await fs.remove(mods, 'CC Vault/x.package');
-  assert.equal(gone.to, '_CC Vault retirés/CC Vault/x.package.disabled');
+  const gone = await fs.remove(mods, 'Oobega/x.package');
+  assert.equal(gone.to, '_Oobega retirés/Oobega/x.package.disabled');
   await fs.undo(mods, gone);
-  assert.deepEqual(mods.paths(), ['CC Vault/x (2).package', 'CC Vault/x.package']);
+  assert.deepEqual(mods.paths(), ['Oobega/x (2).package', 'Oobega/x.package']);
   await assert.rejects(fs.install(mods, new File(['z'], 'virus.exe')), /non pris en charge/);
   await assert.rejects(fs.move(mods, '../x', 'y'), /refusé/);
 });
@@ -128,4 +128,29 @@ test('ZIP : seuls les mods sortent, sans chemin, et le CRC est vérifié', async
   assert.equal(await files[0].text(), 'contenu');
   const broken = new Uint8Array(await zip([['a.package', 'abc', 0]]).arrayBuffer()); broken[30 + 9] ^= 1;
   await assert.rejects(unzipMods(new Blob([broken])), /endommagé/);
+});
+
+test('cabine : une pièce par emplacement, les verrouillées restent', async () => {
+  const { draw } = await import('../assets/js/core/outfit.js');
+  const items = [['a', 'Cheveux'], ['b', 'Cheveux, pilosité & cils'], ['c', 'Vêtements · haut']].map(([id, subcategory]) => ({ id, subcategory }));
+  const first = draw(items, {}, new Set(), () => 0);
+  assert.equal(first.hair.id, 'a');
+  assert.equal(first.clothes.id, 'c');
+  assert.equal(first.shoes, undefined);
+  assert.equal(draw(items, first, new Set(['hair']), () => 0).hair.id, 'a');
+  assert.equal(draw(items, first, new Set(), () => 0).hair.id, 'b');
+});
+
+test('coffre : types et taille refusés', async () => {
+  const { refusal, MAX_FILE } = await import('../assets/js/core/coffre.js');
+  assert.equal(refusal({ name: 'x.package', size: 1 }), '');
+  assert.ok(refusal({ name: 'x.exe', size: 1 }));
+  assert.ok(refusal({ name: 'x.zip', size: MAX_FILE + 1 }));
+});
+
+test('un fichier du coffre compte comme téléchargé', async () => {
+  const { buildLibrary } = await import('../assets/js/core/library.js');
+  const items = buildLibrary({ catalog: [{ id: 'a', title: 'A', links: [] }], previews: new Map(), entries: [], files: [], matches: [], collections: [],
+    favorites: new Set(), notes: new Map(), thumbsByInstance: new Map(), blobs: [{ itemId: 'a' }] });
+  assert.equal(items.get('a').downloaded, true);
 });

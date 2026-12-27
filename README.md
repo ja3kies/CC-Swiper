@@ -1,30 +1,31 @@
-# CC Vault
+# Oobega — le petit monde de tes CC Sims 4
 
-Découvrir, ranger et installer ses CC des Sims 4. Site statique, sans compte ni serveur : tout reste dans le navigateur.
-
-Anciennement « Oobega ». Projet libre, sans lien avec Electronic Arts, Maxis ni les plateformes citées.
+Découvrir, ranger, télécharger et installer ses CC. Site statique, sans compte ni serveur : tout reste dans le navigateur. Projet libre, sans lien avec Electronic Arts, Maxis ni les plateformes citées.
 
 ## Ce que ça fait
 
-- **Découvrir / Boutique / Créateurs** : catalogue public de 5 084 fiches (90 avec image), avec liens vers les pages d’origine.
-- **Mon Vault** : favoris, liens ajoutés, collections, notes. États distincts : inspiration, page connue, téléchargé, installé.
-- **Mes Mods** : parcourir le dossier, installer `.package`, `.ts4script`, `.zip`, désactiver, retirer, annuler, trouver les doublons.
-- **Connexions** : Raindrop, CurseForge, import des vignettes de `localthumbcache.package`, sauvegarde.
+- **Découvrir / Boutique / Créateurs** : catalogue public de 5 084 fiches (90 avec image), rayons, filtres, liens vers les pages d’origine.
+- **La cabine** : une tenue tirée au sort ; garde une pièce, relance le reste, enregistre la tenue.
+- **Mon coffre** : favoris, liens, collections, notes, et copies de tes fichiers avec bouton **Télécharger**.
+- **Mes Mods** : parcourir, installer `.package`, `.ts4script`, `.zip`, désactiver, retirer, annuler, trouver les doublons.
+- **Connexions** : Raindrop, CurseForge, vignettes du jeu, sauvegarde, effacement des données.
 
-## Sécurité des fichiers
+## Fichiers
 
-Jamais d’écrasement ni de suppression définitive. Un fichier retiré va dans `Mods/_CC Vault retirés`. Ferme le jeu avant de déplacer des fichiers. Sims 4 Mod Manager utilise le même dossier : n’agis pas avec les deux en même temps.
+Oobega n’héberge pas les fichiers des créateurs. **Télécharger** donne la copie que tu as ajoutée au coffre (200 Mo max) ou le fichier de ton dossier suivi ; sinon le bouton mène à la page du créateur. La sauvegarde JSON ne contient pas les fichiers du coffre.
+
+Jamais d’écrasement ni de suppression définitive dans Mods : un fichier retiré va dans `Mods/_Oobega retirés`. Ferme le jeu avant de déplacer des fichiers.
+
+## Sécurité
+
+Pas de serveur ni de base SQL, donc pas d’injection SQL possible. Contre l’injection HTML : gabarits échappés, Trusted Types, CSP stricte, refus d’affichage dans un cadre. Limites : pas d’en-têtes HTTP sur GitHub Pages ; les images distantes voient ton adresse IP ; une extension du navigateur peut lire tes jetons.
 
 ## Limites
 
-- Écrire dans le dossier Mods demande Chrome ou Edge sur ordinateur. Ailleurs : lecture seule.
-- Le navigateur ne trouve pas le dossier Mods seul : tu le choisis.
-- **Raindrop** : jeton de test personnel, pas d’OAuth (il faudrait un serveur).
-- **CurseForge** : ta propre clé. Leurs conditions interdisent de stocker les données et de publier un produit concurrent : demande leur accord avant de diffuser l’application.
-- **Nexus Mods** : recherche publique seulement.
-- **The Sims Resource** : pas d’API, liens seulement.
-- Les appels réels à Raindrop, CurseForge et Nexus **n’ont pas encore été testés** (réseau bloqué pendant le développement). Le navigateur peut les refuser (CORS).
-- Vignettes et fichiers testés avec des données de synthèse, pas avec un vrai jeu.
+- Écrire dans le dossier Mods demande Chrome ou Edge sur ordinateur.
+- **CurseForge** : ta propre clé ; leurs conditions interdisent un produit concurrent, demande leur accord avant de diffuser.
+- **Raindrop** : jeton de test. **Nexus** : recherche seule. **The Sims Resource** : liens seulement.
+- Appels réels à Raindrop, CurseForge et Nexus **non testés**. Fichiers et vignettes testés avec des données de synthèse.
 
 ## Développement
 
@@ -34,8 +35,8 @@ node --test tests/*.test.mjs
 python3 scripts/validate_catalogue.py
 ```
 
-Aucune dépendance, aucune étape de build. Conception : [docs/superpowers/specs](./docs/superpowers/specs/).
+Sans dépendance ni build. Documents : [plan v2](./docs/PLAN-OOBEGA-V2.md), [conception](./docs/superpowers/specs/), [système visuel](./DESIGN-SYSTEM.md).
 
 ## Droits
 
-Code sous licence MIT (`LICENSE`). Elle ne couvre ni les créations, ni les images, ni les marques des créateurs tiers. Polices Anton et DM Sans sous OFL (`assets/fonts`).
+Code sous licence MIT (`LICENSE`). Elle ne couvre ni les créations, ni les images, ni les marques des créateurs tiers. Polices Poppins et DM Sans sous OFL (`assets/fonts`).

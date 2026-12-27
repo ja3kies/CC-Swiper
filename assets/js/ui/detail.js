@@ -15,8 +15,11 @@ export function detail(it) {
   const modsFiles = it.files.filter((f) => f.root === 'mods' && !f.removed);
   const download = it.files.find((f) => f.root === 'downloads');
   const platform = it.platform === 'web' ? '' : PLATFORMS[it.platform] || '';
-  const main = !it.installed && download ? html`<button type="button" class="btn primary" data-action="install-download" data-key="${download.key}">Installer dans mes Mods</button>`
-    : it.pageUrl ? external(it.pageUrl, it.downloaded ? `Voir sur ${platform || 'la page du CC'}` : `Télécharger sur ${platform || 'la page du CC'}`, 'btn primary') : '';
+  const stored = state.blobs.filter((b) => b.itemId === it.id);
+  const get = stored.length ? html`<button type="button" class="btn primary" data-action="download-stored" data-id="${stored[0].id}">${icon('download-01')} Télécharger</button>`
+    : modsFiles[0] && state.handles.has('mods') ? html`<button type="button" class="btn primary" data-action="download-local" data-key="${modsFiles[0].key}">${icon('download-01')} Télécharger</button>` : '';
+  const main = get ? get : !it.installed && download ? html`<button type="button" class="btn primary" data-action="install-download" data-key="${download.key}">Installer dans mes Mods</button>`
+    : it.pageUrl ? external(it.pageUrl, it.downloaded ? `Voir sur ${platform || 'la page du CC'}` : `Télécharger chez ${platform || 'le créateur'}`, 'btn primary') : '';
   return html`<div class="detail">
     <div class="detail-gallery">
       <div class="card-media big" id="bigImage">${media(it)}</div>
@@ -45,12 +48,16 @@ export function detail(it) {
         ${f.root === 'mods' && !f.removed && state.handles.has('mods') ? html`<span class="row"><button type="button" class="btn small" data-action="file-op" data-op="${f.disabled ? 'enable' : 'disable'}" data-key="${f.key}">${f.disabled ? 'Réactiver' : 'Désactiver'}</button>
           <button type="button" class="btn small danger" data-action="file-op" data-op="remove" data-key="${f.key}">Retirer</button></span>` : ''}</li>`)}</ul>`
         : html`<p class="path">${it.filename}</p>`}${modsFiles.length > 1 ? html`<p class="warn">Plusieurs copies de ce nom sont dans tes Mods.</p>` : ''}` : ''}
+      <h3>Dans ton coffre</h3>
+      ${stored.length ? html`<ul class="files">${stored.map((b) => html`<li><span class="path">${b.name}</span><small>${fileSize(b.size)}</small>
+        <span class="row"><button type="button" class="btn small" data-action="download-stored" data-id="${b.id}">Télécharger</button><button type="button" class="btn small danger" data-action="remove-stored" data-id="${b.id}">Retirer du coffre</button></span></li>`)}</ul>` : ''}
+      <label class="btn small">${icon('upload-01')} Ajouter le fichier que j’ai<input type="file" data-files="coffre" data-item="${it.id}" accept=".package,.ts4script,.zip" hidden></label>
       <h3>Collections</h3>
       <div class="chips">${state.collections.map((c) => html`<button type="button" class="chip" data-action="toggle-collection" data-collection="${c.id}" data-id="${it.id}" aria-pressed="${c.itemIds.includes(it.id)}">${c.name}</button>`)}
         <button type="button" class="chip add" data-action="new-collection" data-id="${it.id}">Nouvelle collection</button></div>
       <label class="notes" for="notes">Mes notes</label>
       <textarea id="notes" data-note="${it.id}" maxlength="4000" placeholder="Version, pack requis, idée de tenue">${it.note}</textarea>
-      ${it.entry ? html`<p class="remove-entry"><button type="button" class="btn small danger" data-action="delete-entry" data-id="${it.entry.id}">Supprimer ce lien du Vault</button></p>` : ''}
+      ${it.entry ? html`<p class="remove-entry"><button type="button" class="btn small danger" data-action="delete-entry" data-id="${it.entry.id}">Supprimer ce lien du coffre</button></p>` : ''}
     </div></div>`;
 }
 
