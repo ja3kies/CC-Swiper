@@ -697,6 +697,20 @@
         "kind": "creator-profile",
         "label": "Tumblr du créateur"
       }
+    ],
+    "Wisteria": [
+      {
+        "url": "https://theashleydevine.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Frxsk0": [
+      {
+        "url": "https://frxsk0.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
     ]
   }
 }
