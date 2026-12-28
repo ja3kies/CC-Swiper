@@ -10,27 +10,27 @@
   function isTsrUrl(value) {
     try {
       const url = new URL(value);
-      return /(^|\\.)thesimsresource\\.com$/i.test(url.hostname) &&
-        /\\/(?:id|itemId)\\/\\d+|\\/downloads\\/(?:details\\/)?id\\/\\d+/i.test(url.pathname);
+      return /(^|\.)thesimsresource\.com$/i.test(url.hostname) &&
+        /\/(?:id|itemId)\/\d+|\/downloads\/(?:details\/)?id\/\d+/i.test(url.pathname);
     } catch { return false; }
   }
 
   function itemId(value) {
     try {
       const path = new URL(value).pathname;
-      return path.match(/\\/(?:id|itemId)\\/(\\d+)/i)?.[1] ||
-        path.match(/\\/downloads\\/(?:details\\/)?id\\/(\\d+)/i)?.[1] || null;
+      return path.match(/\/(?:id|itemId)\/(\d+)/i)?.[1] ||
+        path.match(/\/downloads\/(?:details\/)?id\/(\d+)/i)?.[1] || null;
     } catch { return null; }
   }
 
   function extractTsrUrls(value) {
     const found = new Set();
-    const matches = String(value || "").match(/https?:\\/\\/[^\\s<>"']+/gi) || [];
+    const matches = String(value || "").match(/https?:\/\/[^\s<>"']+/gi) || [];
     for (let candidate of matches) {
-      candidate = candidate.replace(/[),.;!?\\]}]+$/g, "");
+      candidate = candidate.replace(/[),.;!?\]}]+$/g, "");
       try {
         const url = new URL(candidate);
-        if (!/^https?:$/.test(url.protocol) || !/(^|\\.)thesimsresource\\.com$/i.test(url.hostname)) continue;
+        if (!/^https?:$/.test(url.protocol) || !/(^|\.)thesimsresource\.com$/i.test(url.hostname)) continue;
         if (isTsrUrl(url.href)) found.add(url.href);
       } catch { /* Ignore malformed clipboard fragments. */ }
     }
@@ -100,7 +100,7 @@
     if (!second.ok) throw new Error("TSR a refusé le téléchargement (HTTP " + second.status + ").");
     const result = await second.json();
     if (result.error) throw new Error("TSR : " + result.error + ". Vérifie tes droits d'accès ou termine le parcours officiel du site.");
-    if (!result.url || !/^https:\\/\\//i.test(result.url)) throw new Error("TSR n'a pas retourné de lien de téléchargement valide.");
+    if (!result.url || !/^https:\/\//i.test(result.url)) throw new Error("TSR n'a pas retourné de lien de téléchargement valide.");
     const started = await chrome.runtime.sendMessage({ type: "cc-swiper-start-download", itemId: Number(id), downloadUrl: result.url });
     if (!started?.ok) throw new Error(started?.error || "Le navigateur n'a pas pu démarrer le téléchargement.");
     showToast("Téléchargement lancé dans le navigateur.");
