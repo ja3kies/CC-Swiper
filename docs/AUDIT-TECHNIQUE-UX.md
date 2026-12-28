@@ -150,3 +150,22 @@ Cible texte courant : 4,5:1.
 
 ## 9. Limites
 Revue statique du code et des résultats CI disponibles au moment de la rédaction. Les comportements dépendant du compte TSR, différences Chrome/Firefox, installation Windows, rendu visuel réel et manipulation de vrais DBPF nécessitent des essais dans leurs environnements. Ces points ne sont pas considérés comme validés.
+
+## 10. Corrections vérifiées — session du 28 décembre 2026
+
+Cette section remplace les constats correspondants des sections 1 à 7 lorsque le statut indique « corrigé et vérifié ». Les comportements dépendant de Tauri, d'un navigateur réel ou d'un compte TSR restent non vérifiés ici.
+
+### Corrigé et vérifié
+- **CI Rust (icône Windows manquante)** : `icons/icon.ico` et les PNG d'application sont générés par `scripts/generate_icons.py`, déclarés dans `tauri.conf.json` (`bundle.icon`). Le contournement `TAURI_CONFIG` qui désactivait le bundle a été retiré du workflow. Vérifié : `cargo test --lib` et `cargo clippy --all-targets -- -D warnings` passent ; le build frontend et les vérifications JS/manifests/icônes passent.
+- **Parsing TSR** : extraction limitée au chemin (requête/fragment ignorés), rejet des ports non standard, de l'userinfo, des domaines ressemblants et des identifiants non numériques ou nuls, support `/id/`, `/itemId/`, `/downloads/details/.../id/` et `/downloads/<n>` hérité, ponctuation de copie (dont guillemets français). Couvert par des tests unitaires.
+- **Native Messaging** : validation des types et champs, limites de taille (URL, titre, créateur, catégorie, chemin, frame 1 Mio), URL de miniature http(s) uniquement, JSON malformé signalé par une réponse structurée sans arrêt du host, erreur de cadrage signalée puis sortie propre, type inconnu refusé. Tests de framing, messages invalides et aller-retour `download_completed`.
+- **Stockage Rust** : chemins injectables pour les tests, verrou inter-processus conservé, écriture atomique conservée, JSON corrompu signalé sans écrasement, déduplication qui complète les métadonnées manquantes, refus des fichiers vides/illisibles/non pris en charge, nom de destination unique sans écrasement, suppression de la copie si la persistance échoue, retrait d'une entrée sans suppression du fichier téléchargé. Tests : corruption, concurrence (8 threads), transitions de `mark_download`, suppression.
+- **Extension** : validation des messages et de l'URL de téléchargement (https uniquement), garde anti-double téléchargement (mémoire + `chrome.storage.local`), association supprimée uniquement après confirmation du host, association conservée en cas d'échec du host, reprise des associations au démarrage/rechargement (`onStartup`, `onInstalled`), nettoyage sur téléchargement interrompu, détection des URLs `/downloads/<n>` et ponctuation de copie étendue.
+- **UI boîte de réception TSR** : miniatures (CSP restreinte aux domaines TSR/simsresource), recherche, filtre par statut, tri (récents/anciens/titre), action Retirer (sans suppression du fichier), état d'erreur explicite, compteur d'ID dans les métadonnées, état de détection du connecteur natif (manifeste installé — pas un test de connexion en direct), bouton surveillance avec `aria-pressed`, contrastes texte principal et bouton primaire ajustés (≈5,9:1 et ≈6,5:1), focus visible, `prefers-reduced-motion`, libellés de champs et `aria-describedby`.
+- **Dépôt** : le dossier `target/` n'est plus suivi par git (déjà dans `.gitignore`).
+
+### Encore non vérifié / reste à faire
+- Exécution réelle du binaire Tauri (interface, CSP, miniatures distantes chargées) sous Windows avec MSVC : non testée dans cette session.
+- Parcours réel Chrome/Firefox + TSR : tickets, délais, téléchargements, association de fichiers.
+- Extraction sécurisée des archives, installation dans le dossier Mods, aperçu/confirmation : **non implémentées**.
+- CI GitHub Actions : doit être relancée après push pour confirmer le build MSVC réel.
