@@ -10,7 +10,7 @@
     try {
       const url = new URL(value);
       return /(^|\.)thesimsresource\.com$/i.test(url.hostname) &&
-        /\/(?:downloads\/)?(?:details\/)?(?:id|itemId)\/\d+/i.test(url.pathname);
+        /\/(?:id|itemId)\/\d+|\/downloads\/\d+/i.test(url.pathname);
     } catch { return false; }
   }
 
