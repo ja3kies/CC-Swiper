@@ -718,6 +718,27 @@
         "kind": "creator-profile",
         "label": "Tumblr du créateur"
       }
+    ],
+    "Kijiko": [
+      {
+        "url": "https://kijiko-sims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "YAKFARM": [
+      {
+        "url": "https://yakfarm.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "PacoSims": [
+      {
+        "url": "https://pacosims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr historique"
+      }
     ]
   }
 }
