@@ -3,23 +3,35 @@ import { html, set, $, icon, toast, fileSize } from './dom.js';
 import { media } from './card.js';
 import { state, link, thumbUrl, changed } from './state.js';
 import { STATES } from '../core/library.js';
-import { PLATFORMS, parseLink, safeUrl } from '../core/links.js';
+import { parseLink, safeUrl } from '../core/links.js';
+import { siteOf, webSearch, creatorSearch } from '../core/sites.js';
+import { norm } from '../core/library.js';
 import * as db from '../core/db.js';
 
 const LINK_LABEL = { 'cc-page': 'Page du CC', 'creator-profile': 'Profil du créateur', 'creator-shop': 'Boutique du créateur',
   'creator-downloads': 'Téléchargements du créateur', 'preview-source': 'Source de l’image', collection: 'Collection d’origine' };
 const external = (url, label, cls = 'quiet') => html`<a class="${cls}" href="${url}" target="_blank" rel="noopener noreferrer">${label} ${icon('external-link')}</a>`;
 
+/* Une épingle sans page : pièces du catalogue dont le titre reprend les mêmes mots. */
+function suggestions(it) {
+  if (it.source || !it.entry) return [];
+  const words = norm(it.title).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && w !== 'sims' && w !== 'hair');
+  if (!words.length) return [];
+  return [...state.items.values()].filter((x) => x.inCatalogue && x.pageUrl && words.every((w) => x.search.includes(w))).slice(0, 3);
+}
+const pageButton = (url) => { const site = siteOf(url); return html`<a class="btn page-btn" href="${url}" target="_blank" rel="noopener noreferrer">${icon(site.icon)} Télécharger sur ${site.name} ${icon('external-link')}</a>`; };
+
 export function detail(it) {
-  const images = [...it.thumbIds.map((id) => ({ url: thumbUrl(id), credit: 'Vignette de ton jeu' })).filter((i) => i.url), ...it.images];
+  const images = [...it.images, ...it.thumbIds.map((id) => ({ url: thumbUrl(id), credit: 'Vignette de ton jeu' })).filter((i) => i.url)];
   const modsFiles = it.files.filter((f) => f.root === 'mods' && !f.removed);
   const download = it.files.find((f) => f.root === 'downloads');
-  const platform = it.platform === 'web' ? '' : PLATFORMS[it.platform] || '';
   const stored = state.blobs.filter((b) => b.itemId === it.id);
-  const get = stored.length ? html`<button type="button" class="btn primary" data-action="download-stored" data-id="${stored[0].id}">${icon('download-01')} Télécharger</button>`
-    : modsFiles[0] && state.handles.has('mods') ? html`<button type="button" class="btn primary" data-action="download-local" data-key="${modsFiles[0].key}">${icon('download-01')} Télécharger</button>` : '';
-  const main = get ? get : !it.installed && download ? html`<button type="button" class="btn primary" data-action="install-download" data-key="${download.key}">Installer dans mes Mods</button>`
-    : it.pageUrl ? external(it.pageUrl, it.downloaded ? `Voir sur ${platform || 'la page du CC'}` : `Télécharger chez ${platform || 'le créateur'}`, 'btn primary') : '';
+  const main = stored.length ? html`<button type="button" class="btn primary" data-action="download-stored" data-id="${stored[0].id}">${icon('download-01')} Télécharger depuis mon coffre</button>`
+    : modsFiles[0] && state.handles.has('mods') ? html`<button type="button" class="btn primary" data-action="download-local" data-key="${modsFiles[0].key}">${icon('download-01')} Télécharger depuis mes Mods</button>`
+      : !it.installed && download ? html`<button type="button" class="btn primary" data-action="install-download" data-key="${download.key}">Installer dans mes Mods</button>` : '';
+  const profile = it.links.find((l) => l.kind === 'creator-profile')?.url;
+  const ownSearch = profile && creatorSearch(profile, it.title);
+  const found = suggestions(it);
   return html`<div class="detail">
     <div class="detail-gallery">
       <div class="card-media big" id="bigImage">${media(it)}</div>
@@ -32,16 +44,21 @@ export function detail(it) {
         ${it.category ? html` · ${it.category}` : ''}${it.subcategory ? html` · ${it.subcategory}` : ''}</p>
       <ol class="states">${STATES.map((s) => html`<li class="${it[s.key] ? 'on ' + s.key : ''}"><span>${s.label}</span><small>${it[s.key] ? 'oui' : 'non'}</small></li>`)}</ol>
       ${it.disabled ? html`<p class="warn">Ce CC est désactivé : le jeu ne le charge pas.</p>` : ''}
-      <div class="row actions">${main}
-        <button type="button" class="btn" data-action="favorite" data-id="${it.id}" aria-pressed="${it.favorite}">${icon('heart')} ${it.favorite ? 'Favori' : 'Ajouter aux favoris'}</button></div>
+      <div class="downloads-stack">${main}${it.pages.map(pageButton)}</div>
+      <div class="row actions">
+        <button type="button" class="btn" data-action="favorite" data-id="${it.id}" aria-pressed="${it.favorite}">${icon('heart')} ${it.favorite ? 'Favori' : 'Ajouter aux favoris'}</button>
+        <button type="button" class="btn" data-action="cart" data-id="${it.id}" aria-pressed="${state.cart.has(it.id)}">${icon('cart')} ${state.cart.has(it.id) ? 'Dans le panier' : 'Au panier'}</button></div>
       ${it.description ? html`<p>${it.description}</p>` : ''}
       ${it.inCatalogue && it.status !== 'confirmed' ? html`<p class="note">Fiche non vérifiée : le titre et le créateur sont des pistes tirées du nom de fichier.</p>` : ''}
-      ${!it.pageUrl ? html`<form class="source-form" data-source="${it.id}"><label for="sourceUrl">Tu as trouvé la page de ce CC ?</label>
-        <div class="row"><input id="sourceUrl" name="url" type="url" required placeholder="https://…"><button class="btn">Lier la page</button></div></form>` : ''}
+      ${it.userPages.length ? html`<ul class="files">${it.userPages.map((url) => html`<li><span class="path">${icon(siteOf(url).icon)} ${siteOf(url).name} : page ajoutée par toi</span>
+        <button type="button" class="btn small" data-action="unlink" data-id="${it.id}" data-url="${url}">Délier</button></li>`)}</ul>` : ''}
+      ${found.length ? html`<div class="chips"><span class="note">C’est peut-être :</span>${found.map((x) => html`<button type="button" class="chip" data-action="link-suggestion" data-id="${it.id}" data-url="${x.pageUrl}">${x.title} (${x.creator || siteOf(x.pageUrl).name})</button>`)}</div>` : ''}
+      ${it.pages.length < 3 ? html`<form class="source-form" data-source="${it.id}"><label for="sourceUrl">${it.pages.length ? 'Ce CC est aussi sur un autre site ?' : 'Tu as trouvé la page de ce CC ?'}</label>
+        <div class="row"><input id="sourceUrl" name="url" type="url" required placeholder="https://…"><button class="btn">${icon('plus')} Lier la page</button></div>
+        <p class="note">${ownSearch ? html`<a href="${ownSearch}" target="_blank" rel="noopener noreferrer">Chercher chez ${it.creator || 'le créateur'}</a> · ` : ''}<a href="${webSearch(it.title, it.creator)}" target="_blank" rel="noopener noreferrer">Chercher sur le web</a></p></form>` : ''}
       <div class="links">
         ${it.pinUrl ? external(it.pinUrl, 'Épingle Pinterest') : ''}
-        ${it.entry && it.entry.url !== it.pinUrl && it.entry.url !== it.pageUrl ? external(safeUrl(it.entry.url), 'Lien enregistré') : ''}
-        ${it.links.map((l) => safeUrl(l.url) && safeUrl(l.url) !== it.pageUrl ? external(safeUrl(l.url), LINK_LABEL[l.kind] || 'Source') : '')}
+        ${it.links.map((l) => safeUrl(l.url) && !it.pages.includes(safeUrl(l.url)) ? external(safeUrl(l.url), `${LINK_LABEL[l.kind] || 'Source'} : ${siteOf(l.url).name}`) : '')}
       </div>
       ${it.files.length || it.filename ? html`<h3>Fichiers</h3>${it.files.length ? html`<ul class="files">${it.files.map((f) => html`<li><span class="path">${f.path}</span>
         <small>${fileSize(f.size || 0)} · ${f.root === 'downloads' ? 'téléchargements' : f.removed ? 'retiré' : f.disabled ? 'désactivé' : 'actif'}${f.error ? ' · ' + f.error : ''}</small>
@@ -79,14 +96,18 @@ export async function linkSource(id, value) {
   const found = parseLink(value);
   if (!found || found.platform === 'pinterest') return toast('Colle l’adresse de la page du créateur, pas une épingle.');
   const it = state.items.get(id);
-  const entry = it.entry || { id: `link:${found.url}`, url: found.url, title: it.title, creator: it.creator, category: it.category,
-    pinUrl: '', coverUrl: '', tags: [], origin: 'manual', raindropId: null, addedAt: new Date().toISOString() };
-  Object.assign(entry, { sourceUrl: found.url, platform: found.platform, kind: 'cc', userSource: true });
-  await db.put('entries', entry);
-  // La fiche peut changer d’identifiant en rejoignant le catalogue.
+  if (it.pages.includes(found.url)) return toast('Cette page est déjà liée.');
+  if (it.pages.length >= 3) return toast('3 pages au maximum.');
+  state.pages.set(id, [...(state.pages.get(id) || []), found.url]);
+  await db.setPref('pages', [...state.pages]);
+  document.activeElement?.blur();
   await changed();
-  const merged = [...state.items.values()].find((x) => x.entry?.id === entry.id);
-  if (merged && merged.id !== id) history.replaceState(history.state, '', link({ item: merged.id }));
-  state.rerender();
-  toast('Page liée.');
+  toast(`Page ${siteOf(found.url).name} liée.`);
+}
+export async function unlinkSource(id, url) {
+  const rest = (state.pages.get(id) || []).filter((u) => (parseLink(u)?.url || u) !== url);
+  rest.length ? state.pages.set(id, rest) : state.pages.delete(id);
+  await db.setPref('pages', [...state.pages]);
+  await changed();
+  toast('Page déliée.');
 }
