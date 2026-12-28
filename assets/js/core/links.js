@@ -212,12 +212,31 @@ export function mergeEntry(existing, incoming) {
     addedAt: existing.addedAt,
     ...(keepSource ? { sourceUrl: existing.sourceUrl, platform: existing.platform, kind: existing.kind, userSource: true } : {}),
     ...(existing.userTitle ? { title: existing.title, userTitle: true } : {}),
+    // Titre lu sur la page : une nouvelle synchronisation ne le remplace pas par celui du favori.
+    ...(existing.metaTitle && !existing.userTitle ? { title: existing.title, metaTitle: true } : {}),
+    ...(existing.metaTried ? { metaTried: existing.metaTried } : {}),
   };
   for (const field of ['creator', 'category', 'description', 'creatorAvatar', 'creatorPage', 'coverUrl', 'sourceUrl', 'pinUrl']) {
     if (!merged[field] && existing[field]) merged[field] = existing[field];
   }
   if (!merged.description && existing.description) merged.description = existing.description;
   return merged;
+}
+
+export const needsMeta = (e, now = Date.now()) => !!(!e.creator || !e.coverUrl || e.title === 'Sans titre'
+  || (e.creatorPage && !e.creatorAvatar)) && !(e.metaTried > now - 86400000);
+
+/* Complète une entrée avec ce qui a été lu sur sa page, sans écraser les choix de la personne. */
+export function applyMeta(entry, meta, now = Date.now()) {
+  const next = { ...entry, metaTried: now };
+  const found = meta && entryFromBookmark({ ...meta, link: entry.url, sourceUrl: meta.sourceUrl || entry.sourceUrl });
+  if (!found) return next;
+  for (const field of ['creator', 'category', 'description', 'creatorAvatar', 'creatorPage', 'coverUrl']) next[field] ||= found[field];
+  if (!entry.userTitle && found.title !== 'Sans titre') Object.assign(next, { title: found.title, metaTitle: true });
+  if (!entry.userSource && entry.kind !== 'cc' && found.kind === 'cc') {
+    Object.assign(next, { sourceUrl: found.sourceUrl, platform: found.platform, kind: 'cc' });
+  }
+  return next;
 }
 
 /* Complète une entrée avec le catalogue local : page de CC connue, créateur connu.

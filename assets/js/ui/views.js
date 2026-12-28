@@ -1,4 +1,5 @@
 // Découvrir, Boutique, Créateurs, Mon coffre. Chaque vue : shell() une fois, update() à chaque changement.
+import { fetchAvatars } from './connections.js';
 import { html, set, $, icon, nf, plural } from './dom.js';
 import { card, grid, empty, media, tint } from './card.js';
 import { state, route, link } from './state.js';
@@ -61,7 +62,7 @@ export const discover = {
   },
 };
 
-const avatarOf = (c) => c.avatar || [...c.links.keys()].map(tumblrAvatar).find(Boolean);
+const avatarOf = (c) => c.avatar || state.avatars.get(c.name) || [...c.links.keys()].map(tumblrAvatar).find(Boolean);
 const creatorTile = (c) => html`<a class="creator" href="${`#/boutique?creator=${encodeURIComponent(c.name)}`}">
   <span class="initial t${tint(c.name)}">${[...c.name][0]}${avatarOf(c) ? html`<img src="${avatarOf(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
   <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} installée${c.installed > 1 ? 's' : ''}` : ''}</small></span></a>`;
@@ -83,6 +84,7 @@ export const creatorsView = {
       ? html`<div class="creator-grid">${list.slice(0, 120).map((c) => html`<div class="creator-cell">${creatorTile(c)}${creatorLinks(c)}</div>`)}</div>
           ${list.length > 120 ? html`<p class="note">120 affichés sur ${nf.format(list.length)}. Affine la recherche pour voir les autres.</p>` : ''}`
       : empty('Aucun créateur trouvé', 'Vérifie l’orthographe ou efface la recherche.'));
+    fetchAvatars(list.slice(0, 120).filter((c) => !avatarOf(c)));
   },
 };
 

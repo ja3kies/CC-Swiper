@@ -3,7 +3,7 @@ import { html, set, $, icon, toast, plural, nf } from './dom.js';
 import { state, changed, link } from './state.js';
 import * as db from '../core/db.js';
 import { readIndex, readResource, alfaMask, imageMime, thumbIdsFor, THUMB_TYPES, hex32, instanceHex } from '../core/dbpf.js';
-import { entryFromBookmark, mergeEntry, parseLink, enrichEntryFromCatalog, sanitizeBatchItems, safeUrl } from '../core/links.js';
+import { entryFromBookmark, mergeEntry, parseLink, enrichEntryFromCatalog, sanitizeBatchItems, safeUrl, needsMeta, applyMeta } from '../core/links.js';
 import { fetchPageMetadata } from '../core/page-meta.js';
 import * as secrets from '../core/secrets.js';
 import * as raindrop from '../connectors/raindrop.js';
@@ -146,6 +146,56 @@ async function metadataFor(url) {
   try { return await job; } finally { pendingMeta.delete(key); }
 }
 
+let enriching = false;
+/* Liens déjà dans le coffre (import Raindrop, anciens ajouts) : lit leurs pages, 3 à la fois. */
+export async function enrichPending() {
+  if (enriching) return;
+  enriching = true;
+  const say = (s) => { syncStatus = s; const el = $('#raindropStatus'); if (el) el.textContent = s; };
+  try {
+    // Au plus 60 par passage : les lecteurs de pages ont des quotas.
+    const todo = (await db.getAll('entries')).filter((e) => needsMeta(e)).slice(0, 60);
+    let done = 0;
+    for (let i = 0; i < todo.length; i += 3) {
+      await Promise.all(todo.slice(i, i + 3).map(async (e) => {
+        const meta = await metadataFor(e.sourceUrl || e.url);
+        const fresh = await db.get('entries', e.id);
+        if (!fresh) return;
+        let next = applyMeta(fresh, meta);
+        if (next.creatorPage && !next.creatorAvatar && next.creatorPage !== next.url) {
+          const profile = await metadataFor(next.creatorPage);
+          next.creatorAvatar = safeUrl(profile?.creatorAvatar) || safeUrl(profile?.cover);
+        }
+        await db.put('entries', enrichEntryFromCatalog(next, state.catalog));
+        if (next.creator || next.coverUrl) done++;
+      }));
+      say(`Lecture des pages : ${Math.min(i + 3, todo.length)} sur ${todo.length}`);
+      if (i % 15 === 12) await changed();
+    }
+    if (!todo.length) return;
+    await changed();
+    say(`${done} lien${done > 1 ? 's' : ''} sur ${todo.length} avec des informations.`);
+  } finally { enriching = false; }
+}
+
+/* Photo de profil des créateurs dont on a la page mais pas l’image. */
+const askedAvatars = new Set();
+export async function fetchAvatars(people) {
+  const todo = people.filter((c) => !c.avatar && !state.avatars.has(c.name) && !askedAvatars.has(c.name) && c.links.size).slice(0, 12);
+  if (!todo.length) return;
+  todo.forEach((c) => askedAvatars.add(c.name));
+  let news = false;
+  for (const c of todo) {
+    const [url] = c.links.keys();
+    const meta = await metadataFor(url);
+    const image = safeUrl(meta?.creatorAvatar) || safeUrl(meta?.cover);
+    if (image) { state.avatars.set(c.name, image); news = true; }
+  }
+  if (!news) return;
+  await db.setPref('avatars', [...state.avatars]);
+  state.rerender();
+}
+
 const entryFields = (entry) => ({
   title: entry.title && entry.title !== 'Sans titre' ? entry.title : '',
   creator: entry.creator || '',
@@ -277,6 +327,7 @@ export async function syncRaindrop() {
     await db.setPref('raindropSyncedAt', Date.now());
     syncStatus = '';
     await changed();
+    enrichPending();
     toast(`${plural(added, 'nouveau lien', 'nouveaux liens')}, ${updated} mis à jour.`, { label: 'Voir', run: () => { location.hash = '#/vault?sort=recent'; } });
   } catch (err) { say(err.message); }
 }
