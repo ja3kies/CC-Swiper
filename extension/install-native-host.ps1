@@ -23,8 +23,8 @@ $FirefoxManifest = @{
 } | ConvertTo-Json -Depth 4
 $ChromePath = Join-Path $InstallDir "chrome-host.json"
 $FirefoxPath = Join-Path $InstallDir "firefox-host.json"
-Set-Content -Path $ChromePath -Value $ChromeManifest -Encoding UTF8
-Set-Content -Path $FirefoxPath -Value $FirefoxManifest -Encoding UTF8
+[System.IO.File]::WriteAllText($ChromePath, $ChromeManifest, [System.Text.UTF8Encoding]::new($false))
+[System.IO.File]::WriteAllText($FirefoxPath, $FirefoxManifest, [System.Text.UTF8Encoding]::new($false))
 New-Item -Path "HKCU:\Software\Google\Chrome\NativeMessagingHosts\$HostName" -Force | Out-Null
 Set-Item -Path "HKCU:\Software\Google\Chrome\NativeMessagingHosts\$HostName" -Value $ChromePath
 New-Item -Path "HKCU:\Software\Mozilla\NativeMessagingHosts\$HostName" -Force | Out-Null
