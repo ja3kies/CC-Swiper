@@ -1,5 +1,5 @@
 const HOST = "com.janic.cc_swiper";
-const TSR = /^https?:\\/\\/(?:www\\.)?thesimsresource\\.com\\//i;
+const TSR = /^https?:\/\/(?:www\.)?thesimsresource\.com\//i;
 
 async function sendToDesktop(payload) {
   try {
@@ -64,7 +64,7 @@ chrome.downloads.onChanged.addListener(async delta => {
     const [download] = await chrome.downloads.search({ id: delta.id });
     if (!download) throw new Error("Téléchargement navigateur introuvable.");
     const source = [download.url, download.referrer].filter(Boolean).join(" ");
-    const match = source.match(/\\/(?:id|itemId)\\/(\\d+)/i) || source.match(/\\/downloads\\/(?:details\\/)?id\\/(\\d+)/i);
+    const match = source.match(/\/(?:id|itemId)\/(\d+)/i) || source.match(/\/downloads\/(?:details\/)?id\/(\d+)/i);
     const itemId = saved[key] || (match ? Number(match[1]) : null);
     if (!itemId) {
       console.warn("CC-Swiper: impossible d'associer le téléchargement à un item TSR", delta.id);
