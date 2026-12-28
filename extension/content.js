@@ -5,41 +5,83 @@
   const thumbnail = clean(document.querySelector('meta[property="og:image"]')?.content);
   const creator = clean(document.querySelector('[class*="creator"] a, [class*="author"] a')?.textContent);
   const category = clean(document.querySelector('meta[property="article:section"]')?.content);
+  const pendingCaptures = new Set();
 
   function isTsrUrl(value) {
     try {
       const url = new URL(value);
-      return /(^|\.)thesimsresource\.com$/i.test(url.hostname) &&
-        /\/(?:id|itemId)\/\d+|\/downloads\/\d+/i.test(url.pathname);
+      return /(^|\\.)thesimsresource\\.com$/i.test(url.hostname) &&
+        /\\/(?:id|itemId)\\/\\d+|\\/downloads\\/(?:details\\/)?id\\/\\d+/i.test(url.pathname);
     } catch { return false; }
   }
 
   function itemId(value) {
     try {
       const path = new URL(value).pathname;
-      return path.match(/\/(?:id|itemId)\/(\d+)/i)?.[1] ||
-        path.match(/\/downloads\/(?:details\/)?id\/(\d+)/i)?.[1] || null;
+      return path.match(/\\/(?:id|itemId)\\/(\\d+)/i)?.[1] ||
+        path.match(/\\/downloads\\/(?:details\\/)?id\\/(\\d+)/i)?.[1] || null;
     } catch { return null; }
   }
 
-  function send(url) {
-    if (!isTsrUrl(url)) return;
-    const sameItem = itemId(url) && itemId(url) === itemId(canonical);
-    chrome.runtime.sendMessage({
-      type: "cc-swiper-add-tsr",
-      url,
-      title: sameItem ? title : null,
-      creator: sameItem ? (creator || null) : null,
-      thumbnail: sameItem ? (thumbnail || null) : null,
-      category: sameItem ? (category || null) : null
-    });
+  function extractTsrUrls(value) {
+    const found = new Set();
+    const matches = String(value || "").match(/https?:\\/\\/[^\\s<>"']+/gi) || [];
+    for (let candidate of matches) {
+      candidate = candidate.replace(/[),.;!?\\]}]+$/g, "");
+      try {
+        const url = new URL(candidate);
+        if (!/^https?:$/.test(url.protocol) || !/(^|\\.)thesimsresource\\.com$/i.test(url.hostname)) continue;
+        if (isTsrUrl(url.href)) found.add(url.href);
+      } catch { /* Ignore malformed clipboard fragments. */ }
+    }
+    return [...found];
   }
 
+  async function send(url) {
+    if (!isTsrUrl(url)) return { ok: false, error: "URL TSR invalide." };
+    const sameItem = itemId(url) && itemId(url) === itemId(canonical);
+    try {
+      const result = await chrome.runtime.sendMessage({
+        type: "cc-swiper-add-tsr",
+        url,
+        title: sameItem ? title : null,
+        creator: sameItem ? (creator || null) : null,
+        thumbnail: sameItem ? (thumbnail || null) : null,
+        category: sameItem ? (category || null) : null
+      });
+      if (!result?.ok) throw new Error(result?.error || "CC-Swiper n'a pas confirmé l'enregistrement.");
+      return result;
+    } catch (error) {
+      showToast(error.message || "Impossible de joindre CC-Swiper.");
+      return { ok: false, error: error.message || String(error) };
+    }
+  }
+
+  async function captureClipboard(event) {
+    const plain = event.clipboardData?.getData("text/plain") || window.getSelection()?.toString() || "";
+    const html = event.clipboardData?.getData("text/html") || "";
+    const urls = new Set(extractTsrUrls(plain));
+    if (html) {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      doc.querySelectorAll("a[href]").forEach(anchor => {
+        extractTsrUrls(anchor.href).forEach(url => urls.add(url));
+      });
+    }
+    for (const url of urls) {
+      if (pendingCaptures.has(url)) continue;
+      pendingCaptures.add(url);
+      const result = await send(url);
+      pendingCaptures.delete(url);
+      if (result.ok) showToast("Création ajoutée à CC-Swiper.");
+    }
+  }
 
   async function downloadCurrentItem() {
     const id = itemId(canonical);
     if (!id) throw new Error("Cette page ne contient pas d'identifiant de création TSR.");
-    send(canonical);
+    const saved = await send(canonical);
+    if (!saved.ok) throw new Error(saved.error || "La création n'a pas pu être enregistrée dans CC-Swiper.");
+
     const init = new URL("/ajax.php", location.origin);
     init.search = new URLSearchParams({ c: "downloads", a: "initDownload", itemid: id, format: "zip" });
     const first = await fetch(init, { credentials: "include", headers: { "Accept": "application/json" } });
@@ -58,7 +100,7 @@
     if (!second.ok) throw new Error("TSR a refusé le téléchargement (HTTP " + second.status + ").");
     const result = await second.json();
     if (result.error) throw new Error("TSR : " + result.error + ". Vérifie tes droits d'accès ou termine le parcours officiel du site.");
-    if (!result.url || !/^https:\/\//i.test(result.url)) throw new Error("TSR n'a pas retourné de lien de téléchargement valide.");
+    if (!result.url || !/^https:\\/\\//i.test(result.url)) throw new Error("TSR n'a pas retourné de lien de téléchargement valide.");
     const started = await chrome.runtime.sendMessage({ type: "cc-swiper-start-download", itemId: Number(id), downloadUrl: result.url });
     if (!started?.ok) throw new Error(started?.error || "Le navigateur n'a pas pu démarrer le téléchargement.");
     showToast("Téléchargement lancé dans le navigateur.");
@@ -67,7 +109,7 @@
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message?.type === "cc-swiper-save-current") {
       if (!isTsrUrl(canonical)) sendResponse({ ok: false, error: "Page TSR invalide." });
-      else { send(canonical); sendResponse({ ok: true }); }
+      else send(canonical).then(sendResponse);
       return true;
     }
     if (message?.type === "cc-swiper-download-current") {
@@ -79,11 +121,8 @@
     }
   });
 
-  // Capture URLs copied from links/content on TSR pages.
-  document.addEventListener("copy", event => {
-    const copied = event.clipboardData?.getData("text/plain") || window.getSelection()?.toString() || "";
-    copied.split(/\s+/).forEach(send);
-  }, true);
+  // Capture URLs copied from page text, selected links and rich-text hyperlinks.
+  document.addEventListener("copy", event => { void captureClipboard(event); }, true);
 
   chrome.runtime.onMessage.addListener(message => {
     if (message?.type === "cc-swiper-result" && message.result?.ok) {
