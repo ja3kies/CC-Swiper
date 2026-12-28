@@ -1,6 +1,6 @@
 // Fiche produit, ouverte par ?item=…
 import { html, set, $, icon, toast, fileSize } from './dom.js';
-import { media, tint } from './card.js';
+import { card, media, tint } from './card.js';
 import { state, link, thumbUrl, changed } from './state.js';
 import { STATES } from '../core/library.js';
 import { parseLink, safeUrl } from '../core/links.js';
@@ -19,6 +19,12 @@ function suggestions(it) {
   if (!words.length) return [];
   return [...state.items.values()].filter((x) => x.inCatalogue && x.pageUrl && words.every((w) => x.search.includes(w))).slice(0, 3);
 }
+/* Autres pièces du même créateur, celles avec une image d’abord. */
+function sameCreator(it) {
+  if (!it.creator || it.creator === 'Non identifié') return [];
+  return [...state.items.values()].filter((x) => x.creator === it.creator && x.id !== it.id && x.inCatalogue)
+    .sort((a, b) => b.images.length - a.images.length).slice(0, 8);
+}
 const pageButton = (url) => { const site = siteOf(url); return html`<a class="btn page-btn" href="${url}" target="_blank" rel="noopener noreferrer">${icon(site.icon)} Télécharger sur ${site.name} ${icon('external-link')}</a>`; };
 
 export function detail(it) {
@@ -32,6 +38,7 @@ export function detail(it) {
   const profile = it.links.find((l) => l.kind === 'creator-profile')?.url;
   const ownSearch = profile && creatorSearch(profile, it.title);
   const found = suggestions(it);
+  const more = sameCreator(it);
   return html`<div class="detail">
     <div class="detail-gallery">
       <div class="card-media big" id="bigImage">${media(it)}</div>
@@ -75,6 +82,7 @@ export function detail(it) {
       <p class="report"><a class="quiet" href="${`./signaler.html?item=${encodeURIComponent(it.id)}&title=${encodeURIComponent(it.title)}`}" target="_blank" rel="noopener noreferrer">Signaler cette fiche (lien mort, erreur, retrait)</a></p>
       <label class="notes" for="notes">Mes notes</label>
       <textarea id="notes" data-note="${it.id}" maxlength="4000" placeholder="Version, pack requis, idée de tenue">${it.note}</textarea>
+      ${more.length ? html`<h3>Du même créateur</h3><div class="rail">${more.map(card)}</div>` : ''}
       ${it.entry ? html`<p class="remove-entry"><button type="button" class="btn small danger" data-action="delete-entry" data-id="${it.entry.id}">Supprimer ce lien du coffre</button></p>` : ''}
     </div></div>`;
 }
