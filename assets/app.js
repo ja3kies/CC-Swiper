@@ -214,6 +214,11 @@ async function start() {
   if (window.top !== window.self) return set($('#view'), html`<p>Ouvre Oobega directement dans un onglet.</p>`);
   try {
     await db.openDB();
+    // Ancienne version : clé CurseForge sous un autre nom, résultats mis en cache (interdit par CurseForge).
+    const oldKey = await db.pref('curseforgeApiKey', '');
+    if (oldKey) await db.setPref('curseforgeKey', oldKey);
+    await db.del('prefs', 'curseforgeApiKey');
+    await db.del('prefs', 'curseforgeItems');
     const parts = await Promise.all(Array.from({ length: 6 }, (_, i) => fetchLines(`./assets/catalogue-0${i + 1}.ndjson`)));
     state.catalog = parts.flat();
     if (state.catalog.length !== 5084) throw new Error(`Catalogue incomplet : ${state.catalog.length} fiches au lieu de 5 084`);

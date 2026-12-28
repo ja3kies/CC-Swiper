@@ -4,7 +4,7 @@ import { request } from './http.js';
 import { safeUrl } from '../core/links.js';
 const BASE = 'https://api.curseforge.com/v1';
 export const PAGE = 24;
-export const SORTS = { popular: [2, 'Popularité'], updated: [3, 'Mise à jour récente'], downloads: [6, 'Téléchargements'] };
+export const SORTS = { recent: [11, 'Nouveautés'], popular: [2, 'Popularité'], updated: [3, 'Mise à jour récente'], downloads: [6, 'Téléchargements'] };
 let game, cats;
 const call = (key, path) => request('CurseForge', BASE + path, { headers: { 'x-api-key': key, Accept: 'application/json' } });
 
@@ -34,8 +34,8 @@ export function normalize(m) {
     downloadUrl: m.allowModDistribution === false ? '' : safeUrl(file?.downloadUrl),
   };
 }
-export async function search(key, { q = '', category = '', sort = 'popular', page = 0 }) {
-  const params = new URLSearchParams({ gameId: await gameId(key), index: page * PAGE, pageSize: PAGE, sortField: (SORTS[sort] || SORTS.popular)[0], sortOrder: 'desc' });
+export async function search(key, { q = '', category = '', sort = 'recent', page = 0 }) {
+  const params = new URLSearchParams({ gameId: await gameId(key), index: page * PAGE, pageSize: PAGE, sortField: (SORTS[sort] || SORTS.recent)[0], sortOrder: 'desc' });
   if (q) params.set('searchFilter', q);
   if (category) params.set('categoryId', category);
   const { data = [], pagination } = await call(key, `/mods/search?${params}`);

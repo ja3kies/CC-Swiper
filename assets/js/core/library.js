@@ -43,7 +43,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     const found = previews.get(c.id);
     if (own) it.images.push({ url: own, credit: c.previewCredit || '' });
     else if (found && !found.error && found.confidence === 'high' && ['accepted', 'confirmed'].includes(found.review) && cleanUrl(found.imageUrl)) {
-      it.images.push({ url: cleanUrl(found.imageUrl), credit: found.domain || '' });
+      it.images.push({ url: cleanUrl(found.imageUrl), credit: found.credit || found.domain || '' });
     }
     if (it.pageUrl) { it.platform = platformOf(it.pageUrl); byPage.set(key(it.pageUrl), it); }
     items.set(it.id, it);
