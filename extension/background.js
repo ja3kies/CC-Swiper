@@ -66,8 +66,10 @@ async function associateCompletedDownload(downloadId) {
   const [download] = await chrome.downloads.search({ id: downloadId });
   const saved = await chrome.storage.local.get(assocKey);
   if (!download) {
+    const itemId = saved[assocKey];
     await chrome.storage.local.remove(assocKey);
-    return;
+    if (isValidItemId(itemId)) await chrome.storage.local.remove(PENDING_PREFIX + itemId);
+    return false;
   }
   let itemId = saved[assocKey];
   if (!isValidItemId(itemId)) {
@@ -81,9 +83,9 @@ async function associateCompletedDownload(downloadId) {
   if (!isValidItemId(itemId)) {
     console.warn("CC-Swiper: impossible d'associer le téléchargement à un item TSR", downloadId);
     await chrome.storage.local.remove(assocKey);
-    return;
+    return false;
   }
-  if (download.state !== "complete") return;
+  if (download.state !== "complete") return false;
 
   const result = await sendToDesktop({
     type: "download_completed",
@@ -92,18 +94,21 @@ async function associateCompletedDownload(downloadId) {
   });
   if (!result.ok) {
     console.error("CC-Swiper: copie locale non confirmée ; association conservée pour reprise.", result.error);
-    return;
+    return false;
   }
   await chrome.storage.local.remove([assocKey, PENDING_PREFIX + itemId]);
+  return true;
 }
 
 async function handleInterruptedDownload(downloadId) {
-  const assocKey = ASSOC_PREFIX + downloadId;
-  const saved = await chrome.storage.local.get(assocKey);
-  const itemId = saved[assocKey];
-  console.warn("CC-Swiper: téléchargement TSR interrompu", downloadId);
-  await chrome.storage.local.remove(assocKey);
-  if (isValidItemId(itemId)) await chrome.storage.local.remove(PENDING_PREFIX + itemId);
+  const [download] = await chrome.downloads.search({ id: downloadId });
+  // Keep the association: Chrome can resume an interrupted download. When it
+  // reaches "complete", onChanged will retry the desktop hand-off.
+  console.warn(
+    "CC-Swiper: téléchargement TSR interrompu",
+    downloadId,
+    download?.canResume ? "(reprise possible)" : "(reprise non confirmée)"
+  );
 }
 
 async function startTsrDownload(itemId, downloadUrl) {
@@ -117,16 +122,35 @@ async function startTsrDownload(itemId, downloadUrl) {
     const previousId = existing[pendingKey];
     if (Number.isInteger(previousId)) {
       const [prior] = await chrome.downloads.search({ id: previousId });
-      if (prior && prior.state === "in_progress") {
-        return { ok: false, error: "Un téléchargement est déjà en cours pour cette création." };
+      if (prior && (prior.state === "in_progress" || (prior.state === "interrupted" && prior.canResume))) {
+        return {
+          ok: false,
+          error: prior.state === "interrupted"
+            ? "Le téléchargement précédent peut être repris depuis le gestionnaire de téléchargements du navigateur."
+            : "Un téléchargement est déjà en cours pour cette création."
+        };
       }
-      await chrome.storage.local.remove([pendingKey, ASSOC_PREFIX + previousId]);
+      if (prior?.state === "complete") {
+        const copied = await associateCompletedDownload(previousId);
+        if (!copied) {
+          return { ok: false, error: "Le téléchargement précédent est terminé mais son import dans CC-Swiper n'est pas confirmé. Réessaie avant d'en lancer un autre." };
+        }
+      } else {
+        await chrome.storage.local.remove([pendingKey, ASSOC_PREFIX + previousId]);
+      }
     }
     const downloadId = await chrome.downloads.download({ url: downloadUrl, saveAs: false });
+    // Persist the association immediately after Chrome returns the ID, then
+    // reconcile once. This closes the race where a tiny/fast file completes
+    // before the service worker has stored its item association.
     await chrome.storage.local.set({
       [ASSOC_PREFIX + downloadId]: itemId,
       [pendingKey]: downloadId
     });
+    const [download] = await chrome.downloads.search({ id: downloadId });
+    if (download?.state === "complete") {
+      await associateCompletedDownload(downloadId);
+    }
     return { ok: true, downloadId };
   } finally {
     startingItems.delete(itemId);
