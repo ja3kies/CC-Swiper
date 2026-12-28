@@ -800,6 +800,46 @@
         "kind": "creator-profile",
         "label": "Profil du créateur"
       }
+    ],
+    "fofo": [
+      {
+        "url": "https://tina-sims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Profil du créateur (géré par Tina-Sims)"
+      }
+    ],
+    "magic-bot": [
+      {
+        "url": "https://www.tumblr.com/magic-bot",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "BlueroseSims": [
+      {
+        "url": "https://bluerose-sims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "dhreamcc": [
+      {
+        "url": "https://dhreamcc.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "dreamg_irl": [
+      {
+        "url": "https://www.patreon.com/cw/dreamg_irl",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      },
+      {
+        "url": "https://www.tumblr.com/dream-girl",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
     ]
   }
 }
