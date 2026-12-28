@@ -18,7 +18,7 @@ jobs:
       - name: Validate catalogue and public links
         run: python3 scripts/validate_catalogue.py
       - name: Python tests
-        run: cd scripts && python3 -m unittest test_extract_previews
+        run: cd scripts && python3 -m unittest discover -p 'test_*.py'
       - name: Check catalogue manifest
         run: python3 scripts/build_catalogue_manifest.py --check
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
