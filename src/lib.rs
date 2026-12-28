@@ -49,10 +49,21 @@ pub fn detect_color_from_bytes(b:&[u8])->Option<String>{
 }
 pub fn extract_color_swatches(d:&[u8])->Result<Vec<SwatchInfo>,String>{let idx=parse_dbf_index(d)?;let mut out=Vec::new();for(i,e)in idx.entries.iter().enumerate(){if e.rtype==TYPE_DST_IMAGE{let b=extract_resource_bytes(d,e)?;let instance=instance_hex(e.hi,e.lo);out.push(SwatchInfo{index:i,resource_id:resource_id(e.rtype,e.group,&instance),rtype:e.rtype,group:e.group,instance,current_color:detect_color_from_bytes(&b)})}}Ok(out)}
 pub fn parse_hex_color(s:&str)->Result<(u8,u8,u8),String>{let h=s.strip_prefix('#').unwrap_or(s);if h.len()!=6||!h.bytes().all(|c|c.is_ascii_hexdigit()){return Err("Expected colour in #RRGGBB format".into())}Ok((u8::from_str_radix(&h[0..2],16).map_err(|_|"invalid red")?,u8::from_str_radix(&h[2..4],16).map_err(|_|"invalid green")?,u8::from_str_radix(&h[4..6],16).map_err(|_|"invalid blue")?))}
-fn recolor_blob(b:&[u8],c:(u8,u8,u8))->Vec<u8>{let image=b.starts_with(b"\x89PNG")||b.starts_with(&[255,216,255])||b.starts_with(b"GIF8")||b.starts_with(b"RIFF");if image{if let Ok(img)=image::load_from_memory(b){let mut rgba=img.to_rgba8();for p in rgba.pixels_mut(){p[0]=(u16::from(p[0])*u16::from(c.0)/255)as u8;p[1]=(u16::from(p[1])*u16::from(c.1)/255)as u8;p[2]=(u16::from(p[2])*u16::from(c.2)/255)as u8}let mut cur=std::io::Cursor::new(Vec::new());if image::DynamicImage::ImageRgba8(rgba).write_to(&mut cur,image::ImageFormat::Png).is_ok(){return cur.into_inner()}}}
- let mut v=b.to_vec();let mut i=0;while i+2<v.len(){let(r,g,z)=(v[i],v[i+1],v[i+2]);if(r==0&&g==0&&z==0)||(r==255&&g==255&&z==255)||(r>240&&g>240&&z>240)||(r<15&&g<15&&z<15){i+=1;continue}v[i]=c.0;v[i+1]=c.1;v[i+2]=c.2;i+=3}v}
-pub fn recolor_package(d:&[u8],selected:usize,color:&str)->Result<Vec<u8>,String>{let rgb=parse_hex_color(color)?;let idx=parse_dbf_index(d)?;let target=idx.entries.get(selected).ok_or("Swatch index out of range")?;if target.rtype!=TYPE_COLOR_SWATCH{return Err("Selected entry is not a colour swatch".into())}
- let mut items=Vec::new();for(i,e)in idx.entries.iter().enumerate(){if i==selected{items.push((recolor_blob(&extract_resource_bytes(d,e)?,rgb)?,true,e.clone()))}else{items.push((raw_resource_bytes(d,e)?,false,e.clone()))}}
+fn recolor_blob(b:&[u8],c:(u8,u8,u8))->Result<Vec<u8>,String>{
+ let img=image::load_from_memory(b).map_err(|_|"Format d'image non pris en charge : modification refusée pour protéger le package original. Les ressources DST de Sims 4 nécessitent un décodeur dédié.")?;
+ let mut rgba=img.to_rgba8();
+ for p in rgba.pixels_mut(){
+  p[0]=(u16::from(p[0])*u16::from(c.0)/255)as u8;
+  p[1]=(u16::from(p[1])*u16::from(c.1)/255)as u8;
+  p[2]=(u16::from(p[2])*u16::from(c.2)/255)as u8;
+ }
+ let mut cur=std::io::Cursor::new(Vec::new());
+ image::DynamicImage::ImageRgba8(rgba).write_to(&mut cur,image::ImageFormat::Png)
+  .map_err(|e|format!("Impossible d'encoder l'image recolorée : {e}"))?;
+ Ok(cur.into_inner())
+}
+pub fn recolor_package(d:&[u8],selected:usize,color:&str)->Result<Vec<u8>,String>{let rgb=parse_hex_color(color)?;let idx=parse_dbf_index(d)?;let target=idx.entries.get(selected).ok_or("Swatch index out of range")?;if target.rtype!=TYPE_DST_IMAGE{return Err("Selected entry is not a Sims 4 DST image resource".into())}
+ let mut items=Vec::new();for(i,e)in idx.entries.iter().enumerate(){if i==selected{items.push((recolor_blob(&extract_resource_bytes(d,e)?,rgb)??,true,e.clone()))}else{items.push((raw_resource_bytes(d,e)?,false,e.clone()))}}
  let mut ix=Vec::new();ix.extend_from_slice(&idx.flags.to_le_bytes());for(b,changed,e)in &items{for(n,v)in[("type",e.rtype),("group",e.group),("hi",e.hi)]{if !idx.constants.contains_key(n){ix.extend_from_slice(&v.to_le_bytes())}}ix.extend_from_slice(&e.lo.to_le_bytes());ix.extend_from_slice(&0u32.to_le_bytes());let n=u32::try_from(b.len()).map_err(|_|"resource exceeds DBPF size limit")?;ix.extend_from_slice(&(if *changed{n}else{e.compressed_size|(if e.extended{0x80000000}else{0})}).to_le_bytes());ix.extend_from_slice(&(if *changed{n}else{e.uncompressed_size}).to_le_bytes());if e.extended&&!*changed{ix.extend_from_slice(&e.compression.to_le_bytes());ix.extend_from_slice(&e.committed.to_le_bytes())}}
  let mut cursor=96usize.checked_add(ix.len()).ok_or("package size overflow")?;let mut p=4usize;for(b,changed,e)in &items{for n in["type","group","hi"]{if !idx.constants.contains_key(n){p+=4}}p+=4;let off=u32::try_from(cursor).map_err(|_|"DBPF v2 offset exceeds 4 GiB")?;ix[p..p+4].copy_from_slice(&off.to_le_bytes());p+=12;if e.extended&&!*changed{p+=4}cursor=cursor.checked_add(b.len()).ok_or("package size overflow")?}
  let mut header=d[..96].to_vec();header[0x24..0x28].copy_from_slice(&(idx.entries.len()as u32).to_le_bytes());header[0x28..0x2c].copy_from_slice(&96u32.to_le_bytes());header[0x2c..0x30].copy_from_slice(&u32::try_from(ix.len()).map_err(|_|"index too large")?.to_le_bytes());let mut out=Vec::with_capacity(cursor);out.extend_from_slice(&header);out.extend_from_slice(&ix);for(b,_,_)in items{out.extend_from_slice(&b)}Ok(out)}
