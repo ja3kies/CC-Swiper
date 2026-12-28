@@ -1,0 +1,12 @@
+{
+  "name": "com.janic.cc_swiper",
+  "description": "CC-Swiper native messaging bridge",
+  "path": "C:\\PATH\\TO\\cc-swiper.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://REPLACE_WITH_CHROME_EXTENSION_ID/"
+  ],
+  "allowed_extensions": [
+    "cc-swiper-companion@example.org"
+  ]
+}
