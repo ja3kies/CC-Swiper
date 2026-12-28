@@ -5,7 +5,9 @@ Découvrir, ranger, télécharger et installer ses CC. Site statique, sans compt
 ## Ce que ça fait
 
 - **Découvrir / Boutique / Créateurs** : catalogue public de 5 084 fiches (244 avec image), rayons, filtres, liens vers les pages d’origine.
-- **La cabine** : une tenue tirée au sort ; garde une pièce, relance le reste, enregistre la tenue.
+- **La cabine** : haut, bas, coiffure, bijoux… pièce par pièce ou au hasard ; type deviné d’après le nom.
+- **Panier**, liste de liens à partager, jusqu’à 3 pages par CC, jetons chiffrables par mot de passe.
+- **[Extension](./extension/)** « Garder dans Oobega » (ne télécharge rien).
 - **Mon coffre** : favoris, liens, collections, notes, et copies de tes fichiers avec bouton **Télécharger**.
 - **Mes Mods** : parcourir, installer `.package`, `.ts4script`, `.zip`, désactiver, retirer, annuler, trouver les doublons.
 - **Connexions** : Raindrop, CurseForge, vignettes du jeu, sauvegarde, effacement des données.
@@ -35,8 +37,10 @@ node --test tests/*.test.mjs
 python3 scripts/validate_catalogue.py
 ```
 
-Sans dépendance ni build. Documents : [plan v2](./docs/PLAN-OOBEGA-V2.md), [conception](./docs/superpowers/specs/), [système visuel](./DESIGN-SYSTEM.md).
+Sans dépendance ni build. Documents : [plan v3](./docs/PLAN-OOBEGA-V3.md), [plan v2](./docs/PLAN-OOBEGA-V2.md), [conception](./docs/superpowers/specs/), [système visuel](./DESIGN-SYSTEM.md).
 
 ## Droits
 
 Code sous licence MIT (`LICENSE`). Elle ne couvre ni les créations, ni les images, ni les marques des créateurs tiers. Polices Poppins et DM Sans sous OFL (`assets/fonts`).
+
+Icônes de sites : Simple Icons (CC0) ; les marques restent à leurs propriétaires.

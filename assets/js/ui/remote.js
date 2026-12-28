@@ -5,6 +5,7 @@ import { state, route, link, changed } from './state.js';
 import * as curseforge from '../connectors/curseforge.js';
 import * as nexus from '../connectors/nexus.js';
 import { entryFromBookmark, parseLink, safeUrl } from '../core/links.js';
+import * as secrets from '../core/secrets.js';
 import * as db from '../core/db.js';
 import { norm } from '../core/library.js';
 
@@ -16,7 +17,7 @@ const installedNames = () => new Set(state.files.filter((f) => f.root === 'mods'
 function remoteCard(r, installed, saved) {
   const has = r.fileNames.some((n) => installed.has(norm(n)));
   return html`<article class="card">
-    <a class="card-link" href="${r.pageUrl}" target="_blank" rel="noopener noreferrer">
+    <a class="card-link" href="${r.pageUrl}" data-action="preview-remote" data-id="${r.externalId}">
       <span class="card-media">${poster({ title: r.title, creator: r.creator, category: r.category })}${r.image ? html`<img src="${r.image}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
       <span class="card-title">${r.title}</span>
       <span class="card-meta">${r.creator || 'Créateur inconnu'}${r.category ? ' · ' + r.category : ''}</span>
@@ -48,6 +49,18 @@ const searchForm = (p, sorts, extra = '') => html`<form class="remote-search" da
   <input type="search" name="rq" value="${p.rq || ''}" placeholder="Chercher sur la plateforme" aria-label="Recherche">
   ${extra}<select name="rsort" aria-label="Trier">${Object.entries(sorts).map(([k, v]) => html`<option value="${k}" ${p.rsort === k ? 'selected' : ''}>${Array.isArray(v) ? v[1] : v}</option>`)}</select>
   <button class="btn primary">Chercher</button></form>`;
+
+/* Fiche dans Oobega ; on ne part sur la plateforme que sur demande. */
+export function previewRemote(id) {
+  const r = results.get(id);
+  if (!r) return;
+  const site = r.platform === 'nexus' ? 'Nexus Mods' : 'CurseForge';
+  set($('#remoteBody'), html`${r.image ? html`<img src="${r.image}" alt="" referrerpolicy="no-referrer">` : ''}
+    <h2 id="remoteTitle">${r.title}</h2><p class="note">${r.creator || 'Créateur inconnu'}${r.category ? ' · ' + r.category : ''}${r.downloads != null ? ' · ' + plural(r.downloads, 'téléchargement') : ''}</p>
+    <p>${r.summary}</p><div class="row"><a class="btn primary" href="${r.pageUrl}" target="_blank" rel="noopener noreferrer">Télécharger sur ${site} ${icon('external-link')}</a>
+    <button type="button" class="btn" data-action="save-remote" data-id="${r.externalId}">Enregistrer</button></div>`);
+  $('#remoteDialog').showModal();
+}
 
 export const remote = {
   shell(p) {
@@ -84,7 +97,7 @@ export const remote = {
     try {
       let data;
       if (p.source === 'curseforge') {
-        const key = await db.pref('curseforgeKey', '');
+        const key = await secrets.get('curseforgeKey');
         if (token !== run) return;
         if (!key) return set(box, empty('Connecte ta clé CurseForge', 'CurseForge demande une clé personnelle, gratuite, créée dans leur console développeur. Elle reste dans ce navigateur.', html`<a class="btn primary" href="#/connexions">Ajouter ma clé</a>`));
         const cats = await curseforge.categories(key);

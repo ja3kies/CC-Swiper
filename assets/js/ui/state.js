@@ -4,7 +4,7 @@ import { buildLibrary } from '../core/library.js';
 
 export const state = {
   catalog: [], previews: new Map(), entries: [], files: [], matches: [], collections: [], thumbs: new Map(), blobs: [],
-  favorites: new Set(), notes: new Map(), items: new Map(), handles: new Map(), rerender: () => {},
+  favorites: new Set(), notes: new Map(), pages: new Map(), cart: new Set(), items: new Map(), handles: new Map(), rerender: () => {},
 };
 
 const urls = new Map();
@@ -27,14 +27,32 @@ export function rebuild() {
 }
 
 export async function reload() {
-  const [thumbs, matches, entries, files, collections, handles, favorites, notes, blobs] = await Promise.all([
+  const [thumbs, matches, entries, files, collections, handles, favorites, notes, blobs, pages, cart] = await Promise.all([
     db.getAll('thumbs'), db.getAll('matches'), db.getAll('entries'), db.getAll('files'), db.getAll('collections'),
-    db.getAll('handles'), db.pref('favorites', []), db.pref('notes', []), db.getAll('blobs'),
+    db.getAll('handles'), db.pref('favorites', []), db.pref('notes', []), db.getAll('blobs'), db.pref('pages', []), db.pref('cart', []),
   ]);
   for (const u of urls.values()) URL.revokeObjectURL(u);
   urls.clear();
   Object.assign(state, { thumbs: new Map(thumbs.map((t) => [t.id, t])), matches, entries, files, collections, blobs,
-    handles: new Map(handles.map((h) => [h.key, h.handle])), favorites: new Set(favorites), notes: new Map(notes) });
+    handles: new Map(handles.map((h) => [h.key, h.handle])), favorites: new Set(favorites), notes: new Map(notes), pages: new Map(pages), cart: new Set(cart) });
+  rebuild();
+  await repairLinks();
+}
+
+/* Avant la v3, lier une page créait une deuxième fiche sans image. On rattache la page à la fiche d’origine. */
+async function repairLinks() {
+  const broken = state.entries.filter((e) => e.userSource && e.origin === 'manual' && !e.pinUrl && e.url === e.sourceUrl);
+  let fixed = 0;
+  for (const e of broken) {
+    const twins = [...state.items.values()].filter((i) => !i.entry && !i.pageUrl && i.title === e.title);
+    if (twins.length !== 1) continue;
+    state.pages.set(twins[0].id, [e.sourceUrl]);
+    state.entries = state.entries.filter((x) => x !== e);
+    await db.del('entries', e.id);
+    fixed++;
+  }
+  if (!fixed) return;
+  await db.setPref('pages', [...state.pages]);
   rebuild();
 }
 

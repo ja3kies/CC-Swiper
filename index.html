@@ -20,10 +20,12 @@
     <form id="searchForm" class="search" role="search">
       <svg class="icon" aria-hidden="true"><use href="#i-search-01"></use></svg>
       <input id="globalSearch" name="q" type="search" placeholder="Chercher" aria-label="Chercher dans le catalogue" autocomplete="off">
+      <div id="suggest" class="suggest" hidden></div>
     </form>
+    <button type="button" class="cart-open" data-action="open-cart" aria-label="Ouvrir le panier"><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg><span id="cartCount"></span></button>
     <a class="connect-link" href="#/connexions" data-nav="connexions">Connexions</a>
   </header>
-  <nav class="aisle-bar" aria-label="Rayons"><a href="#/boutique?category=CAS">Créer un Sim</a><a href="#/boutique?category=Build%20%26%20Buy">Construire et acheter</a><a href="#/boutique?category=Gameplay">Gameplay</a><a href="#/boutique?category=Interface">Interface</a><a href="#/createurs">Créateurs</a><a href="#/vault?view=favorites">Mes favoris</a></nav>
+  <nav class="aisle-bar" aria-label="Rayons"><a href="#/boutique?category=CAS">Créer un Sim</a><a href="#/boutique?category=Build%20%26%20Buy">Construire et acheter</a><a href="#/boutique?category=Gameplay">Gameplay</a><a href="#/boutique?category=Interface">Interface</a></nav>
   <main id="view" tabindex="-1"><p class="loading">Ouverture du coffre…</p></main>
   <footer class="footer"><p>Les créations appartiennent à leurs créateurs. Oobega est un projet libre, sans lien avec Electronic Arts.</p></footer>
 
@@ -37,6 +39,7 @@
       <label>Adresse<input name="url" type="url" required placeholder="https://…"></label>
       <label>Nom <small>facultatif</small><input name="title" maxlength="200"></label>
       <label>Note <small>pour une épingle, colle ici la page du CC si tu la connais</small><textarea name="note" rows="3"></textarea></label>
+      <input type="hidden" name="cover"><input type="hidden" name="creator">
       <div class="row end"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Ajouter au coffre</button></div>
     </form>
   </dialog>
@@ -47,8 +50,25 @@
       <div class="row end"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Créer la collection</button></div>
     </form>
   </dialog>
+  <dialog id="cartDialog" class="small-dialog cart-dialog" aria-labelledby="cartTitle">
+    <button type="button" class="close" data-close aria-label="Fermer le panier"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
+    <h2 id="cartTitle">Mon panier</h2><div id="cartBody"></div>
+  </dialog>
+  <dialog id="remoteDialog" class="small-dialog remote-dialog" aria-labelledby="remoteTitle">
+    <button type="button" class="close" data-close aria-label="Fermer"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
+    <div id="remoteBody"></div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M6 9l6 6l6-6"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5l8-4.5M12 12v9"/></symbol>
+  <symbol id="i-tumblr" viewBox="0 0 24 24"><path fill="currentColor" d="M14.563 24c-5.093 0-7.031-3.756-7.031-6.411V9.747H5.116V6.648c3.63-1.313 4.512-4.596 4.71-6.469C9.84.051 9.941 0 9.999 0h3.517v6.114h4.801v3.633h-4.82v7.47c.016 1.001.375 2.371 2.207 2.371h.09c.631-.02 1.486-.205 1.936-.419l1.156 3.425c-.436.636-2.4 1.374-4.156 1.404h-.178l.011.002z"/></symbol>
+  <symbol id="i-patreon" viewBox="0 0 24 24"><path fill="currentColor" d="M22.957 7.21c-.004-3.064-2.391-5.576-5.191-6.482-3.478-1.125-8.064-.962-11.384.604C2.357 3.231 1.093 7.391 1.046 11.54c-.039 3.411.302 12.396 5.369 12.46 3.765.047 4.326-4.804 6.068-7.141 1.24-1.662 2.836-2.132 4.801-2.618 3.376-.836 5.678-3.501 5.673-7.031Z"/></symbol>
+  <symbol id="i-curseforge" viewBox="0 0 24 24"><path fill="currentColor" d="M18.326 9.2145S23.2261 8.4418 24 6.1882h-7.5066V4.4H0l2.0318 2.3576V9.173s5.1267-.2665 7.1098 1.2372c2.7146 2.516-3.053 5.917-3.053 5.917L5.0995 19.6c1.5465-1.4726 4.494-3.3775 9.8983-3.2857-2.0565.65-4.1245 1.6651-5.7344 3.2857h10.9248l-1.0288-3.2726s-7.918-4.6688-.8336-7.1127z"/></symbol>
+  <symbol id="i-pinterest" viewBox="0 0 24 24"><path fill="currentColor" d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c5 5 5 13 0 18c-5-5-5-13 0-18"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M3 4h2l2.5 11h10l2.5-8H6.2M9 20h.01M17 20h.01"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-search-01" viewBox="0 0 24 24" fill="none"><path d="M17 17L21 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-download-01" viewBox="0 0 24 24" fill="none"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-upload-01" viewBox="0 0 24 24" fill="none"><path d="M2.99994 17C2.99994 17.93 2.99994 18.395 3.10216 18.7765C3.37956 19.8117 4.18821 20.6204 5.22348 20.8978C5.60498 21 6.06997 21 6.99994 21L16.9999 21C17.9299 21 18.3949 21 18.7764 20.8978C19.8117 20.6204 20.6203 19.8117 20.8977 18.7765C20.9999 18.395 20.9999 17.93 20.9999 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.5 7.49993C16.5 7.49993 13.1858 2.99997 12 2.99996C10.8141 2.99995 7.50002 7.49996 7.50002 7.49996M12 3.99996V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>

@@ -82,7 +82,7 @@ export function entryFromBookmark({ link, title = '', excerpt = '', note = '', c
   if (!main) return null;
   let source = main.platform !== 'pinterest' ? main : null;
   if (!source) {
-    source = extractUrls(`${note}\n${excerpt}`).map(parseLink).find((l) => l && l.platform !== 'pinterest') || null;
+    source = extractUrls(`${note}\n${excerpt}\n${title}`).map(parseLink).find((l) => l && l.platform !== 'pinterest') || null;
   }
   const kind = source && source.isItemPage ? 'cc' : 'inspiration';
   return {

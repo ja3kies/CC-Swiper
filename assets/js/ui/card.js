@@ -1,6 +1,6 @@
 import { html, icon } from './dom.js';
 import { STATES } from '../core/library.js';
-import { thumbUrl, link } from './state.js';
+import { state, thumbUrl, link } from './state.js';
 
 export const tint = (text) => { let h = 0; for (const c of String(text)) h = (h * 31 + c.codePointAt(0)) >>> 0; return h % 6; };
 
@@ -10,11 +10,12 @@ export function poster(it) {
   return html`<span class="poster t${tint(it.creator || it.title)}${words.length > 34 ? ' long' : ''}" aria-hidden="true">
     <span class="poster-by">${it.creator || it.category || 'CC'}</span><span class="poster-name">${words}</span></span>`;
 }
+/* Image de la page du créateur d’abord ; la vignette du jeu reste dessous, au cas où l’adresse meurt. */
 export function media(it) {
   const local = it.thumbIds.map(thumbUrl).find(Boolean);
-  const src = local || it.images[0]?.url;
-  if (!src) return poster(it);
-  return html`${poster(it)}<img class="${local ? 'from-game' : ''}" src="${src}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+  const remote = it.images[0]?.url;
+  return html`${poster(it)}${local ? html`<img class="from-game" src="${local}" alt="">` : ''}${remote
+    ? html`<img src="${remote}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}`;
 }
 
 export const highest = (it) => it.installed ? 'Installé' : it.disabled ? 'Désactivé' : it.downloaded ? 'Téléchargé'
@@ -32,6 +33,7 @@ export function card(it) {
       <span class="card-state">${highest(it)}</span>
     </a>
     <button type="button" class="fav" data-action="favorite" data-id="${it.id}" aria-pressed="${it.favorite}" aria-label="${it.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${it.title}">${icon('heart')}</button>
+    <button type="button" class="cart-btn" data-action="cart" data-id="${it.id}" aria-pressed="${state.cart.has(it.id)}" aria-label="${state.cart.has(it.id) ? 'Retirer du panier' : 'Mettre au panier'} : ${it.title}">${icon('cart')}</button>
   </article>`;
 }
 
