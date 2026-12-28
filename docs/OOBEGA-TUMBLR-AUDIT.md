@@ -5,8 +5,8 @@
 
 ## Résultat
 
-- **79 créateurs** disposent maintenant d'au moins un lien Tumblr dans le catalogue.
-- **58 créateurs** n'ont pas encore de Tumblr vérifié dans cette passe de recherche. Cela ne signifie pas qu'ils n'en possèdent pas : certains pseudonymes sont ambigus, les pages peuvent être privées/supprimées, ou les moteurs ne remontent pas leur profil.
+- **81 créateurs** disposent maintenant d'au moins un lien Tumblr dans le catalogue.
+- **56 créateurs** n'ont pas encore de Tumblr vérifié dans cette passe de recherche. Cela ne signifie pas qu'ils n'en possèdent pas : certains pseudonymes sont ambigus, les pages peuvent être privées/supprimées, ou les moteurs ne remontent pas leur profil.
 - Les liens ont été centralisés dans `scripts/creator-profiles.json` et propagés dans les entrées `assets/catalogue-*.ndjson`.
 
 ## Créateurs avec Tumblr trouvé ou déjà renseigné
@@ -33,6 +33,7 @@
 - **DONOTDOUBT** — https://donotdoubt.tumblr.com/
 - **FenixFox** — https://fenixfoxsims.tumblr.com/
 - **FenixFoxSims** — https://fenixfoxsims.tumblr.com/
+- **Frxsk0** — https://frxsk0.tumblr.com/
 - **FRZRBUNNY** — https://frzrbunny.tumblr.com/
 - **GegeSims** — https://gegesimmer.tumblr.com/
 - **Gorilla Gorilla Gorilla** — https://gorillax3-cc.tumblr.com/
@@ -88,6 +89,7 @@
 - **VYXEN** — https://theevyxen.tumblr.com/
 - **WAEKEY** — https://waekey.tumblr.com/
 - **WightSpider** — https://wightspider07.tumblr.com/
+- **Wisteria** — https://theashleydevine.tumblr.com/
 - **wotunciba** — https://wotunciba.tumblr.com/
 - **XiaoFuuu** — https://xiaofuuu.tumblr.com/
 
@@ -115,7 +117,6 @@
 - EPY
 - finistudio
 - FOfo
-- Frxsk0
 - Gabymelove Sims
 - Hezeh
 - JJJ
@@ -144,7 +145,6 @@
 - TAUE
 - ValleyTulya
 - VHSync
-- Wisteria
 - WS
 - Y
 - YAKFARM
@@ -158,7 +158,7 @@
 - Les pseudonymes ambigus, homonymes et collaborations n'ont pas été reliés par simple ressemblance de nom.
 - Les profils supprimés ou explicitement désactivés ne sont pas ajoutés comme profils actifs. Cas relevés pendant la recherche : Peachyfaerie a annoncé sa retraite et la suppression de ses comptes ; 317wounds semble avoir désactivé son Tumblr ; Magbay a annoncé l'inactivité de son ancien blog et le déplacement de ses publications.
 - Les noms génériques (ex. « S », « KAT », « MB ») et les variantes linguistiques/collaboratives doivent être rapprochés d'un identifiant de créateur avant d'ajouter un compte.
-- Cet inventaire est un état de recherche, pas une preuve d'absence. Une deuxième passe manuelle est nécessaire pour les 58 créateurs non confirmés.
+- Cet inventaire est un état de recherche, pas une preuve d'absence. Une deuxième passe manuelle est nécessaire pour les 56 créateurs non confirmés.
 
 ## Références publiques consultées
 
@@ -176,6 +176,8 @@
 - Tumlook — SEOULSOUL : https://www.tumgik.com/seoulsoul-sims
 - Tumlook — Josh / jo_se_oh : https://www.tumlook.com/joshseoh
 - Tumlook — Khlia : https://www.tumlook.com/khliaart
+- Tumgik — Wisteria : https://www.tumgik.com/simsofwisteria
+- Tumgik — Frxsk0 : https://www.tumgik.com/frxsk0simsccfinds
 
 ## Fichiers modifiés
 
