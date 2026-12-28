@@ -11,8 +11,11 @@
   function isTsrUrl(value) {
     try {
       const url = new URL(value);
-      return /(^|\.)thesimsresource\.com$/i.test(url.hostname) &&
-        /\/(?:id|itemId)\/\d+|\/downloads\/(?:details\/)?id\/\d+/i.test(url.pathname);
+      return /^https?:$/.test(url.protocol) &&
+        /(^|\.)thesimsresource\.com$/i.test(url.hostname) &&
+        (url.hostname.toLowerCase() === "thesimsresource.com" || url.hostname.toLowerCase() === "www.thesimsresource.com") &&
+        !url.username && !url.password &&
+        /\/(?:id|itemId)\/\d+|\/downloads\/(?:details\/)?id\/\d+|\/downloads\/\d+/i.test(url.pathname);
     } catch { return false; }
   }
 
@@ -20,7 +23,8 @@
     try {
       const path = new URL(value).pathname;
       return path.match(/\/(?:id|itemId)\/(\d+)/i)?.[1] ||
-        path.match(/\/downloads\/(?:details\/)?id\/(\d+)/i)?.[1] || null;
+        path.match(/\/downloads\/(?:details\/)?id\/(\d+)/i)?.[1] ||
+        path.match(/\/downloads\/(\d+)(?:\/|$)/i)?.[1] || null;
     } catch { return null; }
   }
 
@@ -28,7 +32,7 @@
     const found = new Set();
     const matches = String(value || "").match(/https?:\/\/[^\s<>"']+/gi) || [];
     for (let candidate of matches) {
-      candidate = candidate.replace(/[),.;!?\]}]+$/g, "");
+      candidate = candidate.replace(/[),.;!?\]}»”’]+$/g, "");
       try {
         const url = new URL(candidate);
         if (!/^https?:$/.test(url.protocol) || !/(^|\.)thesimsresource\.com$/i.test(url.hostname)) continue;
@@ -90,8 +94,8 @@
     init.search = new URLSearchParams({ c: "downloads", a: "initDownload", itemid: id, format: "zip" });
     const first = await fetch(init, { credentials: "include", headers: { "Accept": "application/json" } });
     if (!first.ok) throw new Error("TSR a refusé l'initialisation du téléchargement (HTTP " + first.status + ").");
-    const ticketData = await first.json();
-    if (!ticketData.ticket) throw new Error("TSR n'a pas fourni de ticket. Termine d'abord toute vérification ou connexion demandée sur le site.");
+    const ticketData = await first.json().catch(() => ({}));
+    if (typeof ticketData.ticket !== "string" || !ticketData.ticket) throw new Error("TSR n'a pas fourni de ticket. Termine d'abord toute vérification ou connexion demandée sur le site.");
     showToast("TSR prépare le téléchargement…");
     // Preserve TSR's standard free-user waiting interval; never skip it.
     await new Promise(resolve => setTimeout(resolve, 15000));
@@ -102,7 +106,7 @@
     });
     const second = await fetch(downloadRequest, { credentials: "include", headers: { "Accept": "application/json" } });
     if (!second.ok) throw new Error("TSR a refusé le téléchargement (HTTP " + second.status + ").");
-    const result = await second.json();
+    const result = await second.json().catch(() => ({}));
     if (result.error) throw new Error("TSR : " + result.error + ". Vérifie tes droits d'accès ou termine le parcours officiel du site.");
     if (!result.url || !/^https:\/\//i.test(result.url)) throw new Error("TSR n'a pas retourné de lien de téléchargement valide.");
     const started = await chrome.runtime.sendMessage({ type: "cc-swiper-start-download", itemId: Number(id), downloadUrl: result.url });

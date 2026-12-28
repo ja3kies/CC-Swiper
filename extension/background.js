@@ -1,5 +1,22 @@
 const HOST = "com.janic.cc_swiper";
-const TSR = /^https?:\/\/(?:www\.)?thesimsresource\.com\//i;
+const TSR_PAGE = /^https?:\/\/(?:www\.)?thesimsresource\.com\//i;
+const ASSOC_PREFIX = "cc-swiper-download-";
+const PENDING_PREFIX = "cc-swiper-pending-item-";
+const startingItems = new Set();
+
+function isValidItemId(value) {
+  return Number.isInteger(value) && value > 0;
+}
+
+function isValidDownloadUrl(value) {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 async function sendToDesktop(payload) {
   try {
@@ -10,7 +27,8 @@ async function sendToDesktop(payload) {
   }
 }
 
-chrome.runtime.onInstalled.addListener(() => {
+async function registerContextMenu() {
+  await chrome.contextMenus.removeAll();
   chrome.contextMenus.create({
     id: "cc-swiper-save-tsr",
     title: "Enregistrer dans CC-Swiper",
@@ -19,69 +37,152 @@ chrome.runtime.onInstalled.addListener(() => {
       "https://www.thesimsresource.com/*",
       "https://thesimsresource.com/*"
     ]
-  });
+  }, () => void chrome.runtime.lastError);
+}
+
+chrome.runtime.onInstalled.addListener(() => {
+  void registerContextMenu();
+  void retryPendingAssociations();
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  void retryPendingAssociations();
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const url = info.linkUrl || tab?.url || "";
-  if (!TSR.test(url)) return;
+  if (!TSR_PAGE.test(url)) return;
   const result = await sendToDesktop({ type: "add_tsr_item", url });
   if (tab?.id) chrome.tabs.sendMessage(tab.id, { type: "cc-swiper-result", result }).catch(() => {});
 });
 
+/**
+ * Copy a completed download into CC-Swiper and remove the local association only
+ * when the native host confirms the copy. On failure the association is kept so a
+ * later retry (service-worker restart, browser restart) can complete it.
+ */
+async function associateCompletedDownload(downloadId) {
+  const assocKey = ASSOC_PREFIX + downloadId;
+  const [download] = await chrome.downloads.search({ id: downloadId });
+  const saved = await chrome.storage.local.get(assocKey);
+  if (!download) {
+    await chrome.storage.local.remove(assocKey);
+    return;
+  }
+  let itemId = saved[assocKey];
+  if (!isValidItemId(itemId)) {
+    const source = [download.url, download.referrer].filter(Boolean).join(" ");
+    const match =
+      source.match(/\/(?:id|itemId)\/(\d+)/i) ||
+      source.match(/\/downloads\/(?:details\/)?id\/(\d+)/i) ||
+      source.match(/\/downloads\/(\d+)/i);
+    itemId = match ? Number(match[1]) : null;
+  }
+  if (!isValidItemId(itemId)) {
+    console.warn("CC-Swiper: impossible d'associer le téléchargement à un item TSR", downloadId);
+    await chrome.storage.local.remove(assocKey);
+    return;
+  }
+  if (download.state !== "complete") return;
+
+  const result = await sendToDesktop({
+    type: "download_completed",
+    itemId,
+    filePath: download.filename
+  });
+  if (!result.ok) {
+    console.error("CC-Swiper: copie locale non confirmée ; association conservée pour reprise.", result.error);
+    return;
+  }
+  await chrome.storage.local.remove([assocKey, PENDING_PREFIX + itemId]);
+}
+
+async function handleInterruptedDownload(downloadId) {
+  const assocKey = ASSOC_PREFIX + downloadId;
+  const saved = await chrome.storage.local.get(assocKey);
+  const itemId = saved[assocKey];
+  console.warn("CC-Swiper: téléchargement TSR interrompu", downloadId);
+  await chrome.storage.local.remove(assocKey);
+  if (isValidItemId(itemId)) await chrome.storage.local.remove(PENDING_PREFIX + itemId);
+}
+
+async function startTsrDownload(itemId, downloadUrl) {
+  const pendingKey = PENDING_PREFIX + itemId;
+  if (startingItems.has(itemId)) {
+    return { ok: false, error: "Un téléchargement est déjà en cours pour cette création." };
+  }
+  startingItems.add(itemId);
+  try {
+    const existing = await chrome.storage.local.get(pendingKey);
+    const previousId = existing[pendingKey];
+    if (Number.isInteger(previousId)) {
+      const [prior] = await chrome.downloads.search({ id: previousId });
+      if (prior && prior.state === "in_progress") {
+        return { ok: false, error: "Un téléchargement est déjà en cours pour cette création." };
+      }
+      await chrome.storage.local.remove([pendingKey, ASSOC_PREFIX + previousId]);
+    }
+    const downloadId = await chrome.downloads.download({ url: downloadUrl, saveAs: false });
+    await chrome.storage.local.set({
+      [ASSOC_PREFIX + downloadId]: itemId,
+      [pendingKey]: downloadId
+    });
+    return { ok: true, downloadId };
+  } finally {
+    startingItems.delete(itemId);
+  }
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message?.type === "cc-swiper-start-download" && typeof message.downloadUrl === "string") {
-    chrome.downloads.download({ url: message.downloadUrl, saveAs: false }).then(async downloadId => {
-      await chrome.storage.local.set({ ["cc-swiper-download-" + downloadId]: message.itemId });
-      sendResponse({ ok: true, downloadId });
-    }).catch(error => sendResponse({ ok: false, error: String(error) }));
+  if (message?.type === "cc-swiper-start-download") {
+    if (!isValidItemId(message.itemId) || !isValidDownloadUrl(message.downloadUrl)) {
+      sendResponse({ ok: false, error: "Requête de téléchargement invalide." });
+      return;
+    }
+    startTsrDownload(message.itemId, message.downloadUrl)
+      .then(sendResponse)
+      .catch(error => sendResponse({ ok: false, error: String(error) }));
     return true;
   }
-  if (message?.type === "cc-swiper-add-tsr" && TSR.test(message.url || "")) {
+  if (message?.type === "cc-swiper-add-tsr" && typeof message.url === "string" && TSR_PAGE.test(message.url)) {
     sendToDesktop({
       type: "add_tsr_item",
       url: message.url,
-      title: message.title || null,
-      creator: message.creator || null,
-      thumbnail: message.thumbnail || null,
-      category: message.category || null
+      title: typeof message.title === "string" ? message.title : null,
+      creator: typeof message.creator === "string" ? message.creator : null,
+      thumbnail: typeof message.thumbnail === "string" ? message.thumbnail : null,
+      category: typeof message.category === "string" ? message.category : null
     }).then(sendResponse);
     return true;
   }
+  sendResponse({ ok: false, error: "Type de message inconnu." });
 });
 
-// Keep the item association until the native host confirms that the file was copied.
-chrome.downloads.onChanged.addListener(async delta => {
-  const key = "cc-swiper-download-" + delta.id;
-  if (delta.state?.current === "interrupted") {
-    console.warn("CC-Swiper: téléchargement TSR interrompu", delta.id);
-    return;
-  }
-  if (delta.state?.current !== "complete") return;
-
-  try {
-    const saved = await chrome.storage.local.get(key);
-    const [download] = await chrome.downloads.search({ id: delta.id });
-    if (!download) throw new Error("Téléchargement navigateur introuvable.");
-    const source = [download.url, download.referrer].filter(Boolean).join(" ");
-    const match = source.match(/\/(?:id|itemId)\/(\d+)/i) || source.match(/\/downloads\/(?:details\/)?id\/(\d+)/i);
-    const itemId = saved[key] || (match ? Number(match[1]) : null);
-    if (!itemId) {
-      console.warn("CC-Swiper: impossible d'associer le téléchargement à un item TSR", delta.id);
-      return;
-    }
-
-    const result = await sendToDesktop({
-      type: "download_completed",
-      itemId,
-      filePath: download.filename
+chrome.downloads.onChanged.addListener(delta => {
+  const state = delta.state?.current;
+  if (state === "interrupted") {
+    void handleInterruptedDownload(delta.id);
+  } else if (state === "complete") {
+    void associateCompletedDownload(delta.id).catch(error => {
+      console.warn("CC-Swiper could not associate the completed download:", error);
     });
-    if (!result.ok) {
-      console.error("CC-Swiper: copie locale non confirmée ; association conservée pour reprise.", result.error);
-      return;
-    }
-    await chrome.storage.local.remove(key);
-  } catch (error) {
-    console.warn("CC-Swiper could not associate the completed download:", error);
   }
 });
+
+async function retryPendingAssociations() {
+  try {
+    const all = await chrome.storage.local.get(null);
+    for (const key of Object.keys(all)) {
+      if (!key.startsWith(ASSOC_PREFIX)) continue;
+      const downloadId = Number(key.slice(ASSOC_PREFIX.length));
+      if (!Number.isInteger(downloadId)) continue;
+      try {
+        await associateCompletedDownload(downloadId);
+      } catch (error) {
+        console.warn("CC-Swiper retry failed for download", downloadId, error);
+      }
+    }
+  } catch (error) {
+    console.warn("CC-Swiper: reprise des associations impossible", error);
+  }
+}
