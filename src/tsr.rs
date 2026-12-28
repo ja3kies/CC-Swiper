@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
-use std::{fs, path::{Path, PathBuf}, sync::atomic::{AtomicBool, Ordering}, thread, time::Duration};
+use fs2::FileExt;
+use std::{fs::{self, File, OpenOptions}, io::Write, path::{Path, PathBuf}, sync::atomic::{AtomicBool, Ordering}, thread, time::Duration};
 
 static CLIPBOARD_MONITOR_RUNNING: AtomicBool = AtomicBool::new(false);
 
@@ -40,14 +41,26 @@ pub fn parse_tsr_url(input: &str) -> Option<(u64, String)> {
     Some((id, format!("https://www.thesimsresource.com/downloads/details/id/{id}")))
 }
 
+fn inbox_lock(path: &Path) -> Result<File, String> {
+    let lock_path = path.with_extension("json.lock");
+    if let Some(parent) = lock_path.parent() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
+    let file = OpenOptions::new().create(true).read(true).write(true).open(lock_path).map_err(|e| e.to_string())?;
+    file.lock_exclusive().map_err(|e| format!("Impossible de verrouiller la file TSR : {e}"))?;
+    Ok(file)
+}
+
+fn read_items(path: &Path) -> Result<Vec<TsrInboxItem>, String> {
+    if !path.exists() { return Ok(Vec::new()); }
+    let bytes = fs::read(path).map_err(|e| e.to_string())?;
+    serde_json::from_slice(&bytes).map_err(|e| format!("La file TSR est illisible ; aucune donnée n'a été écrasée : {e}"))
+}
+
 pub fn enqueue(url: &str, title: Option<String>, creator: Option<String>, thumbnail: Option<String>, category: Option<String>) -> Result<TsrInboxItem, String> {
     let (item_id, canonical_url) = parse_tsr_url(url).ok_or("URL TSR non reconnue")?;
     let path = inbox_path()?;
     if let Some(parent) = path.parent() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
-    let mut items: Vec<TsrInboxItem> = if path.exists() {
-        let bytes = fs::read(&path).map_err(|e| e.to_string())?;
-        serde_json::from_slice(&bytes).unwrap_or_default()
-    } else { Vec::new() };
+    let _lock = inbox_lock(&path)?;
+    let mut items = read_items(&path)?;
     if let Some(existing) = items.iter_mut().find(|x| x.item_id == item_id) {
         if existing.title.is_none() { existing.title = title; }
         if existing.creator.is_none() { existing.creator = creator; }
@@ -65,9 +78,11 @@ pub fn enqueue(url: &str, title: Option<String>, creator: Option<String>, thumbn
 
 pub fn mark_download(item_id: u64, file_path: String) -> Result<(), String> {
     let path = inbox_path()?;
-    let mut items: Vec<TsrInboxItem> = if path.exists() {
-        serde_json::from_slice(&fs::read(&path).map_err(|e| e.to_string())?).unwrap_or_default()
-    } else { Vec::new() };
+    let _lock = inbox_lock(&path)?;
+    let mut items = read_items(&path)?;
+    if !items.iter().any(|item| item.item_id == item_id) {
+        return Err("Élément TSR introuvable ; aucun fichier n'a été copié.".into());
+    }
     let source = PathBuf::from(&file_path);
     if !source.is_file() { return Err("Le fichier téléchargé est introuvable.".into()); }
     let extension = source.extension().and_then(|value| value.to_str()).unwrap_or("").to_ascii_lowercase();
@@ -96,17 +111,19 @@ pub fn mark_download(item_id: u64, file_path: String) -> Result<(), String> {
 }
 
 fn persist(path: &Path, items: &[TsrInboxItem]) -> Result<(), String> {
+    let parent = path.parent().ok_or("Répertoire de file TSR invalide")?;
     let bytes = serde_json::to_vec_pretty(items).map_err(|e| e.to_string())?;
-    let tmp = path.with_extension("json.tmp");
-    fs::write(&tmp, bytes).map_err(|e| e.to_string())?;
-    if path.exists() { fs::remove_file(path).map_err(|e| e.to_string())?; }
-    fs::rename(&tmp, path).map_err(|e| e.to_string())
+    let mut tmp = tempfile::NamedTempFile::new_in(parent).map_err(|e| format!("Impossible de créer le fichier temporaire : {e}"))?;
+    tmp.write_all(&bytes).map_err(|e| e.to_string())?;
+    tmp.as_file().sync_all().map_err(|e| e.to_string())?;
+    tmp.persist(path).map_err(|e| format!("Impossible de remplacer la file TSR sans perte de données : {}", e.error))?;
+    Ok(())
 }
 
 pub fn list_inbox() -> Result<Vec<TsrInboxItem>, String> {
     let path = inbox_path()?;
-    if !path.exists() { return Ok(Vec::new()); }
-    serde_json::from_slice(&fs::read(path).map_err(|e| e.to_string())?).map_err(|e| e.to_string())
+    let _lock = inbox_lock(&path)?;
+    read_items(&path)
 }
 
 pub fn start_clipboard_monitor(app: tauri::AppHandle) -> Result<(), String> {
