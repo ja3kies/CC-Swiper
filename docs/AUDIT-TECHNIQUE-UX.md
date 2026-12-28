@@ -169,3 +169,38 @@ Cette section remplace les constats correspondants des sections 1 à 7 lorsque l
 - Parcours réel Chrome/Firefox + TSR : tickets, délais, téléchargements, association de fichiers.
 - Extraction sécurisée des archives, installation dans le dossier Mods, aperçu/confirmation : **non implémentées**.
 - CI GitHub Actions : doit être relancée après push pour confirmer le build MSVC réel.
+
+## 11. Revue approfondie et corrections — 28 décembre 2026
+
+### Comparaisons de conception utilisées
+
+- **Téléchargements navigateur (Chrome Downloads API)** : le gestionnaire doit traiter l'état comme une machine à états, et non comme un simple callback « terminé ». Les propriétés state, canResume, finalUrl, filename, bytesReceived et totalBytes permettent de distinguer reprise, redirection et achèvement. Référence : https://developer.chrome.com/docs/extensions/reference/api/downloads
+- **Native Messaging (Chrome / Firefox)** : conserver le framing JSON UTF-8 préfixé par une longueur little-endian, limiter les réponses à 1 Mio côté Chrome, traiter sendNativeMessage comme une requête/réponse courte, et ne jamais mélanger les logs avec stdout. Références : https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging et https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/Native_messaging
+- **File d'attente TSR** : le projet Xientraa expose des paramètres explicites de concurrence (maxActiveDownloads) et de persistance/reprise (saveDownloadQueue). CC-Swiper doit conserver le modèle de téléchargement officiel du navigateur, mais reprendre ces principes de file durable et de limite de concurrence plutôt que multiplier les téléchargements sans orchestration. Référence : https://github.com/Xientraa/The-Sims-Resource-Downloader
+- **DBPF / Sims 4** : le type 0x00B2D882 est documenté comme ressource image DST, pas comme un format RGB arbitraire. Les ressources d'un package doivent être interprétées selon leur type et leur compression, jamais en parcourant leurs octets par triplets RGB. Références : https://thesims4moddersreference.org/reference/dbpf-format/ et https://thesims4moddersreference.org/reference/resource-types/
+
+### Défauts supplémentaires identifiés
+
+- **Risque de corruption DBPF (critique)** : l'ancienne fonction recolor_blob modifiait des triplets d'octets arbitraires dès que le payload n'était pas décodé comme une image. Cela pouvait altérer des structures binaires non visuelles. En plus, detect_color_from_bytes interprétait des octets quelconques comme une couleur. Le nom TYPE_COLOR_SWATCH masquait la sémantique réelle du type DST.
+- **Risque de mémoire** : un package non fiable pouvait annoncer un nombre très élevé d'entrées ou une ressource décompressée disproportionnée. Le parseur doit borner ces allocations avant décompression/décodage.
+- **Course de téléchargement** : un fichier très rapide pouvait passer à l'état complete avant que l'association itemId ↔ downloadId soit persistée dans chrome.storage.local. Le callback onChanged pouvait alors manquer l'association.
+- **Perte de reprise** : un téléchargement interrompu mais reprenable (canResume) perdait son association quand le code supprimait immédiatement les clés de stockage.
+- **Redirections CDN** : la résolution de l'item pouvait se limiter à url et referrer, sans examiner finalUrl.
+
+### Corrections apportées dans cette session
+
+- **Extension** : après persistance de l'association, le worker relit immédiatement le téléchargement pour réconcilier le cas où il serait déjà terminé. Un téléchargement terminé précédemment doit être importé avec succès avant qu'un nouveau téléchargement du même item soit lancé. Les téléchargements interrompus conservent leur association pour permettre une reprise depuis le navigateur. Les erreurs d'import gardent les clés de reprise.
+- **Extension** : récupération de l'identifiant depuis les chemins TSR présents dans url, finalUrl et referrer, après validation stricte de l'hôte TSR.
+- **Recoloration** : le type 0x00B2D882 est nommé TYPE_DST_IMAGE. La détection de couleur ne lit plus des octets arbitraires : elle exige une image réellement décodable et calcule une couleur moyenne sur un échantillonnage borné. La recoloration refuse désormais tout payload non décodable au lieu de modifier arbitrairement ses octets. Les ressources DST réelles nécessitent encore un décodeur DST/DDS dédié ; la fonction ne doit pas être présentée comme une recoloration Sims 4 complète tant que ce décodeur et des fixtures réelles ne sont pas intégrés.
+- **Recoloration** : limites défensives ajoutées pour le nombre d'entrées DBPF (1 000 000) et la taille compressée/décompressée d'une ressource (256 Mio).
+
+### Limites restant à traiter
+
+- Ajouter un décodeur DST/DDS éprouvé (ou intégrer une bibliothèque reconnue avec licence compatible) et des fixtures DBPF réelles avant de réactiver une promesse de recoloration complète.
+- Vérifier le format exact de l'index DBPF v2, les variantes de compression, les trous/ressources hors ordre et les index longs à partir de fixtures réelles.
+- Ajouter des tests d'intégration JavaScript du service worker : événement terminé avant/après persistance, reprise, redirection CDN, arrêt/reprise, hôte natif indisponible.
+- Remplacer le polling UI fixe par des événements/rafraîchissements ciblés et rendre visibles les états queued, downloading, interrupted, importing, downloaded et failed.
+- Ajouter une vraie file avec limite de concurrence configurable, reprise et annulation. Le projet de référence Xientraa expose déjà maxActiveDownloads et saveDownloadQueue, à adapter sans contourner les règles TSR.
+- Ajouter les actions « Réessayer l'import », « Ouvrir le dossier », et un diagnostic réel du host (un manifeste présent n'est pas une connexion vivante).
+- Valider les fichiers copiés par signature de contenu (ZIP/7z/RAR/DBPF), pas seulement par extension.
+- Faire un test manuel sur Windows + Chrome et Firefox avec un compte TSR autorisé. CI verte ne remplace pas ce parcours réel.
