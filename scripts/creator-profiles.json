@@ -613,6 +613,34 @@
         "kind": "creator-profile",
         "label": "Tumblr du créateur"
       }
+    ],
+    "CHARONLEE": [
+      {
+        "url": "https://charonlee.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "LVAN": [
+      {
+        "url": "https://www.tumblr.com/sims4lvan",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "cosimetic": [
+      {
+        "url": "https://cosimetic.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "WAEKEY": [
+      {
+        "url": "https://waekey.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
     ]
   }
 }
