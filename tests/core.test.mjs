@@ -62,6 +62,7 @@ test('Bibliothèque : fusion par page source et par nom de fichier', () => {
   assert.ok(unknown.downloaded && unknown.disabled && !unknown.installed && !unknown.source);
   assert.ok(waiting.downloaded && !waiting.installed && VIEWS.downloaded(waiting));
   assert.equal(query(items, { q: 'rob ada' }).length, 1);
+  assert.equal(query(items, { subcategory: 'Cheveux' }).length, 0);
   assert.equal(query(items, { state: 'none' }).length, 0);
   assert.equal(creators(items)[0].installed, 1);
 });

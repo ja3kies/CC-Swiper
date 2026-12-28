@@ -87,20 +87,23 @@ export const creatorsView = {
 };
 
 export const SOURCES = [['', 'Catalogue'], ['curseforge', 'CurseForge'], ['nexus', 'Nexus Mods'], ['tsr', 'The Sims Resource']];
-const filterKeys = ['q', 'category', 'kind', 'creator', 'state', 'preview'];
+const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview'];
 
 export const shop = (remote) => ({
   title: 'Boutique',
-  key: (p) => p.source || '',
+  // Le sous-rayon dépend du rayon : on reconstruit l’entête quand le rayon change.
+  key: (p) => p.source || `catalogue:${p.category || ''}`,
   shell(p) {
     const tabs = html`<nav class="tabs" aria-label="Sources">${SOURCES.map(([id, label]) => html`<a href="${`#/boutique${id ? '?source=' + id : ''}`}" aria-current="${(p.source || '') === id}">${label}</a>`)}</nav>`;
     if (p.source) return html`<header class="page-head"><h1>Boutique</h1></header>${tabs}${remote.shell(p)}`;
     const items = catalogueItems();
+    const scoped = p.category ? items.filter((i) => i.category === p.category) : items;
     return html`<header class="page-head"><h1>Boutique</h1><p id="shopCount" role="status"></p></header>${tabs}
       <div class="shop">
         <details class="filters" ${matchMedia('(min-width: 860px)').matches ? 'open' : ''}><summary>Filtrer et trier</summary><div class="filter-row">
           <label>Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label>
-          <label>Rayon<select data-param="category">${options(unique(items, 'category'), p.category, 'Tous les rayons')}</select></label>
+          <label>Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category'), p.category, 'Tous les rayons')}</select></label>
+          <label>Sous-rayon<select data-param="subcategory">${options(unique(scoped, 'subcategory'), p.subcategory, 'Tous les sous-rayons')}</select></label>
           <label>Type de pièce<select data-param="kind">${options(Object.entries(KINDS), p.kind, 'Tous les types')}</select></label>
           <label>Créateur<select data-param="creator">${options(unique(items, 'creator'), p.creator, 'Tous les créateurs')}</select></label>
           <label>Où elle en est<select data-param="state">${options([['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon coffre'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']], p.state, 'Peu importe')}</select></label>
@@ -118,7 +121,13 @@ export const shop = (remote) => ({
       if (el === document.activeElement) continue;
       if (el.type === 'checkbox') el.checked = !!p[el.dataset.param]; else el.value = p[el.dataset.param] || '';
     }
-    const rows = query(catalogueItems(), p);
+    const items = catalogueItems();
+    const params = { ...p };
+    if (params.subcategory && params.category) {
+      const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory');
+      if (!allowed.includes(params.subcategory)) params.subcategory = '';
+    }
+    const rows = query(items, params);
     const shown = Number(p.n) || PAGE;
     $('#shopCount').textContent = plural(rows.length, 'pièce');
     set($('#results'), rows.length

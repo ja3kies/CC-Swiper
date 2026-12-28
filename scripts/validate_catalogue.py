@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
 """Deterministic validation for the public Oobega catalogue."""
 from __future__ import annotations
+import hashlib
 import json
 from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
-EXPECTED = 5084
+MANIFEST_PATH = ASSETS / "catalogue-manifest.json"
+if not MANIFEST_PATH.is_file():
+    raise SystemExit("Missing catalogue manifest; run scripts/build_catalogue_manifest.py")
+manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+EXPECTED_FILES = [f"assets/catalogue-{index:02d}.ndjson" for index in range(1, 7)]
+if manifest.get("files") != EXPECTED_FILES:
+    raise SystemExit("Catalogue manifest files mismatch; run scripts/build_catalogue_manifest.py")
 rows = []
 for index in range(1, 7):
     path = ASSETS / f"catalogue-{index:02d}.ndjson"
@@ -23,8 +30,11 @@ for index in range(1, 7):
                 raise SystemExit(f"{path.name}:{line_no}: {exc}") from exc
             rows.append(row)
 
-if len(rows) != EXPECTED:
-    raise SystemExit(f"Expected {EXPECTED} records, got {len(rows)}")
+if len(rows) != manifest.get("count"):
+    raise SystemExit(f"Expected {manifest.get('count')} records (manifest), got {len(rows)}")
+digest = hashlib.sha256(b"".join((ROOT / name).read_bytes() for name in EXPECTED_FILES)).hexdigest()
+if digest != manifest.get("sha256"):
+    raise SystemExit("Catalogue manifest sha256 mismatch; run scripts/build_catalogue_manifest.py")
 for field in ("id", "filename"):
     values = [str(row.get(field, "")) for row in rows]
     if any(not value for value in values):
@@ -73,7 +83,7 @@ for row in rows:
         if not source_links:
             raise SystemExit(f"Preview missing source or item-page link: {row['filename']}")
 
-for required in (ROOT / "index.html", ASSETS / "app.js", ASSETS / "styles.css", ROOT / "sw.js", ROOT / "manifest.webmanifest", ASSETS / "icon.svg"):
+for required in (ROOT / "index.html", ASSETS / "app.js", ASSETS / "styles.css", ROOT / "sw.js", ROOT / "manifest.webmanifest", ASSETS / "icon.svg", MANIFEST_PATH, ROOT / "robots.txt", ROOT / "sitemap.xml", ROOT / "signaler.html", ROOT / "confidentialite.html"):
     if not required.is_file() or required.stat().st_size == 0:
         raise SystemExit(f"Missing or empty site asset: {required.relative_to(ROOT)}")
 
