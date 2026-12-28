@@ -24,7 +24,9 @@ fn inbox_path() -> Result<PathBuf, String> {
 }
 
 pub fn parse_tsr_url(input: &str) -> Option<(u64, String)> {
-    let candidate = input.trim().trim_matches(|c: char| c == '<' || c == '>' || c == '"' || c == '\'');
+    let candidate = input.trim().trim_matches(|c: char| {
+        c.is_whitespace() || matches!(c, '<' | '>' | '"' | '\'' | '(' | ')' | '[' | ']' | '{' | '}' | ',' | ';' | '.' | '!')
+    });
     let lower = candidate.to_ascii_lowercase();
     if !lower.starts_with("https://") && !lower.starts_with("http://") { return None; }
     let host = lower.split('/').nth(2)?;
@@ -119,9 +121,15 @@ pub fn start_clipboard_monitor(app: tauri::AppHandle) -> Result<(), String> {
             if let Ok(text) = clipboard.get_text() {
                 if text != last {
                     last = text.clone();
-                    for line in text.lines() {
-                        if parse_tsr_url(line).is_some() {
-                            if let Ok(item) = enqueue(line, None, None, None, None) {
+                    // Clipboard content may contain several links inside prose, not only one URL per line.
+                    let mut seen = std::collections::HashSet::new();
+                    for token in text.split_whitespace() {
+                        let candidate = token.trim_matches(|c: char| {
+                            matches!(c, '<' | '>' | '"' | '\'' | '(' | ')' | '[' | ']' | '{' | '}' | ',' | ';' | '.' | '!')
+                        });
+                        if let Some((id, _)) = parse_tsr_url(candidate) {
+                            if !seen.insert(id) { continue; }
+                            if let Ok(item) = enqueue(candidate, None, None, None, None) {
                                 use tauri::Manager;
                                 let _ = app.emit_all("tsr-item-captured", item);
                             }
