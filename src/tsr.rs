@@ -139,6 +139,14 @@ pub fn run_native_host() -> Result<(), String> {
                     Err(error) => serde_json::json!({"ok":false,"error":error}),
                 }
             },
+            "download_completed" => {
+                let item_id = message.get("itemId").and_then(|v| v.as_u64()).unwrap_or(0);
+                let file_path = message.get("filePath").and_then(|v| v.as_str()).unwrap_or("").to_owned();
+                match mark_download(item_id, file_path) {
+                    Ok(()) => serde_json::json!({"ok":true}),
+                    Err(error) => serde_json::json!({"ok":false,"error":error}),
+                }
+            },
             "list_tsr_items" => match list_inbox() {
                 Ok(items) => serde_json::json!({"ok":true,"items":items}),
                 Err(error) => serde_json::json!({"ok":false,"error":error}),
