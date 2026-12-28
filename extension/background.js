@@ -27,6 +27,14 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+
+  if (message?.type === "cc-swiper-start-download" && typeof message.downloadUrl === "string") {
+    chrome.downloads.download({ url: message.downloadUrl, saveAs: false }).then(async downloadId => {
+      await chrome.storage.local.set({ ["cc-swiper-download-" + downloadId]: message.itemId });
+      sendResponse({ ok: true, downloadId });
+    }).catch(error => sendResponse({ ok: false, error: String(error) }));
+    return true;
+  }
   if (message?.type === "cc-swiper-add-tsr" && TSR.test(message.url || "")) {
     sendToDesktop({
       type: "add_tsr_item",
@@ -50,12 +58,16 @@ chrome.downloads.onChanged.addListener(async delta => {
     if (!download) return;
     const source = [download.url, download.referrer].filter(Boolean).join(" ");
     const match = source.match(/\/(?:id|itemId)\/(\d+)/i) || source.match(/\/downloads\/(?:details\/)?id\/(\d+)/i);
-    if (!match) return;
+    const key = "cc-swiper-download-" + delta.id;
+    const saved = await chrome.storage.local.get(key);
+    const itemId = saved[key] || (match ? Number(match[1]) : null);
+    if (!itemId) return;
     await chrome.runtime.sendNativeMessage(HOST, {
       type: "download_completed",
-      itemId: Number(match[1]),
+      itemId,
       filePath: download.filename
     });
+    await chrome.storage.local.remove(key);
   } catch (error) {
     console.warn("CC-Swiper could not associate the completed download:", error);
   }
