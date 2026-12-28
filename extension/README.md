@@ -7,9 +7,9 @@ Extension compagnon de CC-Swiper pour Chrome et Firefox. Elle relie les pages de
 1. Lance CC-Swiper et active **Surveiller le presse-papiers** si tu veux détecter les URL copiées depuis n'importe quelle application (y compris la barre d'adresse).
 2. Sur TSR, copie le lien d'une création, utilise le menu contextuel **Enregistrer dans CC-Swiper**, ou ouvre le popup et sélectionne **Ajouter cette création**.
 3. La fiche est ajoutée à la boîte de réception avec son identifiant et, lorsque la page est disponible, son titre, son créateur, sa catégorie et sa miniature.
-4. Dans le popup, sélectionne **Télécharger le fichier TSR** pour lancer le parcours normal du site.
+4. Depuis la boîte de réception CC-Swiper, clique sur **Télécharger dans CC-Swiper**. L'application ouvre la fiche TSR dans le navigateur avec une demande explicite de téléchargement.
 5. L'extension demande un ticket à TSR, respecte le délai standard de 15 secondes utilisé par le downloader de référence, puis demande à TSR son URL de téléchargement.
-6. Le navigateur télécharge le fichier. Quand le téléchargement est terminé, l'extension associe son chemin local à la fiche correspondante dans CC-Swiper.
+6. Le navigateur télécharge le fichier. Quand le téléchargement est terminé, le host natif le copie dans `%APPDATA%\\CC-Swiper\\Downloads` et associe ce fichier à la fiche correspondante dans CC-Swiper.
 
 ## Références étudiées
 
@@ -58,7 +58,7 @@ Documentation Native Messaging :
 
 Le téléchargement est déclenché par une action explicite de l'utilisateur. L'extension utilise la session normale du navigateur sur TSR et le flux de ticket du site, puis respecte le délai de 15 secondes. Elle ne contourne pas les CAPTCHA, la connexion, les contenus VIP, les paywalls ou les refus d'accès. Si TSR ne fournit pas de ticket ou refuse la requête, l'utilisateur doit terminer le parcours officiel dans le navigateur.
 
-Les téléchargements sont effectués par le navigateur dans son dossier habituel. CC-Swiper enregistre le chemin du fichier et le relie à la fiche catalogue ; le déplacement automatique vers le dossier Mods et l'extraction des archives restent une étape d'import distincte.
+Les téléchargements sont initiés par le navigateur, puis copiés dans le dossier géré par CC-Swiper `%APPDATA%\\CC-Swiper\\Downloads`. Le fichier est donc présent localement dans l'application et lié à sa fiche catalogue. Le déplacement final vers le dossier Mods et l'extraction sécurisée des archives restent une étape d'import distincte.
 
 ## Permissions demandées
 
