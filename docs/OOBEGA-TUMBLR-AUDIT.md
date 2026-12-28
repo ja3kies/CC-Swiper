@@ -184,3 +184,28 @@
 - `scripts/creator-profiles.json`
 - `assets/catalogue-01.ndjson` à `assets/catalogue-06.ndjson`
 - `assets/catalogue-manifest.json`
+
+
+## Deuxième passe — vérification par correspondance de publications (28 décembre 2026)
+
+La méthode a été renforcée : recherche du créateur sur le web, repérage de pages Tumblr candidates, examen des publications et comparaison des titres des CC avec le catalogue Oobega.
+
+### Profils confirmés dans cette passe
+
+- **Baby Cakes → https://thebbycakes.tumblr.com/**. Le Tumblr publie « Another Basic Nail Set », qui correspond exactement à l'entrée Oobega « Another Basic Nail Set ». La page Tumblr est identifiée comme un compte de créatrice Sims 4 et les publications portent la signature Baby Cakes. Références : https://www.tumgik.com/thebbycakes et https://www.curseforge.com/sims4/create-a-sim/baby-cakes-another-basic-nail-set.
+- **BYDIV_STUDIOS → https://byxdiv.tumblr.com/**. Le blog BYDIV publie « DAISY SKIN » et « NAOMI SHARON SKIN », deux titres présents dans le catalogue. Le profil Patreon BYDIV confirme la même identité de créatrice. Références : https://www.tumgag.com/byxdiv et https://www.patreon.com/cw/bydiv.
+
+Ces deux profils ont été ajoutés à scripts/creator-profiles.json puis propagés dans les fiches du catalogue qui portent le même nom de créateur.
+
+### Candidats examinés mais non promus
+
+- **Hezeh** : site officiel et Patreon retrouvés, mais aucune preuve de Tumblr officiel sur le site officiel consulté ; les blogs trouvés sont des comptes de retexture/CC finds ou des mentions du créateur. Pas d'ajout.
+- **77SUSHI** : nombreuses fiches CurseForge et pages de publications, mais pas de Tumblr propre confirmé par correspondance de publications. Pas d'ajout.
+- **MagicHand** : page TSR correspondant à « Jimena Eyebrows N117 », mais pas de Tumblr officiel retrouvé. Pas d'ajout.
+- **POYOPOYO** : site officiel Wix avec une icône Tumblr, mais l'URL de destination n'a pas pu être extraite/confirmée. Des blogs de CC finds relaient ses créations ; ce n'est pas une preuve d'un compte officiel. Pas d'ajout.
+- **317wounds** : des reblogs Tumblr mentionnent ce créateur, mais les éléments trouvés concernent des conversions Sims 2 et ne correspondent pas aux fiches piercing du catalogue. Pas d'ajout.
+- **PEACHYFAERIE** : une ancienne présence Tumblr est documentée, mais des sources communautaires signalent la désactivation de ses comptes et son retrait de la création de CC. Ne pas enregistrer comme profil actif sans preuve nouvelle.
+
+### Statut de couverture
+
+Les 137 noms distincts du catalogue restent la population à examiner. La couverture précédente de 76 créateurs avec Tumblr est un indicateur de présence de liens, pas un taux de vérification individuelle. Cette deuxième passe ajoute deux correspondances documentées ; elle ne permet pas encore de conclure que les autres créateurs n'ont pas de Tumblr.
