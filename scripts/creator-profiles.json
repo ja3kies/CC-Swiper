@@ -169,6 +169,11 @@
     ],
     "BYDIV_STUDIOS": [
       {
+        "url": "https://byxdiv.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr officiel — concordances DAISY SKIN et NAOMI SHARON SKIN"
+      },
+      {
         "url": "https://www.patreon.com/bydiv",
         "kind": "creator-profile",
         "label": "Profil du créateur"
@@ -759,6 +764,27 @@
         "url": "https://thepeachyfaerie.tumblr.com/",
         "kind": "creator-profile",
         "label": "Tumblr historique"
+      }
+    ],
+    "Baby Cakes": [
+      {
+        "url": "https://thebbycakes.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr officiel — concordance du CC « Another Basic Nail Set »"
+      }
+    ],
+    "77SUSHI": [
+      {
+        "url": "https://www.tumblr.com/sushi--77",
+        "kind": "creator-profile",
+        "label": "Tumblr officiel — identité indiquée sur Patreon"
+      }
+    ],
+    "POYOPOYO": [
+      {
+        "url": "https://www.tumblr.com/poyopoyosim",
+        "kind": "creator-profile",
+        "label": "Tumblr officiel — lien annoncé sur Patreon et publications concordantes"
       }
     ]
   }
