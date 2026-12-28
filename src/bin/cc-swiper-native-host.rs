@@ -1,7 +1,4 @@
-#![allow(dead_code)]
-
-#[path = "../tsr.rs"]
-mod tsr;
+use cc_swiper::tsr;
 
 fn main() {
     if let Err(error) = tsr::run_native_host() {
