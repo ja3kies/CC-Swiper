@@ -39,3 +39,24 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 });
+
+
+// Associate a completed browser download with its TSR catalogue entry.
+// The browser performs the actual download through TSR's normal flow.
+chrome.downloads.onChanged.addListener(async delta => {
+  if (delta.state?.current !== "complete") return;
+  try {
+    const [download] = await chrome.downloads.search({ id: delta.id });
+    if (!download) return;
+    const source = download.url || download.referrer || "";
+    const match = source.match(/\\/(?:id|itemId)\\/(\\d+)/i) || source.match(/\\/downloads\\/(?:details\\/)?id\\/(\\d+)/i);
+    if (!match) return;
+    await chrome.runtime.sendNativeMessage(HOST, {
+      type: "download_completed",
+      itemId: Number(match[1]),
+      filePath: download.filename
+    });
+  } catch (error) {
+    console.warn("CC-Swiper could not associate the completed download:", error);
+  }
+});
