@@ -70,6 +70,7 @@ $('clipboard-watch')?.addEventListener('click', async () => {
   } catch (error) { say('Impossible de surveiller le presse-papiers : ' + String(error), 'error'); }
 });
 refreshTsrInbox();
+setInterval(refreshTsrInbox, 3000);
 listen('tsr-item-captured', event => {
   refreshTsrInbox();
   const item = event.payload;
