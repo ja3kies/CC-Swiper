@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#141044">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; worker-src 'self'; require-trusted-types-for 'script'; trusted-types oobega; script-src 'self'; style-src 'self'; img-src 'self' https: blob: data:; font-src 'self'; connect-src 'self' https://api.raindrop.io https://api.curseforge.com https://api.nexusmods.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; upgrade-insecure-requests; manifest-src 'self'; worker-src 'self'; require-trusted-types-for 'script'; trusted-types oobega; script-src 'self'; style-src 'self'; img-src 'self' https: blob: data:; font-src 'self'; connect-src 'self' https://api.raindrop.io https://api.curseforge.com https://api.nexusmods.com; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="description" content="Oobega : découvre, collectionne et gère tes Custom Content Sims 4. Tes fichiers restent sur ton appareil.">
   <title>Oobega</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
@@ -36,9 +36,10 @@
   <dialog id="linkDialog" class="small-dialog" aria-labelledby="linkTitle">
     <form id="linkForm">
       <h2 id="linkTitle">Ajouter un lien</h2>
-      <label>Adresse<input name="url" type="url" required placeholder="https://…"></label>
+      <p class="warn" id="linkFromOutside" hidden>Ce formulaire a été rempli de l’extérieur. Vérifie l’adresse avant d’ajouter.</p>
+      <label>Adresse<input name="url" type="url" required maxlength="2000" placeholder="https://…"></label>
       <label>Nom <small>facultatif</small><input name="title" maxlength="200"></label>
-      <label>Note <small>pour une épingle, colle ici la page du CC si tu la connais</small><textarea name="note" rows="3"></textarea></label>
+      <label>Note <small>pour une épingle, colle ici la page du CC si tu la connais</small><textarea name="note" rows="3" maxlength="2000"></textarea></label>
       <input type="hidden" name="cover"><input type="hidden" name="creator">
       <div class="row end"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Ajouter au coffre</button></div>
     </form>

@@ -6,7 +6,8 @@ const meta = (name) => document.querySelector(`meta[property="${name}"], meta[na
 const button = document.createElement('button');
 button.textContent = 'Garder dans Oobega';
 button.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:2147483647;padding:12px 18px;border:0;border-radius:999px;background:#c6f226;color:#141044;font:700 14px system-ui;cursor:pointer;box-shadow:0 6px 18px #0004';
-button.addEventListener('click', () => {
+button.addEventListener('click', (event) => {
+  if (!event.isTrusted) return; // un script de la page ne peut pas cliquer à ta place
   // Sur une épingle, la page d’origine va dans la note : Oobega la reconnaît comme page du CC.
   const outside = location.hostname.includes('pinterest') ? meta('og:see_also') || meta('pinterestapp:source') : '';
   const params = new URLSearchParams({ url: location.href, title: meta('og:title') || document.title, cover: meta('og:image'), note: outside });

@@ -91,6 +91,8 @@ export const installFiles = (list) => guard(async () => {
   let done = 0, same = 0;
   for (const file of list) {
     const parsed = fs.parseName(file.name);
+    // Même plafond que dans les archives (500 Mo par fichier).
+    if (file.size > 500 * 1024 * 1024) { rejected.push(`${file.name} : dépasse 500 Mo`); continue; }
     try {
       if (parsed?.type === 'zip') candidates.push(...(await unzipMods(file)).files);
       else if (parsed && !parsed.disabled) candidates.push(file);

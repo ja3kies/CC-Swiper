@@ -1,6 +1,6 @@
 // Réseau d’abord, cache en secours hors ligne. Seuls les fichiers du site sont mis en cache :
 // jamais les réponses des plateformes (CurseForge l’interdit, et elles sont personnelles).
-const CACHE = 'oobega-v10';
+const CACHE = 'oobega-v11';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './assets/styles.css', './assets/app.js', './assets/icon.svg',
    './assets/fonts/dmsans.woff', './assets/fonts/poppins.woff', './assets/brand/oobega-icon-192.png', './assets/preview-index.ndjson',
   ...['coffre', 'kind', 'sites', 'secrets', 'outfit', 'dbpf', 'db', 'files', 'library', 'links', 'zip'].map((n) => `./assets/js/core/${n}.js`),
