@@ -294,15 +294,15 @@ pub fn mark_download_at(path: &Path, item_id: u64, file_path: &str) -> Result<()
     if !ALLOWED_EXTENSIONS.contains(&extension.as_str()) {
         return Err("Extension de fichier TSR non prise en charge.".into());
     }
-    if !has_expected_file_signature(&source, &extension)? {
-        return Err("Le contenu du fichier ne correspond pas à son extension ; copie refusée.".into());
-    }
     let metadata = fs::metadata(&source).map_err(|e| format!("Téléchargement illisible : {e}"))?;
     if metadata.len() == 0 {
         return Err("Le fichier téléchargé est vide.".into());
     }
     if metadata.len() > MAX_DOWNLOAD_BYTES {
         return Err("Le fichier téléchargé dépasse la taille maximale prise en charge.".into());
+    }
+    if !has_expected_file_signature(&source, &extension)? {
+        return Err("Le contenu du fichier ne correspond pas à son extension ; copie refusée.".into());
     }
     let downloads_dir = path
         .parent()
