@@ -73,11 +73,20 @@ async function associateCompletedDownload(downloadId) {
   }
   let itemId = saved[assocKey];
   if (!isValidItemId(itemId)) {
-    const source = [download.url, download.referrer].filter(Boolean).join(" ");
-    const match =
-      source.match(/\/(?:id|itemId)\/(\d+)/i) ||
-      source.match(/\/downloads\/(?:details\/)?id\/(\d+)/i) ||
-      source.match(/\/downloads\/(\d+)/i);
+    // Redirects may replace the original TSR URL with a CDN URL. Prefer the
+    // saved association; only infer an ID from trusted TSR page URLs.
+    const sources = [download.url, download.finalUrl, download.referrer].filter(Boolean);
+    let match = null;
+    for (const source of sources) {
+      try {
+        const url = new URL(source);
+        if (!["thesimsresource.com", "www.thesimsresource.com"].includes(url.hostname.toLowerCase())) continue;
+        match = url.pathname.match(/\\/(?:id|itemId)\\/(\\d+)/i) ||
+          url.pathname.match(/\\/downloads\\/(?:details\\/)?id\\/(\\d+)/i) ||
+          url.pathname.match(/\\/downloads\\/(\\d+)(?:\\/|$)/i);
+        if (match) break;
+      } catch { /* Ignore malformed download metadata. */ }
+    }
     itemId = match ? Number(match[1]) : null;
   }
   if (!isValidItemId(itemId)) {
