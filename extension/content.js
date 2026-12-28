@@ -6,6 +6,7 @@
   const creator = clean(document.querySelector('[class*="creator"] a, [class*="author"] a')?.textContent);
   const category = clean(document.querySelector('meta[property="article:section"]')?.content);
   const pendingCaptures = new Set();
+  let downloadInProgress = false;
 
   function isTsrUrl(value) {
     try {
@@ -77,6 +78,9 @@
   }
 
   async function downloadCurrentItem() {
+    if (downloadInProgress) throw new Error("Un téléchargement est déjà en cours pour cette création.");
+    downloadInProgress = true;
+    try {
     const id = itemId(canonical);
     if (!id) throw new Error("Cette page ne contient pas d'identifiant de création TSR.");
     const saved = await send(canonical);
@@ -104,6 +108,9 @@
     const started = await chrome.runtime.sendMessage({ type: "cc-swiper-start-download", itemId: Number(id), downloadUrl: result.url });
     if (!started?.ok) throw new Error(started?.error || "Le navigateur n'a pas pu démarrer le téléchargement.");
     showToast("Téléchargement lancé dans le navigateur.");
+    } finally {
+      downloadInProgress = false;
+    }
   }
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
