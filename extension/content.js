@@ -35,6 +35,45 @@
     });
   }
 
+
+  async function downloadCurrentItem() {
+    const id = itemId(canonical);
+    if (!id) throw new Error("Cette page ne contient pas d'identifiant de création TSR.");
+    send(canonical);
+    const init = new URL("/ajax.php", location.origin);
+    init.search = new URLSearchParams({ c: "downloads", a: "initDownload", itemid: id, format: "zip" });
+    const first = await fetch(init, { credentials: "include", headers: { "Accept": "application/json" } });
+    if (!first.ok) throw new Error("TSR a refusé l'initialisation du téléchargement (HTTP " + first.status + ").");
+    const ticketData = await first.json();
+    if (!ticketData.ticket) throw new Error("TSR n'a pas fourni de ticket. Termine d'abord toute vérification ou connexion demandée sur le site.");
+    showToast("TSR prépare le téléchargement…");
+    // Preserve TSR's standard free-user waiting interval; never skip it.
+    await new Promise(resolve => setTimeout(resolve, 15000));
+    const downloadRequest = new URL("/ajax.php", location.origin);
+    downloadRequest.search = new URLSearchParams({
+      c: "downloads", a: "getdownloadurl", ajax: "1",
+      itemid: id, mid: "0", lk: "0", ticket: ticketData.ticket
+    });
+    const second = await fetch(downloadRequest, { credentials: "include", headers: { "Accept": "application/json" } });
+    if (!second.ok) throw new Error("TSR a refusé le téléchargement (HTTP " + second.status + ").");
+    const result = await second.json();
+    if (result.error) throw new Error("TSR : " + result.error + ". Vérifie tes droits d'accès ou termine le parcours officiel du site.");
+    if (!result.url || !/^https:\/\//i.test(result.url)) throw new Error("TSR n'a pas retourné de lien de téléchargement valide.");
+    const started = await chrome.runtime.sendMessage({ type: "cc-swiper-start-download", itemId: Number(id), downloadUrl: result.url });
+    if (!started?.ok) throw new Error(started?.error || "Le navigateur n'a pas pu démarrer le téléchargement.");
+    showToast("Téléchargement lancé dans le navigateur.");
+  }
+
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message?.type === "cc-swiper-download-current") {
+      downloadCurrentItem().then(() => sendResponse({ ok: true })).catch(error => {
+        showToast(error.message || String(error));
+        sendResponse({ ok: false, error: error.message || String(error) });
+      });
+      return true;
+    }
+  });
+
   // Capture URLs copied from links/content on TSR pages.
   document.addEventListener("copy", event => {
     const copied = event.clipboardData?.getData("text/plain") || window.getSelection()?.toString() || "";
