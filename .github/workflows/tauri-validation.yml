@@ -8,6 +8,10 @@ on:
 jobs:
   validate:
     runs-on: windows-latest
+    # CI validates Rust code without invoking Tauri's MSI resource bundler.
+    # The repository does not yet contain the Windows icon required by MSI packaging.
+    env:
+      TAURI_CONFIG: '{"tauri":{"bundle":{"active":false}}}'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
