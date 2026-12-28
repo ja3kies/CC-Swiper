@@ -277,7 +277,7 @@ async function onFiles(input) {
       await changed();
       toast(`${count} vignette${count > 1 ? 's importées' : ' importée'}${skipped ? `, ${skipped} ignorée${skipped > 1 ? 's' : ''}` : ''}.`);
     }
-    if (kind === 'backup') { await conn.restoreBackup(files[0]); await changed(); toast('Sauvegarde restaurée.'); }
+    if (kind === 'backup') { await conn.restoreBackup(files[0]); await changed(); conn.enrichPending(); toast('Sauvegarde restaurée.'); }
   } catch (err) {
     if ($('#cacheStatus')) $('#cacheStatus').textContent = '';
     toast(err.message);
@@ -426,6 +426,7 @@ async function start() {
     await reload();
     bindEvents();
     render();
+    conn.enrichPending().catch((e) => console.warn(e));
     if ('serviceWorker' in navigator) navigator.serviceWorker.register(policy.createScriptURL('./sw.js'), { updateViaCache: 'none' }).catch(() => {});
   } catch (err) {
     console.error(err);

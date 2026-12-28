@@ -64,6 +64,13 @@ python -m http.server 8000
 - Boutique : le sous-rayon suit le rayon choisi. Manifeste : PNG 192/512 dans le manifeste PWA, contrôle en CI (`build_catalogue_manifest.py --check`).
 - Aperçus : toujours 244. Les 26 pages CurseForge sans aperçu restent sans image (CurseForge répond 403 aux robots, Microlink est en quota).
 
+## Relais, import Raindrop, images (28/12)
+
+- **Bug corrigé** : sur les cartes, l’affiche de secours passait devant l’image. Aucun aperçu n’était visible.
+- Import Raindrop et anciens liens : les pages sont lues automatiquement (3 à la fois, 60 par passage, nouvel essai après un jour). Titre, créateur, image, photo de profil, page du CC derrière une épingle.
+- Photos des créateurs qui ont une page mais pas d’image : lues à l’ouverture de la page Créateurs.
+- `worker.js` : relais Oobega à la place des lecteurs tiers (audit 0.3), testé hors ligne seulement. Construction Cloudflare rouge sur cette branche, même avec la configuration de main : journal à lire dans le tableau de bord.
+
 ## Limites connues
 
 - 4840 CC sans aperçu.

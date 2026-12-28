@@ -202,6 +202,10 @@ function fromMicrolink(data, raw) {
   };
 }
 
+// Adresse du Worker « oobega » (voir worker.js). Renseignée : plus aucun lecteur tiers.
+export const RELAY = '';
+export const relayBase = () => RELAY || (globalThis.location?.hostname.endsWith('.workers.dev') ? globalThis.location.origin : '');
+
 const READERS = [
   { kind: 'html', url: (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}` },
   { kind: 'html', url: (u) => `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(u)}` },
@@ -226,6 +230,14 @@ export async function fetchPageMetadata(input, { signal } = {}) {
   const parsed = parseLink(input);
   if (!parsed) return null;
   const raw = String(input).trim();
+  const relay = relayBase();
+  if (relay) {
+    try {
+      const res = await get(`${relay}/api/meta?url=${encodeURIComponent(raw)}`, signal);
+      const data = res.ok ? await res.json() : null;
+      return data && !data.error ? data : null;
+    } catch { return null; }
+  }
   for (const reader of READERS) {
     if (signal?.aborted) return null;
     try {

@@ -1,5 +1,5 @@
 {
-  "_note": "Profils vérifiés le 28/12/2026 par recherche web (nom du créateur + Sims 4 CC). Ajouter seulement des destinations publiques confirmées.",
+  "_note": "Profils Tumblr ajoutés après vérification de pages Tumblr et/ou liens sociaux déclarés par les créateurs. Liens ambigus non ajoutés.",
   "creators": {
     "Andirz": [
       {
@@ -152,6 +152,11 @@
     ],
     "NervousKiki": [
       {
+        "url": "https://nervouskiki.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      },
+      {
         "url": "https://www.curseforge.com/members/nervouskiki/projects",
         "kind": "creator-profile",
         "label": "Profil du créateur"
@@ -279,6 +284,11 @@
     ],
     "PlatinumLuxeSims": [
       {
+        "url": "https://platinumluxesims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      },
+      {
         "url": "https://www.platinumluxesims.co.uk/",
         "kind": "creator-profile",
         "label": "Profil du créateur"
@@ -287,6 +297,300 @@
         "url": "https://www.patreon.com/platinumLuxeSims",
         "kind": "creator-profile",
         "label": "Profil du créateur"
+      }
+    ],
+    "TINA-SIMS": [
+      {
+        "url": "https://tina-sims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Belaloallure": [
+      {
+        "url": "https://belaloallure3.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "crypticsim": [
+      {
+        "url": "https://crypticsim.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Northern Siberia Winds": [
+      {
+        "url": "https://northernsiberiawinds.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "sims3melancholic": [
+      {
+        "url": "https://sims3melancholic.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "oakiyo": [
+      {
+        "url": "https://oakiyo.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "greenllamas": [
+      {
+        "url": "https://greenllamas.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Maoni_cat": [
+      {
+        "url": "https://maonii-cat.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Nany Design": [
+      {
+        "url": "https://nany-design.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "WightSpider": [
+      {
+        "url": "https://wightspider07.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "vellesa": [
+      {
+        "url": "https://vellesa-vell.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "JNY": [
+      {
+        "url": "https://jny-sims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "heartquake ♡": [
+      {
+        "url": "https://heartquakie.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Khadijah551": [
+      {
+        "url": "https://khadijah551.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "JOSH JO_SE_OH": [
+      {
+        "url": "https://joshseoh.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Jius": [
+      {
+        "url": "https://jius-sims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "AZHARMOONN X SENSASIMS": [
+      {
+        "url": "https://azharmoonn.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "arethabee": [
+      {
+        "url": "https://arethabee.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "GegeSims": [
+      {
+        "url": "https://gegesimmer.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "dogsill": [
+      {
+        "url": "https://dogsill.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "XiaoFuuu": [
+      {
+        "url": "https://xiaofuuu.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "adrienpastel": [
+      {
+        "url": "https://its-adrienpastel.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Gorilla Gorilla Gorilla": [
+      {
+        "url": "https://gorillax3-cc.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "imvikai": [
+      {
+        "url": "https://imvikai.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Madlen": [
+      {
+        "url": "https://madlensims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "RIMINGS": [
+      {
+        "url": "https://rimings.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "SIMSTEFANI": [
+      {
+        "url": "https://simstefani.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "THISISTHEM": [
+      {
+        "url": "https://thisisthem.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "helgatisha": [
+      {
+        "url": "https://helgatisha.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Stamsim": [
+      {
+        "url": "https://stamsim.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Mama-Llama": [
+      {
+        "url": "https://mamallamamods.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "VYXEN": [
+      {
+        "url": "https://theevyxen.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "SNOOTYSIMS": [
+      {
+        "url": "https://officialsnootysims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "148DAZED": [
+      {
+        "url": "https://148dazed.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "CAMUFLAJE": [
+      {
+        "url": "https://camuflajesims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "FRZRBUNNY": [
+      {
+        "url": "https://frzrbunny.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "DONOTDOUBT": [
+      {
+        "url": "https://donotdoubt.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Uh0htaj": [
+      {
+        "url": "https://uh0htaj.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Hongzo": [
+      {
+        "url": "https://hongz0.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "CeceSimsXO": [
+      {
+        "url": "https://cecesimsxo.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "ALRII": [
+      {
+        "url": "https://cafe-alerii.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "AH00B": [
+      {
+        "url": "https://aharris00britney.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
       }
     ]
   }
