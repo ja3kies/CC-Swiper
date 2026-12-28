@@ -255,8 +255,8 @@ pub fn remove_item_at(path: &Path, item_id: u64) -> Result<Vec<TsrInboxItem>, St
 fn has_expected_file_signature(path: &Path, extension: &str) -> Result<bool, String> {
     let mut file = File::open(path).map_err(|e| format!("Téléchargement illisible : {e}"))?;
     let mut header = [0u8; 8];
-    let count = file.read(&mut header).map_err(|e| format!("Impossible de lire la signature du fichier : {e}"))?;
-    let bytes = &header[..count];
+    file.read_exact(&mut header).map_err(|e| format!("Signature de fichier incomplète ou illisible : {e}"))?;
+    let bytes = &header[..];
     let valid = match extension {
         "zip" => bytes.starts_with(b"PK\x03\x04") || bytes.starts_with(b"PK\x05\x06") || bytes.starts_with(b"PK\x07\x08"),
         "package" => bytes.starts_with(b"DBPF"),
