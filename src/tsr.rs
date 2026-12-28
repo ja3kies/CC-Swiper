@@ -258,10 +258,10 @@ fn has_expected_file_signature(path: &Path, extension: &str) -> Result<bool, Str
     let count = file.read(&mut header).map_err(|e| format!("Impossible de lire la signature du fichier : {e}"))?;
     let bytes = &header[..count];
     let valid = match extension {
-        "zip" => bytes.starts_with(b"PK\\x03\\x04") || bytes.starts_with(b"PK\\x05\\x06") || bytes.starts_with(b"PK\\x07\\x08"),
+        "zip" => bytes.starts_with(b"PK\x03\\x04") || bytes.starts_with(b"PK\x05\\x06") || bytes.starts_with(b"PK\x07\\x08"),
         "package" => bytes.starts_with(b"DBPF"),
-        "rar" => bytes.starts_with(b"Rar!\\x1A\\x07\\x00") || bytes.starts_with(b"Rar!\\x1A\\x07\\x01"),
-        "7z" => bytes.starts_with(b"7z\\xBC\\xAF\\x27\\x1C"),
+        "rar" => bytes.starts_with(b"Rar!\x1A\x07\\x00") || bytes.starts_with(b"Rar!\x1A\x07\\x01"),
+        "7z" => bytes.starts_with(b"7z\xBC\xAF\x27\x1C"),
         _ => false,
     };
     Ok(valid)
@@ -723,7 +723,7 @@ mod tests {
         let source_dir = dir.path().join("browser-downloads");
         fs::create_dir_all(&source_dir).unwrap();
         let source = source_dir.join("house.zip");
-        fs::write(&source, b"PK\\x03\\x04zip-bytes").unwrap();
+        fs::write(&source, b"PK\x03\\x04zip-bytes").unwrap();
 
         let error = mark_download_at(&path, 55, source.to_str().unwrap()).unwrap_err();
         assert!(error.contains("introuvable"));
@@ -734,7 +734,7 @@ mod tests {
         let items = list_inbox_at(&path).unwrap();
         assert_eq!(items[0].status, "downloaded");
         let copied = PathBuf::from(items[0].download_path.clone().unwrap());
-        assert_eq!(fs::read(&copied).unwrap(), b"PK\\x03\\x04zip-bytes");
+        assert_eq!(fs::read(&copied).unwrap(), b"PK\x03\\x04zip-bytes");
         assert!(copied.starts_with(dir.path().join("Downloads")));
 
         // A second copy with the same filename must not overwrite the first one.
@@ -742,7 +742,7 @@ mod tests {
         let second = list_inbox_at(&path).unwrap()[0].download_path.clone().unwrap();
         assert_ne!(PathBuf::from(&second), copied);
         assert!(copied.exists());
-        assert_eq!(fs::read(&second).unwrap(), b"PK\\x03\\x04zip-bytes");
+        assert_eq!(fs::read(&second).unwrap(), b"PK\x03\\x04zip-bytes");
     }
 
     #[test]
