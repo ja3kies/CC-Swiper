@@ -93,6 +93,13 @@
     }
   });
 
+  if (new URLSearchParams(location.search).get("cc-swiper-download") === "1") {
+    // This marker is only added by the user's explicit download action inside CC-Swiper.
+    setTimeout(() => {
+      downloadCurrentItem().catch(error => showToast(error.message || String(error)));
+    }, 500);
+  }
+
   function showToast(text) {
     const old = document.getElementById("cc-swiper-toast");
     old?.remove();
