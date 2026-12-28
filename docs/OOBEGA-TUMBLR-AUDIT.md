@@ -209,3 +209,21 @@ Ces deux profils ont été ajoutés à scripts/creator-profiles.json puis propag
 ### Statut de couverture
 
 Les 137 noms distincts du catalogue restent la population à examiner. La couverture précédente de 76 créateurs avec Tumblr est un indicateur de présence de liens, pas un taux de vérification individuelle. Cette deuxième passe ajoute deux correspondances documentées ; elle ne permet pas encore de conclure que les autres créateurs n'ont pas de Tumblr.
+
+
+## Troisième passe — nouveaux profils recoupés (28 décembre 2026)
+
+### Ajouts validés
+
+- **77SUSHI → https://www.tumblr.com/sushi--77**. La page Patreon officielle de SUSHI77 nomme explicitement « Tumblr: @sushi--77 ». Le blog Tumblr agrégé affiche le nom SUSHI77, le lien Patreon `patreon.com/SUSHI77` et des publications originales de CC. Les fiches Oobega S240, S382 et S405 sont cohérentes avec la série de créations de ce compte. Sources : https://www.patreon.com/cw/SUSHI77 ; https://www.tumgag.com/sushi--77 ; https://www.curseforge.com/sims4/create-a-sim/sushi77-s240-sweet-layered-hairstyle-diagonal.
+- **POYOPOYO → https://www.tumblr.com/poyopoyosim**. Le Patreon officiel de Poyo annonce explicitement un lien « TUMBLR ». Les publications originales signées `poyopoyosim` sur Tumblr incluent « SKYE HAIR » et « SATIN EYES | EYES N21 », qui correspondent aux titres et contenus de la base Oobega. L'identité est aussi reliée au Patreon officiel `poyopoyosim`. Sources : https://www.patreon.com/cw/poyopoyosim ; https://www.tumlook.com/tag/sims%204%20cc ; https://www.curseforge.com/sims4/create-a-sim/skye-hair-36-swatches.
+
+Les deux URL ont été ajoutées à scripts/creator-profiles.json puis propagées dans les fiches catalogue correspondantes.
+
+### Recherches qui n'ont pas encore permis une validation
+
+- **Hezeh** : CurseForge confirme qu'un Tumblr existe et renvoie vers un lien « Tumblr », mais le lien cible n'a pas été résolu dans cette passe. Le site officiel actuel ne liste que Patreon, Instagram et Pinterest. Ne pas deviner l'URL.
+- **MagicHand** : le compte `magichandcc` est confirmé sur TSR/Patreon et les publications Tumblr trouvées sont des reblogs par des comptes de CC finds ou des spots éditoriaux TSR, pas une preuve d'un blog personnel du créateur.
+- **ASOTA OFFICIAL** : Patreon et SimsFinds confirment l'identité, mais aucune publication Tumblr attribuable au compte officiel n'a été validée.
+- **317wounds** : des publications de reblogs mentionnent ses conversions et ses créations, mais pas de blog officiel correspondant au compte créateur n'a été confirmé.
+
