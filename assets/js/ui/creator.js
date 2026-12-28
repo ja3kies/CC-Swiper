@@ -21,7 +21,7 @@ export function openCreator(name) {
 }
 async function save(name, urls) {
   urls.length ? state.creatorPages.set(name, urls) : state.creatorPages.delete(name);
-  state.avatars.delete(name);
+  // Les nouveaux logos de profil sont affichés à côté de l’avatar existant ; ne pas l’effacer.
   await db.setPref('creatorPages', [...state.creatorPages]);
   await changed();
   paint(name);
