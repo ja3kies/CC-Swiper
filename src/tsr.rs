@@ -66,8 +66,24 @@ pub fn mark_download(item_id: u64, file_path: String) -> Result<(), String> {
     let mut items: Vec<TsrInboxItem> = if path.exists() {
         serde_json::from_slice(&fs::read(&path).map_err(|e| e.to_string())?).unwrap_or_default()
     } else { Vec::new() };
+    let source = PathBuf::from(&file_path);
+    if !source.is_file() { return Err("Le fichier téléchargé est introuvable.".into()); }
+    let extension = source.extension().and_then(|value| value.to_str()).unwrap_or("").to_ascii_lowercase();
+    if !["zip", "package", "rar", "7z"].contains(&extension.as_str()) {
+        return Err("Extension de fichier TSR non prise en charge.".into());
+    }
+    let downloads_dir = path.parent().ok_or("Invalid inbox directory")?.join("Downloads");
+    fs::create_dir_all(&downloads_dir).map_err(|e| e.to_string())?;
+    let filename = source.file_name().ok_or("Invalid downloaded filename")?;
+    let mut destination = downloads_dir.join(filename);
+    if destination.exists() {
+        let stem = source.file_stem().and_then(|v| v.to_str()).unwrap_or("tsr-download");
+        let extension = source.extension().and_then(|v| v.to_str()).unwrap_or("zip");
+        destination = downloads_dir.join(format!("{stem}-{item_id}.{extension}"));
+    }
+    fs::copy(&source, &destination).map_err(|e| format!("Impossible de copier le téléchargement dans CC-Swiper : {e}"))?;
     let item = items.iter_mut().find(|x| x.item_id == item_id).ok_or("Élément TSR introuvable")?;
-    item.download_path = Some(file_path);
+    item.download_path = Some(destination.to_string_lossy().into_owned());
     item.status = "downloaded".into();
     persist(&path, &items)
 }
