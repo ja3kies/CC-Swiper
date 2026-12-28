@@ -29,9 +29,9 @@ pub fn parse_tsr_url(input: &str) -> Option<(u64, String)> {
     if !(lower.starts_with("https://") || lower.starts_with("http://")) { return None; }
     let host = lower.split('/').nth(2)?;
     if host != "thesimsresource.com" && host != "www.thesimsresource.com" { return None; }
-    let id = candidate.split("/id/").nth(1)
-        .or_else(|| candidate.split("/itemid/").nth(1))
-        .or_else(|| candidate.split("/downloads/").nth(1))?
+    let id = lower.split("/id/").nth(1)
+        .or_else(|| lower.split("/itemid/").nth(1))
+        .or_else(|| lower.split("/downloads/").nth(1))?
         .split(|c: char| !c.is_ascii_digit()).next()?
         .parse::<u64>().ok()?;
     if id == 0 { return None; }
@@ -46,7 +46,15 @@ pub fn enqueue(url: &str, title: Option<String>, creator: Option<String>, thumbn
         let bytes = fs::read(&path).map_err(|e| e.to_string())?;
         serde_json::from_slice(&bytes).unwrap_or_default()
     } else { Vec::new() };
-    if let Some(existing) = items.iter().find(|x| x.item_id == item_id) { return Ok(existing.clone()); }
+    if let Some(existing) = items.iter_mut().find(|x| x.item_id == item_id) {
+        if existing.title.is_none() { existing.title = title; }
+        if existing.creator.is_none() { existing.creator = creator; }
+        if existing.thumbnail.is_none() { existing.thumbnail = thumbnail; }
+        if existing.category.is_none() { existing.category = category; }
+        let updated = existing.clone();
+        persist(&path, &items)?;
+        return Ok(updated);
+    }
     let item = TsrInboxItem { item_id, url: canonical_url, title, creator, thumbnail, category, status: "saved".into(), download_path: None };
     items.push(item.clone());
     persist(&path, &items)?;
