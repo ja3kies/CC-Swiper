@@ -14,15 +14,24 @@
     } catch { return false; }
   }
 
+  function itemId(value) {
+    try {
+      const path = new URL(value).pathname;
+      return path.match(/\/(?:id|itemId)\/(\d+)/i)?.[1] ||
+        path.match(/\/downloads\/(?:details\/)?id\/(\d+)/i)?.[1] || null;
+    } catch { return null; }
+  }
+
   function send(url) {
     if (!isTsrUrl(url)) return;
+    const sameItem = itemId(url) && itemId(url) === itemId(canonical);
     chrome.runtime.sendMessage({
       type: "cc-swiper-add-tsr",
       url,
-      title,
-      creator: creator || null,
-      thumbnail: thumbnail || null,
-      category: category || null
+      title: sameItem ? title : null,
+      creator: sameItem ? (creator || null) : null,
+      thumbnail: sameItem ? (thumbnail || null) : null,
+      category: sameItem ? (category || null) : null
     });
   }
 
