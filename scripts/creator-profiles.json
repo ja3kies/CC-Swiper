@@ -152,6 +152,11 @@
     ],
     "NervousKiki": [
       {
+        "url": "https://nervouskiki.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      },
+      {
         "url": "https://www.curseforge.com/members/nervouskiki/projects",
         "kind": "creator-profile",
         "label": "Profil du créateur"
@@ -278,6 +283,11 @@
       }
     ],
     "PlatinumLuxeSims": [
+      {
+        "url": "https://platinumluxesims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      },
       {
         "url": "https://www.platinumluxesims.co.uk/",
         "kind": "creator-profile",
@@ -481,6 +491,41 @@
     "THISISTHEM": [
       {
         "url": "https://thisisthem.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "helgatisha": [
+      {
+        "url": "https://helgatisha.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Stamsim": [
+      {
+        "url": "https://stamsim.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "Mama-Llama": [
+      {
+        "url": "https://mamallamamods.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "VYXEN": [
+      {
+        "url": "https://theevyxen.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "SNOOTYSIMS": [
+      {
+        "url": "https://officialsnootysims.tumblr.com/",
         "kind": "creator-profile",
         "label": "Tumblr du créateur"
       }
