@@ -22,6 +22,14 @@ Oobega v2 est dans `main`, fusionnée avec le travail du 27 décembre.
 Voir `docs/PLAN-OOBEGA-V3.md`. Fait : panier, pages multiples par CC, cabine par type, images entières, avatars Tumblr, chiffrement des jetons, extension dans `extension/`, `_headers`.
 Inspiration visuelle : VinUI (idées seulement, aucun code copié). Icônes de sites : Simple Icons (CC0).
 
+## Métadonnées et lots (28/12)
+
+- Extension : capture le titre, la description, l’image, le créateur, sa page et sa photo de profil ; envoie aussi un lot de liens depuis une page de liste (Pinterest, SimsFinds, blog…). Oobega demande confirmation avant d’ajouter.
+- Oobega : les liens Raindrop et manuels gardent toutes les métadonnées ; le catalogue local complète créateur, catégorie, description et image quand la page est connue. SimsFinds, Sims 4 Finds et pages de créateur sont reconnus.
+- Images : le cadre suit le ratio de l’image (entière, sans recadrage ni bandes).
+- Profils créateurs : `scripts/enrich_creator_profiles.py` lit `scripts/creator-profiles.json` (profils vérifiés par recherche web) et les ajoute au catalogue ; les avatars Tumblr s’affichent dans les tuiles et les fiches. 54 créateurs sur 139 ont maintenant un profil (avant : 30).
+- Limites : 85 créateurs (souvent des noms courts ou ambigus) n’ont pas encore de page vérifiée. Le panneau de l’extension n’a pas été essayé sur les vrais sites.
+
 ## Fichiers importants
 
 - `index.html`, `assets/styles.css` : page et design.
@@ -38,6 +46,15 @@ python scripts/validate_catalogue.py
 python scripts/test_extract_previews.py
 python -m http.server 8000
 ```
+
+## Site seul : lecture des pages et lots (28/12)
+
+- Le site lit lui-même la page d’un lien collé dans « Ajouter un lien » : titre, créateur, page du créateur, photo, image, description. Lecteurs publics essayés dans l’ordre : AllOrigins (HTML), CodeTabs (HTML), Microlink (métadonnées JSON). Seule l’adresse de la page est transmise.
+- Les champs du formulaire sont visibles et modifiables ; ce que l’utilisateur a écrit n’est jamais écrasé. Les valeurs remplies automatiquement sont effacées si l’adresse change.
+- « Ajouter plusieurs liens à la fois » : coller jusqu’à 24 adresses, le site lit chaque page (3 en parallèle), puis une liste à cases permet de confirmer le lot.
+- Le catalogue local complète la page du créateur et son avatar (profil ou avatar Tumblr déduit de l’adresse) pour les créateurs connus, y compris à l’import Raindrop.
+- L’extension préfère aussi le « by X » du titre au nom de l’auteur du site pour les agrégateurs.
+- Fichiers : `assets/js/core/page-meta.js`, `assets/js/core/links.js`, `assets/js/ui/connections.js`, `assets/app.js`, `index.html` (CSP connect-src), `sw.js` (cache v13). 3 tests ajoutés (29 au total).
 
 ## Limites connues
 

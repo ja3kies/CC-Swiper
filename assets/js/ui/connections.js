@@ -3,7 +3,8 @@ import { html, set, $, icon, toast, plural, nf } from './dom.js';
 import { state, changed, link } from './state.js';
 import * as db from '../core/db.js';
 import { readIndex, readResource, alfaMask, imageMime, thumbIdsFor, THUMB_TYPES, hex32, instanceHex } from '../core/dbpf.js';
-import { entryFromBookmark, mergeEntry, parseLink } from '../core/links.js';
+import { entryFromBookmark, mergeEntry, parseLink, enrichEntryFromCatalog, sanitizeBatchItems, safeUrl } from '../core/links.js';
+import { fetchPageMetadata } from '../core/page-meta.js';
 import * as secrets from '../core/secrets.js';
 import * as raindrop from '../connectors/raindrop.js';
 
@@ -12,7 +13,8 @@ export async function saveEntries(incoming, { force = false } = {}) {
   const ignored = new Set(await db.pref('ignoredLinks', []));
   let added = 0, updated = 0;
   const rows = [];
-  for (const entry of incoming.filter(Boolean)) {
+  for (const raw of incoming.filter(Boolean)) {
+    const entry = enrichEntryFromCatalog(raw, state.catalog);
     if (!force && ignored.has(entry.id)) continue;
     ignored.delete(entry.id);
     const before = existing.get(entry.id);
@@ -105,9 +107,12 @@ export async function restoreBackup(file) {
     const main = parseLink(e?.url);
     if (!main) return null;
     const source = parseLink(e.sourceUrl);
-    return { ...entryFromBookmark({ link: e.url, title: e.title, cover: e.coverUrl, tags: list(e.tags), raindropId: e.raindropId, created: e.addedAt }),
-      id: `link:${main.url}`, sourceUrl: source?.url || '', platform: (source || main).platform, kind: e.kind === 'cc' ? 'cc' : 'inspiration',
-      pinUrl: main.platform === 'pinterest' ? main.url : '', creator: String(e.creator || ''), category: String(e.category || ''), userSource: !!e.userSource };
+    return { ...entryFromBookmark({ link: e.url, title: e.title, cover: e.coverUrl, tags: list(e.tags), raindropId: e.raindropId, created: e.addedAt,
+        creator: String(e.creator || ''), category: String(e.category || ''), description: String(e.description || ''),
+        creatorPage: String(e.creatorPage || ''), creatorAvatar: String(e.creatorAvatar || ''), sourceUrl: e.sourceUrl || '' }),
+      id: `link:${main.url}`, sourceUrl: source?.url || safeUrl(e.sourceUrl) || '', platform: (source || main).platform, kind: e.kind === 'cc' ? 'cc' : 'inspiration',
+      pinUrl: main.platform === 'pinterest' ? main.url : '', creator: String(e.creator || ''), category: String(e.category || ''),
+      creatorPage: safeUrl(e.creatorPage), creatorAvatar: safeUrl(e.creatorAvatar), userSource: !!e.userSource };
   });
   await saveEntries(restored, { force: true });
   const pages = new Map(state.pages);
@@ -122,18 +127,141 @@ export async function restoreBackup(file) {
     id: c.id, name: mine.get(c.id)?.name || c.name.slice(0, 80), itemIds: [...new Set([...(mine.get(c.id)?.itemIds || []), ...list(c.itemIds).filter((i) => typeof i === 'string')])] })));
 }
 
+/* Métadonnées d’une page publique, lues par le site lui-même (lecteurs publics). */
+const metaCache = new Map();
+const pendingMeta = new Map();
+async function metadataFor(url) {
+  const key = parseLink(url)?.url;
+  if (!key) return null;
+  const hit = metaCache.get(key);
+  if (hit && (hit.meta || Date.now() - hit.at < 30000)) return hit.meta;
+  if (pendingMeta.has(key)) return pendingMeta.get(key);
+  const job = (async () => {
+    let meta = null;
+    try { meta = await fetchPageMetadata(key); } catch { meta = null; }
+    metaCache.set(key, { at: Date.now(), meta });
+    return meta;
+  })();
+  pendingMeta.set(key, job);
+  try { return await job; } finally { pendingMeta.delete(key); }
+}
+
+const entryFields = (entry) => ({
+  title: entry.title && entry.title !== 'Sans titre' ? entry.title : '',
+  creator: entry.creator || '',
+  creatorPage: entry.creatorPage || '',
+  cover: entry.coverUrl || '',
+  description: entry.description || '',
+  category: entry.category || '',
+  creatorAvatar: entry.creatorAvatar || '',
+  sourceUrl: entry.sourceUrl || '',
+});
+const autoFields = (form) => {
+  try { return JSON.parse(form.dataset.auto || '{}') || {}; } catch { return {}; }
+};
+function fillAuto(form, fields) {
+  const auto = autoFields(form);
+  for (const [name, value] of Object.entries(fields)) {
+    const el = form.elements[name];
+    if (!el || !value) continue;
+    if (el.value.trim() && auto[name] !== el.value) continue;
+    const next = String(value).slice(0, 2000);
+    el.value = next;
+    auto[name] = next;
+  }
+  form.dataset.auto = JSON.stringify(auto);
+}
+
+/* Remplit le formulaire « Ajouter un lien » avec ce que le site lit sur la page.
+   Un champ déjà rempli par l’utilisateur n’est jamais écrasé. */
+export async function prefillLinkForm(form, { force = false } = {}) {
+  const status = $('#linkStatus');
+  const url = String(form.elements.url?.value || '').trim();
+  if (!parseLink(url)) { if (status) status.textContent = ''; return null; }
+  const previous = form.dataset.fetchedUrl || '';
+  if (previous && previous !== url && !force) {
+    const auto = autoFields(form);
+    for (const [name, value] of Object.entries(auto)) {
+      const el = form.elements[name];
+      if (el && el.value === value) el.value = '';
+    }
+    form.dataset.auto = '{}';
+  }
+  form.dataset.fetchedUrl = url;
+  if (status) status.textContent = 'Lecture de la page…';
+  const meta = await metadataFor(url);
+  if (String(form.elements.url?.value || '').trim() !== url) return null;
+  if (!meta) {
+    const entry = enrichEntryFromCatalog(entryFromBookmark({ link: url }), state.catalog);
+    fillAuto(form, entryFields(entry));
+    if (status) status.textContent = 'Page non lisible par le site. Le lien reste reconnu par son adresse.';
+    return entry;
+  }
+  const entry = enrichEntryFromCatalog(entryFromBookmark({ link: url, ...meta }), state.catalog);
+  fillAuto(form, entryFields(entry));
+  if (status) {
+    const found = [entry.title !== 'Sans titre' ? entry.title : '', entry.creator].filter(Boolean);
+    status.textContent = found.length
+      ? `Informations trouvées : ${found.join(' · ')}. Tu peux les modifier.`
+      : 'Aucune information trouvée sur cette page. Le lien reste reconnu par son adresse.';
+  }
+  return entry;
+}
+
+/* Un lien collé dans le site → métadonnées prêtes pour le lot. */
+export async function siteItem(url) {
+  const meta = await metadataFor(url);
+  const entry = enrichEntryFromCatalog(entryFromBookmark(meta ? { link: url, ...meta } : { link: url }), state.catalog);
+  if (!entry) return null;
+  return {
+    url: entry.url,
+    title: entry.title === 'Sans titre' ? '' : entry.title,
+    cover: entry.coverUrl || '',
+    creator: entry.creator || '',
+    creatorPage: entry.creatorPage || '',
+    creatorAvatar: entry.creatorAvatar || '',
+    category: entry.category || '',
+    description: entry.description || '',
+    sourceUrl: entry.sourceUrl || '',
+    note: '',
+  };
+}
+
 export async function submitLink(form) {
+  const first = new FormData(form);
+  const rawUrl = String(first.get('url') || '').trim();
+  if (parseLink(rawUrl) && form.dataset.fetchedUrl !== rawUrl) await prefillLinkForm(form);
   const data = new FormData(form);
-  const entry = entryFromBookmark({ link: data.get('url'), title: data.get('title').trim(), note: data.get('note'), cover: data.get('cover') });
-  if (entry && data.get('creator')) entry.creator = String(data.get('creator')).slice(0, 80);
+  const entry = entryFromBookmark({
+    link: data.get('url'), title: String(data.get('title') || '').trim(), note: data.get('note'), cover: data.get('cover'),
+    creator: data.get('creator'), category: data.get('category'), description: data.get('description'),
+    creatorPage: data.get('creatorPage'), creatorAvatar: data.get('creatorAvatar'), sourceUrl: data.get('sourceUrl'),
+  });
   if (!entry) return toast('Cette adresse n’est pas valide. Elle doit commencer par https://');
-  if (data.get('title').trim()) entry.userTitle = true;
+  const auto = autoFields(form);
+  if (String(data.get('title') || '').trim() && auto.title !== String(data.get('title')).trim()) entry.userTitle = true;
   const { added } = await saveEntries([entry], { force: true });
   form.reset();
+  delete form.dataset.auto;
+  delete form.dataset.fetchedUrl;
+  if ($('#linkStatus')) $('#linkStatus').textContent = '';
   form.closest('dialog').close();
   await changed();
   toast(added ? (entry.kind === 'cc' ? 'Page de CC ajoutée à ton coffre.' : 'Ajouté dans tes inspirations.') : 'Ce lien était déjà dans ton coffre : mis à jour.',
     { label: 'Voir', run: () => { location.hash = link({ item: entry.id }); } });
+}
+
+/* Lot envoyé par l’extension : tout est revalidé ici, rien n’est ajouté sans confirmation. */
+export async function submitBatch(items) {
+  const rows = sanitizeBatchItems(items).map((it) => entryFromBookmark({
+    link: it.url, title: it.title, cover: it.cover, creator: it.creator, creatorPage: it.creatorPage,
+    creatorAvatar: it.creatorAvatar, category: it.category, description: it.description,
+    sourceUrl: it.sourceUrl, note: it.note,
+  })).filter(Boolean);
+  if (!rows.length) return { added: 0, updated: 0, total: 0 };
+  const { added, updated } = await saveEntries(rows, { force: true });
+  await changed();
+  return { added, updated, total: rows.length };
 }
 
 let syncStatus = '';
@@ -145,7 +273,7 @@ export async function syncRaindrop() {
     if (!token) throw new Error('Déverrouille tes jetons, plus bas, puis réessaie.');
     say('Lecture de tes favoris…');
     const bookmarks = await raindrop.bookmarks(token, collection, (n, total) => say(`${nf.format(n)} favoris lus${total ? ` sur ${nf.format(total)}` : ''}`));
-    const { added, updated } = await saveEntries(bookmarks.map(entryFromBookmark));
+    const { added, updated } = await saveEntries(bookmarks.map((b) => enrichEntryFromCatalog(entryFromBookmark(b), state.catalog)));
     await db.setPref('raindropSyncedAt', Date.now());
     syncStatus = '';
     await changed();
@@ -209,7 +337,8 @@ export const connections = {
         <a class="btn" href="#/boutique?source=nexus">Chercher sur Nexus Mods</a></div></section>
 
       <section class="conn"><div><h2>The Sims Resource et Pinterest</h2><span class="pill">Liens seulement</span></div><div>
-        <p>Ni TSR ni Pinterest ne permettent à un site comme celui-ci de lire leurs catalogues. Colle leurs adresses avec « Ajouter un lien », ou passe par Raindrop.</p></div></section>
+        <p>Ni TSR ni Pinterest ne permettent à un site comme celui-ci de lire leurs catalogues. Colle leurs adresses avec « Ajouter un lien » : Oobega lit le titre, l’image, le créateur et sa photo sur la page publique, ou passe par Raindrop.</p>
+        <p class="note">Pour lire une page collée à la main, Oobega passe par un lecteur public (Microlink, AllOrigins, CodeTabs). Seule l’adresse de la page lui est transmise.</p></div></section>
 
       <section class="conn"><div><h2>Sims 4 Mod Manager</h2><span class="pill">Même dossier</span></div><div>
         <p>S4MM n’a pas d’API. Oobega lit le même dossier Mods, reconnaît les fichiers désactivés (.off, .disabled) et ne change rien sans ta demande. Actualise « Mes Mods » après avoir utilisé S4MM.</p></div></section>
