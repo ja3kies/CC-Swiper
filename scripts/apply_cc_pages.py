@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OPTIONAL_VARIANT = re.compile(r"(?: Hair)?(?: V\\d+)?(?: [AB])?(?: \\([^)]*\\))*", re.IGNORECASE)
+OPTIONAL_VARIANT = re.compile(r"(?: Hair)?(?: V\d+)?(?: [AB])?(?: \([^)]*\))*", re.IGNORECASE)
 
 
 def matches_title(title, entry):
@@ -15,7 +15,7 @@ def matches_title(title, entry):
     value = str(title or "").strip()
     if entry.get("prefix"):
         # A set page can cover several catalogue records, but only on a token boundary.
-        return re.match(rf"^{piece}(?=\\s|$)", value, re.IGNORECASE) is not None
+        return re.match(rf"^{piece}(?=\s|$)", value, re.IGNORECASE) is not None
     return re.fullmatch(rf"{piece}{OPTIONAL_VARIANT.pattern}", value, re.IGNORECASE) is not None
 
 
@@ -49,7 +49,7 @@ def main():
                 lines[index] = json.dumps(record, ensure_ascii=False, separators=(",", ":"))
                 changed += 1
         if changed:
-            path.write_text("\\n".join(lines) + "\\n", encoding="utf-8", newline="")
+            path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="")
             total += changed
     print(f"{total} fiches complétées")
 
