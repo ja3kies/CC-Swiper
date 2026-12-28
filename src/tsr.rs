@@ -76,6 +76,7 @@ fn persist(path: &PathBuf, items: &[TsrInboxItem]) -> Result<(), String> {
     let bytes = serde_json::to_vec_pretty(items).map_err(|e| e.to_string())?;
     let tmp = path.with_extension("json.tmp");
     fs::write(&tmp, bytes).map_err(|e| e.to_string())?;
+    if path.exists() { fs::remove_file(path).map_err(|e| e.to_string())?; }
     fs::rename(&tmp, path).map_err(|e| e.to_string())
 }
 
@@ -165,5 +166,27 @@ pub fn run_native_host() -> Result<(), String> {
         output.write_all(&(bytes.len() as u32).to_le_bytes()).map_err(|e| e.to_string())?;
         output.write_all(&bytes).map_err(|e| e.to_string())?;
         output.flush().map_err(|e| e.to_string())?;
+    }
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::parse_tsr_url;
+    #[test]
+    fn parses_modern_tsr_item_url() {
+        let parsed = parse_tsr_url("https://www.thesimsresource.com/downloads/details/category/sims4-clothing-female/title/example/id/123456/").unwrap();
+        assert_eq!(parsed.0, 123456);
+        assert!(parsed.1.ends_with("/id/123456"));
+    }
+    #[test]
+    fn rejects_non_tsr_urls() {
+        assert!(parse_tsr_url("https://example.com/id/123").is_none());
+        assert!(parse_tsr_url("https://www.thesimsresource.com/").is_none());
+    }
+    #[test]
+    fn accepts_case_insensitive_item_id_segment() {
+        let parsed = parse_tsr_url("https://www.thesimsresource.com/downloads/itemId/98765").unwrap();
+        assert_eq!(parsed.0, 98765);
     }
 }
