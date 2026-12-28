@@ -592,6 +592,27 @@
         "kind": "creator-profile",
         "label": "Tumblr du créateur"
       }
+    ],
+    "bloodmoon": [
+      {
+        "url": "https://bloodmooncc.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "oito": [
+      {
+        "url": "https://oito-cc.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "butterflytrait": [
+      {
+        "url": "https://buttterflytrait.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
     ]
   }
 }
