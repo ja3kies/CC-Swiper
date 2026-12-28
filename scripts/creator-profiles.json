@@ -641,6 +641,41 @@
         "kind": "creator-profile",
         "label": "Tumblr du créateur"
       }
+    ],
+    "thatonegreenleaf": [
+      {
+        "url": "https://thatonegreenleaf.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "vegantrait": [
+      {
+        "url": "https://vegantrait.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "scandisim": [
+      {
+        "url": "https://scandisim.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "magbay": [
+      {
+        "url": "https://magbay.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "simsxen": [
+      {
+        "url": "https://simsxen.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
     ]
   }
 }
