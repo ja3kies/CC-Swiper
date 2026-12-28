@@ -36,8 +36,14 @@ function renderTsrInbox(entries) {
     link.href = item.url;
     link.target = '_blank';
     link.rel = 'noreferrer';
-    link.textContent = 'Ouvrir sur TSR ↗';
-    row.append(title, meta, link);
+    link.textContent = 'Voir sur TSR ↗';
+    const download = document.createElement('a');
+    download.href = item.url + (item.url.includes('?') ? '&' : '?') + 'cc-swiper-download=1';
+    download.target = '_blank';
+    download.rel = 'noreferrer';
+    download.className = 'tsr-download-link';
+    download.textContent = item.status === 'downloaded' ? 'Téléchargé · Télécharger à nouveau' : '↓ Télécharger dans CC-Swiper';
+    row.append(title, meta, link, download);
     if (item.downloadPath) {
       const file = document.createElement('small');
       file.className = 'tsr-file';
