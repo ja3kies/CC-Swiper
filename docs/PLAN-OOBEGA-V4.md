@@ -18,3 +18,7 @@
 - 16 (partie) : cibles tactiles de 44 px.
 
 Hors plan : aperçus 40 % (sites bloqués aux robots), pages statiques par CC, mode sombre, analytics (jeton Cloudflare requis).
+
+## Résultat
+- §1 : 72 liens ajoutés (GegeSims). Budget de recherche de la séance épuisé ; 4835 fiches sans page.
+- §2 : fait (16 en partie).

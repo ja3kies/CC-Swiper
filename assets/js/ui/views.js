@@ -101,12 +101,13 @@ export const creatorsView = {
     <div id="creatorList"></div>`,
   update(p) {
     const list = creators(all()).filter((c) => norm(c.name).includes(norm(p.cq)));
+    const shown = Number(p.n) || PAGE;
     set($('#creatorList'), list.length
-      ? html`<div class="creator-grid">${list.slice(0, 120).map((c) => html`<div class="creator-cell">${creatorTile(c)}${creatorLinks(c)}
+      ? html`<div class="creator-grid">${list.slice(0, shown).map((c) => html`<div class="creator-cell">${creatorTile(c)}${creatorLinks(c)}
           <button type="button" class="btn small" data-action="creator-edit" data-name="${c.name}">Ajouter un lien</button></div>`)}</div>
-          ${list.length > 120 ? html`<p class="note">120 affichés sur ${nf.format(list.length)}. Affine la recherche pour voir les autres.</p>` : ''}`
+          ${list.length > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir ${Math.min(PAGE, list.length - shown)} de plus</button></p>` : ''}`
       : empty('Aucun créateur trouvé', 'Vérifie l’orthographe ou efface la recherche.'));
-    fetchAvatars(list.slice(0, 120).filter((c) => !avatarOf(c)));
+    fetchAvatars(list.slice(shown - PAGE, shown).filter((c) => !avatarOf(c)));
   },
 };
 

@@ -79,6 +79,13 @@ python -m http.server 8000
 - `.gitattributes`, liste du catalogue lue depuis le manifeste, tests Python en CI, `robots.txt`, délai de retrait.
 - Suivi point par point : `docs/AUDIT-2-SUIVI.md`.
 
+## Pages de CC, fiches, créateurs (29/12)
+
+- 72 liens « Page du CC » ajoutés (GegeSims, posts Patreon lus sur son plan de site). 4835 fiches restent sans page.
+- Source : `scripts/cc-pages.json`. Ajouter une entrée puis `python3 scripts/apply_cc_pages.py` et `python3 scripts/build_catalogue_manifest.py`.
+- Piste : `patreon.com/<créateur>/sitemap` donne l'adresse exacte de chaque post. À faire pour Northern Siberia Winds et sims3melancholic.
+- Fiche : « Du même créateur ». Créateurs : 48 par page. Cibles tactiles 44 px. Catalogue relu sans cache si l'empreinte diffère.
+
 ## Limites connues
 
 - 4840 CC sans aperçu.
