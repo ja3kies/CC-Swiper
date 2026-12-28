@@ -65,6 +65,11 @@
   }
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message?.type === "cc-swiper-save-current") {
+      if (!isTsrUrl(canonical)) sendResponse({ ok: false, error: "Page TSR invalide." });
+      else { send(canonical); sendResponse({ ok: true }); }
+      return true;
+    }
     if (message?.type === "cc-swiper-download-current") {
       downloadCurrentItem().then(() => sendResponse({ ok: true })).catch(error => {
         showToast(error.message || String(error));
