@@ -1,0 +1,483 @@
+#!/usr/bin/env python3
+"""Build-time creator previews for Oobega (creator-owned sources only).
+
+- Removes banned ccsims.com previews and links (AI-generated covers).
+- Attaches previews from approved creator pages:
+  * SEOULSOUL -> seoul-soul.com CC posts (matched by collection number)
+  * Tumblr creators -> their own posts (matched by title, legacy read API)
+- Updates assets/catalogue-*.ndjson and assets/preview-index.ndjson.
+- Does not use image generation: images are the creators' own cover images.
+
+Usage:
+  python scripts/harvest_creator_previews.py            # fetch and update
+  python scripts/harvest_creator_previews.py --dry-run  # report only
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import ssl
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CATALOGUE_GLOB = "assets/catalogue-*.ndjson"
+INDEX_PATH = "assets/preview-index.ndjson"
+
+USER_AGENT = "OobegaPreviewBot/0.2 (static build enrichment; local project)"
+BANNED_DOMAINS = {"ccsims.com"}
+SEOUL_HOST = "seoul-soul.com"
+
+# Tags that list each creator's own posts on their Tumblr blog.
+BLOG_TAGS = {
+    "gegesimmer": ["mycc", "ts4cc"],
+    "its-adrienpastel": ["mycc", "sims4cc"],
+    "imvikai": ["mycc", "sims4cc"],
+    "thisisthem": ["mycc", "ts4cc"],
+    "arethabee": ["mycc", "sims4cc"],
+    "simstefani": ["ts4cc"],
+    "gorillax3-cc": ["sims4cc"],
+    "rimings": ["sims4cc"],
+    "madlensims": ["cc"],
+    "dogsill": ["sims4cc"],
+    "xiaofuuu": ["sims4cc"],
+}
+MAX_POSTS_PER_BLOG = 320
+REQUEST_TIMEOUT = 25.0
+
+
+def _get(url, timeout=REQUEST_TIMEOUT, retries=2):
+    ctx = ssl.create_default_context()
+    for attempt in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+                return resp.status, resp.geturl(), resp.headers.get("Content-Type", ""), resp.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code in (404, 410):
+                return None, url, "", b""
+        except Exception:
+            pass
+        if attempt < retries:
+            time.sleep(1.0 * (attempt + 1))
+    return None, url, "", b""
+
+
+def _get_text(url, timeout=REQUEST_TIMEOUT, retries=2):
+    status, _, _, body = _get(url, timeout=timeout, retries=retries)
+    if status is None:
+        return None
+    return body.decode("utf-8", "replace")
+
+
+def host_of(url):
+    try:
+        return (urllib.parse.urlsplit(str(url or "")).hostname or "").lower()
+    except ValueError:
+        return ""
+
+
+def is_banned(url):
+    host = host_of(url)
+    return any(host == d or host.endswith("." + d) for d in BANNED_DOMAINS)
+
+
+def norm(text):
+    text = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+
+
+def compact(text):
+    return norm(text).replace(" ", "")
+
+
+def base_title(title):
+    title = re.sub(r"\s*—.*$", "", str(title or ""))
+    title = re.sub(r"\s+V\d+[A-Za-z]?\b.*$", "", title)
+    title = re.sub(r"\s+\d+\s*$", "", title)
+    return title.strip()
+
+
+# --------------------------------------------------------------------------- #
+# Sources
+# --------------------------------------------------------------------------- #
+
+def fetch_tumblr_posts(blog_tags=None, max_posts=MAX_POSTS_PER_BLOG):
+    blog_tags = blog_tags or BLOG_TAGS
+    out = {}
+    for blog, tags in blog_tags.items():
+        posts = {}
+        for tag in tags:
+            start = 0
+            while start < max_posts:
+                url = (f"https://{blog}.tumblr.com/api/read/json"
+                       f"?tagged={urllib.parse.quote(tag)}&num=50&start={start}")
+                txt = _get_text(url)
+                if not txt:
+                    break
+                match = re.search(r"var tumblr_api_read = (\{.*\});?\s*$", txt, re.S)
+                if not match:
+                    break
+                try:
+                    data = json.loads(match.group(1))
+                except Exception:
+                    break
+                batch = data.get("posts", [])
+                if not batch:
+                    break
+                for post in batch:
+                    pid = post.get("id")
+                    if pid in posts:
+                        continue
+                    tumblelog = post.get("tumblelog")
+                    name = tumblelog.get("name") if isinstance(tumblelog, dict) else str(tumblelog)
+                    # Own posts only: never reblogs.
+                    if name and name.lower() != blog.lower():
+                        continue
+                    if post.get("reblogged-from-name") or post.get("reblogged-root-name"):
+                        continue
+                    body = post.get("regular-body") or ""
+                    title = post.get("regular-title") or ""
+                    if not title:
+                        h1 = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S)
+                        if h1:
+                            title = re.sub(r"<[^>]+>", "", h1.group(1))
+                    if not title:
+                        title = re.sub(r"<[^>]+>", " ", post.get("photo-caption") or "")
+                    title = html.unescape(re.sub(r"\s+", " ", title)).strip()
+                    photos = post.get("photos") or []
+                    image = post.get("photo-url-1280") or ""
+                    if not image and photos:
+                        image = photos[0].get("photo-url-1280") or photos[0].get("photo-url-500") or ""
+                    if not image:
+                        img = re.search(r'<img[^>]+src="(https://[^"]*media\.tumblr\.com[^"]*)"', body)
+                        if img:
+                            image = html.unescape(img.group(1))
+                    if not image or "media.tumblr.com" not in image:
+                        continue
+                    posts[pid] = {
+                        "blog": blog,
+                        "url": post.get("url-with-slug") or post.get("url"),
+                        "slug": post.get("slug") or "",
+                        "title": title,
+                        "image": image,
+                    }
+                total = int(data.get("posts-total") or 0)
+                start += len(batch)
+                if start >= total:
+                    break
+                time.sleep(0.3)
+        out[blog] = list(posts.values())
+        print(f"tumblr {blog}: {len(out[blog])} posts", flush=True)
+    return out
+
+
+def fetch_seoul_pages():
+    """Fetch every SEOULSOUL CC post listed in the site sitemaps."""
+    urls = []
+    for index in (1, 2, 3):
+        xml = _get_text(f"https://{SEOUL_HOST}/post-type-post-sitemap-{index}.xml")
+        if xml:
+            urls += re.findall(r"<loc>([^<]+)</loc>", xml)
+    targets = []
+    for url in urls:
+        if re.search(r"/sims4-(?:cc|blender-ver|blender-hair)-\d{4}-\d{3}/?$", url):
+            targets.append(url)
+    pages = {}
+    for i, url in enumerate(targets, 1):
+        txt = _get_text(url)
+        if txt:
+            og = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', txt)
+            if not og:
+                og = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', txt)
+            images = []
+            for image in re.findall(r'<img[^>]+src=["\'](https://seoul-soul\.com/wp-content/uploads/[^"\']+)["\']', txt):
+                base = image.rsplit("/", 1)[-1].lower()
+                if any(x in base for x in ("logo", "favicon", "notice", "icon", "banner")):
+                    continue
+                if image not in images:
+                    images.append(image)
+            pages[url] = {"og": html.unescape(og.group(1)) if og else None, "images": images}
+        if i % 20 == 0:
+            print(f"seoul-soul {i}/{len(targets)}", flush=True)
+        time.sleep(0.5)
+    return pages
+
+
+# --------------------------------------------------------------------------- #
+# Matching
+# --------------------------------------------------------------------------- #
+
+def seoul_key(title):
+    match = re.search(r"(20\d{2})\s*#\s*0*(\d+)", str(title or ""))
+    if match:
+        return match.group(1), int(match.group(2))
+    match = re.search(r"collection\s+(20\d{2})\s*n°\s*0*(\d+)", str(title or ""))
+    if match:
+        return match.group(1), int(match.group(2))
+    return None
+
+
+def seoul_index(pages):
+    primary, blender = {}, {}
+    for url in pages:
+        match = re.search(r"/sims4-cc-(\d{4})-(\d{3})/?$", url)
+        if match:
+            primary[(match.group(1), int(match.group(2)))] = url
+            continue
+        match = re.search(r"/sims4-blender-(?:ver|hair)-(\d{4})-(\d{3})/?$", url)
+        if match:
+            blender.setdefault((match.group(1), int(match.group(2))), url)
+    return primary, blender
+
+
+def match_seoul(records, pages):
+    primary, blender = seoul_index(pages)
+    found = {}
+    for record in records:
+        key = seoul_key(record.get("title"))
+        if not key:
+            continue
+        url = primary.get(key) or blender.get(key)
+        if not url:
+            continue
+        page = pages.get(url) or {}
+        image = page.get("og") or (page.get("images") or [None])[0]
+        if image:
+            found[record["id"]] = {"url": url, "image": image, "images": page.get("images") or []}
+    return found
+
+
+def match_tumblr(records, tumblr_posts):
+    items_by_blog = {}
+    for record in records:
+        for link in record.get("links") or []:
+            url = link.get("url") or ""
+            if link.get("kind") == "creator-profile" and ".tumblr.com" in url:
+                blog = host_of(url).split(".")[0]
+                items_by_blog.setdefault(blog, []).append(record)
+                break
+    found = {}
+    for blog, items in items_by_blog.items():
+        posts = tumblr_posts.get(blog) or []
+        prepared = [(p, compact(f"{p.get('title', '')} {p.get('slug', '')}")) for p in posts]
+        for record in items:
+            base = base_title(record.get("title"))
+            needle = compact(base)
+            if len(needle) < 5:
+                continue
+            candidates = [p for p, hay in prepared if needle in hay]
+            if not candidates:
+                tokens = [t for t in norm(base).split() if len(t) >= 3]
+                if tokens:
+                    candidates = [p for p, hay in prepared if all(t in hay for t in tokens)]
+            if not candidates:
+                continue
+            candidates.sort(key=lambda p: len(p.get("slug") or ""))
+            post = candidates[0]
+            found[record["id"]] = {
+                "url": post.get("url"),
+                "image": post.get("image"),
+                "pageTitle": post.get("title") or None,
+                "domain": host_of(post.get("image")),
+            }
+    return found
+
+
+# --------------------------------------------------------------------------- #
+# Image check
+# --------------------------------------------------------------------------- #
+
+class ImageVerifier:
+    def __init__(self):
+        self.cache = {}
+
+    def ok(self, url):
+        if url in self.cache:
+            return self.cache[url]
+        status, final_url, ctype, body = _get(url, timeout=REQUEST_TIMEOUT, retries=1)
+        good = False
+        if status and body:
+            kind = (ctype or "").lower().split(";")[0].strip()
+            path = urllib.parse.urlsplit(final_url).path.lower()
+            if kind.startswith("image/") or (kind in ("", "application/octet-stream") and
+                                             path.endswith((".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"))):
+                good = True
+        self.cache[url] = good
+        time.sleep(0.15)
+        return good
+
+
+# --------------------------------------------------------------------------- #
+# Update
+# --------------------------------------------------------------------------- #
+
+def upsert_link(links, url, kind, label):
+    for link in links:
+        if link.get("kind") == kind and link.get("url") == url:
+            return
+    links.append({"label": label, "url": url, "kind": kind})
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Harvest creator-owned CC previews")
+    parser.add_argument("--cache", help="JSON file with pre-fetched tumblr/seoul data")
+    parser.add_argument("--dry-run", action="store_true", help="report only, do not write files")
+    args = parser.parse_args(argv)
+
+    catalogue_paths = sorted(ROOT.glob(CATALOGUE_GLOB))
+    lines_by_path = {}
+    records = []
+    for path in catalogue_paths:
+        lines = []
+        with path.open(encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if line:
+                    lines.append(line)
+        lines_by_path[path] = lines
+        records += [json.loads(line) for line in lines]
+
+    if args.cache:
+        data = json.loads(Path(args.cache).read_text(encoding="utf-8"))
+        tumblr_posts = data.get("tumblr") or {}
+        seoul_pages = data.get("seoul") or {}
+    else:
+        tumblr_posts = fetch_tumblr_posts()
+        seoul_pages = fetch_seoul_pages()
+
+    # 1) remove banned ccsims previews and links
+    removed_previews = 0
+    removed_links = 0
+    for record in records:
+        links = record.get("links") or []
+        kept = [link for link in links if not is_banned(link.get("url"))]
+        removed_links += len(links) - len(kept)
+        if "links" in record:
+            record["links"] = kept
+        if record.get("previewUrl") and is_banned(record["previewUrl"]):
+            record.pop("previewUrl", None)
+            record.pop("previewAlt", None)
+            record.pop("previewCredit", None)
+            removed_previews += 1
+
+    # 2) match approved sources
+    seoul_matches = match_seoul(records, seoul_pages)
+    tumblr_matches = match_tumblr(records, tumblr_posts)
+    verifier = ImageVerifier()
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+    index_entries = {}
+    added_seoul = added_tumblr = 0
+    skipped_verify = 0
+    for record in records:
+        source = None
+        if record["id"] in seoul_matches:
+            source = ("seoul", seoul_matches[record["id"]])
+        elif record["id"] in tumblr_matches:
+            source = ("tumblr", tumblr_matches[record["id"]])
+        if not source or record.get("previewUrl"):
+            # existing valid previews (non-ccsims) stay untouched
+            continue
+        kind, match = source
+        image = match.get("image")
+        if not image:
+            continue
+        if not verifier.ok(image):
+            skipped_verify += 1
+            continue
+        links = record.setdefault("links", [])
+        if kind == "seoul":
+            for link in links:
+                if host_of(link.get("url")) == SEOUL_HOST or host_of(link.get("url")).endswith("." + SEOUL_HOST):
+                    if link.get("kind") in ("collection", "cc-page"):
+                        link["url"] = match["url"]
+                        link["kind"] = "cc-page"
+                        link["label"] = "Page du CC"
+            upsert_link(links, match["url"], "cc-page", "Page du CC")
+            upsert_link(links, match["url"], "preview-source", "Source de l’aperçu")
+            credit = "SEOULSOUL — aperçu officiel"
+            alt = f"{record['title']} — aperçu officiel"
+            method = "post-match"
+            domain = SEOUL_HOST
+            page_title = None
+            added_seoul += 1
+        else:
+            upsert_link(links, match["url"], "preview-source", "Source de l’aperçu")
+            creator = record.get("creator") or "créateur"
+            credit = f"Tumblr — {creator}"
+            alt = f"{record['title']} — aperçu du créateur"
+            method = "creator-post-match"
+            domain = match.get("domain") or "tumblr.com"
+            page_title = match.get("pageTitle")
+            added_tumblr += 1
+        record["previewUrl"] = image
+        record["previewAlt"] = alt
+        record["previewCredit"] = credit
+        index_entries[record["id"]] = {
+            "itemId": record["id"],
+            "sourcePage": match["url"],
+            "finalUrl": match["url"],
+            "imageUrl": image,
+            "domain": domain,
+            "method": method,
+            "alt": alt,
+            "pageTitle": page_title,
+            "credit": credit,
+            "confidence": "high",
+            "review": "confirmed",
+            "candidateCount": len(match.get("images") or [image]),
+            "checkedAt": now,
+            "error": None,
+            "ogCandidate": image,
+            "finalImage": image,
+        }
+
+    # 3) preview index: drop ccsims entries, upsert new confirmed entries
+    index_path = ROOT / INDEX_PATH
+    old_index = {}
+    if index_path.exists():
+        with index_path.open(encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                entry = json.loads(line)
+                if is_banned(entry.get("sourcePage")) or is_banned(entry.get("imageUrl")) or is_banned(entry.get("finalImage")):
+                    continue
+                old_index[entry["itemId"]] = entry
+    for item_id, entry in index_entries.items():
+        old_index[item_id] = entry
+
+    public_previews = sum(bool(r.get("previewUrl")) for r in records)
+    print(f"removed ccsims previews: {removed_previews}; removed ccsims links: {removed_links}")
+    print(f"added seoul previews: {added_seoul}; added tumblr previews: {added_tumblr}; verify skipped: {skipped_verify}")
+    print(f"public previews now: {public_previews}; index entries: {len(old_index)}")
+
+    if args.dry_run:
+        return 0
+
+    by_id = {r["id"]: r for r in records}
+    for path, lines in lines_by_path.items():
+        out_lines = []
+        for line in lines:
+            record = json.loads(line)
+            out_lines.append(json.dumps(by_id[record["id"]], ensure_ascii=False, separators=(",", ":")))
+        path.write_text("\n".join(out_lines) + "\n", encoding="utf-8", newline="\n")
+
+    with index_path.open("w", encoding="utf-8", newline="\n") as fh:
+        for key in sorted(old_index):
+            fh.write(json.dumps(old_index[key], ensure_ascii=False) + "\n")
+    print("catalogue and preview index updated")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -33,6 +33,24 @@ for field in ("id", "filename"):
         raise SystemExit(f"Duplicate values in {field}")
 
 allowed_kinds = {"cc-page", "creator-profile", "preview-source", "creator-shop", "creator-downloads", "collection"}
+# Banned: ccsims.com is not an approved preview source.
+BANNED_HOSTS = {"ccsims.com"}
+# Approved preview image + source hosts: creator-owned pages only.
+APPROVED_PREVIEW_HOSTS = (
+    "seoul-soul.com",
+    "tumblr.com",
+    "patreonusercontent.com",
+    "patreon.com",
+    "forgecdn.net",
+    "curseforge.com",
+    "wixstatic.com",
+    "kijiko-catfood.com",
+)
+
+def host_matches(hostname, domains):
+    host = (hostname or "").lower()
+    return any(host == d or host.endswith("." + d) for d in domains)
+
 for row in rows:
     for link in row.get("links", []):
         parsed = urlparse(str(link.get("url", "")))
@@ -40,12 +58,14 @@ for row in rows:
             raise SystemExit(f"Unsafe or malformed link in {row['filename']}: {link.get('url')}")
         if link.get("kind") not in allowed_kinds:
             raise SystemExit(f"Unknown link kind in {row['filename']}: {link.get('kind')}")
+        if host_matches(parsed.hostname, BANNED_HOSTS):
+            raise SystemExit(f"Banned source host in {row['filename']}: {parsed.hostname}")
     preview = row.get("previewUrl")
     if preview:
         parsed = urlparse(str(preview))
         if parsed.scheme != "https" or not parsed.netloc:
             raise SystemExit(f"Unsafe preview URL in {row['filename']}: {preview}")
-        if parsed.hostname not in {"ccsims.com", "seoul-soul.com"}:
+        if host_matches(parsed.hostname, BANNED_HOSTS) or not host_matches(parsed.hostname, APPROVED_PREVIEW_HOSTS):
             raise SystemExit(f"Unapproved public preview host in {row['filename']}: {parsed.hostname}")
         if not row.get("previewAlt") or not row.get("previewCredit"):
             raise SystemExit(f"Preview missing alt text or credit: {row['filename']}")
