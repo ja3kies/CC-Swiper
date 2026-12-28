@@ -204,3 +204,28 @@ Cette section remplace les constats correspondants des sections 1 à 7 lorsque l
 - Ajouter les actions « Réessayer l'import », « Ouvrir le dossier », et un diagnostic réel du host (un manifeste présent n'est pas une connexion vivante).
 - Valider les fichiers copiés par signature de contenu (ZIP/7z/RAR/DBPF), pas seulement par extension.
 - Faire un test manuel sur Windows + Chrome et Firefox avec un compte TSR autorisé. CI verte ne remplace pas ce parcours réel.
+
+
+## 12. Vérification du parseur DBPF et stratégie DST — 28 décembre 2026
+
+### Contrôles supplémentaires implémentés
+- Refus des bits d'index DBPF non pris en charge au lieu de tenter une interprétation hasardeuse.
+- Vérification que la taille réellement parcourue de l'index correspond exactement à la taille annoncée dans l'en-tête.
+- Décompression zlib limitée pendant la lecture (plafond + 1 octet pour détecter le dépassement), et non après allocation complète.
+- Vérification stricte de la taille décompressée contre `uncompressed_size`, y compris pour les ressources non compressées.
+- Tests unitaires pour index minimal DBPF v2, flags inconnus, décompression zlib correcte, tailles incohérentes et ressources hors limites.
+
+### Références techniques comparées
+- La spécification DBPF Sims 4 confirme l'en-tête de 96 octets, l'index à offset court/long, les champs constants, les entrées étendues, zlib `0x5A42`, et les codes réservés `0xFFE0`, `0xFFFE`, `0xFFFF`. Les codes non pris en charge doivent rester refusés explicitement plutôt que traités comme zlib. https://thesims4moddersreference.org/reference/dbpf-format/
+- Le projet Sims4Tools documente DST comme un DDS dont les blocs sont réorganisés, avec traitement distinct DST1/DST5. Une image générique PNG/JPEG ne peut donc pas être supposée compatible avec une ressource DST. https://deepwiki.com/s4ptacle/Sims4Tools/4.3-image-and-texture-resources
+- S4TK fournit un module `@s4tk/images` qui documente le déshuffle/shuffle DST et s'appuie sur le travail de S4PI. Le dépôt signale toutefois explicitement que le module est expérimental ; la version npm consultée est sous licence MIT, mais cela ne remplace ni des fixtures réelles ni des tests de round-trip avant intégration en production. https://github.com/sims4toolkit/images et https://www.npmjs.com/package/@s4tk/images
+- Le toolkit S4TK comprend également des modèles de lecture/écriture des packages Sims 4, mais l'écosystème est pré-release. Il est une référence de comparaison utile, pas une garantie automatique de compatibilité. https://github.com/lot51/sims4toolkit-models
+
+### Décision d'ingénierie
+Ne pas ajouter une dépendance DST expérimentale directement au cœur Rust sans validation des fixtures et du format d'échange. Garder la recoloration fermée par défaut pour les ressources non décodées ; isoler le décodeur DST/DDS derrière une interface testable, comparer ses pixels décodés avec Sims 4 Studio/S4PI, puis seulement activer l'encodage et la réécriture DBPF. Aucun package utilisateur ne doit être modifié si le décodage, l'encodage ou la validation de round-trip échoue.
+
+### Gaps encore ouverts
+- Le parseur refuse les index à bits inconnus et tailles incohérentes, mais il n'a pas encore été validé sur un corpus représentatif de packages du jeu et de CC tiers.
+- Les types de compression internes `0xFFFE` / `0xFFFF` et les ressources compressées non zlib ne sont pas décodés ; refus explicite conservé.
+- Le writer DBPF n'a pas encore de test round-trip sur package réel, notamment pour l'index long, les trous, les métadonnées d'en-tête, les ressources non contiguës et les entrées étendues.
+- Le moteur DST/DDS n'est pas intégré ; la recoloration de vraies ressources Sims 4 n'est donc pas annoncée comme disponible.
