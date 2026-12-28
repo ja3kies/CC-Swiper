@@ -5,9 +5,8 @@
 
 ## Résultat
 
-- **76 créateurs** disposent maintenant d'au moins un lien Tumblr dans le catalogue.
-- **61 créateurs** n'ont pas encore de Tumblr vérifié dans cette passe de recherche. Cela ne signifie pas qu'ils n'en possèdent pas : certains pseudonymes sont ambigus, les pages peuvent être privées/supprimées, ou les moteurs ne remontent pas leur profil.
-- **1 344 liens Tumblr** sont présents dans les fiches du catalogue (un même créateur peut apparaître sur plusieurs fiches).
+- **79 créateurs** disposent maintenant d'au moins un lien Tumblr dans le catalogue.
+- **58 créateurs** n'ont pas encore de Tumblr vérifié dans cette passe de recherche. Cela ne signifie pas qu'ils n'en possèdent pas : certains pseudonymes sont ambigus, les pages peuvent être privées/supprimées, ou les moteurs ne remontent pas leur profil.
 - Les liens ont été centralisés dans `scripts/creator-profiles.json` et propagés dans les entrées `assets/catalogue-*.ndjson`.
 
 ## Créateurs avec Tumblr trouvé ou déjà renseigné
@@ -45,8 +44,10 @@
 - **imvikai** — https://imvikai.tumblr.com/
 - **Jius** — https://jius-sims.tumblr.com/
 - **JNY** — https://jny-sims.tumblr.com/
+- **jo_se_oh** — https://joshseoh.tumblr.com/
 - **JOSH JO_SE_OH** — https://joshseoh.tumblr.com/
 - **Khadijah551** — https://khadijah551.tumblr.com/
+- **khlia** — https://khliaart.tumblr.com/
 - **kyrzwrld** — https://kyrzwrld.tumblr.com/
 - **LightDeficient** — https://lightdeficient.tumblr.com/
 - **LIZTHACREATOR** — https://lizthacreator.tumblr.com/
@@ -67,6 +68,7 @@
 - **PolySphere** — https://polysphere57.tumblr.com/
 - **RIMINGS** — https://rimings.tumblr.com/
 - **scandisim** — https://scandisim.tumblr.com/
+- **SEOULSOUL** — https://seoulsoul-sims.tumblr.com/
 - **Simmerxo** — https://iamsimmerxo.tumblr.com/
 - **sims3melancholic** — https://sims3melancholic.tumblr.com/
 - **SIMSTEFANI** — https://simstefani.tumblr.com/
@@ -117,9 +119,7 @@
 - Gabymelove Sims
 - Hezeh
 - JJJ
-- jo_se_oh
 - KAT
-- khlia
 - kii
 - Kijiko
 - MagicHand
@@ -138,7 +138,6 @@
 - RONA
 - S
 - SENSASIMS x AZHARMOONN
-- SEOULSOUL
 - SGLY大侠周DogangJe
 - SIMSIBOY
 - sls
@@ -159,22 +158,24 @@
 - Les pseudonymes ambigus, homonymes et collaborations n'ont pas été reliés par simple ressemblance de nom.
 - Les profils supprimés ou explicitement désactivés ne sont pas ajoutés comme profils actifs. Cas relevés pendant la recherche : Peachyfaerie a annoncé sa retraite et la suppression de ses comptes ; 317wounds semble avoir désactivé son Tumblr ; Magbay a annoncé l'inactivité de son ancien blog et le déplacement de ses publications.
 - Les noms génériques (ex. « S », « KAT », « MB ») et les variantes linguistiques/collaboratives doivent être rapprochés d'un identifiant de créateur avant d'ajouter un compte.
-- Cet inventaire est un état de recherche, pas une preuve d'absence. Une deuxième passe manuelle est nécessaire pour les 61 créateurs non confirmés.
+- Cet inventaire est un état de recherche, pas une preuve d'absence. Une deuxième passe manuelle est nécessaire pour les 58 créateurs non confirmés.
 
 ## Références publiques consultées
 
-- The Sims Resource — Camuflaje mentionne explicitement son Tumblr : https://www.thesimsresource.com/members/Camuflaje
-- The Sims Resource — KatVerseCC mentionne son Tumblr : https://www.thesimsresource.com/members/KatVerseCC/
-- CurseForge — LVAN mentionne `tumblr.com/sims4lvan` dans les descriptions : https://www.curseforge.com/sims4/create-a-sim/lvan-collection-1
-- The Sims Resource — ALRII renvoie vers cafe-alerii : https://www.thesimsresource.com/downloads/1439527
-- Patreon — Do Not Doubt mentionne le compte Tumblr @donotdoubt : https://www.patreon.com/cw/donotdoubt
+- The Sims Resource — Camuflaje : https://www.thesimsresource.com/members/Camuflaje
+- The Sims Resource — KatVerseCC : https://www.thesimsresource.com/members/KatVerseCC/
+- CurseForge — LVAN : https://www.curseforge.com/sims4/create-a-sim/lvan-collection-1
+- The Sims Resource — ALRII : https://www.thesimsresource.com/downloads/1439527
+- Patreon — Do Not Doubt : https://www.patreon.com/cw/donotdoubt
 - Tumlook — Hongzo : https://www.tumlook.com/hongz0
 - Tumlook — FRZRBUNNY : https://www.tumlook.com/frzrbunny
 - Tumlook — OITO : https://www.tumlook.com/oito-cc
 - Tumlook — Scandisim : https://www.tumlook.com/scandisim
 - Tumlook — thatonegreenleaf : https://www.tumlook.com/thatonegreenleaf
-- Tumlook — vegantrait : https://www.tumgik.com/vegantrait
-- SimsFinds — Magic Hand (compte Tumblr non encore identifié précisément) : https://www.simsfinds.com/magichandcc
+- Tumgik — vegantrait : https://www.tumgik.com/vegantrait
+- Tumlook — SEOULSOUL : https://www.tumgik.com/seoulsoul-sims
+- Tumlook — Josh / jo_se_oh : https://www.tumlook.com/joshseoh
+- Tumlook — Khlia : https://www.tumlook.com/khliaart
 
 ## Fichiers modifiés
 
