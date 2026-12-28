@@ -6,6 +6,9 @@ let items = [];
 let selected = null;
 let original = '#7AC943';
 let name = '';
+let colorUndo = [];
+let colorRedo = [];
+let committedColor = original;
 
 const say = (message, type = 'info') => {
   $('status').textContent = message;
@@ -28,12 +31,18 @@ function renderSwatches() {
     $('swatches').textContent = 'No color swatches found in this package.';
     return;
   }
-  for (const item of items) {
+  for (const [position, item] of items.entries()) {
     const button = document.createElement('button');
     button.className = `swatch-row${selected === item.index ? ' selected' : ''}`;
     button.type = 'button';
+    button.role = 'option';
+    button.dataset.index = String(item.index);
+    button.tabIndex = selected === item.index || (selected === null && position === 0) ? 0 : -1;
+    button.setAttribute('aria-selected', String(selected === item.index));
+    button.setAttribute('aria-label', `Swatch ${item.index + 1}, ${item.current_color || 'color unknown'}, resource ${item.resource_id}`);
     const dot = document.createElement('i');
     dot.style.background = item.current_color || '#999';
+    dot.setAttribute('aria-hidden', 'true');
     const text = document.createElement('span');
     const title = document.createElement('b');
     title.textContent = `Swatch ${item.index + 1}`;
@@ -46,11 +55,45 @@ function renderSwatches() {
   }
 }
 
+function updateHistoryButtons() {
+  $('undo-color').disabled = colorUndo.length === 0;
+  $('redo-color').disabled = colorRedo.length === 0;
+}
+
+function commitColor(value) {
+  const next = value.toUpperCase();
+  if (next === committedColor.toUpperCase()) return;
+  colorUndo.push(committedColor);
+  if (colorUndo.length > 100) colorUndo.shift();
+  colorRedo = [];
+  committedColor = next;
+  updateHistoryButtons();
+}
+
+function undoColor() {
+  if (!colorUndo.length) return;
+  colorRedo.push(committedColor);
+  committedColor = colorUndo.pop();
+  setColor(committedColor);
+  updateHistoryButtons();
+}
+
+function redoColor() {
+  if (!colorRedo.length) return;
+  colorUndo.push(committedColor);
+  committedColor = colorRedo.pop();
+  setColor(committedColor);
+  updateHistoryButtons();
+}
+
 function selectSwatch(index) {
   selected = index;
   const item = items.find(candidate => candidate.index === index);
   if (!item) return;
   original = item.current_color || '#FFFFFF';
+  colorUndo = [];
+  colorRedo = [];
+  committedColor = original.toUpperCase();
   $('empty').hidden = true;
   $('detail').hidden = false;
   $('sid').textContent = `Swatch ${index + 1}`;
@@ -58,6 +101,8 @@ function selectSwatch(index) {
   $('original').textContent = `Original detected: ${item.current_color || 'unknown'}`;
   setColor(original);
   renderSwatches();
+  $('swatches').querySelector(`[data-index="${index}"]`)?.focus();
+  updateHistoryButtons();
 }
 
 async function loadPackage(file) {
@@ -110,14 +155,77 @@ $('drop').addEventListener('drop', event => {
   loadPackage(event.dataTransfer.files[0]);
 });
 $('picker').addEventListener('input', event => setColor(event.target.value));
+$('picker').addEventListener('change', event => commitColor(event.target.value));
 $('hexinput').addEventListener('change', event => {
-  if (validColor(event.target.value)) setColor(event.target.value);
-  else {
+  if (validColor(event.target.value)) {
+    setColor(event.target.value);
+    commitColor(event.target.value);
+  } else {
     say('Use the #RRGGBB color format.', 'error');
-    event.target.value = $('picker').value;
+    event.target.value = committedColor;
   }
 });
-$('reset').addEventListener('click', () => setColor(original));
+$('reset').addEventListener('click', () => {
+  commitColor(original);
+  setColor(original);
+});
+$('undo-color').addEventListener('click', undoColor);
+$('redo-color').addEventListener('click', redoColor);
+
+async function copyText(value, label) {
+  try {
+    await navigator.clipboard.writeText(value);
+    say(`${label} copied.`, 'success');
+  } catch {
+    say(`Clipboard unavailable. Copy manually: ${value}`, 'error');
+  }
+}
+$('copy-resource').addEventListener('click', () => {
+  const item = items.find(candidate => candidate.index === selected);
+  if (item) copyText(item.resource_id, 'Resource ID');
+});
+$('copy-hex').addEventListener('click', () => copyText($('picker').value.toUpperCase(), 'HEX color'));
+
+$('swatches').addEventListener('keydown', event => {
+  const buttons = [...$('swatches').querySelectorAll('.swatch-row')];
+  if (!buttons.length) return;
+  const current = buttons.indexOf(document.activeElement);
+  let next = current;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = Math.min(buttons.length - 1, Math.max(0, current) + 1);
+  else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = Math.max(0, (current < 0 ? 0 : current) - 1);
+  else if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = buttons.length - 1;
+  else return;
+  event.preventDefault();
+  selectSwatch(Number(buttons[next].dataset.index));
+});
+
+document.addEventListener('keydown', event => {
+  const modifier = event.ctrlKey || event.metaKey;
+  if (!modifier) return;
+  const key = event.key.toLowerCase();
+  const target = event.target;
+  const editing = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target.isContentEditable;
+  if (key === 'o' && !editing) {
+    event.preventDefault();
+    filePicker();
+    return;
+  }
+  if (editing) return;
+  if (key === 'enter' && selected !== null && bytes) {
+    event.preventDefault();
+    $('apply').click();
+  } else if (key === 'z' && event.shiftKey) {
+    event.preventDefault();
+    redoColor();
+  } else if (key === 'z') {
+    event.preventDefault();
+    undoColor();
+  } else if (key === 'y') {
+    event.preventDefault();
+    redoColor();
+  }
+});
 $('apply').addEventListener('click', async () => {
   if (!bytes || selected === null) {
     say('Choose a swatch first.', 'error');
