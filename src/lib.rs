@@ -16,7 +16,7 @@ pub fn hex32(n:u32)->String{format!("{n:08X}")} pub fn instance_hex(h:u32,l:u32)
 pub fn parse_dbf_index(d:&[u8])->Result<DbfIndex,String>{
  if d.len()<96||d.get(0..4)!=Some(MAGIC.as_slice()){return Err("Invalid or truncated DBPF header".into())}
  let count=u32le(d,0x24)? as usize;let short=u32le(d,0x28)?;let size=u32le(d,0x2c)?;
- if count==0{return Err("DBPF index is empty".into())} if count>MAX_DBPF_ENTRIES{return Err("DBPF index contains too many resources".into())}
+ if count==0{return Err("DBPF index is empty".into())}\n if count>MAX_DBPF_ENTRIES{return Err("DBPF index contains too many resources".into())}
  let off=if short==0{usize::try_from(u64::from_le_bytes(d[0x40..0x48].try_into().map_err(|_|"invalid long index offset")?)).map_err(|_|"index offset too large")?}else{short as usize};
  if off<96{return Err("DBPF index overlaps header".into())}let end=off.checked_add(size as usize).ok_or("index range overflow")?;if end>d.len(){return Err("DBPF index outside file".into())}
  let b=&d[off..end];if b.len()<4{return Err("truncated DBPF index".into())}let flags=u32le(b,0)?;let mut p=4;let mut constants=HashMap::new();
