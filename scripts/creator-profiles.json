@@ -711,6 +711,13 @@
         "kind": "creator-profile",
         "label": "Tumblr du créateur"
       }
+    ],
+    "RONA": [
+      {
+        "url": "https://rona-sims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
     ]
   }
 }
