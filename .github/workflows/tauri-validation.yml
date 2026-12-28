@@ -1,9 +1,9 @@
 name: Tauri validation
 on:
   pull_request:
-    branches: [master]
-  push:
     branches: [master, fix/rust-tauri-design-system]
+  push:
+    branches: [master, fix/rust-tauri-design-system, feature/tsr-clipboard-integration]
   workflow_dispatch:
 jobs:
   validate:
