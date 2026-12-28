@@ -49,7 +49,7 @@ chrome.downloads.onChanged.addListener(async delta => {
     const [download] = await chrome.downloads.search({ id: delta.id });
     if (!download) return;
     const source = [download.url, download.referrer].filter(Boolean).join(" ");
-    const match = source.match(/\\/(?:id|itemId)\\/(\\d+)/i) || source.match(/\\/downloads\\/(?:details\\/)?id\\/(\\d+)/i);
+    const match = source.match(/\/(?:id|itemId)\/(\\d+)/i) || source.match(/\/downloads\/(?:details\/)?id\/(\\d+)/i);
     if (!match) return;
     await chrome.runtime.sendNativeMessage(HOST, {
       type: "download_completed",
