@@ -781,7 +781,7 @@ mod tests {
         let (dir, path) = temp_inbox();
         enqueue_at(&path, "https://thesimsresource.com/id/70", None, None, None, None).unwrap();
         let download = dir.path().join("mod.zip");
-        fs::write(&download, b"data").unwrap();
+        fs::write(&download, b"PK\x03\x04data").unwrap();
         mark_download_at(&path, 70, download.to_str().unwrap()).unwrap();
         let file_path = list_inbox_at(&path).unwrap()[0].download_path.clone().unwrap();
         let remaining = remove_item_at(&path, 70).unwrap();
@@ -887,7 +887,7 @@ mod tests {
     fn native_host_round_trip_download_completed() {
         let (dir, path) = temp_inbox();
         let source = dir.path().join("cc.zip");
-        fs::write(&source, b"payload").unwrap();
+        fs::write(&source, b"PK\x03\x04payload").unwrap();
         let add = process_native_message_with_inbox(
             &path,
             &json!({"type": "add_tsr_item", "url": "https://thesimsresource.com/id/400"}),
