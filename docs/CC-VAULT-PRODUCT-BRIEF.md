@@ -1,8 +1,8 @@
 # CC Vault — brief produit et contrat d'évolution
 
 **Dépôt :** `ja3kies/CC-Swiper`  
-**Branche de travail :** `feat/cc-vault-product-foundation`  
-**Base :** branche `fix/rust-tauri-design-system` (travail Tauri/Rust existant)  
+**Branche de travail :** `feat/cc-vault-app-shell`  
+**Base :** branche `feat/cc-vault-product-foundation` (PR #8, fondation produit)  
 **Statut :** fondation produit et recherche ; aucune intégration externe n'est déclarée implémentée par ce document.
 
 ## 1. Vision
@@ -137,3 +137,97 @@ Chaque intégration doit faire l'objet d'une fiche de faisabilité fondée sur s
 Une fonction n'est terminée que si son parcours réel marche, ses états sont traités, ses données survivent au redémarrage si nécessaire, les erreurs sont récupérables, les tests appropriés passent et le rendu réel a été inspecté.
 
 Une intégration sans authentification, source, test réel ou traitement d'erreur n'est pas terminée. Une maquette statique ne compte pas comme une fonctionnalité.
+
+
+## 11. Contrat global des interactions
+
+Cette section transforme les principes UX du brief en comportements vérifiables. Elle s'applique aux écrans déjà fonctionnels comme aux espaces à construire. Une interaction ne compte pas comme implémentée parce qu'un contrôle est dessiné : elle doit produire l'effet annoncé, gérer l'échec et rester utilisable au clavier et avec les technologies d'assistance.
+
+### 11.1 Références de conception à grande échelle
+
+Réutiliser des conventions apprises par les utilisateurs dans des produits établis, sans copier leur identité visuelle ni leurs détails propriétaires :
+
+- **Google Photos** — référence pour une bibliothèque visuelle à très grande échelle : sélection d'éléments, actions sur une sélection, navigation entre aperçu et collection. Google indiquait plus de 1,5 milliard d'utilisateurs mensuels en mai 2025. Source : https://blog.google/products-and-platforms/products/photos/google-photos-10-years-tips-tricks/
+- **Pinterest** — référence pour la découverte visuelle, l'enregistrement d'idées et l'organisation en collections. Pinterest déclarait 619 millions d'utilisateurs actifs mensuels au T4 2025. Source : https://www.sec.gov/Archives/edgar/data/1506293/000150629326000019/q4-25xpressrelease.htm
+- **Notion** — référence pour les collections, le déplacement et la réorganisation de contenus ; Notion annonçait 100 millions d'utilisateurs en septembre 2024. Source : https://www.notion.com/blog/100-million-of-you
+- **Apple Human Interface Guidelines — Gestures / Accessibility / Drag and Drop** — référence normative pour les gestes standard, les alternatives accessibles et les retours du glisser-déposer. Sources : https://developer.apple.com/design/human-interface-guidelines/gestures/ · https://developer.apple.com/design/human-interface-guidelines/accessibility/ · https://developer.apple.com/design/human-interface-guidelines/drag-and-drop/
+- **Material Design — Gestures / Selection** — référence pour les interactions tactiles courantes, la sélection par appui prolongé et le réordonnancement par glisser-déposer. Sources : https://m3.material.io/foundations/interaction/gestures · https://m1.material.io/patterns/selection.html
+
+Les chiffres d'audience servent uniquement à justifier le choix de produits de référence ; ils ne prouvent pas à eux seuls la qualité d'un motif UX. Les comportements retenus doivent aussi respecter les conventions de plateforme, les tests utilisateurs et les contraintes de CC Vault.
+
+### 11.2 Règles transversales obligatoires
+
+1. **Une action, un résultat explicite.** Chaque commande a un libellé ou nom accessible, un état actif/inactif pertinent et un résultat observable.
+2. **Pas de geste exclusif.** Toute action importante accessible par swipe, long press ou drag doit aussi exister dans un contrôle visible ou un menu accessible au clavier.
+3. **Pas de conflit de gestes.** Un swipe horizontal sur une ligne ne doit pas intercepter le scroll vertical ; un drag ne doit pas déclencher l'ouverture de l'élément.
+4. **Retour immédiat, vérité différée.** Afficher loading/progress pendant le travail ; annoncer le succès uniquement après confirmation réelle. Les erreurs restent visibles et récupérables.
+5. **Destructif et réversible.** Préférer Undo / corbeille / désactivation réversible. Demander confirmation seulement pour une action réellement risquée ou difficile à restaurer.
+6. **Sélection cohérente.** Tap/clic ouvre ou active ; long press ou mode Sélection permet la sélection multiple ; la barre d'actions groupées apparaît seulement lorsqu'au moins un élément est sélectionné.
+7. **Clavier et pointeur.** Toutes les actions essentielles ont un chemin clavier ; focus visible, ordre logique, raccourcis non conflictuels et menus accessibles par clic secondaire lorsque pertinent.
+8. **Touch targets et mouvement.** Cibles tactiles confortables, animation utile et liée au geste, respect de reduced motion.
+9. **État persistant.** Favoris, collections, tags, historique et préférences survivent au redémarrage lorsqu'ils sont annoncés comme enregistrés.
+10. **Pas de faux affordance.** Aucun bouton décoratif, aucune action simulée, aucun compteur ou état de synchronisation inventé.
+
+### 11.3 Matrice des interactions par espace
+
+| Espace | Interactions attendues |
+|---|---|
+| Discover | Tap/clic pour ouvrir une fiche ; favori/enregistrer ; swipe pour révéler les actions secondaires si le layout le justifie ; filtres combinables ; reset filtres ; navigation créateur/tag ; menu contextuel ; copier le lien source ; conserver recherche, filtres et scroll au retour. |
+| My Vault | Sélection simple et multiple ; long press pour entrer en mode sélection sur tactile ; Ctrl/Cmd+clic ou cases à cocher sur desktop ; créer/renommer/dupliquer/supprimer une collection ; drag & drop pour réordonner ; déplacer des éléments entre collections ; Undo après retrait/suppression ; copier/exporter une collection. |
+| My Mods | Sélection multiple ; actions groupées ; activation/désactivation ; déplacer vers un dossier ; révéler dans l'Explorateur ; copier nom/chemin/hash ; menus contextuels ; tri et filtres ; drag & drop uniquement pour les opérations réellement prises en charge ; confirmation, sauvegarde et Undo pour les opérations de fichiers. |
+| Downloads | Pause/reprise/annulation quand le transport le permet ; retry après erreur ; ouvrir la source ; révéler le fichier local ; copier URL/chemin ; supprimer de l'historique sans supprimer le fichier ; progression et erreur par téléchargement. |
+| Fiche CC / pack | Galerie tap/clic, navigation clavier et aperçu ; copier nom, identifiant, source et URL ; enregistrer/retirer ; ouvrir le créateur ; développer/réduire les fichiers du pack ; associer/délier un fichier local ; partager/exporter les références. |
+| Studio | Ouvrir/remplacer un package ; sélectionner un nuancier au clavier ; copier l'identifiant de ressource et la couleur HEX ; annuler/rétablir les changements ; réinitialiser ; exporter une copie ; drag & drop avec validation de type ; erreurs de fichier récupérables. |
+| Navigation globale | Focus visible ; raccourcis documentés ; retour/fermeture cohérents ; restauration du focus après dialogue ; menus accessibles au clavier ; états actifs annoncés ; aucune action disponible uniquement au survol. |
+
+### 11.4 Roadmap d'implémentation — lots de cinq
+
+Les lots sont limités à cinq changements fonctionnels. Chaque item doit inclure son implémentation, ses états d'erreur/chargement/succès, ses tests et une vérification de non-régression avant de passer au lot suivant.
+
+#### Lot 1 — Studio : interactions immédiates
+- [ ] **I-01 — Navigation clavier des nuanciers :** flèches haut/bas, Home/End, Enter/Space ; focus et sélection annoncés ; la souris reste fonctionnelle.
+- [ ] **I-02 — Copier l'identifiant de ressource :** action visible et accessible depuis le nuancier sélectionné ; feedback de succès/échec.
+- [ ] **I-03 — Copier la couleur HEX :** action visible près de la couleur active ; copie de la valeur réellement appliquée.
+- [ ] **I-04 — Undo/Redo couleur :** annuler/rétablir les modifications de couleur sans toucher au package source ; historique réinitialisé lors du changement de nuancier/package.
+- [ ] **I-05 — Raccourcis Studio :** ouvrir un package, exporter, Undo et Redo ; ne pas détourner les raccourcis de saisie dans les champs.
+
+#### Lot 2 — Sélection et actions groupées
+- [ ] **I-06 — Mode de sélection multi-éléments** dans My Vault et My Mods.
+- [ ] **I-07 — Barre d'actions contextuelles** avec nombre sélectionné et actions réellement disponibles.
+- [ ] **I-08 — Sélection clavier desktop** (Ctrl/Cmd+clic, Shift+clic lorsque l'ordre est défini).
+- [ ] **I-09 — Long press tactile** pour entrer en mode sélection, sans déclencher le clic d'ouverture.
+- [ ] **I-10 — Désélection / Tout sélectionner / Inverser la sélection** avec états annoncés.
+
+#### Lot 3 — Actions contextuelles et gestes
+- [ ] **I-11 — Menu contextuel** par clic secondaire, clavier et menu tactile.
+- [ ] **I-12 — Swipe pour révéler les actions** sur les lignes adaptées ; actions également disponibles sans swipe.
+- [ ] **I-13 — Drag & drop de réorganisation** avec poignée, aperçu de destination et annonce clavier alternative.
+- [ ] **I-14 — Déplacement entre collections** avec feedback et conservation de l'ordre.
+- [ ] **I-15 — Copier les métadonnées et URL** depuis fiches, cartes et menus.
+
+#### Lot 4 — Gestion sûre des fichiers
+- [ ] **I-16 — Undo pour désactivation/déplacement/retrait** avec journal de l'opération.
+- [ ] **I-17 — Corbeille ou restauration** pour les suppressions gérées par CC Vault.
+- [ ] **I-18 — Révéler dans l'Explorateur et copier le chemin**.
+- [ ] **I-19 — Drag & drop d'import** avec validation des extensions, tailles et erreurs.
+- [ ] **I-20 — Confirmation conditionnelle et détection du jeu ouvert** avant opérations risquées sur Mods.
+
+#### Lot 5 — Feedback, navigation et accessibilité
+- [ ] **I-21 — Système unifié de feedback** (loading, progress, success, warning, error).
+- [ ] **I-22 — Restauration du focus** après dialogue, navigation et fermeture de fiche.
+- [ ] **I-23 — Raccourcis clavier globaux** sans collision avec champs et raccourcis système.
+- [ ] **I-24 — Reduced motion et feedback haptique** uniquement sur plateformes compatibles.
+- [ ] **I-25 — Audit WCAG 2.2 AA** des noms, contrastes, cibles, focus, clavier et annonces.
+
+### 11.5 Critères de sortie de chaque item
+
+Un item ne passe à « terminé » que si :
+- le parcours nominal et au moins un cas d'échec sont testés ;
+- l'action fonctionne avec souris/tactile et clavier selon le contexte ;
+- l'état visuel et l'état accessible restent synchronisés ;
+- aucune action voisine ou navigation existante ne régresse ;
+- la persistance est vérifiée si elle est promise ;
+- les tests automatisés pertinents passent et le parcours rendu est inspecté sur Windows ;
+- le document est mis à jour avec la preuve, les limites et le commit correspondant.
+
+Les lots ne sont pas des objectifs de volume : si une dépendance ou un test bloque un item, le signaler et ne pas le remplacer par une fausse implémentation.
