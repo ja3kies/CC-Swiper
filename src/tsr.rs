@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use std::{fs, path::PathBuf, sync::atomic::{AtomicBool, Ordering}, thread, time::Duration};
+use std::{fs, path::{Path, PathBuf}, sync::atomic::{AtomicBool, Ordering}, thread, time::Duration};
 
 static CLIPBOARD_MONITOR_RUNNING: AtomicBool = AtomicBool::new(false);
 
@@ -26,7 +26,7 @@ fn inbox_path() -> Result<PathBuf, String> {
 pub fn parse_tsr_url(input: &str) -> Option<(u64, String)> {
     let candidate = input.trim().trim_matches(|c: char| c == '<' || c == '>' || c == '"' || c == '\'');
     let lower = candidate.to_ascii_lowercase();
-    if !(lower.starts_with("https://") || lower.starts_with("http://")) { return None; }
+    if !lower.starts_with("https://") && !lower.starts_with("http://") { return None; }
     let host = lower.split('/').nth(2)?;
     if host != "thesimsresource.com" && host != "www.thesimsresource.com" { return None; }
     let id = lower.split("/id/").nth(1)
@@ -72,7 +72,7 @@ pub fn mark_download(item_id: u64, file_path: String) -> Result<(), String> {
     persist(&path, &items)
 }
 
-fn persist(path: &PathBuf, items: &[TsrInboxItem]) -> Result<(), String> {
+fn persist(path: &Path, items: &[TsrInboxItem]) -> Result<(), String> {
     let bytes = serde_json::to_vec_pretty(items).map_err(|e| e.to_string())?;
     let tmp = path.with_extension("json.tmp");
     fs::write(&tmp, bytes).map_err(|e| e.to_string())?;
