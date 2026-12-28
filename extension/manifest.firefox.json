@@ -11,6 +11,6 @@
     "js": ["content.js"],
     "run_at": "document_idle"
   }],
-  "browser_action": { "default_title": "Envoyer à CC-Swiper", "default_popup": "popup.html" },
+  "action": { "default_title": "Envoyer à CC-Swiper", "default_popup": "popup.html" },
   "browser_specific_settings": { "gecko": { "id": "cc-swiper-companion@example.org", "strict_min_version": "128.0" } }
 }
