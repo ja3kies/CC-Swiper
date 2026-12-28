@@ -29,8 +29,40 @@ pub fn parse_dbf_index(d:&[u8])->Result<DbfIndex,String>{
  Ok(DbfIndex{flags,constants,entries})
 }
 pub fn raw_resource_bytes(d:&[u8],e:&DbfEntry)->Result<Vec<u8>,String>{Ok(d[range(d.len(),e.offset,e.compressed_size)?].to_vec())}
-pub fn extract_resource_bytes(d:&[u8],e:&DbfEntry)->Result<Vec<u8>,String>{if e.uncompressed_size>MAX_RESOURCE_BYTES||e.compressed_size>MAX_RESOURCE_BYTES{return Err("DBPF resource exceeds the 256 MiB safety limit".into())}let raw=raw_resource_bytes(d,e)?;if !e.extended||e.compression==0{return Ok(raw)}else if e.compression!=DEFLATE{return Err(format!("Unsupported compression 0x{:04X}",e.compression))}
- let mut out=Vec::new();if ZlibDecoder::new(raw.as_slice()).read_to_end(&mut out).is_ok(){return Ok(out)}out.clear();DeflateDecoder::new(raw.as_slice()).read_to_end(&mut out).map_err(|_|"Resource decompression failed")?;Ok(out)}
+pub fn extract_resource_bytes(d:&[u8],e:&DbfEntry)->Result<Vec<u8>,String>{
+ if e.uncompressed_size>MAX_RESOURCE_BYTES||e.compressed_size>MAX_RESOURCE_BYTES{
+  return Err("DBPF resource exceeds the 256 MiB safety limit".into())
+ }
+ let raw=raw_resource_bytes(d,e)?;
+ if !e.extended||e.compression==0{
+  if raw.len()!=e.uncompressed_size as usize{
+   return Err("Uncompressed DBPF resource size does not match its index entry".into())
+  }
+  return Ok(raw)
+ }
+ if e.compression!=DEFLATE{return Err(format!("Unsupported compression 0x{:04X}",e.compression))}
+ // Bound output while streaming: checking the size only after read_to_end would
+ // still allow a crafted deflate stream to exhaust memory before rejection.
+ let limit=u64::from(MAX_RESOURCE_BYTES)+1;
+ let mut out=Vec::with_capacity((e.uncompressed_size as usize).min(8*1024*1024));
+ let zlib_result=ZlibDecoder::new(raw.as_slice()).take(limit).read_to_end(&mut out);
+ let decoded=match zlib_result{
+  Ok(_) if out.len()==e.uncompressed_size as usize=>true,
+  _=>false
+ };
+ if !decoded{
+  out.clear();
+  DeflateDecoder::new(raw.as_slice()).take(limit).read_to_end(&mut out)
+   .map_err(|_|"Resource decompression failed")?;
+ }
+ if out.len()>MAX_RESOURCE_BYTES as usize{
+  return Err("Decompressed DBPF resource exceeds the 256 MiB safety limit".into())
+ }
+ if out.len()!=e.uncompressed_size as usize{
+  return Err("Decompressed DBPF resource size does not match its index entry".into())
+ }
+ Ok(out)
+}
 /// Estimate a representative color only from a successfully decoded raster image.
 /// Never interpret arbitrary DBPF bytes as RGB triples.
 pub fn detect_color_from_bytes(b:&[u8])->Option<String>{
