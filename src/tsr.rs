@@ -79,7 +79,12 @@ pub fn mark_download(item_id: u64, file_path: String) -> Result<(), String> {
     if destination.exists() {
         let stem = source.file_stem().and_then(|v| v.to_str()).unwrap_or("tsr-download");
         let extension = source.extension().and_then(|v| v.to_str()).unwrap_or("zip");
-        destination = downloads_dir.join(format!("{stem}-{item_id}.{extension}"));
+        let mut suffix = 1u32;
+        loop {
+            let candidate = downloads_dir.join(format!("{stem}-{item_id}-{suffix}.{extension}"));
+            if !candidate.exists() { destination = candidate; break; }
+            suffix += 1;
+        }
     }
     fs::copy(&source, &destination).map_err(|e| format!("Impossible de copier le téléchargement dans CC-Swiper : {e}"))?;
     let item = items.iter_mut().find(|x| x.item_id == item_id).ok_or("Élément TSR introuvable")?;
