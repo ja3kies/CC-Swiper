@@ -272,7 +272,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .drop { position: relative; } .drop .btn { justify-self: start; width: max-content; margin-top: var(--s3); }
 .drop:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; }
 .shelf-files .poster > span { display: none; }
-@media (max-width: 420px) { .main-nav { padding-inline: 0; } .main-nav a { font-size: 11.5px; padding-inline: 6px; } }
+@media (max-width: 420px) { .main-nav { padding-inline: 0; } .main-nav a { font-size: 11px; padding-inline: 2px; } }
 
 /* ——— Oobega v2 : univers Sims, parcours boutique ——— */
 .wordmark img { border-radius: 12px; background: var(--white); animation: float 4s ease-in-out infinite; }
@@ -347,12 +347,21 @@ body:is([data-page=mods], [data-page=connexions], [data-page=cabine]) .aisle-bar
 @keyframes deal { from { opacity: 0; transform: rotate(-5deg) translateY(24px); } }
 
 @media (max-width: 859px) {
-  .main-nav .wide { display: none; }
+  .main-nav a { flex: 1 1 0; padding: 10px 2px; font-size: 11px; text-align: center; }
   .filters summary { display: block; }
   .filter-row > label { width: calc(50% - 6px); }
   .hero { border-radius: 20px; }
 }
 @media (max-width: 420px) { .wordmark { font-size: 0; } }
+
+/* Pages légales (retrait, confidentialité) */
+.legal { max-width: 860px; padding: var(--s6) var(--gutter) var(--s7); }
+.legal h1 { margin-bottom: var(--s3); }
+.legal h2 { margin: var(--s6) 0 var(--s2); font-size: 22px; }
+.legal ul { padding-left: 20px; margin: 0 0 var(--s3); max-width: 68ch; }
+.legal li { margin-bottom: 6px; }
+.legal .btn { margin: var(--s2) 0 var(--s4); }
+.report { margin: var(--s5) 0 0; }
 
 /* ——— v3 ——— */
 /* La pièce entière, jamais coupée et sans bandes : le cadre suit le ratio de l’image. */

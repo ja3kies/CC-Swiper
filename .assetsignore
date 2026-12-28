@@ -8,3 +8,4 @@ extension
 node_modules
 *.md
 wrangler.jsonc
+assets/brand/oobega-logo-source.png

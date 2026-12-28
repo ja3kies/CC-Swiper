@@ -307,7 +307,12 @@ function bindEvents() {
       const value = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value;
       const vaultSearch = el.type === 'search' && $('#searchStatus');
       if (vaultSearch) { vaultSearch.textContent = 'Recherche…'; $('#results').classList.add('searching'); }
-      typing = setTimeout(() => { $('#results')?.classList.remove('searching'); go({ [el.dataset.param]: value, n: '' }, undefined, true); }, vaultSearch ? 450 : el.type === 'search' ? 150 : 0);
+      typing = setTimeout(() => {
+        $('#results')?.classList.remove('searching');
+        const patch = { [el.dataset.param]: value, n: '' };
+        if (el.dataset.reset) patch[el.dataset.reset] = '';
+        go(patch, undefined, true);
+      }, vaultSearch ? 450 : el.type === 'search' ? 150 : 0);
     }
     if (el.matches('[data-note]')) {
       el.value ? state.notes.set(el.dataset.note, el.value) : state.notes.delete(el.dataset.note);
@@ -379,10 +384,29 @@ function bindEvents() {
   });
 }
 
-async function fetchLines(url) {
+async function fetchText(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Fichier introuvable : ${url}`);
-  return (await res.text()).split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
+  return res.text();
+}
+const parseLines = (text) => text.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
+const fetchLines = async (url) => parseLines(await fetchText(url));
+const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+/* Le catalogue est décrit par un manifeste : liste des fichiers, nombre de fiches et empreinte SHA-256. */
+async function loadCatalogue() {
+  const manifest = JSON.parse(await fetchText('./assets/catalogue-manifest.json'));
+  if (!Array.isArray(manifest.files) || !manifest.files.length || !Number.isInteger(manifest.count)) {
+    throw new Error('Manifeste du catalogue illisible.');
+  }
+  const texts = await Promise.all(manifest.files.map(fetchText));
+  if (manifest.sha256 && globalThis.crypto?.subtle) {
+    const digest = toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texts.join(''))));
+    if (digest !== manifest.sha256) throw new Error('Le catalogue ne correspond pas à son manifeste (empreinte différente).');
+  }
+  const rows = texts.flatMap(parseLines);
+  if (rows.length !== manifest.count) throw new Error(`Catalogue incomplet : ${rows.length} fiches au lieu de ${manifest.count}`);
+  return rows;
 }
 
 async function start() {
@@ -395,9 +419,7 @@ async function start() {
     if (oldKey) await db.setPref('curseforgeKey', oldKey);
     await db.del('prefs', 'curseforgeApiKey');
     await db.del('prefs', 'curseforgeItems');
-    const parts = await Promise.all(Array.from({ length: 6 }, (_, i) => fetchLines(`./assets/catalogue-0${i + 1}.ndjson`)));
-    state.catalog = parts.flat();
-    if (state.catalog.length !== 5084) throw new Error(`Catalogue incomplet : ${state.catalog.length} fiches au lieu de 5 084`);
+    state.catalog = await loadCatalogue();
     // L’index d’aperçus est facultatif.
     const previews = await fetchLines('./assets/preview-index.ndjson').catch(() => []);
     state.previews = new Map(previews.map((p) => [p.itemId, p]));
