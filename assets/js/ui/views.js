@@ -31,7 +31,7 @@ export const discover = {
     const mine = items.filter(inVault);
     const todo = items.filter(VIEWS.todo).slice(0, 12);
     const recent = items.filter((i) => i.entry).sort((a, b) => String(b.addedAt).localeCompare(a.addedAt)).slice(0, 12);
-    const hero = [...new Map(visual.map((i) => [i.creator, i])).values(), ...visual].filter((v, i, a) => a.indexOf(v) === i).slice(0, 5);
+    const hero = heroLooks(visual);
     const categories = unique(catalogue, 'category');
     const connected = state.handles.has('mods') || state.files.length || state.matches.length;
     set($('#discover'), html`
@@ -40,10 +40,11 @@ export const discover = {
           <h1>Habille tes Sims. On range le reste.</h1>
           <p>Retrouve les pièces que tu as repérées, celles que tu as téléchargées et celles qui sont vraiment dans ton jeu.</p>
           <div class="row"><a class="btn go" href="#/boutique">Parcourir la boutique</a>
-          <a class="btn" href="#/cabine">Essayer une tenue</a>
-          <a class="btn" href="#/mods">${connected ? 'Voir mes Mods' : 'Connecter mon dossier Mods'}</a></div>
+          <a class="btn" href="${connected ? '#/mods' : '#/cabine'}">${connected ? 'Voir mes Mods' : 'Essayer une tenue'}</a></div>
         </div>
-        <div class="lookbook">${hero.map((it) => html`<a class="look" href="${link({ item: it.id })}"><span class="card-media">${media(it)}</span><span>${it.title}</span></a>`)}</div>
+        <div class="lookbook">${looks(hero)}</div>
+        <div class="hero-controls"><button type="button" class="btn small" data-action="hero-next">Voir d’autres CC</button>
+          <button type="button" class="btn small" data-action="hero-pause" aria-pressed="${paused}">${paused ? 'Reprendre la rotation' : 'Mettre en pause'}</button></div>
       </section>
       ${mine.length ? '' : html`<section class="starts">
         <a href="#/mods"><strong>Ton dossier Mods</strong><span>Vois ce qui est installé, avec les vignettes du jeu.</span></a>
@@ -61,6 +62,26 @@ export const discover = {
         <div class="creator-grid">${creators(catalogue).slice(0, 8).map(creatorTile)}</div></section>`);
   },
 };
+
+/* Vitrine : 5 autres CC toutes les 2 minutes (pause au survol, au focus, ou sur demande — WCAG 2.2.2). */
+export const HERO_DELAY = 120000;
+let turn = Math.floor(Date.now() / HERO_DELAY), paused = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
+const heroPool = (visual) => [...new Set([...new Map(visual.map((i) => [i.creator, i])).values(), ...visual])];
+function heroLooks(visual) {
+  const pool = heroPool(visual);
+  return Array.from({ length: Math.min(5, pool.length) }, (_, i) => pool[(turn * 5 + i) % pool.length]);
+}
+const looks = (items) => items.map((it) => html`<a class="look" href="${link({ item: it.id })}"><span class="card-media">${media(it)}</span><span>${it.title}</span></a>`);
+export function nextHero() {
+  const box = $('.lookbook');
+  if (!box) return;
+  turn++;
+  set(box, looks(heroLooks(query(all().filter((i) => i.inCatalogue), { preview: true }))));
+}
+export function toggleHero() { paused = !paused; discover.update(); }
+export function tickHero() {
+  if (!paused && !document.hidden && !document.querySelector('.hero:hover, .hero :focus-visible')) nextHero();
+}
 
 const avatarOf = (c) => c.avatar || state.avatars.get(c.name) || [...c.links.keys()].map(tumblrAvatar).find(Boolean);
 const creatorTile = (c) => html`<a class="creator" href="${`#/boutique?creator=${encodeURIComponent(c.name)}`}">
@@ -81,7 +102,8 @@ export const creatorsView = {
   update(p) {
     const list = creators(all()).filter((c) => norm(c.name).includes(norm(p.cq)));
     set($('#creatorList'), list.length
-      ? html`<div class="creator-grid">${list.slice(0, 120).map((c) => html`<div class="creator-cell">${creatorTile(c)}${creatorLinks(c)}</div>`)}</div>
+      ? html`<div class="creator-grid">${list.slice(0, 120).map((c) => html`<div class="creator-cell">${creatorTile(c)}${creatorLinks(c)}
+          <button type="button" class="btn small" data-action="creator-edit" data-name="${c.name}">Ajouter un lien</button></div>`)}</div>
           ${list.length > 120 ? html`<p class="note">120 affichés sur ${nf.format(list.length)}. Affine la recherche pour voir les autres.</p>` : ''}`
       : empty('Aucun créateur trouvé', 'Vérifie l’orthographe ou efface la recherche.'));
     fetchAvatars(list.slice(0, 120).filter((c) => !avatarOf(c)));
@@ -131,7 +153,7 @@ export const shop = (remote) => ({
     }
     const rows = query(items, params);
     const shown = Number(p.n) || PAGE;
-    $('#shopCount').textContent = plural(rows.length, 'pièce');
+    $('#shopCount').textContent = (rows.fuzzy ? `Résultats proches de « ${p.q} » : ` : '') + plural(rows.length, 'pièce');
     set($('#results'), rows.length
       ? html`${grid(rows.slice(0, shown))}${rows.length > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir ${Math.min(PAGE, rows.length - shown)} de plus</button></p>` : ''}`
       : empty('Rien dans ce rayon', 'Aucune pièce ne correspond à ces filtres.', filterKeys.some((k) => p[k]) ? html`<a class="btn primary" href="#/boutique">Effacer les filtres</a>` : ''));
@@ -177,7 +199,7 @@ export const vault = {
     const rows = query(base, { q: p.q, sort: p.sort });
     const shown = Number(p.n) || PAGE;
     $('#vaultHint').textContent = collection ? '' : vaultHint[view];
-    $('#searchStatus').textContent = p.q ? `${plural(rows.length, 'résultat')} pour « ${p.q} »` : '';
+    $('#searchStatus').textContent = p.q ? `${plural(rows.length, 'résultat')} ${rows.fuzzy ? 'proches de' : 'pour'} « ${p.q} »` : '';
     set($('#results'), rows.length
       ? html`${grid(rows.slice(0, shown))}${rows.length > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir la suite</button></p>` : ''}`
       : collection ? empty('Collection vide', 'Ouvre une pièce et ajoute-la à cette collection.', html`<a class="btn primary" href="#/boutique">Parcourir la boutique</a>`)

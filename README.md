@@ -2,6 +2,11 @@
 
 Découvrir, ranger, télécharger et installer ses CC. Site statique, sans compte ni serveur : tout reste dans le navigateur. Projet libre, sans lien avec Electronic Arts, Maxis ni les plateformes citées.
 
+## Créateurs et vitrine
+
+- Onglet Créateurs : « Ajouter un lien » (ou clic droit / appui long) associe une page Patreon, Tumblr… à un créateur. Ses CC sans page héritent de ce lien : recherche du titre sur Tumblr, profil ailleurs. Ce n’est pas présenté comme la page du CC.
+- Accueil : 5 autres CC toutes les 2 minutes ; pause au survol, au focus ou par bouton.
+
 ## Lecture des pages (relais)
 
 `worker.js` est un Worker Cloudflare : `GET /api/meta?url=`. Il ne lit que des plateformes connues (et WordPress/Blogspot), limite à 100 demandes par minute et par adresse, et ne renvoie que des métadonnées. Sur `*.workers.dev` le site l’utilise seul. Sur GitHub Pages, écrire son adresse dans `RELAY` (`assets/js/core/page-meta.js`) ; tant que `RELAY` est vide, les lecteurs tiers restent utilisés.

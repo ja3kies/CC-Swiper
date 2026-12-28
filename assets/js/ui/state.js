@@ -4,7 +4,7 @@ import { buildLibrary } from '../core/library.js';
 
 export const state = {
   catalog: [], previews: new Map(), entries: [], files: [], matches: [], collections: [], thumbs: new Map(), blobs: [],
-  favorites: new Set(), notes: new Map(), pages: new Map(), cart: new Set(), avatars: new Map(), items: new Map(), handles: new Map(), rerender: () => {},
+  favorites: new Set(), notes: new Map(), pages: new Map(), cart: new Set(), avatars: new Map(), creatorPages: new Map(), items: new Map(), handles: new Map(), rerender: () => {},
 };
 
 const urls = new Map();
@@ -27,14 +27,14 @@ export function rebuild() {
 }
 
 export async function reload() {
-  const [thumbs, matches, entries, files, collections, handles, favorites, notes, blobs, pages, cart, avatars] = await Promise.all([
+  const [thumbs, matches, entries, files, collections, handles, favorites, notes, blobs, pages, cart, avatars, creatorPages] = await Promise.all([
     db.getAll('thumbs'), db.getAll('matches'), db.getAll('entries'), db.getAll('files'), db.getAll('collections'),
-    db.getAll('handles'), db.pref('favorites', []), db.pref('notes', []), db.getAll('blobs'), db.pref('pages', []), db.pref('cart', []), db.pref('avatars', []),
+    db.getAll('handles'), db.pref('favorites', []), db.pref('notes', []), db.getAll('blobs'), db.pref('pages', []), db.pref('cart', []), db.pref('avatars', []), db.pref('creatorPages', []),
   ]);
   for (const u of urls.values()) URL.revokeObjectURL(u);
   urls.clear();
   Object.assign(state, { thumbs: new Map(thumbs.map((t) => [t.id, t])), matches, entries, files, collections, blobs,
-    handles: new Map(handles.map((h) => [h.key, h.handle])), favorites: new Set(favorites), notes: new Map(notes), pages: new Map(pages), cart: new Set(cart), avatars: new Map(avatars) });
+    handles: new Map(handles.map((h) => [h.key, h.handle])), favorites: new Set(favorites), notes: new Map(notes), pages: new Map(pages), cart: new Set(cart), avatars: new Map(avatars), creatorPages: new Map(creatorPages) });
   rebuild();
   await repairLinks();
 }

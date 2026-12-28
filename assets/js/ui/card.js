@@ -19,7 +19,7 @@ export function media(it) {
 }
 
 export const highest = (it) => it.installed ? 'Installé' : it.disabled ? 'Désactivé' : it.downloaded ? 'Téléchargé'
-  : it.entry?.kind === 'inspiration' ? 'Inspiration' : it.saved ? 'Enregistré' : it.source ? 'En ligne' : 'Sans source';
+  : it.entry?.kind === 'inspiration' ? 'Inspiration' : it.saved ? 'Enregistré' : it.source ? 'En ligne' : it.creatorSource ? 'Chez le créateur' : 'Sans source';
 
 export const hem = (it) => html`<span class="hem" aria-hidden="true">${STATES.map((s) => html`<i class="${it[s.key] ? 'on ' + s.key : ''}"></i>`)}</span>`;
 

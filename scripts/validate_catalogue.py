@@ -12,12 +12,11 @@ MANIFEST_PATH = ASSETS / "catalogue-manifest.json"
 if not MANIFEST_PATH.is_file():
     raise SystemExit("Missing catalogue manifest; run scripts/build_catalogue_manifest.py")
 manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-EXPECTED_FILES = [f"assets/catalogue-{index:02d}.ndjson" for index in range(1, 7)]
+EXPECTED_FILES = [f"assets/{path.name}" for path in sorted(ASSETS.glob("catalogue-[0-9][0-9].ndjson"))]
 if manifest.get("files") != EXPECTED_FILES:
     raise SystemExit("Catalogue manifest files mismatch; run scripts/build_catalogue_manifest.py")
 rows = []
-for index in range(1, 7):
-    path = ASSETS / f"catalogue-{index:02d}.ndjson"
+for path in sorted(ASSETS.glob("catalogue-[0-9][0-9].ndjson")):
     if not path.is_file():
         raise SystemExit(f"Missing catalogue chunk: {path}")
     with path.open(encoding="utf-8") as handle:
