@@ -208,7 +208,7 @@ Ces deux profils ont été ajoutés à scripts/creator-profiles.json puis propag
 
 ### Statut de couverture
 
-Les 137 noms distincts du catalogue restent la population à examiner. La couverture précédente de 76 créateurs avec Tumblr est un indicateur de présence de liens, pas un taux de vérification individuelle. Cette deuxième passe ajoute deux correspondances documentées ; elle ne permet pas encore de conclure que les autres créateurs n'ont pas de Tumblr.
+Les 137 noms distincts du catalogue restent la population à examiner. La couverture actuelle est de 92 créateurs avec au moins un lien Tumblr dans le catalogue (45 sans correspondance encore confirmée). Cette deuxième passe ajoute deux correspondances documentées ; elle ne permet pas encore de conclure que les autres créateurs n'ont pas de Tumblr.
 
 
 ## Troisième passe — nouveaux profils recoupés (28 décembre 2026)
@@ -227,3 +227,8 @@ Les deux URL ont été ajoutées à scripts/creator-profiles.json puis propagée
 - **ASOTA OFFICIAL** : Patreon et SimsFinds confirment l'identité, mais aucune publication Tumblr attribuable au compte officiel n'a été validée.
 - **317wounds** : des publications de reblogs mentionnent ses conversions et ses créations, mais pas de blog officiel correspondant au compte créateur n'a été confirmé.
 
+
+
+### Mise à jour du décompte après la troisième passe
+
+Le recalcul des six fichiers NDJSON donne **5 084 fiches**, **137 noms distincts de créateurs**, **92 créateurs avec au moins un Tumblr**, **45 créateurs restant à examiner** et **1 634 occurrences de liens Tumblr** dans les fiches. Les occurrences sont supérieures au nombre de profils car un même Tumblr est répété sur chaque CC du créateur.
