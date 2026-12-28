@@ -676,6 +676,27 @@
         "kind": "creator-profile",
         "label": "Tumblr du créateur"
       }
+    ],
+    "SEOULSOUL": [
+      {
+        "url": "https://seoulsoul-sims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "jo_se_oh": [
+      {
+        "url": "https://joshseoh.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "khlia": [
+      {
+        "url": "https://khliaart.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
     ]
   }
 }
