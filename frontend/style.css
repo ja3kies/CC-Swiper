@@ -17,3 +17,6 @@
 .tsr-item .tsr-file{padding-top:5px;border-top:1px solid var(--line,#e5e5dc)}
 .tsr-note{display:block;margin-top:12px;color:var(--muted,#74796f);font-size:11px}
 @media(max-width:650px){.tsr-heading{align-items:flex-start;flex-direction:column}.tsr-heading button{width:100%}}
+
+.tsr-item .tsr-download-link{display:inline-flex;align-self:flex-start;margin-top:3px;padding:7px 10px;border-radius:8px;background:#e6f1df;color:#2d6335;font-weight:650}
+.tsr-item .tsr-download-link:hover{background:#d7e9cc}
