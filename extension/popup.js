@@ -12,12 +12,10 @@ document.getElementById("send").addEventListener("click", async () => {
   const tab = await activeTsrTab();
   if (!tab) return;
   try {
-    const result = await chrome.runtime.sendNativeMessage("com.janic.cc_swiper", {
-      type: "add_tsr_item", url: tab.url, title: tab.title || null
-    });
-    status.textContent = result?.ok ? "Ajouté à ta bibliothèque CC-Swiper." : (result?.error || "Échec de l'envoi.");
+    const result = await chrome.tabs.sendMessage(tab.id, { type: "cc-swiper-save-current" });
+    status.textContent = result?.ok ? "Fiche ajoutée à CC-Swiper." : (result?.error || "Échec de l'envoi.");
   } catch {
-    status.textContent = "CC-Swiper Desktop n'est pas connecté. Installe le connecteur natif.";
+    status.textContent = "Recharge la page TSR puis réessaie.";
   }
 });
 document.getElementById("download").addEventListener("click", async () => {
