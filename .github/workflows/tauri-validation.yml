@@ -20,6 +20,11 @@ jobs:
         run: npm install
       - name: Frontend production build
         run: npm run build
+      - name: Extension JavaScript syntax
+        run: |
+          node --check extension/background.js
+          node --check extension/content.js
+          node --check extension/popup.js
       - name: Rust tests
         run: cargo test --all-targets
       - name: Rust lint
