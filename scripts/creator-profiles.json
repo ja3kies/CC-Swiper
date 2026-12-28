@@ -739,6 +739,27 @@
         "kind": "creator-profile",
         "label": "Tumblr historique"
       }
+    ],
+    "Gabymelove Sims": [
+      {
+        "url": "https://gabymelovesims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "JJJ": [
+      {
+        "url": "https://jjj-sims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
+    "PEACHYFAERIE": [
+      {
+        "url": "https://thepeachyfaerie.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr historique"
+      }
     ]
   }
 }
