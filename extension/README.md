@@ -1,36 +1,71 @@
 # CC-Swiper Companion — TSR
 
-Companion extension for Chrome and Firefox. It captures a TSR item URL when copied from a TSR page, adds a context-menu action, and sends the canonical item URL and available page metadata to the CC-Swiper native host.
+Extension compagnon de CC-Swiper pour Chrome et Firefox. Elle relie les pages de créations de The Sims Resource à la boîte de réception locale de CC-Swiper.
 
-## Important distinction
+## Parcours utilisateur
 
-This first integration adds a **catalogue/inbox entry** to CC-Swiper. It does not claim that a TSR archive has been downloaded. Downloading still follows TSR's normal page, authentication, waiting, CAPTCHA and entitlement flow. The extension does not bypass VIP access, CAPTCHA, waiting periods, or access controls.
+1. Lance CC-Swiper et active **Surveiller le presse-papiers** si tu veux détecter les URL copiées depuis n'importe quelle application (y compris la barre d'adresse).
+2. Sur TSR, copie le lien d'une création, utilise le menu contextuel **Enregistrer dans CC-Swiper**, ou ouvre le popup et sélectionne **Ajouter cette création**.
+3. La fiche est ajoutée à la boîte de réception avec son identifiant et, lorsque la page est disponible, son titre, son créateur, sa catégorie et sa miniature.
+4. Dans le popup, sélectionne **Télécharger le fichier TSR** pour lancer le parcours normal du site.
+5. L'extension demande un ticket à TSR, respecte le délai standard de 15 secondes utilisé par le downloader de référence, puis demande à TSR son URL de téléchargement.
+6. Le navigateur télécharge le fichier. Quand le téléchargement est terminé, l'extension associe son chemin local à la fiche correspondante dans CC-Swiper.
 
-## Development install
+## Références étudiées
 
-1. Open `chrome://extensions` or `about:debugging#/runtime/this-firefox`.
-2. Enable developer mode / load temporary add-on.
-3. Load this directory's `manifest.json`.
-4. Build CC-Swiper with the native host mode enabled.
-5. Register the native host manifest using the browser's Native Messaging documentation.
-6. Replace the placeholder executable path and browser extension ID in the host manifest.
+- Xientraa, The Sims Resource Downloader (MIT): https://github.com/Xientraa/The-Sims-Resource-Downloader
+- TSR Easy Download Button: https://greasyfork.org/en/scripts/452099-the-sims-resource-easy-download-button
+- CreatorStudios0, The Sims Resource Downloader: https://github.com/creatorstudios0/The-Sims-Resource-Downloader
 
-Chrome: https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging
-Firefox: https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/Native_messaging
+Le projet Xientraa est sous licence MIT. Cette extension réimplémente le parcours au niveau WebExtension et ne copie pas son code Python. Toute réutilisation future de code doit conserver les avis de licence requis.
 
-## Current behavior
+## Build du host natif Windows
 
-- Copy a TSR item URL from within a TSR page: the content script sees the page's copy event and forwards the URL plus available metadata.
-- Right-click a TSR page or item link and choose **Enregistrer dans CC-Swiper**.
-- Open the extension popup on a TSR item page and press **Ajouter cette création**.
-- CC-Swiper stores one entry per TSR item ID and deduplicates repeated URLs.
+Depuis la racine du dépôt :
 
-For URLs copied from the browser address bar or another application, enable CC-Swiper's desktop clipboard monitor. The extension cannot silently read the system clipboard continuously; the desktop monitor is the reliable opt-in mechanism for that workflow.
+```powershell
+cargo build --release --bin cc-swiper-native-host
+```
 
-## Permissions
+Le binaire attendu est `target/release/cc-swiper-native-host.exe`.
 
-- `contextMenus`: add a TSR context-menu action.
-- `storage`: reserved for extension preferences/queue state.
-- `nativeMessaging`: send item metadata to the local CC-Swiper host.
-- `activeTab`: read the active tab only after the user opens the popup.
-- TSR host access: run the content script on TSR pages only.
+### Chrome
+
+1. Charge `extension/manifest.json) via `chrome://extensions` en mode développeur.
+2. Copie l'identifiant affiché par Chrome.
+3. En PowerShell :
+
+```powershell
+.\extension\install-native-host.ps1 -ExePath .\target\release\cc-swiper-native-host.exe -ChromeExtensionId "IDENTIFIANT_CHROME"
+```
+
+4. Redémarre Chrome.
+
+### Firefox
+
+Firefox utilise un manifeste MV3 adapté à son modèle d'arrière-plan.
+
+1. Copie `extension/manifest.firefox.json` vers `extension/manifest.json` (garde une copie du manifeste Chrome).
+2. Charge le dossier temporairement via `about:debugging#/runtime/this-firefox`.
+3. Le script d'installation enregistre aussi le host Firefox avec l'identifiant Gecko `cc-swiper-companion@example.org`.
+4. Redémarre Firefox.
+
+Documentation Native Messaging :
+- Chrome: https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging
+- Firefox: https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/Native_messaging
+
+## Téléchargement et limites d'accès
+
+Le téléchargement est déclenché par une action explicite de l'utilisateur. L'extension utilise la session normale du navigateur sur TSR et le flux de ticket du site, puis respecte le délai de 15 secondes. Elle ne contourne pas les CAPTCHA, la connexion, les contenus VIP, les paywalls ou les refus d'accès. Si TSR ne fournit pas de ticket ou refuse la requête, l'utilisateur doit terminer le parcours officiel dans le navigateur.
+
+Les téléchargements sont effectués par le navigateur dans son dossier habituel. CC-Swiper enregistre le chemin du fichier et le relie à la fiche catalogue ; le déplacement automatique vers le dossier Mods et l'extraction des archives restent une étape d'import distincte.
+
+## Permissions demandées
+
+- `contextMenus`: entrée de menu sur TSR.
+- `nativeMessaging`: communication locale avec CC-Swiper.
+- `downloads`: association des téléchargements terminés.
+- `activeTab`: accès à l'onglet courant après action de l'utilisateur.
+- Accès à `thesimsresource.com`: lecture des métadonnées et interaction avec le flux de téléchargement du site.
+
+L'extension ne collecte pas l'historique de navigation global et ne transmet pas les données à un serveur tiers.
