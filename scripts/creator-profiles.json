@@ -772,6 +772,20 @@
         "kind": "creator-profile",
         "label": "Tumblr officiel — concordance du CC « Another Basic Nail Set »"
       }
+    ],
+    "77SUSHI": [
+      {
+        "url": "https://www.tumblr.com/sushi--77",
+        "kind": "creator-profile",
+        "label": "Tumblr officiel — identité indiquée sur Patreon"
+      }
+    ],
+    "POYOPOYO": [
+      {
+        "url": "https://www.tumblr.com/poyopoyosim",
+        "kind": "creator-profile",
+        "label": "Tumblr officiel — lien annoncé sur Patreon et publications concordantes"
+      }
     ]
   }
 }
