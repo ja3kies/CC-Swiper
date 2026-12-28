@@ -1,10 +1,10 @@
 // Fiche produit, ouverte par ?item=…
 import { html, set, $, icon, toast, fileSize } from './dom.js';
-import { media } from './card.js';
+import { media, tint } from './card.js';
 import { state, link, thumbUrl, changed } from './state.js';
 import { STATES } from '../core/library.js';
 import { parseLink, safeUrl } from '../core/links.js';
-import { siteOf, webSearch, creatorSearch } from '../core/sites.js';
+import { siteOf, webSearch, creatorSearch, tumblrAvatar } from '../core/sites.js';
 import { norm } from '../core/library.js';
 import * as db from '../core/db.js';
 
@@ -40,7 +40,7 @@ export function detail(it) {
     </div>
     <div class="detail-info">
       <h2 id="detailTitle">${it.title}</h2>
-      <p class="byline">${it.creator ? html`<a href="${`#/boutique?creator=${encodeURIComponent(it.creator)}`}">${it.creator}</a>` : 'Créateur inconnu'}
+      <p class="byline">${it.creator ? html`<a class="byline-creator" href="${`#/boutique?creator=${encodeURIComponent(it.creator)}`}"><span class="initial t${tint(it.creator)}">${[...it.creator][0]}${(() => { const avatar = it.creatorAvatar || [...it.links.keys()].map(tumblrAvatar).find(Boolean); return avatar ? html`<img src="${avatar}" alt="" referrerpolicy="no-referrer">` : ''; })()}</span>${it.creator}</a>` : 'Créateur inconnu'}
         ${it.category ? html` · ${it.category}` : ''}${it.subcategory ? html` · ${it.subcategory}` : ''}</p>
       <ol class="states">${STATES.map((s) => html`<li class="${it[s.key] ? 'on ' + s.key : ''}"><span>${s.label}</span><small>${it[s.key] ? 'oui' : 'non'}</small></li>`)}</ol>
       ${it.disabled ? html`<p class="warn">Ce CC est désactivé : le jeu ne le charge pas.</p>` : ''}

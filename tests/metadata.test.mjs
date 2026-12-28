@@ -1,0 +1,147 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  parseLink, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, sanitizeBatchItems,
+  cleanTitle, splitCreator, avatarForProfile, MAX_BATCH,
+} from '../assets/js/core/links.js';
+import { parsePageMetadata } from '../assets/js/core/page-meta.js';
+
+test('Reconnaît SimsFinds, Sims 4 Finds et les pages de créateur', () => {
+  const finds = parseLink('https://simsfinds.com/downloads/412486/vibamp-alya-corset-top-sims4');
+  assert.equal(finds.platform, 'simsfinds');
+  assert.ok(finds.isItemPage);
+  assert.equal(finds.externalId, '412486');
+  assert.equal(finds.title, 'Vibamp alya corset top');
+  const s4f = parseLink('https://sims4finds.com/cozy-embrace-set-by-backtrack/');
+  assert.ok(s4f.isItemPage);
+  assert.equal(s4f.title, 'Cozy embrace set');
+  assert.equal(s4f.creator, 'backtrack');
+  assert.equal(parseLink('https://sims4finds.com/new-sims-cc/').isItemPage, false);
+  const tsr = parseLink('https://www.thesimsresource.com/members/NICKNAME_sims4/');
+  assert.ok(tsr.isCreatorPage);
+  assert.equal(tsr.creator, 'NICKNAME_sims4');
+  const blog = parseLink('https://gegesimmer.tumblr.com/');
+  assert.ok(blog.isCreatorPage);
+  assert.equal(blog.creator, 'gegesimmer');
+  assert.equal(avatarForProfile(blog.url), 'https://api.tumblr.com/v2/blog/gegesimmer.tumblr.com/avatar/128');
+  assert.equal(parseLink('https://www.curseforge.com/members/polysphere/projects').isCreatorPage, true);
+});
+
+test('Nettoie les titres et lit « by créateur »', () => {
+  assert.equal(cleanTitle('VIBAMP - Alya Corset Top - Sims 4 CC - SimsFinds'), 'VIBAMP - Alya Corset Top - Sims 4 CC');
+  assert.deepEqual(splitCreator('Cozy Embrace Set by BackTrack'), { title: 'Cozy Embrace Set', creator: 'BackTrack' });
+  assert.deepEqual(splitCreator('Robe simple'), { title: 'Robe simple', creator: '' });
+});
+
+test('Métadonnées de l’extension conservées (créateur, avatar, page, description)', () => {
+  const entry = entryFromBookmark({
+    link: 'https://pinterest.com/pin/42',
+    title: 'Robe d’été',
+    sourceUrl: 'https://simsfinds.com/downloads/1/robe-dete-sims4',
+    creator: 'Ada', creatorPage: 'https://ada.tumblr.com/', creatorAvatar: 'https://ada.tumblr.com/avatar.jpg',
+    description: 'Une robe', category: 'CAS', cover: 'https://img.example/robe.jpg', note: '',
+  });
+  assert.equal(entry.kind, 'cc');
+  assert.equal(entry.creator, 'Ada');
+  assert.equal(entry.creatorPage, 'https://ada.tumblr.com/');
+  assert.equal(entry.creatorAvatar, 'https://ada.tumblr.com/avatar.jpg');
+  assert.equal(entry.description, 'Une robe');
+  assert.equal(entry.sourceUrl, 'https://simsfinds.com/downloads/1/robe-dete-sims4');
+  assert.equal(entry.coverUrl, 'https://img.example/robe.jpg');
+  assert.equal(entry.pinUrl, 'https://pinterest.com/pin/42');
+});
+
+test('Un lien de page créateur garde sa photo de profil', () => {
+  const entry = entryFromBookmark({ link: 'https://gegesimmer.tumblr.com/', title: 'GegeSims', cover: 'https://img.example/avatar.jpg' });
+  assert.ok(entry);
+  assert.equal(entry.kind, 'inspiration');
+  assert.equal(entry.creator, 'gegesimmer');
+  assert.equal(entry.creatorPage, 'https://gegesimmer.tumblr.com/');
+  assert.equal(entry.coverUrl, 'https://img.example/avatar.jpg');
+});
+
+test('La fusion complète les champs manquants sans écraser les choix', () => {
+  const existing = { id: 'link:x', url: 'https://a.example/x', title: 'Mon titre', userTitle: true,
+    creator: 'Ada', creatorAvatar: 'https://img.example/a.jpg', coverUrl: 'https://img.example/c.jpg', addedAt: '2026-01-01' };
+  const incoming = entryFromBookmark({ link: 'https://a.example/x', title: 'Titre du site' });
+  const merged = mergeEntry(existing, incoming);
+  assert.equal(merged.title, 'Mon titre');
+  assert.equal(merged.creator, 'Ada');
+  assert.equal(merged.creatorAvatar, 'https://img.example/a.jpg');
+  assert.equal(merged.coverUrl, 'https://img.example/c.jpg');
+  assert.equal(merged.addedAt, '2026-01-01');
+});
+
+test('Le catalogue local complète une entrée (page connue, créateur, image)', () => {
+  const catalog = [{
+    id: 'c1', filename: 'Robe.package', title: 'Robe', creator: 'Ada', category: 'CAS', description: 'Description catalogue',
+    status: 'confirmed', previewUrl: 'https://img.example/robe.jpg',
+    links: [{ kind: 'cc-page', url: 'https://www.curseforge.com/sims4/create-a-sim/robe' },
+      { kind: 'creator-profile', url: 'https://www.curseforge.com/members/ada/projects' }],
+  }];
+  const fromPage = entryFromBookmark({ link: 'https://www.curseforge.com/sims4/create-a-sim/robe' });
+  enrichEntryFromCatalog(fromPage, catalog);
+  assert.equal(fromPage.creator, 'Ada');
+  assert.equal(fromPage.category, 'CAS');
+  assert.equal(fromPage.description, 'Description catalogue');
+  assert.equal(fromPage.coverUrl, 'https://img.example/robe.jpg');
+  const byName = enrichEntryFromCatalog(entryFromBookmark({ link: 'https://pin.example/1', title: 'Nouvelle robe par Ada' }), catalog);
+  assert.equal(byName.creator, 'Ada');
+  const byProfile = enrichEntryFromCatalog(entryFromBookmark({ link: 'https://www.curseforge.com/members/ada/projects' }), catalog);
+  assert.equal(byProfile.creator, 'Ada');
+});
+
+test('Le lot de l’extension est borné, dédupliqué et validé', () => {
+  const items = sanitizeBatchItems([
+    { url: 'https://sims4finds.com/robe-by-ada/', title: 'Robe', creator: 'Ada' },
+    { url: 'https://sims4finds.com/robe-by-ada/', title: 'Doublon' },
+    { url: 'javascript:alert(1)' },
+    { url: 'https://evil.example/x', title: 'x', cover: 'javascript:alert(1)', creatorPage: 'http://insecure.example/' },
+    null,
+  ]);
+  assert.equal(items.length, 2);
+  assert.equal(items[1].cover, '');
+  assert.equal(items[1].creatorPage, '');
+  const many = Array.from({ length: 80 }, (_, i) => ({ url: `https://sims4finds.com/cc-${i}/` }));
+  assert.equal(sanitizeBatchItems(many).length, MAX_BATCH);
+  assert.deepEqual(sanitizeBatchItems('pas un tableau'), []);
+});
+
+test('Le site lit les métadonnées d’une page HTML', () => {
+  const page = `<!doctype html><html><head>
+    <meta property="og:title" content="Robe d’été by Ada - Sims 4 Finds">
+    <meta name="description" content="Une robe légère pour l’été.">
+    <meta property="og:image" content="/img/robe.png">
+    <script type="application/ld+json">{"@type":"Article","author":{"@type":"Person","name":"Ada","url":"https://ada.tumblr.com/"}}</script>
+    </head><body><a href="https://ada.tumblr.com/" class="author">Ada</a><img class="avatar" src="https://cdn.example/avatar.jpg"></body></html>`;
+  const meta = parsePageMetadata(page, 'https://sims4finds.com/robe-dete-by-ada/');
+  assert.equal(meta.title, 'Robe d’été');
+  assert.equal(meta.creator, 'Ada');
+  assert.equal(meta.creatorPage, 'https://ada.tumblr.com/');
+  assert.equal(meta.creatorAvatar, 'https://api.tumblr.com/v2/blog/ada.tumblr.com/avatar/128');
+  assert.equal(meta.cover, 'https://sims4finds.com/img/robe.png');
+  assert.equal(meta.description, 'Une robe légère pour l’été.');
+});
+
+test('Une épingle Pinterest donne la page source sans prendre l’auteur du site', () => {
+  const page = `<meta property="og:title" content="Cozy set">
+    <meta property="og:see_also" content="https://sims4finds.com/cozy-embrace-set-by-backtrack/">
+    <meta property="og:image" content="https://i.pinimg.com/a.jpg">
+    <meta name="author" content="HoneySim">`;
+  const meta = parsePageMetadata(page, 'https://www.pinterest.com/pin/123456/');
+  assert.equal(meta.sourceUrl, 'https://sims4finds.com/cozy-embrace-set-by-backtrack/');
+  assert.equal(meta.cover, 'https://i.pinimg.com/a.jpg');
+  assert.equal(meta.creator, '');
+});
+
+test('Le catalogue complète la page du créateur et son avatar', () => {
+  const catalog = [{ id: 'c2', title: 'Robe', creator: 'Ada', links: [{ kind: 'creator-profile', url: 'https://ada.tumblr.com/' }] }];
+  const entry = entryFromBookmark({ link: 'https://sims4finds.com/robe-by-ada/', title: 'Robe by Ada' });
+  enrichEntryFromCatalog(entry, catalog);
+  assert.equal(entry.creator, 'Ada');
+  assert.equal(entry.creatorPage, 'https://ada.tumblr.com/');
+  assert.equal(entry.creatorAvatar, 'https://api.tumblr.com/v2/blog/ada.tumblr.com/avatar/128');
+  const byProfile = entryFromBookmark({ link: 'https://sims4finds.com/autre/', creatorPage: 'https://ada.tumblr.com/' });
+  enrichEntryFromCatalog(byProfile, catalog);
+  assert.equal(byProfile.creator, 'Ada');
+});

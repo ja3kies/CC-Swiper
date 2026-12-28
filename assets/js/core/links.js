@@ -1,7 +1,9 @@
-// Reconnaissance d’URL. Aucune requête réseau : tout vient de l’adresse elle-même.
+// Reconnaissance d’URL et métadonnées. Aucune requête réseau : tout vient de l’adresse elle-même,
+// des métadonnées fournies par l’extension ou du catalogue local.
 export const PLATFORMS = {
   curseforge: 'CurseForge', tsr: 'The Sims Resource', nexus: 'Nexus Mods', patreon: 'Patreon', tumblr: 'Tumblr',
-  modthesims: 'Mod The Sims', simfileshare: 'SimFileShare', pinterest: 'Pinterest', web: 'Web',
+  modthesims: 'Mod The Sims', simfileshare: 'SimFileShare', pinterest: 'Pinterest', simsfinds: 'SimsFinds',
+  sims4finds: 'Sims 4 Finds', sims4mods: 'Sims4Mods', web: 'Web',
 };
 const TRACKING = /^(utm_|fbclid|gclid|igsh|ref$|ref_|amp$|source$|si$)/i;
 const words = (slug) => {
@@ -12,6 +14,25 @@ const words = (slug) => {
 };
 const TSR_CATEGORY = [[/hair/i, 'Cheveux'], [/clothing|shoes/i, 'Vêtements'], [/makeup|skin|eyecolor/i, 'Maquillage et peau'],
   [/accessor/i, 'Accessoires'], [/objects|walls|floors|sets/i, 'Build & Buy'], [/mods/i, 'Gameplay']];
+// Le nom du site est souvent collé au titre : on le retire pour garder le vrai nom du CC.
+const SITE_SUFFIX = /\s+(?:[-|–—]\s*)?(?:The Sims 4 Custom Content|The Sims Resource|SimsFinds|Sims 4 Finds|Sims4Mods|Patreon|Tumblr|CurseForge|Nexus Mods)\s*$/i;
+const BY_CREATOR = /\s+(?:by|par)\s+([\p{L}\p{N}][\p{L}\p{N}._\- ]{1,39})$/iu;
+
+export function cleanTitle(value) {
+  return String(value || '').replace(/\s+/g, ' ').trim().replace(SITE_SUFFIX, '').trim();
+}
+
+/* « Robe d’été by Ada » → { title: 'Robe d’été', creator: 'Ada' } */
+export function splitCreator(value) {
+  const title = cleanTitle(value);
+  const match = title.match(BY_CREATOR);
+  if (!match) return { title, creator: '' };
+  const name = match[1].trim();
+  if (name.length < 2 || /^\d+$/.test(name) || /^(the )?sims( 4)?$/i.test(name)) return { title, creator: '' };
+  return { title: title.slice(0, match.index).trim() || title, creator: name };
+}
+
+const isHost = (host, domain) => host === domain || host.endsWith('.' + domain);
 
 export function parseLink(input) {
   let u;
@@ -24,47 +45,99 @@ export function parseLink(input) {
   u.hostname = host;
   const path = u.pathname.replace(/\/+$/, '');
   const seg = path.split('/').filter(Boolean);
-  const out = { platform: 'web', url: u.href, title: '', creator: '', category: '', externalId: '', isItemPage: false };
-  const is = (d) => host === d || host.endsWith('.' + d);
+  const out = { platform: 'web', url: u.href, title: '', creator: '', category: '', externalId: '',
+    isItemPage: false, isCreatorPage: false };
 
   if (host === 'pin.it' || /(^|\.)pinterest\.[a-z.]{2,6}$/.test(host)) {
     out.platform = 'pinterest';
     const id = seg[0] === 'pin' ? (seg[1] || '').split('--').pop() : '';
     if (id) { out.externalId = id; out.url = `https://pinterest.com/pin/${id}`; }
-  } else if (is('curseforge.com')) {
+  } else if (isHost(host, 'curseforge.com')) {
     out.platform = 'curseforge';
-    if (seg[0] === 'sims4' && seg[2] && seg[1] !== 'search') {
+    if (seg[0] === 'members' && seg[1]) {
+      out.isCreatorPage = true; out.creator = seg[1];
+      out.url = `https://curseforge.com/members/${seg[1]}/projects`;
+    } else if (seg[0] === 'sims4' && seg[2] && seg[1] !== 'search') {
       out.isItemPage = true; out.externalId = seg[2]; out.title = words(seg[2]);
       out.url = `https://curseforge.com/sims4/${seg[1]}/${seg[2]}`;
     }
-  } else if (is('thesimsresource.com')) {
+  } else if (isHost(host, 'thesimsresource.com')) {
     out.platform = 'tsr';
     const at = (name) => { const i = seg.indexOf(name); return i >= 0 ? seg[i + 1] || '' : ''; };
-    if (seg[0] === 'downloads' && at('id')) {
+    if ((seg[0] === 'members' || seg[0] === 'artists') && seg[1]) {
+      out.isCreatorPage = true; out.creator = seg[1];
+      out.url = `https://www.thesimsresource.com/members/${seg[1]}`;
+    } else if (seg[0] === 'downloads' && at('id')) {
       out.isItemPage = true; out.externalId = at('id'); out.title = words(at('title'));
       out.category = TSR_CATEGORY.find(([re]) => re.test(at('category')))?.[1] || '';
-      out.url = `https://thesimsresource.com${path}`;
+      out.url = `https://www.thesimsresource.com${path}`;
+    } else if (seg[0] === 'downloads' && seg.includes('members')) {
+      out.creator = seg[seg.indexOf('members') + 1] || '';
     }
-    out.creator = seg[0] === 'members' || seg[0] === 'artists' ? seg[1] || '' : '';
-  } else if (is('nexusmods.com')) {
+  } else if (isHost(host, 'nexusmods.com')) {
     out.platform = 'nexus';
-    if (seg[0] === 'thesims4' && seg[1] === 'mods' && /^\d+$/.test(seg[2] || '')) {
+    if (seg[0] === 'users' && seg[1]) {
+      out.isCreatorPage = true; out.creator = seg[1]; out.url = `https://nexusmods.com/users/${seg[1]}`;
+    } else if (seg[0] === 'thesims4' && seg[1] === 'mods' && /^\d+$/.test(seg[2] || '')) {
       out.isItemPage = true; out.externalId = seg[2]; out.url = `https://nexusmods.com/thesims4/mods/${seg[2]}`;
     }
-  } else if (is('patreon.com')) {
+  } else if (isHost(host, 'patreon.com')) {
     out.platform = 'patreon';
-    if (seg[0] === 'posts' && seg[1]) { out.isItemPage = true; out.title = words(seg[1].replace(/-?\d+$/, '')); }
-    else out.creator = seg[0] === 'cw' || seg[0] === 'c' ? seg[1] || '' : seg[0] || '';
-  } else if (is('tumblr.com')) {
+    if (seg[0] === 'posts' && seg[1]) {
+      out.isItemPage = true; out.externalId = (seg[1].match(/(\d+)$/) || [])[1] || '';
+      out.title = words(seg[1].replace(/-?\d+$/, ''));
+      out.creator = seg[0] === 'posts' && seg[1] ? '' : '';
+    } else if (seg[0] === 'cw' || seg[0] === 'c') {
+      out.creator = seg[1] || '';
+      if (seg[1] && !['posts', 'home', 'about', 'membership', 'collections', 'shop'].includes(seg[2] || '')) out.isCreatorPage = true;
+    } else if (seg[0] && !['home', 'login', 'join', 'explore', 'search', 'legal', 'policy', 'privacy'].includes(seg[0]) && !seg[1]) {
+      out.creator = seg[0]; out.isCreatorPage = true;
+    } else if (seg[0] && !['home', 'login', 'join', 'explore', 'search', 'legal', 'policy', 'privacy'].includes(seg[0])) {
+      out.creator = seg[0];
+    }
+    if (out.isCreatorPage && out.creator) out.url = `https://www.patreon.com/${out.creator}`;
+  } else if (isHost(host, 'tumblr.com')) {
     out.platform = 'tumblr';
     out.creator = host === 'tumblr.com' ? seg[0] || '' : host.split('.')[0];
     out.isItemPage = seg.some((s) => /^\d{6,}$/.test(s));
-  } else if (is('modthesims.info')) {
+    if (!out.isItemPage && seg.length === 0 && host !== 'tumblr.com') out.isCreatorPage = true;
+    if (host === 'tumblr.com' && seg.length === 1) out.isCreatorPage = true;
+    if (out.isCreatorPage && out.creator) out.url = `https://${out.creator}.tumblr.com/`;
+  } else if (isHost(host, 'modthesims.info')) {
     out.platform = 'modthesims';
     out.isItemPage = seg[0] === 'd' || path.endsWith('/download.php');
-  } else if (is('simfileshare.net')) {
+  } else if (isHost(host, 'simfileshare.net')) {
     out.platform = 'simfileshare';
     out.isItemPage = seg[0] === 'download' || seg[0] === 'folder';
+  } else if (isHost(host, 'simsfinds.com')) {
+    out.platform = 'simsfinds';
+    if (seg[0] === 'downloads' && /^\d+$/.test(seg[1] || '')) {
+      out.isItemPage = true; out.externalId = seg[1];
+      const slug = (seg[2] || '').replace(/-sims4$/i, '');
+      const split = splitCreator(words(slug));
+      out.title = split.title.replace(/^Alpha\s+/i, '');
+      out.creator = split.creator;
+      out.url = `https://simsfinds.com${path}`;
+    } else if (seg[0] === 'user' && seg[1]) {
+      out.isCreatorPage = true; out.creator = seg[1];
+      out.url = `https://simsfinds.com${path}`;
+    }
+  } else if (isHost(host, 'sims4finds.com')) {
+    out.platform = 'sims4finds';
+    const listing = ['', 'maxis-match-cc', 'alpha-cc', 'new-sims-cc', 'category', 'page', 'about', 'contact', 'privacy'];
+    if (seg.length === 1 && !listing.includes(seg[0])) {
+      out.isItemPage = true;
+      const split = splitCreator(words(seg[0]));
+      out.title = split.title; out.creator = split.creator;
+      out.url = `https://sims4finds.com${path}/`;
+    }
+  } else if (isHost(host, 'sims4mods.cc')) {
+    out.platform = 'sims4mods';
+    if (seg[0] === 'mod' && seg[1]) {
+      out.isItemPage = true; out.title = words(seg[1]); out.url = `https://sims4mods.cc${path}`;
+    } else if (seg[0] === 'creators' && seg[1]) {
+      out.isCreatorPage = true; out.creator = seg[1]; out.url = `https://sims4mods.cc${path}`;
+    }
   }
   return out;
 }
@@ -75,43 +148,178 @@ export const safeUrl = (value) => {
   try { const u = new URL(String(value || '')); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; }
 };
 
-/* Un favori (Raindrop ou collé à la main) → une entrée du coffre.
+/* Photo de profil publique d’un blog Tumblr, déduite de son adresse. */
+export function avatarForProfile(url) {
+  const found = parseLink(url);
+  if (found?.platform !== 'tumblr' || !/^[a-z0-9-]+$/i.test(found.creator) || found.creator === 'blog') return '';
+  return `https://api.tumblr.com/v2/blog/${found.creator}.tumblr.com/avatar/128`;
+}
+const text = (value, max) => String(value ?? '').replace(/\0/g, '').trim().slice(0, max);
+
+/* Un favori (Raindrop, extension ou collé à la main) → une entrée du coffre.
+   Les métadonnées fournies (titre, créateur, image, avatar, description) sont conservées.
    Une épingle reste une inspiration tant qu’aucune page de CC n’est connue. */
-export function entryFromBookmark({ link, title = '', excerpt = '', note = '', cover = '', tags = [], raindropId = null, created = '' }) {
+export function entryFromBookmark({
+  link, title = '', excerpt = '', note = '', cover = '', coverUrl = '', tags = [], raindropId = null, created = '',
+  creator = '', creatorPage = '', creatorAvatar = '', category = '', description = '', sourceUrl = '',
+}) {
   const main = parseLink(link);
   if (!main) return null;
   let source = main.platform !== 'pinterest' ? main : null;
+  const given = safeUrl(sourceUrl);
+  if (given) {
+    const parsed = parseLink(given);
+    if (parsed && parsed.platform !== 'pinterest') source = parsed;
+  }
   if (!source) {
     source = extractUrls(`${note}\n${excerpt}\n${title}`).map(parseLink).find((l) => l && l.platform !== 'pinterest') || null;
   }
+  const rawTitle = title || source?.title || main.title || '';
+  const split = splitCreator(rawTitle);
+  const cleanName = split.creator && !creator ? split.creator : '';
+  const profile = source?.isCreatorPage ? source.url : main.isCreatorPage ? main.url : safeUrl(creatorPage);
   const kind = source && source.isItemPage ? 'cc' : 'inspiration';
+  const avatar = safeUrl(creatorAvatar) || (main.isCreatorPage ? safeUrl(cover) : '') || avatarForProfile(profile || main.url);
   return {
     id: `link:${main.url}`,
     url: main.url,
-    sourceUrl: source?.url || '',
+    sourceUrl: source?.url || given || '',
     pinUrl: main.platform === 'pinterest' ? main.url : '',
     platform: (source || main).platform,
     kind,
-    title: String(title || source?.title || main.title || 'Sans titre').slice(0, 200),
-    creator: source?.creator || '',
-    category: source?.category || '',
-    coverUrl: safeUrl(cover),
-    tags: tags.map(String).slice(0, 20),
+    title: text(split.title || rawTitle || 'Sans titre', 200) || 'Sans titre',
+    creator: text(creator || cleanName || source?.creator || main.creator || '', 80),
+    category: text(category || source?.category || main.category || '', 60),
+    description: text(description || excerpt || '', 600),
+    coverUrl: safeUrl(coverUrl || cover),
+    creatorPage: safeUrl(profile),
+    creatorAvatar: avatar,
+    tags: (Array.isArray(tags) ? tags : []).map(String).slice(0, 20),
     origin: raindropId ? 'raindrop' : 'manual',
     raindropId,
     addedAt: created || new Date().toISOString(),
   };
 }
 
-/* Fusion à la synchronisation : les choix de l’utilisateur ne sont jamais écrasés. */
+/* Fusion à la synchronisation : les choix de l’utilisateur ne sont jamais écrasés,
+   et une métadonnée déjà connue n’est pas effacée par une source qui l’ignore. */
 export function mergeEntry(existing, incoming) {
   if (!existing) return incoming;
   const keepSource = existing.userSource;
-  return {
+  const merged = {
     ...incoming,
     id: existing.id,
     addedAt: existing.addedAt,
     ...(keepSource ? { sourceUrl: existing.sourceUrl, platform: existing.platform, kind: existing.kind, userSource: true } : {}),
     ...(existing.userTitle ? { title: existing.title, userTitle: true } : {}),
   };
+  for (const field of ['creator', 'category', 'description', 'creatorAvatar', 'creatorPage', 'coverUrl', 'sourceUrl', 'pinUrl']) {
+    if (!merged[field] && existing[field]) merged[field] = existing[field];
+  }
+  if (!merged.description && existing.description) merged.description = existing.description;
+  return merged;
+}
+
+/* Complète une entrée avec le catalogue local : page de CC connue, créateur connu.
+   Purement local, aucun appel réseau. */
+const catalogIndexes = new WeakMap();
+function indexesFor(catalog) {
+  if (catalogIndexes.has(catalog)) return catalogIndexes.get(catalog);
+  const byPage = new Map();
+  const byProfile = new Map();
+  const byTitle = new Map();
+  const people = new Map();
+  for (const record of catalog) {
+    const titleKey = normText(record.title || '');
+    if (titleKey.length >= 6 && !byTitle.has(titleKey)) byTitle.set(titleKey, record);
+    const links = record.links || [];
+    let creatorLink = '';
+    for (const l of links) {
+      const parsed = parseLink(l.url);
+      if (!parsed) continue;
+      if (l.kind === 'cc-page' || l.kind === 'preview-source') byPage.set(parsed.url, record);
+      if (l.kind === 'creator-profile' || l.kind === 'creator-shop' || l.kind === 'creator-downloads') {
+        byProfile.set(parsed.url, record);
+        if (!creatorLink) creatorLink = parsed.url;
+      }
+    }
+    if (record.creator && record.creator !== 'Non identifié') {
+      const key = normText(record.creator);
+      const prev = people.get(key);
+      people.set(key, {
+        key,
+        name: prev?.name || record.creator,
+        avatar: safeUrl(record.creatorAvatar) || prev?.avatar || '',
+        page: prev?.page || creatorLink || '',
+      });
+    }
+  }
+  const names = [...people.values()].sort((a, b) => b.key.length - a.key.length);
+  const index = { byPage, byProfile, byTitle, names, people };
+  catalogIndexes.set(catalog, index);
+  return index;
+}
+const normText = (v) => String(v || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const hasName = (haystack, name) => {
+  if (!name || name.length < 3) return false;
+  const padded = ` ${normText(haystack)} `;
+  return padded.includes(` ${name} `);
+};
+
+export function enrichEntryFromCatalog(entry, catalog) {
+  if (!entry || !Array.isArray(catalog) || !catalog.length) return entry;
+  const { byPage, byProfile, byTitle, names, people } = indexesFor(catalog);
+  const page = entry.sourceUrl ? parseLink(entry.sourceUrl) : null;
+  let record = (page && byPage.get(page.url)) || byPage.get(parseLink(entry.url)?.url || '');
+  if (!record && entry.title) {
+    const key = normText(entry.title);
+    record = byTitle.get(key) || [...byTitle.entries()].find(([t]) => t.length >= 10 && (key.includes(` ${t} `) || t.includes(` ${key} `)))?.[1];
+  }
+  const profile = entry.creatorPage ? byProfile.get(parseLink(entry.creatorPage)?.url || '') : null;
+  if (record) {
+    if (record.creator && record.creator !== 'Non identifié') entry.creator = record.creator;
+    if (!entry.category && record.category) entry.category = record.category;
+    if (!entry.description && record.description) entry.description = text(record.description, 600);
+    if (!entry.coverUrl && safeUrl(record.previewUrl)) entry.coverUrl = safeUrl(record.previewUrl);
+    if (!entry.creatorAvatar && safeUrl(record.creatorAvatar)) entry.creatorAvatar = safeUrl(record.creatorAvatar);
+  }
+  if (profile && profile.creator && profile.creator !== 'Non identifié') entry.creator = profile.creator;
+  if (!entry.creator) {
+    const hay = `${entry.title || ''} ${entry.description || ''} ${(entry.tags || []).join(' ')}`;
+    const found = names.find((n) => hasName(hay, n.key));
+    if (found) entry.creator = found.name;
+  }
+  if (!entry.creator && entry.creatorPage) entry.creator = parseLink(entry.creatorPage)?.creator || '';
+  const known = entry.creator ? people.get(normText(entry.creator)) : null;
+  if (!entry.creatorPage && known?.page) entry.creatorPage = known.page;
+  if (!entry.creatorAvatar) entry.creatorAvatar = safeUrl(known?.avatar) || avatarForProfile(entry.creatorPage);
+  return entry;
+}
+
+/* Lot reçu de l’extension : on ne fait confiance à aucun champ, on borne tout. */
+export const MAX_BATCH = 50;
+export function sanitizeBatchItems(items) {
+  if (!Array.isArray(items)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of items.slice(0, MAX_BATCH * 2)) {
+    if (!item || typeof item !== 'object') continue;
+    const parsed = parseLink(item.url);
+    if (!parsed || seen.has(parsed.url)) continue;
+    seen.add(parsed.url);
+    out.push({
+      url: parsed.url,
+      title: text(item.title, 200),
+      cover: safeUrl(item.cover),
+      creator: text(item.creator, 80),
+      creatorPage: safeUrl(item.creatorPage),
+      creatorAvatar: safeUrl(item.creatorAvatar),
+      category: text(item.category, 60),
+      description: text(item.description, 600),
+      sourceUrl: safeUrl(item.sourceUrl),
+      note: text(item.note, 2000),
+    });
+    if (out.length >= MAX_BATCH) break;
+  }
+  return out;
 }

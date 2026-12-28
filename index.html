@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#141044">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; upgrade-insecure-requests; manifest-src 'self'; worker-src 'self'; require-trusted-types-for 'script'; trusted-types oobega; script-src 'self'; style-src 'self'; img-src 'self' https: blob: data:; font-src 'self'; connect-src 'self' https://api.raindrop.io https://api.curseforge.com https://api.nexusmods.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; upgrade-insecure-requests; manifest-src 'self'; worker-src 'self'; require-trusted-types-for 'script'; trusted-types oobega; script-src 'self'; style-src 'self'; img-src 'self' https: blob: data:; font-src 'self'; connect-src 'self' https://api.raindrop.io https://api.curseforge.com https://api.nexusmods.com https://api.microlink.io https://api.allorigins.win https://api.codetabs.com; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="description" content="Oobega : découvre, collectionne et gère tes Custom Content Sims 4. Tes fichiers restent sur ton appareil.">
   <title>Oobega</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
@@ -37,12 +37,27 @@
     <form id="linkForm">
       <h2 id="linkTitle">Ajouter un lien</h2>
       <p class="warn" id="linkFromOutside" hidden>Ce formulaire a été rempli de l’extérieur. Vérifie l’adresse avant d’ajouter.</p>
-      <label>Adresse<input name="url" type="url" required maxlength="2000" placeholder="https://…"></label>
+      <label>Adresse<input name="url" type="url" required maxlength="2000" placeholder="https://…" autocomplete="off"></label>
+      <p class="note" id="linkStatus" role="status"></p>
       <label>Nom <small>facultatif</small><input name="title" maxlength="200"></label>
-      <label>Note <small>pour une épingle, colle ici la page du CC si tu la connais</small><textarea name="note" rows="3" maxlength="2000"></textarea></label>
-      <input type="hidden" name="cover"><input type="hidden" name="creator">
+      <label>Créateur<input name="creator" maxlength="80"></label>
+      <label>Page du créateur <small>facultatif</small><input name="creatorPage" type="url" maxlength="2000" placeholder="https://…"></label>
+      <label>Image <small>facultatif</small><input name="cover" type="url" maxlength="2000" placeholder="https://…"></label>
+      <label>Description <small>facultatif</small><textarea name="description" rows="2" maxlength="600"></textarea></label>
+      <label>Note <small>pour une épingle, colle ici la page du CC si tu la connais</small><textarea name="note" rows="2" maxlength="2000"></textarea></label>
+      <input type="hidden" name="category"><input type="hidden" name="creatorAvatar"><input type="hidden" name="sourceUrl">
+      <details class="bulk"><summary>Ajouter plusieurs liens à la fois</summary>
+        <label>Adresses, une par ligne<textarea name="bulk" rows="3" maxlength="8000" placeholder="https://…"></textarea></label>
+        <button type="button" class="btn" data-action="prepare-batch">Préparer le lot</button>
+      </details>
       <div class="row end"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Ajouter au coffre</button></div>
     </form>
+  </dialog>
+  <dialog id="batchDialog" class="small-dialog" aria-labelledby="batchTitle">
+    <h2 id="batchTitle">Ajouter plusieurs liens</h2>
+    <p id="batchStatus" role="status"></p>
+    <div id="batchList"></div>
+    <div class="row end"><button type="button" class="btn" data-close>Fermer</button><button type="button" class="btn primary" id="batchAdd" hidden>Ajouter</button></div>
   </dialog>
   <dialog id="collectionDialog" class="small-dialog" aria-labelledby="collectionTitle">
     <form id="collectionForm">
