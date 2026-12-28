@@ -80,7 +80,7 @@ export async function importCache(file, onProgress) {
 
 export async function exportBackup() {
   const payload = { version: 2, exportedAt: new Date().toISOString(), favorites: [...state.favorites], notes: [...state.notes],
-    matches: state.matches, entries: state.entries, collections: state.collections, pages: [...state.pages], cart: [...state.cart] };
+    matches: state.matches, entries: state.entries, collections: state.collections, pages: [...state.pages], cart: [...state.cart], creatorPages: [...state.creatorPages] };
   const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
   const a = Object.assign(document.createElement('a'), { href: url, download: 'oobega-sauvegarde.json' });
   a.click();
@@ -115,6 +115,12 @@ export async function restoreBackup(file) {
       creatorPage: safeUrl(e.creatorPage), creatorAvatar: safeUrl(e.creatorAvatar), userSource: !!e.userSource };
   });
   await saveEntries(restored, { force: true });
+  const people = new Map(state.creatorPages);
+  for (const [name, urls] of list(data.creatorPages)) {
+    const clean = list(urls).map((u) => parseLink(u)?.url).filter(Boolean);
+    if (typeof name === 'string' && clean.length) people.set(name.slice(0, 80), [...new Set([...(people.get(name) || []), ...clean])].slice(0, 4));
+  }
+  await db.setPref('creatorPages', [...people]);
   const pages = new Map(state.pages);
   for (const row of list(data.pages)) {
     if (!Array.isArray(row) || typeof row[0] !== 'string') continue;

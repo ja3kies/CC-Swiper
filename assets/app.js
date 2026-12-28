@@ -1,4 +1,6 @@
 // Oobega : démarrage, routage et délégation des événements.
+import { openCreator, addCreatorLink, removeCreatorLink } from './js/ui/creator.js';
+import { nextHero, toggleHero, tickHero, HERO_DELAY } from './js/ui/views.js';
 import { html, set, $, toast, policy } from './js/ui/dom.js';
 import { state, reload, rebuild, route, link, go, changed } from './js/ui/state.js';
 import { discover, shop, creatorsView, vault } from './js/ui/views.js';
@@ -173,6 +175,10 @@ function newCollection(itemId) {
 const actions = {
   favorite: (el) => toggleFavorite(el.dataset.id),
   more: (el) => go({ n: el.dataset.n }, undefined, true),
+  'creator-edit': (el) => openCreator(el.dataset.name),
+  'creator-unlink': (el) => removeCreatorLink(el.dataset.url),
+  'hero-next': () => nextHero(),
+  'hero-pause': () => toggleHero(),
   'add-link': () => {
     const form = $('#linkForm');
     form.reset(); $('#linkFromOutside').hidden = true;
@@ -294,6 +300,12 @@ function bindEvents() {
     // Clic sur le fond d’une boîte de dialogue : on ferme.
     if (e.target instanceof HTMLDialogElement) e.target.close();
   });
+  setInterval(tickHero, HERO_DELAY);
+  document.addEventListener('contextmenu', (e) => {
+    const cell = e.target.closest('.creator-cell');
+    const name = cell?.querySelector('[data-action="creator-edit"]')?.dataset.name;
+    if (name) { e.preventDefault(); openCreator(name); }
+  });
   let typing, noting, linkTyping;
   document.addEventListener('input', (e) => {
     const el = e.target;
@@ -332,6 +344,7 @@ function bindEvents() {
     if (form.method === 'dialog') return;
     e.preventDefault();
     if (form.id === 'linkForm') return conn.submitLink(form);
+    if (form.id === 'creatorForm') return addCreatorLink(form);
     if (form.id === 'searchForm') { location.hash = `#/boutique?q=${encodeURIComponent(new FormData(form).get('q'))}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();

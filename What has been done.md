@@ -71,6 +71,14 @@ python -m http.server 8000
 - Photos des créateurs qui ont une page mais pas d’image : lues à l’ouverture de la page Créateurs.
 - `worker.js` : relais Oobega à la place des lecteurs tiers (audit 0.3), testé hors ligne seulement. Construction Cloudflare rouge sur cette branche, même avec la configuration de main : journal à lire dans le tableau de bord.
 
+## Créateurs, vitrine, audit n°2 (29/12)
+
+- Liens de créateur ajoutés à la main (sauvegardés et restaurés), hérités par leurs CC sans page.
+- Vitrine tournante (120 s, pause). Accueil : deux boutons, texte masqué sur mobile. Cartes sans image plus basses.
+- Recherche : mots collés coupés (« ElviraDress »), « résultats proches » annoncé.
+- `.gitattributes`, liste du catalogue lue depuis le manifeste, tests Python en CI, `robots.txt`, délai de retrait.
+- Suivi point par point : `docs/AUDIT-2-SUIVI.md`.
+
 ## Limites connues
 
 - 4840 CC sans aperçu.

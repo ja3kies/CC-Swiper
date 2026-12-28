@@ -62,8 +62,7 @@ def filename_stem(name: str) -> str:
 
 def read_chunks():
     chunks = []
-    for index in range(1, 7):
-        path = ASSETS / f"catalogue-{index:02d}.ndjson"
+    for path in sorted(ASSETS.glob("catalogue-[0-9][0-9].ndjson")):
         lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
         chunks.append((path, [json.loads(line) for line in lines]))
     return chunks

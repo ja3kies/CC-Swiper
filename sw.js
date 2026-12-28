@@ -1,14 +1,15 @@
 // Réseau d’abord, cache en secours hors ligne. Seuls les fichiers du site sont mis en cache :
 // jamais les réponses des plateformes (CurseForge l’interdit, et elles sont personnelles).
-const CACHE = 'oobega-v16';
+const CACHE = 'oobega-v17';
 const ASSETS = ['./', './index.html', './confidentialite.html', './signaler.html', './manifest.webmanifest', './assets/styles.css', './assets/app.js', './assets/icon.svg', './assets/signaler.js', './assets/catalogue-manifest.json',
    './assets/fonts/dmsans.woff', './assets/fonts/poppins.woff', './assets/brand/oobega-icon-192.png', './assets/preview-index.ndjson',
   ...['coffre', 'kind', 'sites', 'secrets', 'outfit', 'dbpf', 'db', 'files', 'library', 'links', 'page-meta', 'zip'].map((n) => `./assets/js/core/${n}.js`),
   ...['curseforge', 'http', 'nexus', 'raindrop'].map((n) => `./assets/js/connectors/${n}.js`),
-  ...['cabine', 'cart', 'suggest', 'coffre', 'card', 'connections', 'detail', 'dom', 'mods', 'remote', 'state', 'views'].map((n) => `./assets/js/ui/${n}.js`),
-  ...[1, 2, 3, 4, 5, 6].map((n) => `./assets/catalogue-0${n}.ndjson`)];
+  ...['cabine', 'cart', 'suggest', 'coffre', 'card', 'connections', 'detail', 'creator', 'dom', 'mods', 'remote', 'state', 'views'].map((n) => `./assets/js/ui/${n}.js`)];
 
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())));
+self.addEventListener('install', (e) => e.waitUntil(// La liste des morceaux du catalogue vient du manifeste.
+  fetch('./assets/catalogue-manifest.json', { cache: 'no-store' }).then((r) => r.json())
+    .then((m) => caches.open(CACHE).then((c) => c.addAll([...ASSETS, ...m.files]))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => /^(oobega|cc-vault)-/.test(k) && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;

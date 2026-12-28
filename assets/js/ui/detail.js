@@ -44,7 +44,7 @@ export function detail(it) {
         ${it.category ? html` · ${it.category}` : ''}${it.subcategory ? html` · ${it.subcategory}` : ''}</p>
       <ol class="states">${STATES.map((s) => html`<li class="${it[s.key] ? 'on ' + s.key : ''}"><span>${s.label}</span><small>${it[s.key] ? 'oui' : 'non'}</small></li>`)}</ol>
       ${it.disabled ? html`<p class="warn">Ce CC est désactivé : le jeu ne le charge pas.</p>` : ''}
-      <div class="downloads-stack">${main}${it.pages.map(pageButton)}</div>
+      <div class="downloads-stack">${main}${it.pages.map(pageButton)}${it.creatorSource ? html`<a class="btn page-btn" href="${it.creatorSource.url}" target="_blank" rel="noopener noreferrer">${it.creatorSource.search ? 'Chercher ce CC chez' : 'Voir la page de'} ${it.creator} ${icon('external-link')}</a>` : ''}</div>
       <div class="row actions">
         <button type="button" class="btn" data-action="favorite" data-id="${it.id}" aria-pressed="${it.favorite}">${icon('heart')} ${it.favorite ? 'Favori' : 'Ajouter aux favoris'}</button>
         <button type="button" class="btn" data-action="cart" data-id="${it.id}" aria-pressed="${state.cart.has(it.id)}">${icon('cart')} ${state.cart.has(it.id) ? 'Dans le panier' : 'Au panier'}</button></div>

@@ -437,3 +437,13 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .slot-tools .chip { margin: 0; }
 .turn .icon { transform: rotate(90deg); } .turn.next .icon { transform: rotate(-90deg); }
 @media (max-width: 859px) { .search:focus-within { flex-basis: 100%; } .masthead:has(.search:focus-within) :is(.wordmark, .cart-open, .connect-link) { display: none; } }
+
+/* Vitrine qui tourne ; cartes sans image compactes (le titre n’est plus répété). */
+.hero-controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s3); justify-content: flex-end; }
+.card .card-media:not(:has(img)) { aspect-ratio: 4 / 3; }
+.card .card-media:not(:has(img)) .poster { justify-content: flex-end; }
+.card .card-media:not(:has(img)) .poster-name { display: none; }
+.card .card-media:not(:has(img)) .poster-by { font-size: clamp(14px, 10cqw, 26px); overflow-wrap: anywhere; }
+@media (max-width: 860px) { .hero-copy p { display: none; } .hero { gap: var(--s4); } }
+#creatorTitle, #creatorLinksList { padding-inline: var(--s5); }
+#creatorTitle { padding-top: var(--s5); }
