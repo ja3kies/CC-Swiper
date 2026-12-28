@@ -1,1 +1,31 @@
-{"build":{"beforeBuildCommand":"npm run build","beforeDevCommand":"npm run dev","devPath":"http://localhost:1420","distDir":"dist"},"package":{"productName":"CC-Swiper","version":"0.2.0"},"tauri":{"allowlist":{"all":false},"bundle":{"active":true,"targets":["msi"],"identifier":"com.janic.cc-swiper"},"security":{"csp":"default-src 'self'; img-src 'self' asset: data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self'"},"windows":[{"title":"CC-Swiper","width":1180,"height":820,"minWidth":760,"minHeight":600,"resizable":true}]}}
+{
+  "build": {
+    "beforeBuildCommand": "npm run build",
+    "beforeDevCommand": "npm run dev",
+    "devPath": "http://localhost:1420",
+    "distDir": "dist"
+  },
+  "package": { "productName": "CC-Swiper", "version": "0.2.0" },
+  "tauri": {
+    "allowlist": {
+      "all": false,
+      "dialog": { "open": true, "save": true }
+    },
+    "bundle": {
+      "active": true,
+      "targets": ["msi"],
+      "identifier": "com.janic.cc-swiper"
+    },
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' asset: data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self'"
+    },
+    "windows": [{
+      "title": "CC-Swiper",
+      "width": 1180,
+      "height": 820,
+      "minWidth": 760,
+      "minHeight": 600,
+      "resizable": true
+    }]
+  }
+}
