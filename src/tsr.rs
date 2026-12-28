@@ -209,6 +209,11 @@ mod tests {
         assert!(parsed.1.ends_with("/id/123456"));
     }
     #[test]
+    fn parses_urls_surrounded_by_copy_punctuation() {
+        let parsed = parse_tsr_url("(https://thesimsresource.com/downloads/details/id/24680/),").unwrap();
+        assert_eq!(parsed.0, 24680);
+    }
+    #[test]
     fn rejects_non_tsr_urls() {
         assert!(parse_tsr_url("https://example.com/id/123").is_none());
         assert!(parse_tsr_url("https://www.thesimsresource.com/").is_none());
