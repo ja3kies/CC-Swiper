@@ -2,6 +2,10 @@
 
 Découvrir, ranger, télécharger et installer ses CC. Site statique, sans compte ni serveur : tout reste dans le navigateur. Projet libre, sans lien avec Electronic Arts, Maxis ni les plateformes citées.
 
+## Lecture des pages (relais)
+
+`worker.js` est un Worker Cloudflare : `GET /api/meta?url=`. Il ne lit que des plateformes connues (et WordPress/Blogspot), limite à 100 demandes par minute et par adresse, et ne renvoie que des métadonnées. Sur `*.workers.dev` le site l’utilise seul. Sur GitHub Pages, écrire son adresse dans `RELAY` (`assets/js/core/page-meta.js`) ; tant que `RELAY` est vide, les lecteurs tiers restent utilisés.
+
 ## Ce que ça fait
 
 - **Découvrir / Boutique / Créateurs** : catalogue public de 5 084 fiches (244 avec image), rayons, filtres, liens vers les pages d’origine.
