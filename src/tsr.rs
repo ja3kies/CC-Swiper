@@ -1,0 +1,153 @@
+use serde::{Deserialize, Serialize};
+use std::{fs, path::PathBuf, sync::atomic::{AtomicBool, Ordering}, thread, time::Duration};
+
+static CLIPBOARD_MONITOR_RUNNING: AtomicBool = AtomicBool::new(false);
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TsrInboxItem {
+    pub item_id: u64,
+    pub url: String,
+    pub title: Option<String>,
+    pub creator: Option<String>,
+    pub thumbnail: Option<String>,
+    pub category: Option<String>,
+    pub status: String,
+    pub download_path: Option<String>,
+}
+
+fn inbox_path() -> Result<PathBuf, String> {
+    let root = std::env::var_os("APPDATA").map(PathBuf::from)
+        .or_else(|| std::env::var_os("LOCALAPPDATA").map(PathBuf::from))
+        .ok_or("Windows app-data directory is unavailable")?;
+    Ok(root.join("CC-Swiper").join("tsr-inbox.json"))
+}
+
+pub fn parse_tsr_url(input: &str) -> Option<(u64, String)> {
+    let candidate = input.trim().trim_matches(|c: char| c == '<' || c == '>' || c == '"' || c == '\'');
+    let lower = candidate.to_ascii_lowercase();
+    if !(lower.starts_with("https://") || lower.starts_with("http://")) { return None; }
+    let host = lower.split('/').nth(2)?;
+    if host != "thesimsresource.com" && host != "www.thesimsresource.com" { return None; }
+    let id = candidate.split("/id/").nth(1)
+        .or_else(|| candidate.split("/itemid/").nth(1))
+        .or_else(|| candidate.split("/downloads/").nth(1))?
+        .split(|c: char| !c.is_ascii_digit()).next()?
+        .parse::<u64>().ok()?;
+    if id == 0 { return None; }
+    Some((id, format!("https://www.thesimsresource.com/downloads/details/id/{id}")))
+}
+
+pub fn enqueue(url: &str, title: Option<String>, creator: Option<String>, thumbnail: Option<String>, category: Option<String>) -> Result<TsrInboxItem, String> {
+    let (item_id, canonical_url) = parse_tsr_url(url).ok_or("URL TSR non reconnue")?;
+    let path = inbox_path()?;
+    if let Some(parent) = path.parent() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
+    let mut items: Vec<TsrInboxItem> = if path.exists() {
+        let bytes = fs::read(&path).map_err(|e| e.to_string())?;
+        serde_json::from_slice(&bytes).unwrap_or_default()
+    } else { Vec::new() };
+    if let Some(existing) = items.iter().find(|x| x.item_id == item_id) { return Ok(existing.clone()); }
+    let item = TsrInboxItem { item_id, url: canonical_url, title, creator, thumbnail, category, status: "saved".into(), download_path: None };
+    items.push(item.clone());
+    persist(&path, &items)?;
+    Ok(item)
+}
+
+pub fn mark_download(item_id: u64, file_path: String) -> Result<(), String> {
+    let path = inbox_path()?;
+    let mut items: Vec<TsrInboxItem> = if path.exists() {
+        serde_json::from_slice(&fs::read(&path).map_err(|e| e.to_string())?).unwrap_or_default()
+    } else { Vec::new() };
+    let item = items.iter_mut().find(|x| x.item_id == item_id).ok_or("Élément TSR introuvable")?;
+    item.download_path = Some(file_path);
+    item.status = "downloaded".into();
+    persist(&path, &items)
+}
+
+fn persist(path: &PathBuf, items: &[TsrInboxItem]) -> Result<(), String> {
+    let bytes = serde_json::to_vec_pretty(items).map_err(|e| e.to_string())?;
+    let tmp = path.with_extension("json.tmp");
+    fs::write(&tmp, bytes).map_err(|e| e.to_string())?;
+    fs::rename(&tmp, path).map_err(|e| e.to_string())
+}
+
+pub fn list_inbox() -> Result<Vec<TsrInboxItem>, String> {
+    let path = inbox_path()?;
+    if !path.exists() { return Ok(Vec::new()); }
+    serde_json::from_slice(&fs::read(path).map_err(|e| e.to_string())?).map_err(|e| e.to_string())
+}
+
+pub fn start_clipboard_monitor(app: tauri::AppHandle) -> Result<(), String> {
+    if CLIPBOARD_MONITOR_RUNNING.swap(true, Ordering::SeqCst) { return Ok(()); }
+    thread::spawn(move || {
+        let mut clipboard = match arboard::Clipboard::new() {
+            Ok(c) => c,
+            Err(e) => { CLIPBOARD_MONITOR_RUNNING.store(false, Ordering::SeqCst); eprintln!("Clipboard unavailable: {e}"); return; }
+        };
+        let mut last = String::new();
+        while CLIPBOARD_MONITOR_RUNNING.load(Ordering::SeqCst) {
+            if let Ok(text) = clipboard.get_text() {
+                if text != last {
+                    last = text.clone();
+                    for line in text.lines() {
+                        if parse_tsr_url(line).is_some() {
+                            if let Ok(item) = enqueue(line, None, None, None, None) {
+                                use tauri::Manager;
+                                let _ = app.emit_all("tsr-item-captured", item);
+                            }
+                        }
+                    }
+                }
+            }
+            thread::sleep(Duration::from_millis(800));
+        }
+    });
+    Ok(())
+}
+
+pub fn stop_clipboard_monitor() { CLIPBOARD_MONITOR_RUNNING.store(false, Ordering::SeqCst); }
+
+// Native Messaging uses a 4-byte little-endian length prefix followed by JSON.
+pub fn run_native_host() -> Result<(), String> {
+    use std::io::{Read, Write};
+    let stdin = std::io::stdin();
+    let stdout = std::io::stdout();
+    let mut input = stdin.lock();
+    let mut output = stdout.lock();
+    loop {
+        let mut header = [0u8; 4];
+        match input.read_exact(&mut header) {
+            Ok(()) => {},
+            Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof => return Ok(()),
+            Err(e) => return Err(e.to_string()),
+        }
+        let length = u32::from_le_bytes(header) as usize;
+        if length == 0 || length > 1024 * 1024 { return Err("Invalid native message size".into()); }
+        let mut body = vec![0u8; length];
+        input.read_exact(&mut body).map_err(|e| e.to_string())?;
+        let message: serde_json::Value = serde_json::from_slice(&body).map_err(|e| e.to_string())?;
+        let kind = message.get("type").and_then(|v| v.as_str()).unwrap_or("");
+        let response = match kind {
+            "add_tsr_item" => {
+                let url = message.get("url").and_then(|v| v.as_str()).unwrap_or("");
+                match enqueue(url,
+                    message.get("title").and_then(|v| v.as_str()).map(str::to_owned),
+                    message.get("creator").and_then(|v| v.as_str()).map(str::to_owned),
+                    message.get("thumbnail").and_then(|v| v.as_str()).map(str::to_owned),
+                    message.get("category").and_then(|v| v.as_str()).map(str::to_owned)) {
+                    Ok(item) => serde_json::json!({"ok":true,"item":item}),
+                    Err(error) => serde_json::json!({"ok":false,"error":error}),
+                }
+            },
+            "list_tsr_items" => match list_inbox() {
+                Ok(items) => serde_json::json!({"ok":true,"items":items}),
+                Err(error) => serde_json::json!({"ok":false,"error":error}),
+            },
+            _ => serde_json::json!({"ok":false,"error":"Unsupported message type"}),
+        };
+        let bytes = serde_json::to_vec(&response).map_err(|e| e.to_string())?;
+        output.write_all(&(bytes.len() as u32).to_le_bytes()).map_err(|e| e.to_string())?;
+        output.write_all(&bytes).map_err(|e| e.to_string())?;
+        output.flush().map_err(|e| e.to_string())?;
+    }
+}
