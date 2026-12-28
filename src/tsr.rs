@@ -252,6 +252,21 @@ pub fn remove_item_at(path: &Path, item_id: u64) -> Result<Vec<TsrInboxItem>, St
     Ok(items)
 }
 
+fn has_expected_file_signature(path: &Path, extension: &str) -> Result<bool, String> {
+    let mut file = File::open(path).map_err(|e| format!("Téléchargement illisible : {e}"))?;
+    let mut header = [0u8; 8];
+    let count = file.read(&mut header).map_err(|e| format!("Impossible de lire la signature du fichier : {e}"))?;
+    let bytes = &header[..count];
+    let valid = match extension {
+        "zip" => bytes.starts_with(b"PK\\x03\\x04") || bytes.starts_with(b"PK\\x05\\x06") || bytes.starts_with(b"PK\\x07\\x08"),
+        "package" => bytes.starts_with(b"DBPF"),
+        "rar" => bytes.starts_with(b"Rar!\\x1A\\x07\\x00") || bytes.starts_with(b"Rar!\\x1A\\x07\\x01"),
+        "7z" => bytes.starts_with(b"7z\\xBC\\xAF\\x27\\x1C"),
+        _ => false,
+    };
+    Ok(valid)
+}
+
 /// Associate a completed browser download with a TSR item and copy the file
 /// into the CC-Swiper managed Downloads folder.
 #[allow(dead_code)]
@@ -278,6 +293,9 @@ pub fn mark_download_at(path: &Path, item_id: u64, file_path: &str) -> Result<()
         .to_ascii_lowercase();
     if !ALLOWED_EXTENSIONS.contains(&extension.as_str()) {
         return Err("Extension de fichier TSR non prise en charge.".into());
+    }
+    if !has_expected_file_signature(&source, &extension)? {
+        return Err("Le contenu du fichier ne correspond pas à son extension ; copie refusée.".into());
     }
     let metadata = fs::metadata(&source).map_err(|e| format!("Téléchargement illisible : {e}"))?;
     if metadata.len() == 0 {
@@ -705,7 +723,7 @@ mod tests {
         let source_dir = dir.path().join("browser-downloads");
         fs::create_dir_all(&source_dir).unwrap();
         let source = source_dir.join("house.zip");
-        fs::write(&source, b"zip-bytes").unwrap();
+        fs::write(&source, b"PK\\x03\\x04zip-bytes").unwrap();
 
         let error = mark_download_at(&path, 55, source.to_str().unwrap()).unwrap_err();
         assert!(error.contains("introuvable"));
@@ -716,7 +734,7 @@ mod tests {
         let items = list_inbox_at(&path).unwrap();
         assert_eq!(items[0].status, "downloaded");
         let copied = PathBuf::from(items[0].download_path.clone().unwrap());
-        assert_eq!(fs::read(&copied).unwrap(), b"zip-bytes");
+        assert_eq!(fs::read(&copied).unwrap(), b"PK\\x03\\x04zip-bytes");
         assert!(copied.starts_with(dir.path().join("Downloads")));
 
         // A second copy with the same filename must not overwrite the first one.
@@ -724,7 +742,18 @@ mod tests {
         let second = list_inbox_at(&path).unwrap()[0].download_path.clone().unwrap();
         assert_ne!(PathBuf::from(&second), copied);
         assert!(copied.exists());
-        assert_eq!(fs::read(&second).unwrap(), b"zip-bytes");
+        assert_eq!(fs::read(&second).unwrap(), b"PK\\x03\\x04zip-bytes");
+    }
+
+    #[test]
+    fn mark_download_rejects_html_disguised_as_zip() {
+        let (dir, path) = temp_inbox();
+        enqueue_at(&path, "https://thesimsresource.com/id/67", None, None, None, None).unwrap();
+        let fake = dir.path().join("not-really.zip");
+        fs::write(&fake, b"<!doctype html><title>Access denied</title>").unwrap();
+        let error = mark_download_at(&path, 67, fake.to_str().unwrap()).unwrap_err();
+        assert!(error.contains("ne correspond pas"));
+        assert!(!dir.path().join("Downloads").exists());
     }
 
     #[test]
