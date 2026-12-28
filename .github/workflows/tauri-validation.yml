@@ -1,17 +1,13 @@
 name: Tauri validation
 on:
   pull_request:
-    branches: [master, fix/rust-tauri-design-system]
+    branches: [main, master, fix/rust-tauri-design-system, feature/tsr-clipboard-integration]
   push:
-    branches: [master, fix/rust-tauri-design-system, feature/tsr-clipboard-integration]
+    branches: [main, master, fix/rust-tauri-design-system, feature/tsr-clipboard-integration]
   workflow_dispatch:
 jobs:
   validate:
     runs-on: windows-latest
-    # CI validates Rust code without invoking Tauri's MSI resource bundler.
-    # The repository does not yet contain the Windows icon required by MSI packaging.
-    env:
-      TAURI_CONFIG: '{"tauri":{"bundle":{"active":false}}}'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -29,6 +25,10 @@ jobs:
           node --check extension/background.js
           node --check extension/content.js
           node --check extension/popup.js
+      - name: Extension manifests and application icon
+        run: |
+          node -e "for (const f of ['extension/manifest.json', 'extension/manifest.firefox.json']) { const m = JSON.parse(require('fs').readFileSync(f, 'utf8')); if (m.manifest_version !== 3) throw new Error(f + ': manifest_version must be 3'); if (!m.permissions.includes('nativeMessaging')) throw new Error(f + ': nativeMessaging permission missing'); for (const host of ['https://www.thesimsresource.com/*', 'https://thesimsresource.com/*']) { if (!m.host_permissions.includes(host)) throw new Error(f + ': missing host permission ' + host); } } console.log('Extension manifests OK');"
+          node -e "const fs = require('fs'); for (const f of ['icons/icon.ico', 'icons/32x32.png', 'icons/128x128.png', 'icons/128x128@2x.png']) { if (!fs.statSync(f).size) throw new Error('Missing application icon ' + f); } console.log('Application icons OK');"
       - name: Rust tests
         run: cargo test --all-targets
       - name: Rust lint
