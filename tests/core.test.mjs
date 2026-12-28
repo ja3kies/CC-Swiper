@@ -132,10 +132,10 @@ test('ZIP : seuls les mods sortent, sans chemin, et le CRC est vérifié', async
 
 test('cabine : une pièce par emplacement, les verrouillées restent', async () => {
   const { draw } = await import('../assets/js/core/outfit.js');
-  const items = [['a', 'Cheveux'], ['b', 'Cheveux, pilosité & cils'], ['c', 'Vêtements · haut']].map(([id, subcategory]) => ({ id, subcategory }));
+  const items = [['a', 'hair'], ['b', 'hair'], ['c', 'top']].map(([id, kind]) => ({ id, kind }));
   const first = draw(items, {}, new Set(), () => 0);
   assert.equal(first.hair.id, 'a');
-  assert.equal(first.clothes.id, 'c');
+  assert.equal(first.top.id, 'c');
   assert.equal(first.shoes, undefined);
   assert.equal(draw(items, first, new Set(['hair']), () => 0).hair.id, 'a');
   assert.equal(draw(items, first, new Set(), () => 0).hair.id, 'b');

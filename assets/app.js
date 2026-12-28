@@ -2,19 +2,29 @@
 import { html, set, $, toast, policy } from './js/ui/dom.js';
 import { state, reload, rebuild, route, link, go, changed } from './js/ui/state.js';
 import { discover, shop, creatorsView, vault } from './js/ui/views.js';
-import { remote, saveRemote } from './js/ui/remote.js';
-import { syncDetail, linkSource } from './js/ui/detail.js';
+import { remote, saveRemote, previewRemote } from './js/ui/remote.js';
+import { syncDetail, linkSource, unlinkSource } from './js/ui/detail.js';
 import * as mods from './js/ui/mods.js';
 import * as conn from './js/ui/connections.js';
 import * as db from './js/core/db.js';
 import * as coffre from './js/ui/coffre.js';
-import { cabine, spin, lock, keep } from './js/ui/cabine.js';
+import { cabine, spin, lock, keep, turn, setMode, toggleSlot, toCart } from './js/ui/cabine.js';
+import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
+import { bindSuggest } from './js/ui/suggest.js';
+import * as secrets from './js/core/secrets.js';
 
 const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine };
 let mounted = '';
 
+/* La pastille de navigation glisse d’une page à l’autre quand le navigateur sait le faire. */
 function render() {
-  const { path, params } = route();
+  const { path } = route();
+  const moving = mounted && !mounted.startsWith(`${path}:`) && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  moving ? document.startViewTransition(paint) : paint();
+}
+function paint() {
+  let { path, params } = route();
+  if (path === 'ajouter') { incoming(params); ({ path, params } = route()); }
   const view = VIEWS[path] || discover;
   const key = `${path}:${view.key?.(params) || ''}`;
   if (mounted !== key) {
@@ -27,6 +37,15 @@ function render() {
   }
   view.update(params);
   syncDetail(params.item);
+  paintCart();
+}
+
+/* Arrivée depuis l’extension : on préremplit, rien n’est ajouté sans validation. */
+function incoming(params) {
+  history.replaceState(null, '', '#/vault');
+  const form = $('#linkForm');
+  for (const name of ['url', 'title', 'note', 'cover', 'creator']) form.elements[name].value = String(params[name] || '').slice(0, 2000);
+  $('#linkDialog').showModal();
 }
 state.rerender = render;
 
@@ -45,7 +64,20 @@ function newCollection(itemId) {
 const actions = {
   favorite: (el) => toggleFavorite(el.dataset.id),
   more: (el) => go({ n: el.dataset.n }, undefined, true),
-  'add-link': () => $('#linkDialog').showModal(),
+  'add-link': () => { $('#linkForm').reset(); for (const n of ['cover', 'creator']) $('#linkForm').elements[n].value = ''; $('#linkDialog').showModal(); },
+  cart: (el) => toggleCart(el.dataset.id),
+  'open-cart': () => openCart(),
+  'empty-cart': () => emptyCart(),
+  'copy-list': (el) => copyList(el.dataset.id),
+  'preview-remote': (el) => previewRemote(el.dataset.id),
+  unlink: (el) => unlinkSource(el.dataset.id, el.dataset.url),
+  'link-suggestion': (el) => linkSource(el.dataset.id, el.dataset.url),
+  'clear-thumbs': () => conn.clearThumbs(),
+  'lock-secrets': () => { secrets.lock(); render(); },
+  'outfit-step': (el) => turn(el.dataset.slot, Number(el.dataset.dir)),
+  'outfit-mode': (el) => setMode(el.dataset.mode),
+  'outfit-slot': (el) => toggleSlot(el.dataset.slot),
+  'outfit-cart': () => toCart(),
   'new-collection': (el) => newCollection(el.dataset.id),
   async 'delete-collection'(el) {
     if (!confirm('Supprimer cette collection ? Les pièces restent dans ton coffre.')) return;
@@ -82,7 +114,7 @@ const actions = {
   'install-download': (el) => mods.installDownload(el.dataset.key),
   sync: () => conn.syncRaindrop(),
   async 'load-collections'() {
-    try { await conn.loadRaindropCollections(await db.pref('raindropToken', '')); render(); }
+    try { await conn.loadRaindropCollections(await secrets.get('raindropToken')); render(); }
     catch (err) { toast(err.message); }
   },
   disconnect: (el) => conn.disconnect(el.dataset.key),
@@ -142,7 +174,9 @@ function bindEvents() {
     if (el.matches('[data-param]')) {
       clearTimeout(typing);
       const value = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value;
-      typing = setTimeout(() => go({ [el.dataset.param]: value, n: '' }, undefined, true), el.type === 'search' ? 150 : 0);
+      const vaultSearch = el.type === 'search' && $('#searchStatus');
+      if (vaultSearch) { vaultSearch.textContent = 'Recherche…'; $('#results').classList.add('searching'); }
+      typing = setTimeout(() => { $('#results')?.classList.remove('searching'); go({ [el.dataset.param]: value, n: '' }, undefined, true); }, vaultSearch ? 450 : el.type === 'search' ? 150 : 0);
     }
     if (el.matches('[data-note]')) {
       el.value ? state.notes.set(el.dataset.note, el.value) : state.notes.delete(el.dataset.note);
@@ -173,11 +207,19 @@ function bindEvents() {
     }
     if (form.matches('[data-remote]')) return go({ ...Object.fromEntries(new FormData(form)), page: '' });
     if (form.matches('[data-source]')) return linkSource(form.dataset.source, new FormData(form).get('url'));
+    if (form.matches('[data-password]')) {
+      try {
+        await secrets[form.dataset.password](new FormData(form).get('password'));
+        document.activeElement.blur();
+        await changed();
+      } catch (err) { toast(err.message); }
+      return;
+    }
     if (form.matches('[data-token]')) {
       const value = new FormData(form).get('token').trim();
       try {
         if (form.dataset.token === 'raindropToken') await conn.loadRaindropCollections(value);
-        await db.setPref(form.dataset.token, value);
+        await secrets.set(form.dataset.token, value);
         document.activeElement.blur();
         await changed();
         toast(form.dataset.token === 'raindropToken' ? 'Raindrop connecté.' : 'Clé enregistrée dans ce navigateur.');
@@ -193,6 +235,8 @@ function bindEvents() {
   }
   // Une image distante qui ne répond plus laisse voir l’affiche placée dessous.
   document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.card-media, .initial')) e.target.remove(); }, true);
+  $('#cartDialog').addEventListener('click', (e) => { if (e.target.closest('[data-close-cart]')) $('#cartDialog').close(); });
+  bindSuggest();
   $('#detailDialog').addEventListener('close', () => {
     if (route().params.item) history.replaceState(null, '', link({ item: '' }));
     render();

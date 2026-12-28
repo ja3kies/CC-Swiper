@@ -4,6 +4,7 @@ import { state, changed, link } from './state.js';
 import * as db from '../core/db.js';
 import { readIndex, readResource, alfaMask, imageMime, thumbIdsFor, THUMB_TYPES, hex32, instanceHex } from '../core/dbpf.js';
 import { entryFromBookmark, mergeEntry, parseLink } from '../core/links.js';
+import * as secrets from '../core/secrets.js';
 import * as raindrop from '../connectors/raindrop.js';
 
 export async function saveEntries(incoming, { force = false } = {}) {
@@ -77,7 +78,7 @@ export async function importCache(file, onProgress) {
 
 export async function exportBackup() {
   const payload = { version: 2, exportedAt: new Date().toISOString(), favorites: [...state.favorites], notes: [...state.notes],
-    matches: state.matches, entries: state.entries, collections: state.collections };
+    matches: state.matches, entries: state.entries, collections: state.collections, pages: [...state.pages], cart: [...state.cart] };
   const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
   const a = Object.assign(document.createElement('a'), { href: url, download: 'oobega-sauvegarde.json' });
   a.click();
@@ -109,6 +110,13 @@ export async function restoreBackup(file) {
       pinUrl: main.platform === 'pinterest' ? main.url : '', creator: String(e.creator || ''), category: String(e.category || ''), userSource: !!e.userSource };
   });
   await saveEntries(restored, { force: true });
+  const pages = new Map(state.pages);
+  for (const row of list(data.pages)) {
+    if (!Array.isArray(row) || typeof row[0] !== 'string') continue;
+    pages.set(row[0], [...new Set([...(pages.get(row[0]) || []), ...list(row[1]).map((u) => parseLink(u)?.url).filter(Boolean)])].slice(0, 3));
+  }
+  await db.setPref('pages', [...pages]);
+  await db.setPref('cart', [...new Set([...state.cart, ...list(data.cart).filter((v) => typeof v === 'string')])]);
   const mine = new Map(state.collections.map((c) => [c.id, c]));
   await db.putMany('collections', list(data.collections).filter((c) => c && typeof c.id === 'string' && typeof c.name === 'string').map((c) => ({
     id: c.id, name: mine.get(c.id)?.name || c.name.slice(0, 80), itemIds: [...new Set([...(mine.get(c.id)?.itemIds || []), ...list(c.itemIds).filter((i) => typeof i === 'string')])] })));
@@ -116,7 +124,8 @@ export async function restoreBackup(file) {
 
 export async function submitLink(form) {
   const data = new FormData(form);
-  const entry = entryFromBookmark({ link: data.get('url'), title: data.get('title').trim(), note: data.get('note') });
+  const entry = entryFromBookmark({ link: data.get('url'), title: data.get('title').trim(), note: data.get('note'), cover: data.get('cover') });
+  if (entry && data.get('creator')) entry.creator = String(data.get('creator')).slice(0, 80);
   if (!entry) return toast('Cette adresse n’est pas valide. Elle doit commencer par https://');
   if (data.get('title').trim()) entry.userTitle = true;
   const { added } = await saveEntries([entry], { force: true });
@@ -129,10 +138,11 @@ export async function submitLink(form) {
 
 let syncStatus = '';
 export async function syncRaindrop() {
-  const token = await db.pref('raindropToken', '');
+  const token = await secrets.get('raindropToken');
   const collection = await db.pref('raindropCollection', 0);
   const say = (s) => { syncStatus = s; const el = $('#raindropStatus'); if (el) el.textContent = s; };
   try {
+    if (!token) throw new Error('Déverrouille tes jetons, plus bas, puis réessaie.');
     say('Lecture de tes favoris…');
     const bookmarks = await raindrop.bookmarks(token, collection, (n, total) => say(`${nf.format(n)} favoris lus${total ? ` sur ${nf.format(total)}` : ''}`));
     const { added, updated } = await saveEntries(bookmarks.map(entryFromBookmark));
@@ -154,11 +164,20 @@ export async function disconnect(key) {
   toast('Déconnecté. Tes fiches restent dans le coffre.');
 }
 
+export async function clearThumbs() {
+  if (!confirm('Supprimer les vignettes importées du jeu ? Tes fiches, favoris et fichiers restent.')) return;
+  await db.replaceWhere('thumbs', () => true, []);
+  await db.putMany('matches', (await db.getAll('matches')).map((m) => ({ ...m, thumbIds: [] })));
+  await changed();
+  toast('Vignettes supprimées.');
+}
+
 export const connections = {
   title: 'Connexions',
   shell: () => html`<header class="page-head"><h1>Connexions</h1><p>Tout reste dans ce navigateur. Oobega n’a ni compte ni serveur.</p></header><div id="connectionsBody"></div>`,
   async update() {
-    const [token, key, chosen, syncedAt] = await Promise.all([db.pref('raindropToken', ''), db.pref('curseforgeKey', ''), db.pref('raindropCollection', 0), db.pref('raindropSyncedAt', 0)]);
+    const [lockState, chosen, syncedAt] = await Promise.all([secrets.status(), db.pref('raindropCollection', 0), db.pref('raindropSyncedAt', 0)]);
+    const { raindropToken: token, curseforgeKey: key } = lockState.has;
     const body = $('#connectionsBody');
     if (!body || body.contains(document.activeElement) && document.activeElement.matches('input:not([type=file]), select')) return;
     const pill = (on) => html`<span class="pill ${on ? 'on' : ''}">${on ? 'Connecté' : 'Non connecté'}</span>`;
@@ -182,7 +201,8 @@ export const connections = {
 
       <section class="conn"><div><h2>Vignettes du jeu</h2>${state.thumbs.size ? html`<span class="pill on">${nf.format(state.thumbs.size)} images</span>` : html`<span class="pill">Non importé</span>`}</div><div>
         <p>Le fichier <code>localthumbcache.package</code>, à côté du dossier Mods, contient les images que le jeu a déjà créées. Elles illustrent tes CC installés quand leur identifiant correspond ; toutes n’ont pas d’image.</p>
-        <label class="btn primary">Importer le cache<input type="file" data-files="cache" accept=".package" hidden></label><p id="cacheStatus" role="status"></p></div></section>
+        <label class="btn primary">Importer le cache<input type="file" data-files="cache" accept=".package" hidden></label>
+        ${state.thumbs.size ? html`<button type="button" class="btn danger" data-action="clear-thumbs">Supprimer les vignettes</button>` : ''}<p id="cacheStatus" role="status"></p></div></section>
 
       <section class="conn"><div><h2>Nexus Mods</h2><span class="pill on">Sans compte</span></div><div>
         <p>Recherche publique. Les liens de fichiers par API sont réservés aux comptes Premium : le téléchargement se fait sur leur site.</p>
@@ -193,6 +213,11 @@ export const connections = {
 
       <section class="conn"><div><h2>Sims 4 Mod Manager</h2><span class="pill">Même dossier</span></div><div>
         <p>S4MM n’a pas d’API. Oobega lit le même dossier Mods, reconnaît les fichiers désactivés (.off, .disabled) et ne change rien sans ta demande. Actualise « Mes Mods » après avoir utilisé S4MM.</p></div></section>
+
+      <section class="conn"><div><h2>Protection des jetons</h2>${lockState.sealed ? html`<span class="pill on">${lockState.locked ? 'Verrouillés' : 'Chiffrés'}</span>` : html`<span class="pill">En clair</span>`}</div><div>
+        <p>Un mot de passe chiffre ton jeton Raindrop et ta clé CurseForge dans ce navigateur. Il n’est enregistré nulle part : oublié, il faut déconnecter puis ressaisir les jetons.</p>
+        ${lockState.sealed && !lockState.locked ? html`<button type="button" class="btn" data-action="lock-secrets">Verrouiller maintenant</button>`
+          : html`<form data-password="${lockState.locked ? 'unlock' : 'protect'}"><label for="pw">Mot de passe</label><div class="row"><input id="pw" name="password" type="password" minlength="8" required autocomplete="${lockState.locked ? 'current-password' : 'new-password'}"><button class="btn primary">${lockState.locked ? 'Déverrouiller' : 'Chiffrer mes jetons'}</button></div></form>`}</div></section>
 
       <section class="conn"><div><h2>Sauvegarde</h2></div><div>
         <p>Favoris, notes, liens et collections. La restauration ajoute à ce qui existe, sans rien effacer.</p>

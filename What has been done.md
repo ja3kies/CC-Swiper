@@ -17,6 +17,11 @@ Oobega v2 est dans `main`, fusionnée avec le travail du 27 décembre.
 - Gardé autrement : les nouveautés CurseForge sont dans Boutique > CurseForge (tri « Nouveautés » par défaut). La clé déjà saisie est reprise. Les résultats ne sont plus mis en cache (interdit par CurseForge).
 - Remplacé par la v2 : l'interface du 27 décembre (`index.html`, `assets/app.js`, `assets/styles.css`, `sw.js`). Elle reste dans l'historique Git (commit `8361fd8`).
 
+## v3 (28/12, branche `cc-vault`)
+
+Voir `docs/PLAN-OOBEGA-V3.md`. Fait : panier, pages multiples par CC, cabine par type, images entières, avatars Tumblr, chiffrement des jetons, extension dans `extension/`, `_headers`.
+Inspiration visuelle : VinUI (idées seulement, aucun code copié). Icônes de sites : Simple Icons (CC0).
+
 ## Fichiers importants
 
 - `index.html`, `assets/styles.css` : page et design.

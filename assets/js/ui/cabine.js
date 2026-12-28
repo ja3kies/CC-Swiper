@@ -1,38 +1,55 @@
-import { html, set, $, toast } from './dom.js';
+import { html, set, $, icon, toast } from './dom.js';
 import { card } from './card.js';
 import { state, changed } from './state.js';
-import { draw, SLOTS } from '../core/outfit.js';
+import { draw, step, slotsFor, pool } from '../core/outfit.js';
 import * as db from '../core/db.js';
 
 let outfit = {};
-const locked = new Set();
+let mode = 'duo';
+const locked = new Set(), off = new Set();
 const all = () => [...state.items.values()];
+const worn = () => slotsFor(mode).map(([slot]) => !off.has(slot) && outfit[slot]).filter(Boolean);
 
 function paint() {
-  set($('#outfit'), SLOTS.map(([slot, label]) => {
+  set($('#outfitMode'), [['duo', 'Haut et bas'], ['full', 'Robe ou ensemble']].map(([id, label]) =>
+    html`<button type="button" class="chip" data-action="outfit-mode" data-mode="${id}" aria-pressed="${mode === id}">${label}</button>`));
+  set($('#outfitSlots'), slotsFor(mode).map(([slot, label]) => html`<button type="button" class="chip" data-action="outfit-slot" data-slot="${slot}" aria-pressed="${!off.has(slot)}">${label}</button>`));
+  set($('#outfit'), slotsFor(mode).filter(([slot]) => !off.has(slot)).map(([slot, label]) => {
     const it = outfit[slot] && state.items.get(outfit[slot].id);
     return it ? html`<div class="slot ${locked.has(slot) ? 'locked' : ''}"><h2>${label}</h2>${card(it)}
-      <button type="button" class="chip" data-action="lock" data-slot="${slot}" aria-pressed="${locked.has(slot)}">${locked.has(slot) ? 'Gardée' : 'Garder'}</button></div>` : '';
+      <div class="slot-tools"><button type="button" class="site turn" data-action="outfit-step" data-slot="${slot}" data-dir="-1" aria-label="${label} précédent">${icon('chevron-down')}</button>
+      <button type="button" class="chip" data-action="lock" data-slot="${slot}" aria-pressed="${locked.has(slot)}">${locked.has(slot) ? 'Gardée' : 'Garder'}</button>
+      <button type="button" class="site turn next" data-action="outfit-step" data-slot="${slot}" data-dir="1" aria-label="${label} suivant">${icon('chevron-down')}</button></div>
+      <small class="note">${pool(all(), slot).length} choix</small></div>` : '';
   }));
 }
 export function spin() {
-  outfit = draw(all(), outfit, locked);
+  outfit = draw(all(), outfit, locked, Math.random, mode);
   paint();
   $('#outfit').classList.remove('deal');
   void $('#outfit').offsetWidth; // relance l’animation
   $('#outfit').classList.add('deal');
 }
 export function lock(slot) { locked.has(slot) ? locked.delete(slot) : locked.add(slot); paint(); }
+export function turn(slot, direction) { outfit[slot] = step(all(), slot, outfit[slot], direction); paint(); }
+export function setMode(next) { mode = next; outfit = draw(all(), outfit, new Set([...locked, ...Object.keys(outfit)]), Math.random, mode); paint(); }
+export function toggleSlot(slot) { off.has(slot) ? off.delete(slot) : off.add(slot); paint(); }
+export async function toCart() {
+  for (const it of worn()) state.cart.add(it.id);
+  await db.setPref('cart', [...state.cart]);
+  state.rerender();
+  toast('Tenue mise au panier.');
+}
 export async function keep() {
-  const itemIds = Object.values(outfit).filter(Boolean).map((i) => i.id);
-  await db.put('collections', { id: crypto.randomUUID(), name: `Tenue du ${new Date().toLocaleDateString('fr-FR')}`, itemIds });
+  await db.put('collections', { id: crypto.randomUUID(), name: `Tenue du ${new Date().toLocaleDateString('fr-FR')}`, itemIds: worn().map((i) => i.id) });
   await changed();
   toast('Tenue gardée dans tes collections.');
 }
 export const cabine = {
   title: 'La cabine',
-  shell: () => html`<header class="page-head"><div><h1>La cabine</h1><p>Une tenue au hasard. Garde ce qui te plaît, relance le reste.</p></div>
-    <div class="row"><button type="button" class="btn go" data-action="spin">Relancer la tenue</button><button type="button" class="btn" data-action="keep-outfit">Garder en collection</button></div></header>
-    <div id="outfit" class="outfit deal"></div>`,
-  update() { if (!Object.keys(outfit).length) outfit = draw(all()); paint(); },
+  shell: () => html`<header class="page-head"><div><h1>La cabine</h1><p>Compose un look pièce par pièce, ou laisse le hasard choisir.</p></div>
+    <div class="row"><button type="button" class="btn go" data-action="spin">Relancer la tenue</button><button type="button" class="btn" data-action="outfit-cart">Tout au panier</button><button type="button" class="btn" data-action="keep-outfit">Garder en collection</button></div></header>
+    <div class="chips" id="outfitMode"></div><div class="chips" id="outfitSlots"></div>
+    <div id="outfit" class="outfit deal"></div><p class="note">Le type de chaque pièce est deviné d’après son nom : une erreur reste possible.</p>`,
+  update() { if (!Object.keys(outfit).length) outfit = draw(all(), {}, new Set(), Math.random, mode); paint(); },
 };

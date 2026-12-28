@@ -1,6 +1,7 @@
 // La bibliothèque unifiée : catalogue, liens ajoutés et fichiers locaux → une liste de fiches.
 import { parseLink, safeUrl } from './links.js';
 import { thumbIdsFor } from './dbpf.js';
+import { kindOf } from './kind.js';
 
 export const norm = (v) => String(v || '').normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
 export const collator = new Intl.Collator('fr-FR', { sensitivity: 'base', numeric: true });
@@ -23,12 +24,12 @@ const searchable = memo(norm);
 
 function blank(id) {
   return { id, title: '', creator: '', category: '', subcategory: '', description: '', filename: '', platform: '',
-    pageUrl: '', pinUrl: '', images: [], thumbIds: [], files: [], links: [], tags: [], status: '', addedAt: '',
+    pageUrl: '', pages: [], userPages: [], kind: '', pinUrl: '', images: [], thumbIds: [], files: [], links: [], tags: [], status: '', addedAt: '',
     saved: false, source: false, downloaded: false, installed: false, disabled: false, favorite: false, inCatalogue: false,
     entry: null, note: '' };
 }
 
-export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [] }) {
+export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [], pages = new Map() }) {
   const items = new Map();
   const byName = new Map();
   const byPage = new Map();
@@ -48,25 +49,6 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     if (it.pageUrl) { it.platform = platformOf(it.pageUrl); byPage.set(key(it.pageUrl), it); }
     items.set(it.id, it);
     byName.set(searchable(c.filename), it);
-  }
-
-  for (const e of entries) {
-    const known = e.sourceUrl ? byPage.get(key(e.sourceUrl)) : null;
-    const it = known || items.get(e.id) || blank(e.id);
-    it.saved = true;
-    it.entry = e;
-    it.pinUrl = e.pinUrl || it.pinUrl;
-    it.tags = [...new Set([...it.tags, ...(e.tags || [])])];
-    it.addedAt = it.addedAt || (typeof e.addedAt === 'string' ? e.addedAt : '');
-    if (!known) {
-      Object.assign(it, { title: e.title, creator: e.creator, category: e.category, platform: e.platform,
-        pageUrl: cleanUrl(e.sourceUrl) });
-      if (e.sourceUrl) byPage.set(key(e.sourceUrl), it);
-    }
-    if (cleanUrl(e.coverUrl) && !it.images.some((i) => i.url === e.coverUrl)) {
-      it.images.push({ url: e.coverUrl, credit: e.pinUrl ? 'Pinterest' : '' });
-    }
-    items.set(it.id, it);
   }
 
   const attach = (it, f) => {
@@ -100,6 +82,34 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     }
   }
 
+  // Pages ajoutées à la main : connues avant les favoris, pour qu’un favori complète la bonne fiche.
+  for (const [id, urls] of pages) {
+    const it = items.get(id);
+    if (!it) continue;
+    it.userPages = urls.map(cleanUrl).filter(Boolean);
+    it.saved = true;
+    for (const u of it.userPages) byPage.set(key(u), it);
+  }
+  for (const e of entries) {
+    const known = e.sourceUrl ? byPage.get(key(e.sourceUrl)) : null;
+    const it = known || items.get(e.id) || blank(e.id);
+    it.saved = true;
+    it.entry = e;
+    it.pinUrl = e.pinUrl || it.pinUrl;
+    it.tags = [...new Set([...it.tags, ...(e.tags || [])])];
+    it.addedAt = it.addedAt || (typeof e.addedAt === 'string' ? e.addedAt : '');
+    if (!known) {
+      Object.assign(it, { title: e.title, creator: e.creator, category: e.category, platform: e.platform,
+        pageUrl: cleanUrl(e.sourceUrl) });
+      it.userPages = (pages.get(it.id) || []).map(cleanUrl).filter(Boolean);
+      if (e.sourceUrl) byPage.set(key(e.sourceUrl), it);
+    }
+    if (cleanUrl(e.coverUrl) && !it.images.some((i) => i.url === e.coverUrl)) {
+      it.images.push({ url: e.coverUrl, credit: e.pinUrl ? 'Pinterest' : '' });
+    }
+    items.set(it.id, it);
+  }
+
   for (const b of blobs) { const it = items.get(b.itemId); if (it) it.downloaded = true; }
 
   const collected = new Set(collections.flatMap((c) => c.itemIds));
@@ -108,7 +118,12 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     it.favorite = favorites.has(it.id);
     it.note = notes.get(it.id) || '';
     it.saved = it.saved || it.favorite || collected.has(it.id) || !!it.note;
+    const all = [it.pageUrl, ...it.links.filter((l) => l.kind === 'cc-page').map((l) => cleanUrl(l.url)), ...it.userPages].filter(Boolean);
+    it.pages = [...new Map(all.map((u) => [key(u) || u, u])).values()].slice(0, 3);
+    it.pageUrl = it.pages[0] || '';
+    it.platform = it.platform || (it.pageUrl ? platformOf(it.pageUrl) : '');
     it.source = !!it.pageUrl;
+    it.kind = kindOf(it);
     it.search = searchable([it.title, it.filename, it.creator, it.category, it.subcategory, it.description, it.tags.join(' ')].join(' '));
   }
   return items;
@@ -118,16 +133,16 @@ export const inVault = (it) => it.saved || it.downloaded;
 
 export const VIEWS = {
   all: inVault,
-  inspirations: (it) => !!it.entry && it.entry.kind === 'inspiration',
+  inspirations: (it) => !!it.entry && it.entry.kind === 'inspiration' && !it.source,
   todo: (it) => inVault(it) && it.source && !it.downloaded,
   downloaded: (it) => it.downloaded && !it.installed,
   installed: (it) => it.installed,
   favorites: (it) => it.favorite,
 };
 
-export function query(items, { q = '', category = '', creator = '', state = '', preview = false, sort = 'curated' } = {}) {
+export function query(items, { q = '', category = '', kind = '', creator = '', state = '', preview = false, sort = 'curated' } = {}) {
   const terms = norm(q).split(/\s+/).filter(Boolean);
-  const rows = items.filter((it) => (!category || it.category === category)
+  const rows = items.filter((it) => (!category || it.category === category) && (!kind || it.kind === kind)
     && (!creator || it.creator === creator)
     && (!state || (state === 'none' ? !inVault(it) : it[state]))
     && (!preview || it.images.length || it.thumbIds.length)
@@ -147,10 +162,9 @@ export function creators(items) {
   const map = new Map();
   for (const it of items) {
     if (!it.creator) continue;
-    const c = map.get(it.creator) || { name: it.creator, count: 0, installed: 0, image: '', links: new Map() };
+    const c = map.get(it.creator) || { name: it.creator, count: 0, installed: 0, links: new Map() };
     c.count++;
     if (it.installed) c.installed++;
-    if (!c.image && it.images[0]) c.image = it.images[0].url;
     for (const l of it.links) if (['creator-profile', 'creator-shop', 'creator-downloads'].includes(l.kind) && safeUrl(l.url)) c.links.set(safeUrl(l.url), l);
     map.set(it.creator, c);
   }
