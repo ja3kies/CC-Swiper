@@ -1,13 +1,19 @@
 {
   "manifest_version": 3,
   "name": "CC-Swiper Companion — TSR",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Envoie les créations The Sims Resource vers la bibliothèque CC-Swiper.",
   "permissions": ["contextMenus", "storage", "nativeMessaging", "activeTab", "downloads"],
-  "host_permissions": ["https://www.thesimsresource.com/*"],
+  "host_permissions": [
+    "https://www.thesimsresource.com/*",
+    "https://thesimsresource.com/*"
+  ],
   "background": { "service_worker": "background.js" },
   "content_scripts": [{
-    "matches": ["https://www.thesimsresource.com/*"],
+    "matches": [
+      "https://www.thesimsresource.com/*",
+      "https://thesimsresource.com/*"
+    ],
     "js": ["content.js"],
     "run_at": "document_idle"
   }],
