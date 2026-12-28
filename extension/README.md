@@ -31,7 +31,7 @@ Le binaire attendu est `target/release/cc-swiper-native-host.exe`.
 
 ### Chrome
 
-1. Charge `extension/manifest.json) via `chrome://extensions` en mode développeur.
+1. Charge `extension/manifest.json` via `chrome://extensions` en mode développeur.
 2. Copie l'identifiant affiché par Chrome.
 3. En PowerShell :
 
