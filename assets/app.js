@@ -45,6 +45,7 @@ function incoming(params) {
   history.replaceState(null, '', '#/vault');
   const form = $('#linkForm');
   for (const name of ['url', 'title', 'note', 'cover', 'creator']) form.elements[name].value = String(params[name] || '').slice(0, 2000);
+  $('#linkFromOutside').hidden = false;
   $('#linkDialog').showModal();
 }
 state.rerender = render;
@@ -64,7 +65,7 @@ function newCollection(itemId) {
 const actions = {
   favorite: (el) => toggleFavorite(el.dataset.id),
   more: (el) => go({ n: el.dataset.n }, undefined, true),
-  'add-link': () => { $('#linkForm').reset(); for (const n of ['cover', 'creator']) $('#linkForm').elements[n].value = ''; $('#linkDialog').showModal(); },
+  'add-link': () => { $('#linkForm').reset(); $('#linkFromOutside').hidden = true; for (const n of ['cover', 'creator']) $('#linkForm').elements[n].value = ''; $('#linkDialog').showModal(); },
   cart: (el) => toggleCart(el.dataset.id),
   'open-cart': () => openCart(),
   'empty-cart': () => emptyCart(),

@@ -1,0 +1,10 @@
+.git
+.github
+.gitignore
+tests
+scripts
+docs
+extension
+node_modules
+*.md
+wrangler.jsonc
