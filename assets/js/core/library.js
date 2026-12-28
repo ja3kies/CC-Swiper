@@ -1,11 +1,13 @@
 // La bibliothèque unifiée : catalogue, liens ajoutés et fichiers locaux → une liste de fiches.
 import { parseLink, safeUrl } from './links.js';
+import { creatorSearch } from './sites.js';
 import { thumbIdsFor } from './dbpf.js';
 import { kindOf } from './kind.js';
 
 export const norm = (v) => String(v || '').normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
 export const collator = new Intl.Collator('fr-FR', { sensitivity: 'base', numeric: true });
 const UNKNOWN = 'Non identifié';
+const PROFILE_KINDS = ['creator-profile', 'creator-shop', 'creator-downloads'];
 const creatorKey = (v) => norm(v).replace(/[^\p{L}\p{N}]/gu, '');
 /* Mots courants FR/EN du catalogue : chercher l’un trouve l’autre. */
 const SYNONYMS = [
@@ -38,16 +40,17 @@ const memo = (fn, cache = new Map()) => (v) => cache.get(v) ?? (cache.set(v, fn(
 const key = memo((url) => parseLink(url)?.url || '');
 const cleanUrl = memo(safeUrl);
 const platformOf = memo((url) => parseLink(url)?.platform || '');
-const searchable = memo(norm);
+/* « ElviraDress2 » se cherche aussi comme « elvira dress 2 ». */
+const searchable = memo((v) => `${norm(v)} ${norm(String(v).replace(/(\p{Ll})(\p{Lu})|(\p{L})(?=\d)|(\d)(?=\p{L})/gu, '$1$3$4 $2'))}`);
 
 function blank(id) {
   return { id, title: '', creator: '', category: '', subcategory: '', description: '', filename: '', platform: '',
     pageUrl: '', pages: [], userPages: [], kind: '', pinUrl: '', images: [], thumbIds: [], files: [], links: [], tags: [], status: '', addedAt: '',
     saved: false, source: false, downloaded: false, installed: false, disabled: false, favorite: false, inCatalogue: false,
-    entry: null, note: '', creatorAvatar: '' };
+    entry: null, note: '', creatorAvatar: '', creatorSource: null };
 }
 
-export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [], pages = new Map() }) {
+export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map() }) {
   const items = new Map();
   const byName = new Map();
   const byPage = new Map();
@@ -79,7 +82,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     }
     if (it.pageUrl) { it.platform = platformOf(it.pageUrl); byPage.set(key(it.pageUrl), it); }
     items.set(it.id, it);
-    byName.set(searchable(c.filename), it);
+    byName.set(norm(c.filename), it);
   }
 
   const attach = (it, f) => {
@@ -87,9 +90,9 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     for (const id of thumbIdsFor(f, thumbsByInstance)) if (!it.thumbIds.includes(id)) it.thumbIds.push(id);
   };
   for (const f of files) {
-    let it = byName.get(searchable(f.name));
+    let it = byName.get(norm(f.name));
     if (!it) {
-      const id = `file:${searchable(f.name)}`;
+      const id = `file:${norm(f.name)}`;
       it = items.get(id);
       if (!it) {
         it = Object.assign(blank(id), { title: f.name.replace(/\.(package|ts4script)$/i, '').replace(/[_]+/g, ' '), filename: f.name,
@@ -153,8 +156,15 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
   for (const b of blobs) { const it = items.get(b.itemId); if (it) it.downloaded = true; }
 
   const collected = new Set(collections.flatMap((c) => c.itemIds));
+  // Page connue d’un créateur (catalogue, puis ajout de la personne, prioritaire) : valable pour tous ses CC.
+  const profiles = new Map();
   for (const it of items.values()) {
     it.creator = canonical(it.creator);
+    const own = it.creator && it.links.find((l) => PROFILE_KINDS.includes(l.kind) && cleanUrl(l.url));
+    if (own && !profiles.has(it.creator)) profiles.set(it.creator, cleanUrl(own.url));
+  }
+  for (const [name, urls] of creatorPages) if (cleanUrl(urls[0])) profiles.set(canonical(name), cleanUrl(urls[0]));
+  for (const it of items.values()) {
     if (it.installed) it.disabled = false;
     it.favorite = favorites.has(it.id);
     it.note = notes.get(it.id) || '';
@@ -164,6 +174,10 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     it.pageUrl = it.pages[0] || '';
     it.platform = it.platform || (it.pageUrl ? platformOf(it.pageUrl) : '');
     it.source = !!it.pageUrl;
+    // Pas la page du CC : la recherche du titre chez le créateur (Tumblr), sinon son profil.
+    const profile = !it.source && profiles.get(it.creator);
+    const search = profile ? creatorSearch(profile, it.title) : '';
+    it.creatorSource = profile ? { url: search || profile, search: !!search } : null;
     it.kind = kindOf(it);
     it.search = searchable([it.title, it.filename, it.creator, it.category, it.subcategory, it.description, it.tags.join(' ')].join(' '));
   }
@@ -211,6 +225,7 @@ export function query(items, { q = '', category = '', subcategory = '', kind = '
   if (!rows.length && words.length && words.every((w) => w.length >= 4)) {
     const fuzzy = words.map((w) => (text) => text.split(/[^\p{L}\p{N}]+/u).some((word) => closeWord(word, w)));
     rows = base.filter((it) => fuzzy.every((match) => match(it.search)));
+    rows.fuzzy = rows.length > 0;
   }
   const visual = (it) => (it.images.length ? 2 : it.thumbIds.length ? 1 : 0);
   const named = (a, b) => collator.compare(a.title, b.title);
@@ -231,7 +246,7 @@ export function creators(items) {
     c.count++;
     if (it.installed) c.installed++;
     if (!c.avatar && safeUrl(it.creatorAvatar)) c.avatar = safeUrl(it.creatorAvatar);
-    for (const l of it.links) if (['creator-profile', 'creator-shop', 'creator-downloads'].includes(l.kind) && safeUrl(l.url)) c.links.set(safeUrl(l.url), l);
+    for (const l of it.links) if (PROFILE_KINDS.includes(l.kind) && safeUrl(l.url)) c.links.set(safeUrl(l.url), l);
     map.set(it.creator, c);
   }
   return [...map.values()].sort((a, b) => b.count - a.count || collator.compare(a.name, b.name));

@@ -45,3 +45,12 @@ test('un favori importé est complété, et une nouvelle synchronisation ne l’
   assert.equal(again.title, 'Lace Dress');
   assert.equal(again.creator, 'Andirz');
 });
+
+test('la page d’un créateur sert à tous ses CC sans page, et la recherche coupe les mots collés', async () => {
+  const { buildLibrary, query } = await import('../assets/js/core/library.js');
+  const catalog = [{ id: 'a', title: 'ElviraDress2', creator: 'Zed', links: [] }, { id: 'b', title: 'Hat', creator: 'Zed', links: [] }];
+  const items = [...buildLibrary({ catalog, creatorPages: new Map([['Zed', ['https://zed.tumblr.com/']]]) }).values()];
+  assert.ok(items.every((i) => i.creatorSource?.search && !i.source));
+  assert.equal(query(items, { q: 'robe' }).length, 1);
+  assert.equal(query(items, { q: 'elviradress' }).length, 1);
+});

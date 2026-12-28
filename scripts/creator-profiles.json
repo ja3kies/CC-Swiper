@@ -1,5 +1,5 @@
 {
-  "_note": "Profils Tumblr ajoutés après vérification de pages Tumblr et/ou liens sociaux déclarés par les créateurs. Liens ambigus non ajoutés.",
+  "_note": "Profils Tumblr ajoutés après vérification de pages Tumblr et/ou liens sociaux déclarés par les créateurs. Liens ambigus non ajoutés. Recherche effectuée sur le nom du créateur + Sims 4 CC via web search."
   "creators": {
     "Andirz": [
       {
@@ -785,6 +785,60 @@
         "url": "https://www.tumblr.com/poyopoyosim",
         "kind": "creator-profile",
         "label": "Tumblr officiel — lien annoncé sur Patreon et publications concordantes"
+      }
+    ],
+    "busra-tr": [
+      {
+        "url": "https://busra-tr.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "MagicHand": [
+      {
+        "url": "https://magichandcc.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "fofo": [
+      {
+        "url": "https://tina-sims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Profil du créateur (géré par Tina-Sims)"
+      }
+    ],
+    "magic-bot": [
+      {
+        "url": "https://www.tumblr.com/magic-bot",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "BlueroseSims": [
+      {
+        "url": "https://bluerose-sims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "dhreamcc": [
+      {
+        "url": "https://dhreamcc.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "dreamg_irl": [
+      {
+        "url": "https://www.patreon.com/cw/dreamg_irl",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      },
+      {
+        "url": "https://www.tumblr.com/dream-girl",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
       }
     ]
   }
