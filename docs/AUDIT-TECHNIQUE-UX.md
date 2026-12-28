@@ -229,3 +229,7 @@ Ne pas ajouter une dépendance DST expérimentale directement au cœur Rust sans
 - Les types de compression internes `0xFFFE` / `0xFFFF` et les ressources compressées non zlib ne sont pas décodés ; refus explicite conservé.
 - Le writer DBPF n'a pas encore de test round-trip sur package réel, notamment pour l'index long, les trous, les métadonnées d'en-tête, les ressources non contiguës et les entrées étendues.
 - Le moteur DST/DDS n'est pas intégré ; la recoloration de vraies ressources Sims 4 n'est donc pas annoncée comme disponible.
+
+### Contrôle de signature des téléchargements
+- Le Native Messaging host vérifie désormais la signature binaire avant de copier un fichier dans l'inbox : ZIP (en-têtes PK), package (DBPF), RAR et 7z. Un HTML d'erreur TSR renommé en .zip est refusé ; un test dédié couvre ce cas.
+- La vérification de signature ne remplace pas l'inspection complète de l'archive : les tailles internes, chemins d'extraction, liens symboliques, fichiers imbriqués et bombes de décompression devront être contrôlés avant toute future extraction. L'installation Mods reste désactivée tant que ces contrôles ne sont pas développés.
