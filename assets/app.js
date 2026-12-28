@@ -12,6 +12,7 @@ import { cabine, spin, lock, keep, turn, setMode, toggleSlot, toCart } from './j
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
 import { bindSuggest } from './js/ui/suggest.js';
 import * as secrets from './js/core/secrets.js';
+import { extractUrls, parseLink, entryFromBookmark } from './js/core/links.js';
 
 const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine };
 let mounted = '';
@@ -41,11 +42,119 @@ function paint() {
 }
 
 /* Arrivée depuis l’extension : on préremplit, rien n’est ajouté sans validation. */
+const INCOMING_FIELDS = ['url', 'title', 'note', 'cover', 'creator', 'description', 'category', 'creatorPage', 'creatorAvatar', 'sourceUrl'];
 function incoming(params) {
   history.replaceState(null, '', '#/vault');
+  if (params.batch === '1') { startBatch(); return; }
   const form = $('#linkForm');
-  for (const name of ['url', 'title', 'note', 'cover', 'creator']) form.elements[name].value = String(params[name] || '').slice(0, 2000);
+  for (const name of INCOMING_FIELDS) {
+    if (form.elements[name]) form.elements[name].value = String(params[name] || '').slice(0, 2000);
+  }
+  $('#linkFromOutside').hidden = false;
+  if (form.elements.bulk) form.elements.bulk.value = '';
+  delete form.dataset.auto;
+  form.dataset.fetchedUrl = (params.creator || params.creatorPage || params.description) ? String(params.url || '') : '';
   $('#linkDialog').showModal();
+}
+
+/* Boîte « Ajouter plusieurs liens » : commune à l’extension et au site. */
+const hostOf = (url) => { try { return new URL(String(url)).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const batchChecklist = (list, items, checked) => set(list, html`<ul class="batch-list">${items.map((it, i) => html`<li><label><input type="checkbox" data-batch="${i}" ${checked.has(i) ? 'checked' : ''}>
+  <span><strong>${String(it?.title || it?.url || '').slice(0, 160)}</strong><small>${[it?.creator, hostOf(it?.url)].filter(Boolean).map((v) => String(v).slice(0, 80)).join(' · ')}</small></span></label></li>`)}</ul>`);
+
+/* Lot depuis l’extension : la page demande les liens, l’extension les envoie, l’utilisateur confirme. */
+function startBatch() {
+  const dialog = $('#batchDialog');
+  if (!dialog) return;
+  const list = $('#batchList'), status = $('#batchStatus'), add = $('#batchAdd');
+  $('#batchTitle').textContent = 'Liens reçus de l’extension';
+  let items = [];
+  let timer = 0;
+  const cleanup = () => { removeEventListener('message', onMessage); clearTimeout(timer); };
+  const onMessage = (event) => {
+    if (event.source !== window.opener) return;
+    if (event.data?.type !== 'oobega-batch' || !Array.isArray(event.data.items)) return;
+    items = event.data.items.slice(0, 60);
+    if (!items.length) { status.textContent = 'Aucun lien reçu.'; return; }
+    status.textContent = `${items.length} lien${items.length > 1 ? 's' : ''} reçu${items.length > 1 ? 's' : ''}. Décoche ceux que tu ne veux pas garder.`;
+    batchChecklist(list, items, new Set(items.map((_, i) => i)));
+    add.hidden = false;
+    add.textContent = `Ajouter ${items.length} lien${items.length > 1 ? 's' : ''}`;
+  };
+  timer = setTimeout(() => { if (!items.length) status.textContent = 'Aucun lien reçu. Rouvre le panneau dans l’extension et réessaie.'; }, 15000);
+  add.hidden = true;
+  set(list, '');
+  status.textContent = 'En attente des liens envoyés par l’extension…';
+  add.onclick = async () => {
+    const chosen = [...list.querySelectorAll('[data-batch]:checked')].map((el) => items[Number(el.dataset.batch)]).filter(Boolean);
+    if (!chosen.length) return toast('Choisis au moins un lien.');
+    const { added, updated, total } = await conn.submitBatch(chosen);
+    cleanup();
+    dialog.close();
+    toast(total ? `${added} lien${added > 1 ? 's' : ''} ajouté${added > 1 ? 's' : ''}${updated ? `, ${updated} mis à jour` : ''}.` : 'Aucun lien ajouté.');
+    location.hash = '#/vault';
+  };
+  dialog.addEventListener('close', cleanup, { once: true });
+  addEventListener('message', onMessage);
+  dialog.showModal();
+  window.opener?.postMessage({ type: 'oobega-ready' }, '*');
+}
+
+/* Lot depuis le site : on colle plusieurs adresses, le site lit chaque page puis on confirme. */
+const SITE_BATCH_MAX = 24;
+function startSiteBatch(urls) {
+  const dialog = $('#batchDialog');
+  if (!dialog) return;
+  const list = $('#batchList'), status = $('#batchStatus'), add = $('#batchAdd');
+  const targets = urls.slice(0, SITE_BATCH_MAX);
+  $('#batchTitle').textContent = 'Ajouter plusieurs liens';
+  const items = targets.map((url) => entryFromBookmark({ link: url, title: parseLink(url)?.title || '' }) || { url, title: url });
+  const checked = new Set(items.map((_, i) => i));
+  let alive = true;
+  const paint = () => { if (alive) batchChecklist(list, items, checked); };
+  const onListChange = (event) => {
+    const box = event.target.closest('[data-batch]');
+    if (!box) return;
+    const i = Number(box.dataset.batch);
+    box.checked ? checked.add(i) : checked.delete(i);
+  };
+  const cleanup = () => { alive = false; list.removeEventListener('change', onListChange); };
+  list.addEventListener('change', onListChange);
+  dialog.addEventListener('close', cleanup, { once: true });
+  add.hidden = true;
+  add.onclick = async () => {
+    const chosen = [...checked].sort((a, b) => a - b).map((i) => items[i]).filter(Boolean);
+    if (!chosen.length) return toast('Choisis au moins un lien.');
+    const { added, updated, total } = await conn.submitBatch(chosen);
+    cleanup();
+    dialog.close();
+    toast(total ? `${added} lien${added > 1 ? 's' : ''} ajouté${added > 1 ? 's' : ''}${updated ? `, ${updated} mis à jour` : ''}.` : 'Aucun lien ajouté.');
+    location.hash = '#/vault';
+  };
+  paint();
+  status.textContent = targets.length < urls.length
+    ? `Lecture des pages : 0 sur ${targets.length} (${urls.length - targets.length} en trop, ${SITE_BATCH_MAX} au maximum par lot)…`
+    : `Lecture des pages : 0 sur ${targets.length}…`;
+  dialog.showModal();
+  let next = 0, done = 0;
+  const worker = async () => {
+    while (alive && next < targets.length) {
+      const i = next++;
+      let item = null;
+      try { item = await conn.siteItem(targets[i]); } catch { item = null; }
+      if (!alive) return;
+      if (item) items[i] = item;
+      done++;
+      status.textContent = `Lecture des pages : ${done} sur ${targets.length}…`;
+      paint();
+    }
+  };
+  Promise.all(Array.from({ length: Math.min(3, targets.length) }, worker)).then(() => {
+    if (!alive) return;
+    status.textContent = `${items.length} lien${items.length > 1 ? 's' : ''} prêt${items.length > 1 ? 's' : ''}. Décoche ceux que tu ne veux pas garder.`;
+    add.hidden = false;
+    add.textContent = `Ajouter ${items.length} lien${items.length > 1 ? 's' : ''}`;
+  });
 }
 state.rerender = render;
 
@@ -64,7 +173,24 @@ function newCollection(itemId) {
 const actions = {
   favorite: (el) => toggleFavorite(el.dataset.id),
   more: (el) => go({ n: el.dataset.n }, undefined, true),
-  'add-link': () => { $('#linkForm').reset(); for (const n of ['cover', 'creator']) $('#linkForm').elements[n].value = ''; $('#linkDialog').showModal(); },
+  'add-link': () => {
+    const form = $('#linkForm');
+    form.reset(); $('#linkFromOutside').hidden = true;
+    for (const n of INCOMING_FIELDS) { const el = form.elements[n]; if (el) el.value = ''; }
+    if (form.elements.bulk) form.elements.bulk.value = '';
+    delete form.dataset.auto; delete form.dataset.fetchedUrl;
+    if ($('#linkStatus')) $('#linkStatus').textContent = '';
+    $('#linkDialog').showModal();
+  },
+  'prepare-batch': () => {
+    const form = $('#linkForm');
+    const urls = [...new Set(extractUrls(form.elements.bulk?.value || '').map((u) => parseLink(u)?.url).filter(Boolean))];
+    if (urls.length < 2) return toast('Colle au moins deux adresses https:// dans la zone des adresses.');
+    form.reset(); delete form.dataset.auto; delete form.dataset.fetchedUrl;
+    if ($('#linkStatus')) $('#linkStatus').textContent = '';
+    $('#linkDialog').close();
+    startSiteBatch(urls);
+  },
   cart: (el) => toggleCart(el.dataset.id),
   'open-cart': () => openCart(),
   'empty-cart': () => emptyCart(),
@@ -168,9 +294,14 @@ function bindEvents() {
     // Clic sur le fond d’une boîte de dialogue : on ferme.
     if (e.target instanceof HTMLDialogElement) e.target.close();
   });
-  let typing, noting;
+  let typing, noting, linkTyping;
   document.addEventListener('input', (e) => {
     const el = e.target;
+    if (el.matches('#linkForm [name="url"]')) {
+      clearTimeout(linkTyping);
+      const form = el.form, value = el.value;
+      linkTyping = setTimeout(() => { if (form.elements.url.value === value) conn.prefillLinkForm(form); }, 800);
+    }
     if (el.matches('[data-param]')) {
       clearTimeout(typing);
       const value = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value;
@@ -187,6 +318,7 @@ function bindEvents() {
   document.addEventListener('change', async (e) => {
     const el = e.target;
     if (el.matches('[data-files]')) onFiles(el);
+    if (el.matches('#linkForm [name="url"]')) { clearTimeout(linkTyping); conn.prefillLinkForm(el.form); }
     if (el.matches('[data-select]')) mods.toggleSelect(el.dataset.select, el.checked);
     if (el.matches('[data-pref]')) await db.setPref(el.dataset.pref, Number(el.value));
   });

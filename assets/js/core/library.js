@@ -26,7 +26,7 @@ function blank(id) {
   return { id, title: '', creator: '', category: '', subcategory: '', description: '', filename: '', platform: '',
     pageUrl: '', pages: [], userPages: [], kind: '', pinUrl: '', images: [], thumbIds: [], files: [], links: [], tags: [], status: '', addedAt: '',
     saved: false, source: false, downloaded: false, installed: false, disabled: false, favorite: false, inCatalogue: false,
-    entry: null, note: '' };
+    entry: null, note: '', creatorAvatar: '' };
 }
 
 export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [], pages = new Map() }) {
@@ -38,7 +38,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     const it = Object.assign(blank(c.id), {
       title: c.title, creator: c.creator === UNKNOWN ? '' : c.creator, category: c.category, subcategory: c.subcategory,
       description: c.description, filename: c.filename, status: c.status, links: c.links || [], inCatalogue: true,
-      pageUrl: cleanUrl(pageOf(c.links)),
+      pageUrl: cleanUrl(pageOf(c.links)), creatorAvatar: cleanUrl(c.creatorAvatar) || '',
     });
     const own = cleanUrl(c.previewUrl);
     const found = previews.get(c.id);
@@ -98,9 +98,18 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     it.pinUrl = e.pinUrl || it.pinUrl;
     it.tags = [...new Set([...it.tags, ...(e.tags || [])])];
     it.addedAt = it.addedAt || (typeof e.addedAt === 'string' ? e.addedAt : '');
+    it.creator = it.creator || e.creator || '';
+    it.description = it.description || e.description || '';
+    if (cleanUrl(e.creatorAvatar)) it.creatorAvatar = cleanUrl(e.creatorAvatar);
+    if (cleanUrl(e.creatorPage)) {
+      it.creatorPage = cleanUrl(e.creatorPage);
+      if (!it.links.some((l) => cleanUrl(l.url) === it.creatorPage)) {
+        it.links = [...it.links, { kind: 'creator-profile', label: 'Profil du créateur', url: it.creatorPage }];
+      }
+    }
     if (!known) {
-      Object.assign(it, { title: e.title, creator: e.creator, category: e.category, platform: e.platform,
-        pageUrl: cleanUrl(e.sourceUrl) });
+      Object.assign(it, { title: e.title, creator: it.creator || e.creator, category: e.category, platform: e.platform,
+        pageUrl: cleanUrl(e.sourceUrl), description: it.description || e.description || '' });
       it.userPages = (pages.get(it.id) || []).map(cleanUrl).filter(Boolean);
       if (e.sourceUrl) byPage.set(key(e.sourceUrl), it);
     }
@@ -162,9 +171,10 @@ export function creators(items) {
   const map = new Map();
   for (const it of items) {
     if (!it.creator) continue;
-    const c = map.get(it.creator) || { name: it.creator, count: 0, installed: 0, links: new Map() };
+    const c = map.get(it.creator) || { name: it.creator, count: 0, installed: 0, links: new Map(), avatar: '' };
     c.count++;
     if (it.installed) c.installed++;
+    if (!c.avatar && safeUrl(it.creatorAvatar)) c.avatar = safeUrl(it.creatorAvatar);
     for (const l of it.links) if (['creator-profile', 'creator-shop', 'creator-downloads'].includes(l.kind) && safeUrl(l.url)) c.links.set(safeUrl(l.url), l);
     map.set(it.creator, c);
   }

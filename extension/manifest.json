@@ -1,10 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Garder dans Oobega",
-  "version": "0.1.0",
-  "description": "Envoie la page de CC que tu regardes dans ton coffre Oobega. Ne télécharge rien.",
+  "version": "0.2.0",
+  "description": "Envoie la page de CC (et ses métadonnées) dans ton coffre Oobega. Lot possible. Ne télécharge rien.",
   "content_scripts": [{
-    "matches": ["https://*.thesimsresource.com/*", "https://*.patreon.com/*", "https://*.tumblr.com/*", "https://*.curseforge.com/*", "https://*.nexusmods.com/*", "https://*.pinterest.com/*", "https://*.pinterest.fr/*"],
+    "matches": [
+      "https://*.thesimsresource.com/*", "https://*.patreon.com/*", "https://*.tumblr.com/*",
+      "https://*.curseforge.com/*", "https://*.nexusmods.com/*", "https://*.pinterest.com/*", "https://*.pinterest.fr/*",
+      "https://*.simsfinds.com/*", "https://*.sims4finds.com/*", "https://*.sims4mods.cc/*", "https://*.sims4.cc/*",
+      "https://*.sims4-mods.com/*", "https://*.modthesims.info/*", "https://*.simfileshare.net/*"
+    ],
     "js": ["content.js"]
   }],
   "browser_specific_settings": { "gecko": { "id": "garder@oobega", "data_collection_permissions": { "required": ["none"] } } }

@@ -7,7 +7,7 @@ let password = '';
 
 async function keyFrom(secret, salt) {
   const base = await crypto.subtle.importKey('raw', bytes(secret), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 310000 }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 export async function seal(text, secret) {
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
@@ -33,6 +33,7 @@ export async function set(name, value) {
 export async function protect(secret) {
   if (secret.length < 8) throw new Error('8 caractères au minimum.');
   const plain = await Promise.all(NAMES.map(get));
+  if (!plain.some(Boolean)) throw new Error('Enregistre d’abord un jeton ou une clé.');
   password = secret;
   for (const [i, name] of NAMES.entries()) if (plain[i]) await db.setPref(name, await seal(plain[i], secret));
 }
