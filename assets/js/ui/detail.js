@@ -72,6 +72,7 @@ export function detail(it) {
       <h3>Collections</h3>
       <div class="chips">${state.collections.map((c) => html`<button type="button" class="chip" data-action="toggle-collection" data-collection="${c.id}" data-id="${it.id}" aria-pressed="${c.itemIds.includes(it.id)}">${c.name}</button>`)}
         <button type="button" class="chip add" data-action="new-collection" data-id="${it.id}">Nouvelle collection</button></div>
+      <p class="report"><a class="quiet" href="${`./signaler.html?item=${encodeURIComponent(it.id)}&title=${encodeURIComponent(it.title)}`}" target="_blank" rel="noopener noreferrer">Signaler cette fiche (lien mort, erreur, retrait)</a></p>
       <label class="notes" for="notes">Mes notes</label>
       <textarea id="notes" data-note="${it.id}" maxlength="4000" placeholder="Version, pack requis, idée de tenue">${it.note}</textarea>
       ${it.entry ? html`<p class="remove-entry"><button type="button" class="btn small danger" data-action="delete-entry" data-id="${it.entry.id}">Supprimer ce lien du coffre</button></p>` : ''}

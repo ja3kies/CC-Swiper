@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "count": 5084,
+  "files": [
+    "assets/catalogue-01.ndjson",
+    "assets/catalogue-02.ndjson",
+    "assets/catalogue-03.ndjson",
+    "assets/catalogue-04.ndjson",
+    "assets/catalogue-05.ndjson",
+    "assets/catalogue-06.ndjson"
+  ],
+  "bytes": 1533998,
+  "sha256": "7d0de89295ac1099ce6f86449bc43d7425664ca4ec06996ae2e654fb7ab0e70e"
+}

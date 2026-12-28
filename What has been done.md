@@ -56,6 +56,14 @@ python -m http.server 8000
 - L’extension préfère aussi le « by X » du titre au nom de l’auteur du site pour les agrégateurs.
 - Fichiers : `assets/js/core/page-meta.js`, `assets/js/core/links.js`, `assets/js/ui/connections.js`, `assets/app.js`, `index.html` (CSP connect-src), `sw.js` (cache v13). 3 tests ajoutés (29 au total).
 
+## Données (lot 2 de l’audit, 28/12)
+
+- `scripts/normalize_catalogue.py` (idempotent) : variantes de créateur fusionnées (23 fiches), créateur deviné depuis le nom de fichier quand il correspond à un créateur déjà connu (35 fiches, 19 créateurs, statut `lead`), sous-rayons regroupés (260 fiches, 35 → 24 libellés). Aucun nom de créateur inventé.
+- `scripts/enrich_creator_profiles.py` : 10 fiches de plus avec un profil vérifié (1 608 fiches sur 1 937 avec créateur).
+- Recherche : synonymes FR/EN en mots entiers, pluriels simples, et rattrapage d’une faute de frappe quand rien ne sort.
+- Boutique : le sous-rayon suit le rayon choisi. Manifeste : PNG 192/512 dans le manifeste PWA, contrôle en CI (`build_catalogue_manifest.py --check`).
+- Aperçus : toujours 244. Les 26 pages CurseForge sans aperçu restent sans image (CurseForge répond 403 aux robots, Microlink est en quota).
+
 ## Limites connues
 
 - 4840 CC sans aperçu.

@@ -6,6 +6,24 @@ import { kindOf } from './kind.js';
 export const norm = (v) => String(v || '').normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
 export const collator = new Intl.Collator('fr-FR', { sensitivity: 'base', numeric: true });
 const UNKNOWN = 'Non identifié';
+const creatorKey = (v) => norm(v).replace(/[^\p{L}\p{N}]/gu, '');
+/* Mots courants FR/EN du catalogue : chercher l’un trouve l’autre. */
+const SYNONYMS = [
+  ['robe', 'dress'], ['cheveux', 'coiffure', 'hair'], ['chaussures', 'shoes', 'sneakers', 'baskets'],
+  ['haut', 'top'], ['pantalon', 'pants'], ['jupe', 'skirt'], ['lunettes', 'glasses', 'eyewear'],
+  ['chapeau', 'hat', 'bonnet'], ['ongles', 'nails'], ['yeux', 'eyes'], ['sourcils', 'eyebrows'],
+  ['maquillage', 'makeup'], ['bijoux', 'jewelry', 'jewellery'], ['sac', 'bag', 'handbag'],
+  ['boucles', 'earrings'], ['collier', 'necklace'], ['tatouage', 'tattoo'], ['barbe', 'beard'],
+];
+/* Mots entiers pour les synonymes, sinon « top » trouverait « stop ». */
+const matcher = (term) => {
+  const stems = [term];
+  if (term.length > 3 && /[sx]$/.test(term)) stems.push(term.slice(0, -1));
+  const group = SYNONYMS.find((g) => stems.some((t) => g.includes(t))) || [];
+  const others = group.filter((w) => !stems.includes(w)).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const re = others.length ? new RegExp(`(?<![a-z0-9])(${others.join('|')})(?:es|s|x)?(?![a-z0-9])`) : null;
+  return (text) => stems.some((t) => text.includes(t)) || !!re?.test(text);
+};
 
 export const STATES = [
   { key: 'saved', label: 'Enregistré' },
@@ -33,6 +51,19 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
   const items = new Map();
   const byName = new Map();
   const byPage = new Map();
+
+  // Variantes d’un même créateur (« SIMSTEFANI » / « simstefani ») : un seul nom retenu.
+  const names = new Map();
+  for (const c of catalog) {
+    if (!c.creator || c.creator === UNKNOWN) continue;
+    const k = creatorKey(c.creator);
+    if (!k) continue;
+    const variants = names.get(k) || names.set(k, new Map()).get(k);
+    variants.set(c.creator, (variants.get(c.creator) || 0) + 1);
+  }
+  const canon = new Map();
+  for (const [k, variants] of names) canon.set(k, [...variants].sort((a, b) => b[1] - a[1])[0][0]);
+  const canonical = (name) => (!name || name === UNKNOWN ? '' : canon.get(creatorKey(name)) || name);
 
   for (const c of catalog) {
     const it = Object.assign(blank(c.id), {
@@ -123,6 +154,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
 
   const collected = new Set(collections.flatMap((c) => c.itemIds));
   for (const it of items.values()) {
+    it.creator = canonical(it.creator);
     if (it.installed) it.disabled = false;
     it.favorite = favorites.has(it.id);
     it.note = notes.get(it.id) || '';
@@ -149,13 +181,37 @@ export const VIEWS = {
   favorites: (it) => it.favorite,
 };
 
-export function query(items, { q = '', category = '', kind = '', creator = '', state = '', preview = false, sort = 'curated' } = {}) {
-  const terms = norm(q).split(/\s+/).filter(Boolean);
-  const rows = items.filter((it) => (!category || it.category === category) && (!kind || it.kind === kind)
+/* Faute de frappe courante : une lettre en plus, en moins, changée ou inversée. */
+function closeWord(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) >= 2) return false;
+  if (a.length === b.length) {
+    const diff = [];
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) diff.push(i);
+    if (diff.length === 1) return true;
+    return diff.length === 2 && diff[1] === diff[0] + 1 && a[diff[0]] === b[diff[1]] && a[diff[1]] === b[diff[0]];
+  }
+  const [short, long] = a.length < b.length ? [a, b] : [b, a];
+  let i = 0, j = 0, skipped = 0;
+  while (i < short.length && j < long.length) {
+    if (short[i] === long[j]) { i++; j++; } else if (++skipped > 1) return false; else j++;
+  }
+  return true;
+}
+
+export function query(items, { q = '', category = '', subcategory = '', kind = '', creator = '', state = '', preview = false, sort = 'curated' } = {}) {
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  const terms = words.map(matcher);
+  const base = items.filter((it) => (!category || it.category === category) && (!subcategory || it.subcategory === subcategory) && (!kind || it.kind === kind)
     && (!creator || it.creator === creator)
     && (!state || (state === 'none' ? !inVault(it) : it[state]))
-    && (!preview || it.images.length || it.thumbIds.length)
-    && terms.every((t) => it.search.includes(t)));
+    && (!preview || it.images.length || it.thumbIds.length));
+  let rows = base.filter((it) => terms.every((match) => match(it.search)));
+  // Aucun résultat : on retente avec une faute de frappe par mot (4 lettres ou plus).
+  if (!rows.length && words.length && words.every((w) => w.length >= 4)) {
+    const fuzzy = words.map((w) => (text) => text.split(/[^\p{L}\p{N}]+/u).some((word) => closeWord(word, w)));
+    rows = base.filter((it) => fuzzy.every((match) => match(it.search)));
+  }
   const visual = (it) => (it.images.length ? 2 : it.thumbIds.length ? 1 : 0);
   const named = (a, b) => collator.compare(a.title, b.title);
   const sorts = {
