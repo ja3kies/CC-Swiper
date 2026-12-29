@@ -581,7 +581,7 @@ async function start() {
     if ('serviceWorker' in navigator) navigator.serviceWorker.register(policy.createScriptURL('./sw.js'), { updateViaCache: 'none' }).catch(() => {});
   } catch (err) {
     console.error(err);
-    set($('#view'), html`<div class="empty"><img class="state-emote" src="./assets/brand/emotes/emote-error.svg" alt="" width="128" height="128" decoding="async"><h2>Oobega n’a pas pu démarrer</h2><p>${navigator.onLine ? 'Le chargement a échoué.' : 'Tu sembles hors ligne.'} Tes données locales n’ont pas été modifiées.</p>
+    set($('#view'), html`<div class="empty"><picture><source srcset="./assets/brand/emotes/emote-error-spin.svg" media="(prefers-reduced-motion: no-preference)"><img class="state-emote" src="./assets/brand/emotes/emote-error.svg" alt="" width="128" height="128" decoding="async"></picture><h2>Oobega n’a pas pu démarrer</h2><p>${navigator.onLine ? 'Le chargement a échoué.' : 'Tu sembles hors ligne.'} Tes données locales n’ont pas été modifiées.</p>
       <div class="row"><button type="button" class="btn primary" id="retry">Réessayer</button></div><p class="note">Détail : ${err.message}</p></div>`);
     $('#retry').addEventListener('click', () => location.reload());
   }

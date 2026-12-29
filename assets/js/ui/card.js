@@ -49,7 +49,11 @@ export const skeleton = (kind = 'cards', n = 12, label = '') => html`<div class=
   : kind === 'rows' ? html`<div class="sk-rows" aria-hidden="true">${Array.from({ length: n }, () => skRow)}</div>`
     : html`<div class="grid" aria-hidden="true">${Array.from({ length: n }, () => skCard)}</div>`}</div>`;
 
-/* Émoticônes de la mascotte pour les états : bookmark, error, filter, refresh, searching, settings, success, upload. */
-export const emote = (name, cls = '') => html`<img class="state-emote ${cls}" src="./assets/brand/emotes/emote-${name}.svg" alt="" width="128" height="128" decoding="async">`;
-export const loadingState = (label) => html`<p class="loading-state" role="status"><img class="state-emote refresh" src="./assets/brand/emotes/emote-refresh.svg" alt="" width="96" height="96" decoding="async"><span>${label}</span></p>`;
+/* Émoticônes de la mascotte pour les états : bookmark, error, filter, refresh, searching, settings, success, upload.
+   error (plumbob qui tourne) et refresh (boucle qui tourne) ont une variante animée ; <picture> garde l’image fixe
+   quand « réduire les animations » est actif (les SVG animés sont dans assets/brand/emotes/*-spin.svg). */
+const emoteImg = (name, cls, size) => html`<img class="state-emote ${cls}" src="./assets/brand/emotes/emote-${name}.svg" alt="" width="${size}" height="${size}" decoding="async">`;
+const emotePicture = (name, cls, size) => html`<picture><source srcset="./assets/brand/emotes/emote-${name}-spin.svg" media="(prefers-reduced-motion: no-preference)">${emoteImg(name, cls, size)}</picture>`;
+export const emote = (name, cls = '') => (name === 'error' ? emotePicture(name, cls, 128) : emoteImg(name, cls, 128));
+export const loadingState = (label) => html`<p class="loading-state" role="status">${emotePicture('refresh', 'refresh', 96)}<span>${label}</span></p>`;
 export const empty = (title, text, actions = '', face = 'upload') => html`<div class="empty">${emote(face)}<h2>${title}</h2><p>${text}</p><div class="row">${actions}</div></div>`;

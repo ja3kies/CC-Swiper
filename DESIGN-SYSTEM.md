@@ -14,4 +14,4 @@ Source de vérité : les jetons en tête de `assets/styles.css`. Références : 
 
 Titres : Poppins 700. Texte : DM Sans. Boutons en pilule, fiches arrondies à 16 px.
 
-Mouvement : mascotte qui flotte, cœur qui éclate, fiche qui se soulève, losange qui tourne, tirage de la cabine. Tout s’arrête avec « réduire les animations ».
+Mouvement : mascotte qui flotte, cœur qui éclate, fiche qui se soulève, losange qui tourne, tirage de la cabine, plumbob de l’émoticône d’erreur et boucle du chargement qui tournent sur eux-mêmes (`assets/brand/emotes/*-spin.svg`). Tout s’arrête avec « réduire les animations ».

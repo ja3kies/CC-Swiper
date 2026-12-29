@@ -206,3 +206,27 @@ test('mascotte : les huit émoticônes existent et sont des SVG sans script', ()
     assert.equal(/<script/i.test(svg), false, file);
   }
 });
+
+test('mascotte : plumbob et boucle tournent dans les variantes animées, sans changer le dessin', () => {
+  const drawings = (svg) => [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+  for (const [name, count] of [['error', 13], ['refresh', 12]]) {
+    const still = read(`assets/brand/emotes/emote-${name}.svg`);
+    const file = `assets/brand/emotes/emote-${name}-spin.svg`;
+    const anim = read(file);
+    assert.equal(/<script/i.test(anim), false, file);
+    assert.deepEqual(drawings(anim), drawings(still), `${file} : les tracés doivent rester ceux de l’original`);
+    assert.ok(anim.includes('.emote-spin{animation:emote-spin'), `${file} : animation absente`);
+    assert.ok(anim.includes('@keyframes emote-spin{to{transform:rotate(360deg)}}'), `${file} : rotation absente`);
+    assert.equal((anim.match(/class="emote-spin"/g) || []).length, count, `${file} : nombre de groupes qui tournent`);
+    assert.ok(read('sw.js').includes(file.slice(1)), `${file} absent du cache du service worker`);
+  }
+  // Le site montre la variante animée par <picture> et garde l’image fixe si « réduire les animations » est actif.
+  const card = read('assets/js/ui/card.js');
+  assert.ok(card.includes('emotePicture(name, cls, 128)'), 'card.js : emote error non animé');
+  assert.ok(card.includes("emotePicture('refresh', 'refresh', 96)"), 'card.js : chargement non animé');
+  for (const file of ['assets/js/ui/card.js', 'index.html', 'assets/app.js']) {
+    assert.ok(read(file).includes('media="(prefers-reduced-motion: no-preference)"'), `${file} : media reduced-motion absent`);
+  }
+  assert.ok(read('index.html').includes('emote-refresh-spin.svg'), 'index.html : boucle animée absente');
+  assert.ok(read('assets/app.js').includes('emote-error-spin.svg'), 'app.js : plumbob animé absent');
+});
