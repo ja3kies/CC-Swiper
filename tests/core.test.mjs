@@ -156,6 +156,18 @@ test('un fichier du coffre compte comme téléchargé', async () => {
   assert.equal(items.get('a').downloaded, true);
 });
 
+test('aperçu : l’image locale du cache remplace l’adresse distante, sinon l’adresse reste', async () => {
+  const { buildLibrary } = await import('../assets/js/core/library.js');
+  const remote = 'https://img.example/robe.jpg';
+  const local = 'assets/previews/0123456789abcdef.webp';
+  const base = { catalog: [{ id: 'a', title: 'Robe', previewUrl: remote, previewCredit: 'Créateur', links: [] }], previews: new Map(), entries: [], files: [], matches: [], collections: [], favorites: new Set(), notes: new Map(), thumbsByInstance: new Map(), blobs: [] };
+  const withCache = buildLibrary({ ...base, previewCache: new Map([[remote, local]]) });
+  assert.equal(withCache.get('a').images[0].url, local);
+  assert.equal(withCache.get('a').images[0].credit, 'Créateur');
+  const without = buildLibrary(base);
+  assert.equal(without.get('a').images[0].url, remote);
+});
+
 test('sécurité : décompression bornée et noms maquillés refusés', async () => {
   const { inflate } = await import('../assets/js/core/dbpf.js');
   const { deflateRawSync } = await import('node:zlib');

@@ -112,3 +112,7 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 
 ## V8 — Référencement (29/12/2026)
 - Pages statiques `catalogue/`, `sitemap.xml`, `llms.txt`, régénérés à chaque push.
+
+## Technique (29/12/2026)
+- Relais : `RELAY` = `https://oobega.ja3kies.workers.dev` ; `.github/workflows/deploy-worker.yml` déploie `worker.js` sur `main` (secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` à ajouter dans GitHub).
+- Cache des aperçus : `scripts/cache_previews.py` range 74 images d’aperçu en WebP 640 px dans `assets/previews/` (1,7 Mo) et écrit `assets/preview-cache.json`. Le site lit l’image locale, sinon l’adresse distante. Workflow `Cache des aperçus` (lundi + PR).

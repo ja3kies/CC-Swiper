@@ -18,6 +18,8 @@ jobs:
         with:
           # Validate the actual PR head; the synthetic merge ref can lag behind rapid sequential commits.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Pillow (cache des aperçus)
+        run: python3 -m pip install --quiet --break-system-packages pillow
       - name: Python tests
         run: cd scripts && python3 -m unittest discover -p 'test_*.py'
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
@@ -34,3 +36,6 @@ jobs:
 
       - name: Validate catalogue and public links
         run: python3 scripts/validate_catalogue.py
+
+      - name: Check preview cache
+        run: python3 scripts/cache_previews.py --check

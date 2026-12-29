@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 
 const read = (p) => readFileSync(p, 'utf-8');
 
@@ -135,6 +135,39 @@ test('relais : le workflow déploie worker.js avec les secrets Cloudflare', () =
   assert.ok(wf.includes('wrangler@4.177.0 deploy'), 'wrangler deploy');
   assert.ok(wf.includes('secrets.CLOUDFLARE_API_TOKEN'), 'secret API');
   assert.ok(wf.includes('secrets.CLOUDFLARE_ACCOUNT_ID'), 'secret compte');
+});
+
+test('aperçus : le cache local est valide, borné et complet', () => {
+  const map = JSON.parse(read('assets/preview-cache.json'));
+  const entries = Object.entries(map);
+  assert.ok(entries.length > 0, 'cache vide');
+  let total = 0;
+  for (const [url, rel] of entries) {
+    assert.match(url, /^https:\/\//, url);
+    assert.match(rel, /^assets\/previews\/[0-9a-f]{16}\.webp$/, rel);
+    assert.equal(existsSync(rel), true, rel);
+    const size = statSync(rel).size;
+    assert.ok(size > 0 && size <= 400_000, `${rel} : ${size} octets`);
+    total += size;
+  }
+  assert.ok(total <= 8_000_000, `cache trop lourd : ${total} octets`);
+  const files = readdirSync('assets/previews').filter((f) => f.endsWith('.webp'));
+  assert.equal(files.length, entries.length, 'fichier sans entrée ou entrée sans fichier');
+});
+
+test('aperçus : les fiches à aperçu pointent vers le cache local', () => {
+  const map = JSON.parse(read('assets/preview-cache.json'));
+  let checked = 0;
+  for (const file of ['01', '02', '03', '04', '05', '06']) {
+    for (const line of read(`assets/catalogue-${file}.ndjson`).split('\n')) {
+      if (!line.trim()) continue;
+      const record = JSON.parse(line);
+      if (!record.previewUrl) continue;
+      assert.ok(map[record.previewUrl] || map[new URL(record.previewUrl).href], `aperçu sans cache : ${record.previewUrl}`);
+      checked++;
+    }
+  }
+  assert.equal(checked, 244);
 });
 
 test('mascotte : les huit émoticônes existent et sont des SVG sans script', () => {
