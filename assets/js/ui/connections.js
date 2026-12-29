@@ -44,7 +44,8 @@ async function resolveAndQueueIdentity(entry, existingRows = null) {
     if (!entry.userCreatorPage && !entry.creatorPage && candidate.creatorPage) entry.creatorPage = candidate.creatorPage;
     if (!entry.userCreatorAvatar && !entry.creatorAvatar && candidate.creatorAvatar) entry.creatorAvatar = candidate.creatorAvatar;
   }
-  const review = createIdentityReview(entry, resolution, duplicates);
+  const reviewResolution = resolution.status === 'unresolved' && !duplicates.length ? { ...resolution, status: 'none' } : resolution;
+  const review = createIdentityReview(entry, reviewResolution, duplicates);
   if (review) {
     const queue = await db.pref('identityReviewQueue', []);
     const previous = queue.find((item) => item.id === review.id && item.status === 'pending');
