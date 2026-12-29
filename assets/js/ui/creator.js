@@ -29,10 +29,12 @@ async function save(name, urls) {
 export async function addCreatorLink(form) {
   const name = $('#creatorDialog').dataset.name;
   const found = parseLink(new FormData(form).get('url'));
-  if (!found || found.platform === 'pinterest') return toast('Colle l’adresse https de la page du créateur (pas une épingle).');
+  if (!found || !found.isCreatorPage) return toast('Cette adresse ne ressemble pas à une page de profil créateur. Colle sa page publique, pas une page de téléchargement.');
+  const current = state.creatorPages.get(name) || [];
+  if (current.includes(found.url)) { form.reset(); return toast('Cette page créateur est déjà liée.'); }
   form.reset();
   // Le dernier ajouté passe devant : c’est lui que ses CC utilisent.
-  await save(name, [found.url, ...(state.creatorPages.get(name) || []).filter((u) => u !== found.url)].slice(0, 4));
+  await save(name, [found.url, ...current.filter((u) => u !== found.url)].slice(0, 4));
   toast('Lien ajouté à tous ses CC sans page.');
 }
 export const removeCreatorLink = (url) => {
