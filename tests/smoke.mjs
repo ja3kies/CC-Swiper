@@ -118,8 +118,13 @@ try {
   });
 } catch (error) {
   failed = true;
-  console.error(`échec : ${error.message}`);
-  if (problems.length) console.error(problems.join('\n'));
+  const lines = [`échec (${steps.length} étapes OK) : ${error.message}`, ...problems];
+  for (const line of lines) console.error(line);
+  // Dans GitHub Actions, une annotation porte le détail dans le résumé du contrôle, même sans ouvrir le journal.
+  if (process.env.GITHUB_ACTIONS) {
+    const flat = lines.join(' | ').replace(/%/g, '%25').replace(/\r?\n/g, '%0A');
+    console.error(`::error::${flat}`);
+  }
 } finally {
   await browser.close();
   await new Promise((resolve) => server.close(resolve));
