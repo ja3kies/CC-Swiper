@@ -48,7 +48,7 @@ function jsonLdNodes(html) {
 
 function findCreatorPage(html, base) {
   let count = 0;
-  for (const m of html.matchAll(/<a\\b[^>]*>/gi)) {
+  for (const m of html.matchAll(/<a\b[^>]*>/gi)) {
     if (++count > 6000) break;
     const a = attrsOf(m[0]);
     if (!/author|creator/i.test(`${a.rel || ''} ${a.class || ''} ${a.id || ''} ${a.itemprop || ''}`)) continue;
