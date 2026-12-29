@@ -100,7 +100,7 @@ const creatorProfileUrls = (c) => [...new Set([...c.links.keys(), ...(state.crea
 const avatarOf = (c) => c.avatar || state.avatars.get(c.name) || creatorProfileUrls(c).map(tumblrAvatar).find(Boolean);
 const creatorTile = (c) => html`<a class="creator" href="${`#/boutique?creator=${encodeURIComponent(c.name)}`}">
   <span class="initial t${tint(c.name)}">${[...c.name][0]}${avatarOf(c) ? html`<img src="${avatarOf(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
-  <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} installée${c.installed > 1 ? 's' : ''}` : ''}</small></span></a>`;
+  <span><strong>${c.name}</strong><small>${plural(c.count, 'pi?ce')}${c.installed ? ` ? ${c.installed} install?e${c.installed > 1 ? 's' : ''}` : ''}</small></span></a>`;
 const iconLink = (url, name, iconName) => html`<a class="site" href="${url}" target="_blank" rel="noopener noreferrer" title="${name}" aria-label="${name}">${icon(iconName)}</a>`;
 function creatorLinks(c) {
   const bySite = new Map(creatorProfileUrls(c).map((url) => [siteOf(url).name, url]));
@@ -230,6 +230,10 @@ export const vault = {
     const base = collection ? items.filter((i) => collection.itemIds.includes(i.id)) : items.filter(VIEWS[view]);
     const rows = query(base, { q: p.q, sort: p.sort });
     const shown = Number(p.n) || PAGE;
+    // Coffre vide : onglets à zéro, recherche et tri ne servent à rien.
+    const bare = !p.q && !state.collections.length && !items.some(VIEWS.all);
+    $('#vaultTabs').hidden = bare;
+    $('.vault-tools').hidden = bare;
     $('#vaultHint').textContent = collection ? '' : vaultHint[view];
     $('#searchStatus').textContent = p.q ? `${plural(rows.length, 'résultat')} ${rows.fuzzy ? 'proches de' : 'pour'} « ${p.q} »` : '';
     set($('#results'), rows.length
