@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { kindOf } from '../assets/js/core/kind.js';
 import { draw, step } from '../assets/js/core/outfit.js';
-import { buildLibrary } from '../assets/js/core/library.js';
+import { buildLibrary, creators } from '../assets/js/core/library.js';
 import { siteOf, tumblrAvatar } from '../assets/js/core/sites.js';
 import { seal, open } from '../assets/js/core/secrets.js';
 
@@ -54,4 +54,19 @@ test('nom du site, avatar, chiffrement', async () => {
   const box = await seal('jeton', 'motdepasse');
   assert.equal(await open(box, 'motdepasse'), 'jeton');
   await assert.rejects(open(box, 'autrechose'));
+});
+
+test('un profil personnel s’applique à toutes les créations même avec une variante du nom', () => {
+  const catalog = [
+    { id: 'a', title: 'Hair A', filename: 'a.package', creator: 'GreenLlamas', links: [] },
+    { id: 'b', title: 'Hair B', filename: 'b.package', creator: 'green_llamas', links: [] },
+  ];
+  const profile = 'https://www.patreon.com/greenllamas';
+  const items = buildLibrary({ catalog, creatorPages: new Map([['Green Llamas CC', [profile]]]) });
+  assert.equal(items.get('a').links.some((item) => item.url === profile), true);
+  assert.equal(items.get('b').links.some((item) => item.url === profile), true);
+  assert.equal(items.get('a').creatorSource.url.includes('patreon.com'), true);
+  assert.equal(creators([...items.values()]).length, 1);
+  assert.equal(creators([...items.values()])[0].count, 2);
+  assert.deepEqual(creators([...items.values()])[0].aliases, ['GreenLlamas', 'green_llamas']);
 });
