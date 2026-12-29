@@ -38,4 +38,6 @@ jobs:
           git checkout -B previews/auto
           git commit -qm "data: aperçus, pages et images depuis les pages des créateurs"
           git push -f origin previews/auto
-          gh pr view previews/auto --json state -q .state | grep -q OPEN || gh pr create --fill --head previews/auto
+          if gh pr view previews/auto --json state -q .state 2>/dev/null | grep -q OPEN; then exit 0; fi
+          # Si les Actions n’ont pas le droit de créer une PR, la branche reste poussée et le travail continue.
+          gh pr create --fill --head previews/auto || echo "::notice::PR non créée automatiquement : active Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests, ou ouvre la PR depuis la branche previews/auto."

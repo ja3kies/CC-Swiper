@@ -217,6 +217,8 @@ test('aperçus : les fiches à aperçu pointent vers le cache local', () => {
       if (!line.trim()) continue;
       const record = JSON.parse(line);
       if (!record.previewUrl) continue;
+      // Wix refuse les téléchargements des centres de données : ces images restent distantes (liste UNCACHED_HOSTS).
+      if (/^https:\/\/([a-z0-9-]+\.)*static\.wixstatic\.com\//.test(record.previewUrl)) continue;
       assert.ok(map[record.previewUrl] || map[new URL(record.previewUrl).href], `aperçu sans cache : ${record.previewUrl}`);
       checked++;
     }

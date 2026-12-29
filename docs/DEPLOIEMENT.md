@@ -40,6 +40,8 @@ Si un test échoue après avoir modifié `sw.js`, mettre à jour `CACHE` : un no
 
 ## Lancer les aperçus à la main
 
-GitHub → Actions → `Aperçus depuis Tumblr` → `Run workflow`. L’option `only_sites` lit seulement les sites des créateurs (sans Tumblr), ce qui est plus rapide pour débloquer une image Wix ou WordPress. Le workflow ouvre ou met à jour la PR `previews/auto` ; il reste à la relire puis à la fusionner dans `main`.
+GitHub → Actions → `Aperçus depuis Tumblr` → `Run workflow`. L’option `only_sites` lit seulement les sites des créateurs (sans Tumblr), ce qui est plus rapide pour débloquer une image Wix ou WordPress. Le workflow pousse la branche `previews/auto` et ouvre une PR ; il reste à la relire puis à la fusionner dans `main`. Pour que la PR s’ouvre seule, activer une fois : GitHub → Settings → Actions → General → Workflow permissions → `Allow GitHub Actions to create and approve pull requests`. Sans ce réglage, le workflow reste vert, la branche `previews/auto` est poussée, et un message rappelle d’ouvrir la PR à la main.
+
+Les images Wix (`static.wixstatic.com`) répondent 403 aux centres de données (VM et runner GitHub) : elles restent distantes et ne passent pas par `cache_previews.py`. Si Wix change d’avis, retirer `static.wixstatic.com` de `REMOTE_ONLY_HOSTS` (`harvest_creator_previews.py`) et de `UNCACHED_HOSTS` (`cache_previews.py`).
 
 En local : `python3 scripts/harvest_creator_previews.py --only-sites`, puis `python3 scripts/cache_previews.py`, `python3 scripts/sync.py`, `python3 scripts/build_catalogue_manifest.py --check`, `python3 scripts/validate_catalogue.py`.
