@@ -1,7 +1,7 @@
 // Réseau d’abord, cache en secours hors ligne. Seuls les fichiers du site sont mis en cache :
 // jamais les réponses des plateformes (CurseForge l’interdit, et elles sont personnelles).
-const CACHE = 'oobega-v19';
-const ASSETS = ['./', './index.html', './confidentialite.html', './signaler.html', './manifest.webmanifest', './assets/styles.css', './assets/app.js', './assets/icon.svg', './assets/signaler.js', './assets/catalogue-manifest.json',
+const CACHE = 'oobega-v20';
+const ASSETS = ['./', './index.html', './confidentialite.html', './signaler.html', './manifest.webmanifest', './assets/styles.css', './assets/app.js', './assets/icon.svg', './assets/brand/oobega-logo.svg', './assets/brand/oobega-brand.css', './assets/signaler.js', './assets/catalogue-manifest.json',
    './assets/fonts/dmsans.woff', './assets/fonts/poppins.woff', './assets/brand/oobega-icon-192.png', './assets/preview-index.ndjson',
   ...['coffre', 'kind', 'sites', 'secrets', 'outfit', 'dbpf', 'db', 'files', 'library', 'links', 'page-meta', 'zip'].map((n) => `./assets/js/core/${n}.js`),
   ...['curseforge', 'http', 'nexus', 'raindrop'].map((n) => `./assets/js/connectors/${n}.js`),
