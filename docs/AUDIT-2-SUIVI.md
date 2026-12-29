@@ -3,7 +3,7 @@
 | Point | État |
 |---|---|
 | N1 fins de ligne | Fait (`.gitattributes`) |
-| N2 mélange ancien/nouveau au déploiement | À faire |
+| N2 mélange ancien/nouveau au déploiement | Fait (relecture sans cache avant échec) |
 | N3 liste des morceaux en dur | Fait (manifeste) |
 | N4 mots collés | Fait |
 | N5 faute de frappe annoncée | Fait |
@@ -15,4 +15,7 @@
 | 8 robots.txt | Lignes retirées ; domaine propre à faire |
 | 12 accueil | Fait |
 | 13 cartes sans image | Fait |
-| 3-6, 9-11, 14-21 | À faire |
+| 11 « Du même créateur » | Fait |
+| 14 page Créateurs | Fait (48 par page) |
+| 16 cibles tactiles | Partiel (44 px sur boutons, puces, recherche, icônes) |
+| 3-6, 9, 10, 15, 17-21 | À faire |

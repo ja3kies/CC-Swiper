@@ -397,8 +397,8 @@ function bindEvents() {
   });
 }
 
-async function fetchText(url) {
-  const res = await fetch(url);
+async function fetchText(url, options) {
+  const res = await fetch(url, options);
   if (!res.ok) throw new Error(`Fichier introuvable : ${url}`);
   return res.text();
 }
@@ -407,12 +407,13 @@ const fetchLines = async (url) => parseLines(await fetchText(url));
 const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 /* Le catalogue est décrit par un manifeste : liste des fichiers, nombre de fiches et empreinte SHA-256. */
-async function loadCatalogue() {
-  const manifest = JSON.parse(await fetchText('./assets/catalogue-manifest.json'));
+async function loadCatalogue(options) {
+  const read = (url) => fetchText(url, options);
+  const manifest = JSON.parse(await read('./assets/catalogue-manifest.json'));
   if (!Array.isArray(manifest.files) || !manifest.files.length || !Number.isInteger(manifest.count)) {
     throw new Error('Manifeste du catalogue illisible.');
   }
-  const texts = await Promise.all(manifest.files.map(fetchText));
+  const texts = await Promise.all(manifest.files.map(read));
   if (manifest.sha256 && globalThis.crypto?.subtle) {
     const digest = toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texts.join(''))));
     if (digest !== manifest.sha256) throw new Error('Le catalogue ne correspond pas à son manifeste (empreinte différente).');
@@ -432,7 +433,8 @@ async function start() {
     if (oldKey) await db.setPref('curseforgeKey', oldKey);
     await db.del('prefs', 'curseforgeApiKey');
     await db.del('prefs', 'curseforgeItems');
-    state.catalog = await loadCatalogue();
+    // Après une mise à jour, un morceau périmé peut rester en cache : on relit tout sans cache avant d’abandonner.
+    state.catalog = await loadCatalogue().catch(() => loadCatalogue({ cache: 'reload' }));
     // L’index d’aperçus est facultatif.
     const previews = await fetchLines('./assets/preview-index.ndjson').catch(() => []);
     state.previews = new Map(previews.map((p) => [p.itemId, p]));

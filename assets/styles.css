@@ -35,7 +35,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn:hover { background: var(--ink); color: var(--white); }
 .btn.primary { background: var(--cobalt); border-color: var(--cobalt); color: var(--white); }
 .btn.primary:hover { background: var(--cobalt-dark); border-color: var(--cobalt-dark); }
-.btn.small { min-height: 36px; padding: 0 14px; font-size: 13px; }
+.btn.small { min-height: 44px; padding: 0 14px; font-size: 13px; }
 .btn.danger { border-color: var(--danger); color: var(--danger); }
 .btn.danger:hover { background: var(--danger); color: var(--white); }
 .btn:disabled { opacity: .55; cursor: default; background: transparent; color: var(--ink); }
@@ -60,7 +60,7 @@ form .row > input { flex: 1; width: auto; min-width: 180px; }
 [data-nav][aria-current='true'] { background: var(--white); color: var(--ink); }
 .search { margin-left: auto; position: relative; flex: 0 1 300px; }
 .search .icon { position: absolute; left: 14px; top: 11px; color: var(--ink-soft); }
-.search input[type=search] { min-height: 40px; border-radius: 999px; padding-left: 40px; border-color: transparent; color: var(--ink); }
+.search input[type=search] { min-height: 44px; border-radius: 999px; padding-left: 40px; border-color: transparent; color: var(--ink); }
 main { padding: var(--s6) var(--gutter) var(--s7); max-width: 1560px; margin: 0 auto; min-height: 70vh; outline: none; }
 .footer { padding: var(--s5) var(--gutter) var(--s6); border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 13px; }
 
@@ -72,7 +72,7 @@ main { padding: var(--s6) var(--gutter) var(--s7); max-width: 1560px; margin: 0 
 .tabs a[aria-current='true'] { color: var(--ink); border-color: var(--cobalt); }
 .tabs a span { font-weight: 400; font-variant-numeric: tabular-nums; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s4); }
-.chip { min-height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+.chip { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
 .chip[aria-current='true'], .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--white); }
 .chip.add { border-style: dashed; background: transparent; }
 .chip.danger { color: var(--danger); }
@@ -428,7 +428,7 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .cart-list li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .cart-thumb { width: 56px; height: 70px; flex: none; border-radius: 8px; } .cart-thumb .poster > span { display: none; }
 .remote-dialog img { width: 100%; max-height: 320px; object-fit: contain; background: var(--paper); border-radius: 12px; margin-top: var(--s6); }
-.site { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--white); color: var(--ink); cursor: pointer; flex: none; transition: transform .15s, background-color .15s; }
+.site { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--white); color: var(--ink); cursor: pointer; flex: none; transition: transform .15s, background-color .15s; }
 .site:hover { background: var(--ink); color: var(--white); transform: translateY(-2px); }
 .creator-links { padding-left: 68px; gap: var(--s2); margin-top: 4px; }
 .downloads-stack { display: flex; flex-direction: column; gap: var(--s2); margin-bottom: var(--s3); }
@@ -447,3 +447,4 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 @media (max-width: 860px) { .hero-copy p { display: none; } .hero { gap: var(--s4); } }
 #creatorTitle, #creatorLinksList { padding-inline: var(--s5); }
 #creatorTitle { padding-top: var(--s5); }
+.detail > * { min-width: 0; }
