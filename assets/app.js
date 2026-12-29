@@ -420,11 +420,16 @@ async function fetchBytes(url, options) {
 
 /* Le hash porte sur les octets réellement servis, pas sur du texte décodé puis ré-encodé. */
 async function loadCatalogue(options) {
-  const manifest = JSON.parse(await fetchText('./assets/catalogue-manifest.json', options));
-  if (!Array.isArray(manifest.files) || !manifest.files.length || !Number.isInteger(manifest.count)) {
-    throw new Error('Manifeste du catalogue illisible.');
+  const manifest = JSON.parse(await fetchText('./assets/catalogue-manifest.json', { ...options, cache: 'no-store' }));
+  if (!Array.isArray(manifest.files) || !manifest.files.length || manifest.files.length > 32
+    || !Number.isSafeInteger(manifest.count) || manifest.count < 1 || manifest.count > 100_000) {
+    throw new Error('Manifeste du catalogue illisible ou hors limites.');
   }
-  if (!/^[a-f0-9]{64}$/i.test(manifest.sha256 || '') || !Number.isSafeInteger(manifest.bytes) || manifest.bytes < 1) {
+  if (new Set(manifest.files).size !== manifest.files.length
+    || manifest.files.some((path) => typeof path !== 'string' || !/^assets\\/catalogue-\\d{2}\\.ndjson$/.test(path))) {
+    throw new Error('Le manifeste contient une liste de fichiers invalide.');
+  }
+  if (!/^[a-f0-9]{64}$/i.test(manifest.sha256 || '') || !Number.isSafeInteger(manifest.bytes) || manifest.bytes < 1 || manifest.bytes > 100_000_000) {
     throw new Error('Empreinte ou taille du catalogue invalide.');
   }
 
