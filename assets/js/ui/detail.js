@@ -1,12 +1,11 @@
 // Fiche produit, ouverte par ?item=…
 import { html, set, $, icon, toast, fileSize } from './dom.js';
 import { card, media, tint } from './card.js';
-import { state, link, thumbUrl, changed } from './state.js';
+import { state, link, thumbUrl, store } from './state.js';
 import { STATES } from '../core/library.js';
 import { parseLink, safeUrl } from '../core/links.js';
 import { siteOf, webSearch, creatorSearch, tumblrAvatar } from '../core/sites.js';
 import { norm } from '../core/library.js';
-import * as db from '../core/db.js';
 
 const LINK_LABEL = { 'cc-page': 'Page du CC', 'creator-profile': 'Profil du créateur', 'creator-shop': 'Boutique du créateur',
   'creator-downloads': 'Téléchargements du créateur', 'preview-source': 'Source de l’image', collection: 'Collection d’origine' };
@@ -122,16 +121,11 @@ export async function linkSource(id, value) {
   const it = state.items.get(id);
   if (it.pages.includes(found.url)) return toast('Cette page est déjà liée.');
   if (it.pages.length >= 3) return toast('3 pages au maximum.');
-  state.pages.set(id, [...(state.pages.get(id) || []), found.url]);
-  await db.setPref('pages', [...state.pages]);
   document.activeElement?.blur();
-  await changed();
+  if (!(await store.linkPage(id, found.url))) return;
   toast(`Page ${siteOf(found.url).name} liée à ce CC.`);
 }
 export async function unlinkSource(id, url) {
-  const rest = (state.pages.get(id) || []).filter((u) => (parseLink(u)?.url || u) !== url);
-  rest.length ? state.pages.set(id, rest) : state.pages.delete(id);
-  await db.setPref('pages', [...state.pages]);
-  await changed();
+  await store.unlinkPage(id, url);
   toast('Page retirée de ce CC.');
 }
