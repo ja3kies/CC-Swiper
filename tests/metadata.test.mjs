@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  parseLink, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, sanitizeBatchItems,
+  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, sanitizeBatchItems,
   cleanTitle, splitCreator, avatarForProfile, MAX_BATCH,
 } from '../assets/js/core/links.js';
 import { parsePageMetadata } from '../assets/js/core/page-meta.js';
@@ -144,4 +144,43 @@ test('Le catalogue complète la page du créateur et son avatar', () => {
   const byProfile = entryFromBookmark({ link: 'https://sims4finds.com/autre/', creatorPage: 'https://ada.tumblr.com/' });
   enrichEntryFromCatalog(byProfile, catalog);
   assert.equal(byProfile.creator, 'Ada');
+});
+
+test('Les liens de créateur doivent être des profils et sont normalisés', () => {
+  assert.equal(creatorProfileUrl('https://www.patreon.com/cw/greenllamas'), 'https://www.patreon.com/greenllamas');
+  assert.equal(creatorProfileUrl('https://gegesimmer.tumblr.com/'), 'https://gegesimmer.tumblr.com/');
+  assert.equal(creatorProfileUrl('https://www.patreon.com/posts/new-hair-123'), '');
+  assert.equal(creatorProfileUrl('https://www.curseforge.com/sims4/create-a-sim/hair'), '');
+  assert.equal(creatorProfileUrl('javascript:alert(1)'), '');
+});
+
+test('Les corrections manuelles de métadonnées survivent aux enrichissements', () => {
+  const existing = {
+    id: 'link:https://example.com/cc', url: 'https://example.com/cc',
+    title: 'Titre', creator: 'Mon créateur', category: 'Ma catégorie', description: 'Ma description',
+    creatorPage: 'https://monprofil.tumblr.com/', creatorAvatar: 'https://img.example/mon-avatar.jpg',
+    coverUrl: 'https://img.example/ma-cover.jpg', userCreator: true, userCategory: true,
+    userDescription: true, userCreatorPage: true, userCreatorAvatar: true, userCover: true,
+  };
+  const incoming = entryFromBookmark({ link: existing.url, title: 'Titre du site', creator: 'Autre', category: 'CAS',
+    description: 'Description distante', creatorPage: 'https://autre.tumblr.com/', creatorAvatar: 'https://img.example/autre.jpg',
+    cover: 'https://img.example/autre-cover.jpg' });
+  const merged = mergeEntry(existing, incoming);
+  assert.equal(merged.creator, 'Mon créateur');
+  assert.equal(merged.category, 'Ma catégorie');
+  assert.equal(merged.description, 'Ma description');
+  assert.equal(merged.creatorPage, 'https://monprofil.tumblr.com/');
+  assert.equal(merged.creatorAvatar, 'https://img.example/mon-avatar.jpg');
+  assert.equal(merged.coverUrl, 'https://img.example/ma-cover.jpg');
+  const catalog = [{ id: 'c1', title: 'Titre', creator: 'Créateur catalogue', category: 'CAS',
+    description: 'Texte catalogue', previewUrl: 'https://img.example/catalogue.jpg',
+    creatorAvatar: 'https://img.example/catalogue-avatar.jpg',
+    links: [{ kind: 'creator-profile', url: 'https://catalogue.tumblr.com/' }] }];
+  enrichEntryFromCatalog(merged, catalog);
+  assert.equal(merged.creator, 'Mon créateur');
+  assert.equal(merged.category, 'Ma catégorie');
+  assert.equal(merged.description, 'Ma description');
+  assert.equal(merged.creatorPage, 'https://monprofil.tumblr.com/');
+  assert.equal(merged.creatorAvatar, 'https://img.example/mon-avatar.jpg');
+  assert.equal(merged.coverUrl, 'https://img.example/ma-cover.jpg');
 });
