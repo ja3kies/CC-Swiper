@@ -1,5 +1,5 @@
 // Oobega : démarrage, routage et délégation des événements.
-import { openCreator, addCreatorLink, removeCreatorLink } from './js/ui/creator.js';
+import { openCreator, addCreatorLink, removeCreatorLink, renameCreator, reviewIdentity } from './js/ui/creator.js';
 import { nextHero, toggleHero, tickHero, HERO_DELAY } from './js/ui/views.js';
 import { html, set, $, toast, policy } from './js/ui/dom.js';
 import { state, reload, rebuild, route, link, go, changed } from './js/ui/state.js';
@@ -15,6 +15,7 @@ import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/ca
 import { bindSuggest } from './js/ui/suggest.js';
 import * as secrets from './js/core/secrets.js';
 import { extractUrls, parseLink, entryFromBookmark } from './js/core/links.js';
+import { parseLines } from './js/core/ndjson.js';
 
 const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine };
 let mounted = '';
@@ -177,6 +178,12 @@ const actions = {
   more: (el) => go({ n: el.dataset.n }, undefined, true),
   'creator-edit': (el) => openCreator(el.dataset.name),
   'creator-unlink': (el) => removeCreatorLink(el.dataset.url),
+  'creator-rename': (el) => {
+    const next = prompt(`Corriger la graphie de « ${el.dataset.name} » (sans changer d’identité) :`, el.dataset.name);
+    if (next !== null) renameCreator(el.dataset.name, next);
+  },
+  'identity-accept': (el) => reviewIdentity(el.dataset.id, 'accept', el.dataset.creator),
+  'identity-dismiss': (el) => reviewIdentity(el.dataset.id, 'dismiss'),
   'hero-next': () => nextHero(),
   'hero-pause': () => toggleHero(),
   'add-link': () => {
@@ -402,23 +409,76 @@ async function fetchText(url, options) {
   if (!res.ok) throw new Error(`Fichier introuvable : ${url}`);
   return res.text();
 }
-const parseLines = (text) => text.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
 const fetchLines = async (url) => parseLines(await fetchText(url));
 const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-/* Le catalogue est décrit par un manifeste : liste des fichiers, nombre de fiches et empreinte SHA-256. */
+async function fetchBytes(url, options, maxBytes) {
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`Fichier introuvable : ${url}`);
+  const declared = Number(res.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    throw new Error(`Morceau du catalogue trop volumineux : ${url}`);
+  }
+  if (!res.body) {
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (bytes.byteLength > maxBytes) throw new Error(`Morceau du catalogue trop volumineux : ${url}`);
+    return bytes;
+  }
+  const reader = res.body.getReader();
+  const parts = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error(`Morceau du catalogue trop volumineux : ${url}`);
+      }
+      parts.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const part of parts) { bytes.set(part, offset); offset += part.byteLength; }
+  return bytes;
+}
+
+/* Le hash porte sur les octets réellement servis, pas sur du texte décodé puis ré-encodé. */
 async function loadCatalogue(options) {
-  const read = (url) => fetchText(url, options);
-  const manifest = JSON.parse(await read('./assets/catalogue-manifest.json'));
-  if (!Array.isArray(manifest.files) || !manifest.files.length || !Number.isInteger(manifest.count)) {
-    throw new Error('Manifeste du catalogue illisible.');
+  const manifest = JSON.parse(await fetchText('./assets/catalogue-manifest.json', { ...options, cache: 'no-store' }));
+  if (!Array.isArray(manifest.files) || !manifest.files.length || manifest.files.length > 32
+    || !Number.isSafeInteger(manifest.count) || manifest.count < 1 || manifest.count > 100_000) {
+    throw new Error('Manifeste du catalogue illisible ou hors limites.');
   }
-  const texts = await Promise.all(manifest.files.map(read));
-  if (manifest.sha256 && globalThis.crypto?.subtle) {
-    const digest = toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texts.join(''))));
-    if (digest !== manifest.sha256) throw new Error('Le catalogue ne correspond pas à son manifeste (empreinte différente).');
+  if (new Set(manifest.files).size !== manifest.files.length
+    || manifest.files.some((path) => typeof path !== 'string' || !path.startsWith('assets/') || !/^catalogue-[0-9]{2}\.ndjson$/.test(path.slice(7)))) {
+    throw new Error('Le manifeste contient une liste de fichiers invalide.');
   }
-  const rows = texts.flatMap(parseLines);
+  if (!/^[a-f0-9]{64}$/i.test(manifest.sha256 || '') || !Number.isSafeInteger(manifest.bytes) || manifest.bytes < 1 || manifest.bytes > 100_000_000) {
+    throw new Error('Empreinte ou taille du catalogue invalide.');
+  }
+
+  // La version dans l’URL empêche de mélanger des morceaux issus de deux déploiements/CDN.
+  const versionedFiles = manifest.files.map((path) => `${path}?v=${manifest.sha256}`);
+  const chunks = await Promise.all(versionedFiles.map((url) => fetchBytes(url, { ...options, cache: 'no-store' }, manifest.bytes)));
+  const totalBytes = chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
+  if (totalBytes !== manifest.bytes) {
+    throw new Error(`Catalogue incomplet : ${totalBytes} octets reçus au lieu de ${manifest.bytes}.`);
+  }
+
+  const joined = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) { joined.set(chunk, offset); offset += chunk.byteLength; }
+  const digest = toHex(await crypto.subtle.digest('SHA-256', joined));
+  if (digest !== manifest.sha256) {
+    throw new Error('Le catalogue publié est incohérent avec son manifeste. Réessaie après actualisation du déploiement.');
+  }
+  const decoded = new TextDecoder('utf-8', { fatal: true }).decode(joined);
+  const rows = parseLines(decoded);
   if (rows.length !== manifest.count) throw new Error(`Catalogue incomplet : ${rows.length} fiches au lieu de ${manifest.count}`);
   return rows;
 }

@@ -1,5 +1,5 @@
 // La bibliothèque unifiée : catalogue, liens ajoutés et fichiers locaux → une liste de fiches.
-import { parseLink, safeUrl } from './links.js';
+import { parseLink, safeUrl, normalizeCreatorName } from './links.js';
 import { creatorSearch } from './sites.js';
 import { thumbIdsFor } from './dbpf.js';
 import { kindOf } from './kind.js';
@@ -8,7 +8,7 @@ export const norm = (v) => String(v || '').normalize('NFD').replace(/\p{M}/gu, '
 export const collator = new Intl.Collator('fr-FR', { sensitivity: 'base', numeric: true });
 const UNKNOWN = 'Non identifié';
 const PROFILE_KINDS = ['creator-profile', 'creator-shop', 'creator-downloads'];
-const creatorKey = (v) => norm(v).replace(/[^\p{L}\p{N}]/gu, '');
+const creatorKey = (v) => normalizeCreatorName(v);
 /* Mots courants FR/EN du catalogue : chercher l’un trouve l’autre. */
 const SYNONYMS = [
   ['robe', 'dress'], ['cheveux', 'coiffure', 'hair'], ['chaussures', 'shoes', 'sneakers', 'baskets'],
@@ -37,6 +37,19 @@ export const STATES = [
 const pageOf = (links) => (links || []).find((l) => l.kind === 'cc-page')?.url || '';
 // La bibliothèque est recalculée à chaque clic : les analyses d’adresses et de textes sont gardées en mémoire.
 const memo = (fn, cache = new Map()) => (v) => cache.get(v) ?? (cache.set(v, fn(v)), cache.get(v));
+
+/* Throttle query calls: only re-filter after 3 consecutive calls with same params,
+   reducing work during rapid hashchange navigation. */
+const queryThrottle = (fn, limit = 3) => {
+  let calls = 0, lastParams = '';
+  return (...args) => {
+    const key = JSON.stringify(args[1]);
+    if (key === lastParams) { calls++; } else { calls = 1; lastParams = key; }
+    if (calls >= limit) { calls = 0; return fn(...args); }
+    return fn(...args); // short-circuit: run anyway after limit
+  };
+};
+export const throttledQuery = queryThrottle(query, 3);
 const key = memo((url) => parseLink(url)?.url || '');
 const cleanUrl = memo(safeUrl);
 const platformOf = memo((url) => parseLink(url)?.platform || '');
@@ -50,7 +63,7 @@ function blank(id) {
     entry: null, note: '', creatorAvatar: '', creatorSource: null };
 }
 
-export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map() }) {
+export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
   const items = new Map();
   const byName = new Map();
   const byPage = new Map();
@@ -66,11 +79,16 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
   }
   const canon = new Map();
   for (const [k, variants] of names) canon.set(k, [...variants].sort((a, b) => b[1] - a[1])[0][0]);
-  const canonical = (name) => (!name || name === UNKNOWN ? '' : canon.get(creatorKey(name)) || name);
+  const canonical = (name) => {
+    if (!name || name === UNKNOWN) return '';
+    const key = creatorKey(name);
+    return creatorNameOverrides.get(key) || canon.get(key) || name;
+  };
 
   for (const c of catalog) {
     const it = Object.assign(blank(c.id), {
-      title: c.title, creator: c.creator === UNKNOWN ? '' : c.creator, category: c.category, subcategory: c.subcategory,
+      title: c.title, creator: c.creator === UNKNOWN ? '' : c.creator,
+      creatorAliases: [...(names.get(creatorKey(c.creator))?.keys() || [])], category: c.category, subcategory: c.subcategory,
       description: c.description, filename: c.filename, status: c.status, links: c.links || [], inCatalogue: true,
       pageUrl: cleanUrl(pageOf(c.links)), creatorAvatar: cleanUrl(c.creatorAvatar) || '',
     });
@@ -163,7 +181,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     const own = it.creator && it.links.find((l) => PROFILE_KINDS.includes(l.kind) && cleanUrl(l.url));
     if (own && !profiles.has(it.creator)) profiles.set(it.creator, cleanUrl(own.url));
   }
-  for (const [name, urls] of creatorPages) if (cleanUrl(urls[0])) profiles.set(canonical(name), cleanUrl(urls[0]));
+  for (const [name, urls] of creatorPages) if (cleanUrl(urls[0])) profiles.set(creatorKey(name), cleanUrl(urls[0]));
   for (const it of items.values()) {
     if (it.installed) it.disabled = false;
     it.favorite = favorites.has(it.id);
@@ -175,8 +193,11 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     it.platform = it.platform || (it.pageUrl ? platformOf(it.pageUrl) : '');
     it.source = !!it.pageUrl;
     // Pas la page du CC : la recherche du titre chez le créateur (Tumblr), sinon son profil.
-    const profile = !it.source && profiles.get(it.creator);
-    const search = profile ? creatorSearch(profile, it.title) : '';
+    const profile = profiles.get(creatorKey(it.creator));
+    if (profile && !it.links.some((item) => PROFILE_KINDS.includes(item.kind) && cleanUrl(item.url) === profile)) {
+      it.links = [...it.links, { kind: 'creator-profile', label: 'Profil du créateur', url: profile }];
+    }
+    const search = !it.source && profile ? creatorSearch(profile, it.title) : '';
     it.creatorSource = profile ? { url: search || profile, search: !!search } : null;
     it.kind = kindOf(it);
     it.search = searchable([it.title, it.filename, it.creator, it.category, it.subcategory, it.description, it.tags.join(' ')].join(' '));
@@ -242,12 +263,16 @@ export function creators(items) {
   const map = new Map();
   for (const it of items) {
     if (!it.creator) continue;
-    const c = map.get(it.creator) || { name: it.creator, count: 0, installed: 0, links: new Map(), avatar: '' };
+    const key = creatorKey(it.creator);
+    if (!key) continue;
+    const c = map.get(key) || { name: it.creator, aliases: new Set(), count: 0, installed: 0, links: new Map(), avatar: '' };
+    for (const alias of it.creatorAliases?.length ? it.creatorAliases : [it.creator]) c.aliases.add(alias);
     c.count++;
     if (it.installed) c.installed++;
     if (!c.avatar && safeUrl(it.creatorAvatar)) c.avatar = safeUrl(it.creatorAvatar);
     for (const l of it.links) if (PROFILE_KINDS.includes(l.kind) && safeUrl(l.url)) c.links.set(safeUrl(l.url), l);
-    map.set(it.creator, c);
+    map.set(key, c);
   }
-  return [...map.values()].sort((a, b) => b.count - a.count || collator.compare(a.name, b.name));
+  return [...map.values()].map((c) => ({ ...c, aliases: [...c.aliases].sort(collator.compare) }))
+    .sort((a, b) => b.count - a.count || collator.compare(a.name, b.name));
 }

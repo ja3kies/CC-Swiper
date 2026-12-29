@@ -1,6 +1,6 @@
 // Réseau d’abord, cache en secours hors ligne. Seuls les fichiers du site sont mis en cache :
 // jamais les réponses des plateformes (CurseForge l’interdit, et elles sont personnelles).
-const CACHE = 'oobega-v18';
+const CACHE = 'oobega-v19';
 const ASSETS = ['./', './index.html', './confidentialite.html', './signaler.html', './manifest.webmanifest', './assets/styles.css', './assets/app.js', './assets/icon.svg', './assets/signaler.js', './assets/catalogue-manifest.json',
    './assets/fonts/dmsans.woff', './assets/fonts/poppins.woff', './assets/brand/oobega-icon-192.png', './assets/preview-index.ndjson',
   ...['coffre', 'kind', 'sites', 'secrets', 'outfit', 'dbpf', 'db', 'files', 'library', 'links', 'page-meta', 'zip'].map((n) => `./assets/js/core/${n}.js`),
@@ -9,7 +9,7 @@ const ASSETS = ['./', './index.html', './confidentialite.html', './signaler.html
 
 self.addEventListener('install', (e) => e.waitUntil(// La liste des morceaux du catalogue vient du manifeste.
   fetch('./assets/catalogue-manifest.json', { cache: 'no-store' }).then((r) => r.json())
-    .then((m) => caches.open(CACHE).then((c) => c.addAll([...ASSETS, ...m.files]))).then(() => self.skipWaiting())));
+    .then((m) => caches.open(CACHE).then((c) => c.addAll([...ASSETS, ...m.files.map((file) => `${file}?v=${m.sha256}`)]))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => /^(oobega|cc-vault)-/.test(k) && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
@@ -17,7 +17,7 @@ self.addEventListener('fetch', (e) => {
     const cache = await caches.open(CACHE);
     try {
       const fresh = await fetch(e.request);
-      if (fresh.ok && !new URL(e.request.url).search) await cache.put(e.request, fresh.clone());
+      if (fresh.ok) await cache.put(e.request, fresh.clone());
       return fresh;
     } catch (error) {
       const cached = await cache.match(e.request, { ignoreSearch: true });
