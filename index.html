@@ -74,11 +74,11 @@
     <form id="linkForm">
       <h2 id="linkTitle">Ajouter un lien</h2>
       <p class="warn" id="linkFromOutside" hidden>Ce formulaire a été rempli de l’extérieur. Vérifie l’adresse avant d’ajouter.</p>
-      <label>Adresse<input name="url" type="url" required maxlength="2000" placeholder="https://…" autocomplete="off"></label>
+      <label>Adresse <small>Patreon, Boosty, CurseForge, Tumblr…</small><input name="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" required maxlength="2000" placeholder="https://…" autocomplete="off"></label>
       <p class="note" id="linkStatus" role="status"></p>
       <label>Nom <small>facultatif</small><input name="title" maxlength="200"></label>
       <label>Créateur<input name="creator" maxlength="80"></label>
-      <label>Page du créateur <small>facultatif</small><input name="creatorPage" type="url" maxlength="2000" placeholder="https://…"></label>
+      <label>Page du créateur <small>facultatif</small><input name="creatorPage" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="https://…"></label>
       <label>Image <small>facultatif</small><input name="cover" type="url" maxlength="2000" placeholder="https://…"></label>
       <label>Description <small>facultatif</small><textarea name="description" rows="2" maxlength="600"></textarea></label>
       <label>Note <small>pour une épingle, colle ici la page du CC si tu la connais</small><textarea name="note" rows="2" maxlength="2000"></textarea></label>

@@ -130,3 +130,6 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 
 ## Correctif (29/12/2026)
 - Créateurs : les pages ajoutées à la main sont retrouvées quelle que soit la graphie du nom (`pagesOf`).
+
+## V11 — Liens du coffre (30/12/2026)
+- Adresses sans https:// acceptées, titres de secours lisibles, faux doublons « Sans titre » supprimés.

@@ -1,6 +1,6 @@
 // La bibliothèque unifiée : catalogue, liens ajoutés et fichiers locaux → une liste de fiches.
 import { parseLink, safeUrl, normalizeCreatorName } from './links.js';
-import { creatorSearch } from './sites.js';
+import { creatorSearch, siteOf } from './sites.js';
 import { thumbIdsFor } from './dbpf.js';
 import { kindOf, audienceOf } from './kind.js';
 
@@ -56,6 +56,9 @@ function blank(id) {
     saved: false, source: false, downloaded: false, installed: false, disabled: false, favorite: false, inCatalogue: false,
     entry: null, note: '', creatorAvatar: '', creatorSource: null };
 }
+
+/* Page illisible : un nom parlant à l’écran, la donnée enregistrée reste « Sans titre ». */
+const linkTitle = (e) => (parseLink(e.url)?.isCreatorPage && e.creator ? `Page de ${e.creator}` : `Lien ${siteOf(e.url).name}`);
 
 export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previewCache = new Map(), pageNames = {}, thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
   const items = new Map();
@@ -156,7 +159,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
       }
     }
     if (!known) {
-      Object.assign(it, { title: e.title, creator: it.creator || e.creator, category: e.category, platform: e.platform,
+      Object.assign(it, { title: e.title === 'Sans titre' ? linkTitle(e) : e.title, creator: it.creator || e.creator, category: e.category, platform: e.platform,
         pageUrl: cleanUrl(e.sourceUrl), description: it.description || e.description || '' });
       it.userPages = (pages.get(it.id) || []).map(cleanUrl).filter(Boolean);
       if (e.sourceUrl) byPage.set(key(e.sourceUrl), it);

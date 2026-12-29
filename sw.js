@@ -1,7 +1,7 @@
 // Réseau d’abord, cache en secours hors ligne. Seuls les fichiers du site sont mis en cache :
 // jamais les réponses des plateformes (CurseForge l’interdit, et elles sont personnelles).
 // Exception : une adresse d’asset avec ?v=empreinte (morceaux du catalogue) ne change jamais de contenu → cache d’abord.
-const CACHE = 'oobega-v129134898903378';
+const CACHE = 'oobega-v28935679441622';
 const ASSETS_DIR = new URL('./assets/', self.registration.scope).pathname;
 const ASSETS = ['./', './index.html', './confidentialite.html', './signaler.html', './manifest.webmanifest', './assets/styles.css', './assets/app.js', './assets/icon.svg', './assets/signaler.js', './assets/catalogue-manifest.json',
    './assets/fonts/dmsans.woff', './assets/fonts/poppins.woff', './assets/brand/oobega-icon-192.png', './assets/brand/oobega-mark.svg', './assets/preview-cache.json', './assets/creator-pages.json',
