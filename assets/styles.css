@@ -525,3 +525,7 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 /* Public : Tous, Femme, Homme, Enfant. */
 .who { margin-bottom: var(--s3); } .who span { font-weight: 400; font-variant-numeric: tabular-nums; }
 #makerCC h2 { margin-bottom: var(--s3); }
+/* Pages statiques du catalogue (lisibles sans JavaScript). */
+.static ul { list-style: none; padding: 0; margin-top: var(--s4); }
+.static li { padding: var(--s2) 0; border-bottom: 1px solid #170b4214; overflow-wrap: anywhere; }
+.static small { color: var(--ink-soft); }
