@@ -15,7 +15,7 @@ from pathlib import Path
 def extract_creators(files: list[Path]) -> set[str]:
     creators: set[str] = set()
     for path in files:
-        with path.open(encoding="utf-8", errors="replace") as f:
+        with path.open(encoding="utf-8-sig", errors="replace") as f:
             for line in f:
                 line = line.strip()
                 if not line:
@@ -24,8 +24,10 @@ def extract_creators(files: list[Path]) -> set[str]:
                     obj = json.loads(line)
                 except json.JSONDecodeError:
                     continue
+                if not isinstance(obj, dict):
+                    continue
                 name = obj.get("creator")
-                if isinstance(name, str) and name and name != "Non identifiǸ":
+                if isinstance(name, str) and name and name not in ("Non identifiǸ", "Non identifié"):
                     creators.add(name)
     return creators
 
@@ -44,7 +46,7 @@ def main() -> int:
 
     creators = extract_creators(files)
     print(f"Files scanned: {len(files)}")
-    print(f"Total unique creators (non-Non identifiǸ): {len(creators)}")
+    print(f"Total unique creators (non-Non identifié): {len(creators)}")
     for name in sorted(creators):
         print(f"  {name}")
     return 0

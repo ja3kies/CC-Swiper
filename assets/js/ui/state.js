@@ -29,7 +29,7 @@ export function rebuild() {
 export async function reload() {
   const [thumbs, matches, entries, files, collections, handles, favorites, notes, blobs, pages, cart, avatars, creatorPages, creatorNameOverrides] = await Promise.all([
     db.getAll('thumbs'), db.getAll('matches'), db.getAll('entries'), db.getAll('files'), db.getAll('collections'),
-    db.getAll('handles'), db.pref('favorites', []), db.pref('notes', []), db.getAll('blobs'), db.pref('pages', []), db.pref('cart', []), db.pref('avatars', []), db.pref('creatorPages', []), db.pref('creatorNameOverrides', []),
+    db.getAll('handles'), db.pref('favorites', []), db.pref('notes', []), db.getAll('blobs'), db.pref('pages', []), db.pref('cart', []), db.pref('avatars', []), db.pref('creatorPages', []), db.pref('creatorNameOverrides', []), db.pref('heroPaused', false),
   ]);
   for (const u of urls.values()) URL.revokeObjectURL(u);
   urls.clear();

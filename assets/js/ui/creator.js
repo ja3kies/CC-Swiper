@@ -9,7 +9,7 @@ function paint(name) {
   const urls = state.creatorPages.get(name) || [];
   set($('#creatorLinksList'), urls.length
     ? html`<ul class="files">${urls.map((url) => html`<li><a class="path" href="${url}" target="_blank" rel="noopener noreferrer">${siteOf(url).name}</a>
-      <button type="button" class="btn small" data-action="creator-unlink" data-url="${url}">Retirer</button></li>`)}</ul>`
+      <button type="button" class="btn small" data-action="creator-unlink" data-url="${url}" aria-label="Retirer ce lien de créateur">Retirer</button></li>`)}</ul>`
     : html`<p class="note">Aucun lien ajouté par toi.</p>`);
 }
 export function openCreator(name) {
