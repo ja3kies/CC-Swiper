@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def shell_files():
     """Fichiers dont un changement doit renouveler le cache hors ligne."""
     patterns = ("*.html", "manifest.webmanifest", "assets/*.js", "assets/*.css", "assets/*.json",
-                "assets/js/**/*.js", "assets/preview-index.ndjson")
+                "assets/js/**/*.js")
     return sorted({p for pattern in patterns for p in ROOT.glob(pattern)})
 
 

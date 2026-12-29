@@ -145,6 +145,19 @@ test('fumée : la CI lance le test navigateur Playwright', () => {
   assert.ok(smoke.includes('chromium.launch'), 'smoke.mjs ne lance pas Chromium');
 });
 
+test('aperçus : le site ne charge plus l’index des aperçus au démarrage', () => {
+  assert.equal(read('assets/app.js').includes('preview-index.ndjson'), false, 'app.js charge encore preview-index.ndjson');
+  assert.equal(read('sw.js').includes('preview-index.ndjson'), false, 'sw.js précache encore preview-index.ndjson');
+});
+
+test('ramassage : la PR hebdomadaire range aussi les images locales', () => {
+  const wf = read('.github/workflows/harvest-previews.yml');
+  assert.ok(wf.includes('pillow'), 'Pillow manquant');
+  assert.ok(wf.includes('python3 scripts/cache_previews.py'), 'cache_previews absent');
+  assert.ok(wf.includes('cache_previews.py --check'), 'contrôle du cache absent');
+  assert.ok(wf.includes('git add -A -- assets'), 'images non ajoutées au commit');
+});
+
 test('aperçus : le cache local est valide, borné et complet', () => {
   const map = JSON.parse(read('assets/preview-cache.json'));
   const entries = Object.entries(map);

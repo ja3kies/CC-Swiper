@@ -20,13 +20,14 @@ import json
 import re
 import ssl
 import time
-import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
 from datetime import datetime, timezone
 from pathlib import Path
+
+from preview_match import base_title, norm, post_matches, title_matches, words
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOGUE_GLOB = "assets/catalogue-*.ndjson"
@@ -52,6 +53,9 @@ def _get(url, timeout=REQUEST_TIMEOUT, retries=2):
         except urllib.error.HTTPError as exc:
             if exc.code in (404, 410):
                 return None, url, "", b""
+            if exc.code in (429, 503) and attempt < retries:
+                time.sleep(5.0 * (attempt + 1))  # trop de demandes : attendre avant de réessayer
+                continue
         except Exception:
             pass
         if attempt < retries:
@@ -78,20 +82,8 @@ def is_banned(url):
     return any(host == d or host.endswith("." + d) for d in BANNED_DOMAINS)
 
 
-def norm(text):
-    text = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode().lower()
-    return re.sub(r"[^a-z0-9]+", " ", text).strip()
-
-
 def compact(text):
     return norm(text).replace(" ", "")
-
-
-def base_title(title):
-    title = re.sub(r"\s*—.*$", "", str(title or ""))
-    title = re.sub(r"\s+V\d+[A-Za-z]?\b.*$", "", title)
-    return title.strip()
-
 
 # --------------------------------------------------------------------------- #
 # Sources
@@ -172,7 +164,7 @@ def fetch_tumblr_posts(blogs, max_posts=MAX_POSTS_PER_BLOG):
                     "url": post.get("url-with-slug") or post.get("url"),
                     "slug": post.get("slug") or "",
                     "title": title,
-                    "tags": " ".join(post.get("tags") or []),
+                    "tags": list(post.get("tags") or []),
                     "image": image,
                 }
             total = int(data.get("posts-total") or 0)
@@ -261,36 +253,13 @@ def match_seoul(records, pages):
     return found
 
 
-def words(text):
-    # « AdelaHair » et « Adela Hair » doivent se trouver.
-    return norm(re.sub(r"(?<=[a-z])(?=[A-Z])", " ", str(text or "")))
-
-
-# Le nom du CC doit ouvrir le titre ou le slug du billet (après un court préfixe du créateur),
-# ou remplir un tag. Un billet fourre-tout qui cite le CC au milieu de trente autres ne compte pas :
-# son image montre la collection, pas ce CC. Les nombres du nom restent : « FHair 18 » n’est pas « FHair 026 ».
-MATCH_ANCHOR = 40
-
-
-def post_matches(base, post):
-    phrase = re.compile(r"\b" + r" ?".join(map(re.escape, base.split())) + r"\b")
-    for field in (words(post.get("title")), words(post.get("slug"))):
-        found = phrase.search(field)
-        if found and found.start() <= MATCH_ANCHOR:
-            return True
-    return bool(phrase.search(words(post.get("tags"))))
-
-
 def match_tumblr(records, tumblr_posts):
     found = {}
     for record in records:
         if record.get("previewUrl"):
             continue
-        base = words(base_title(record.get("title")))
-        if len(base.replace(" ", "")) < 5:
-            continue  # nom trop court pour être sûr
         candidates = [p for blog in tumblr_blogs(record) for p in tumblr_posts.get(blog) or []
-                      if post_matches(base, p)]
+                      if title_matches(record.get("title"), p)]
         if candidates:
             candidates.sort(key=lambda p: len(p.get("slug") or ""))
             post = candidates[0]
@@ -298,6 +267,8 @@ def match_tumblr(records, tumblr_posts):
                 "url": post.get("url"),
                 "image": post.get("image"),
                 "pageTitle": post.get("title") or None,
+                "slug": post.get("slug") or "",
+                "tags": list(post.get("tags") or []),
                 "domain": host_of(post.get("image")),
             }
     return found
@@ -442,6 +413,8 @@ def main(argv=None):
             "method": method,
             "alt": alt,
             "pageTitle": page_title,
+            # Slug et tags du billet : la validation refait la règle du nom sans réseau.
+            **({"postSlug": match.get("slug") or None, "postTags": match.get("tags") or []} if kind == "tumblr" else {}),
             "credit": credit,
             "confidence": "high",
             "review": "confirmed",

@@ -480,7 +480,6 @@ async function fetchText(url, options) {
   if (!res.ok) throw new Error(`Fichier introuvable : ${url}`);
   return res.text();
 }
-const fetchLines = async (url) => parseLines(await fetchText(url));
 const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 async function fetchBytes(url, options, maxBytes) {
@@ -570,9 +569,6 @@ async function start() {
     // Après une mise à jour, un morceau périmé peut rester en cache : on relit tout sans cache avant d’abandonner.
     state.catalog = await loadCatalogue().catch(() => loadCatalogue({ cache: 'reload' }))
       .catch(() => loadCatalogue({ cache: 'reload', strict: false }));
-    // L’index d’aperçus est facultatif.
-    const previews = await fetchLines('./assets/preview-index.ndjson').catch(() => []);
-    state.previews = new Map(previews.map((p) => [p.itemId, p]));
     // Images d’aperçu en cache local (adresse source → fichier) : facultatif.
     const cache = await fetch('./assets/preview-cache.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
     state.previewCache = new Map(cache && typeof cache === 'object' && !Array.isArray(cache) ? Object.entries(cache) : []);
