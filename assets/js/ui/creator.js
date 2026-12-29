@@ -46,7 +46,7 @@ export async function renameCreator(oldName, newName) {
   const name = String(newName || '').trim().slice(0, 80);
   if (!name || !oldName || name === oldName) return toast('Indique un nouveau nom de créateur.');
   const oldKey = normalizeCreatorName(oldName), newKey = normalizeCreatorName(name);
-  if (!newKey) return toast('Nom de créateur invalide.');
+  if (!oldKey || !newKey) return toast('Nom de créateur invalide.');
   if (oldKey !== newKey) return toast('Pour éviter de fusionner deux créateurs différents, cette correction ne peut modifier que la graphie du même nom. Vérifie les alias dans la file de revue.');
   state.creatorNameOverrides.set(oldKey, name);
   await db.setPref('creatorNameOverrides', [...state.creatorNameOverrides]);
