@@ -306,7 +306,21 @@ export function enrichEntryFromCatalog(entry, catalog) {
   let record = (page && byPage.get(page.url)) || byPage.get(parseLink(entry.url)?.url || '');
   if (!record && entry.title) {
     const key = normText(entry.title);
-    record = byTitle.get(key) || [...byTitle.entries()].find(([t]) => t.length >= 10 && (key.includes(` ${t} `) || t.includes(` ${key} `)))?.[1];
+    record = byTitle.get(key);
+    // Fuzzy matching is allowed only for a unique, high-overlap candidate.
+    // A short/common title must never silently attach another creator's CC.
+    if (!record && key.length >= 12) {
+      const tokens = new Set(key.split(' ').filter((token) => token.length >= 3));
+      const candidates = [...byTitle.entries()].map(([candidate, value]) => {
+        const words = candidate.split(' ').filter((token) => token.length >= 3);
+        const overlap = words.filter((token) => tokens.has(token)).length / Math.max(words.length, tokens.size);
+        return { value, overlap, length: Math.abs(candidate.length - key.length) };
+      }).filter((candidate) => candidate.overlap >= 0.82 && candidate.length <= Math.max(12, key.length * 0.18))
+        .sort((a, b) => b.overlap - a.overlap || a.length - b.length);
+      if (candidates.length && (candidates.length === 1 || candidates[0].overlap > candidates[1].overlap + 0.12)) {
+        record = candidates[0].value;
+      }
+    }
   }
   const profile = entry.creatorPage ? byProfile.get(parseLink(entry.creatorPage)?.url || '') : null;
   if (record) {
@@ -327,6 +341,14 @@ export function enrichEntryFromCatalog(entry, catalog) {
   if (!entry.userCreatorPage && !entry.creatorPage && known?.page) entry.creatorPage = known.page;
   if (!entry.userCreatorAvatar && !entry.creatorAvatar) entry.creatorAvatar = safeUrl(known?.avatar) || avatarForProfile(entry.creatorPage);
   return entry;
+}
+
+export function findCatalogMatch(entry, catalog) {
+  if (!entry || !Array.isArray(catalog)) return null;
+  const copy = { ...entry };
+  enrichEntryFromCatalog(copy, catalog);
+  const creator = copy.creator && copy.creator !== 'Non identifié' ? copy.creator : '';
+  return creator ? { creator, creatorPage: copy.creatorPage || '', creatorAvatar: copy.creatorAvatar || '' } : null;
 }
 
 /* Lot reçu de l’extension : on ne fait confiance à aucun champ, on borne tout. */
