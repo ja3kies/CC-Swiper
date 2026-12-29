@@ -30,7 +30,7 @@ Ensuite :
 
 1. Lancer `node --test tests/*.test.mjs` : un test vérifie que tous les fichiers portent la même adresse.
 2. Redéployer le site (GitHub Pages ou Cloudflare). Le Worker Cloudflare (`worker.js`) se déploie seul à chaque changement sur `main` : `.github/workflows/deploy-worker.yml` a besoin des secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` dans les réglages GitHub (Secrets and variables → Actions). Sans eux, il saute le déploiement sans échouer.
-3. Si le site n’est plus sur `*.workers.dev`, écrire l’adresse du Worker dans `RELAY` (`assets/js/core/page-meta.js`). Un test vérifie que cette adresse est en https, sur `*.workers.dev`, et permise par la CSP.
+3. Si le Worker change d’adresse, la mettre à jour dans `RELAY` (`assets/js/core/page-meta.js`, aujourd’hui `https://oobega.ja3kies.workers.dev`) et dans `SITE` (`worker.js`) si le domaine du site change. Un test vérifie que `RELAY` est en https, sur `*.workers.dev`, et permise par la CSP.
 4. Recharger l’extension « Garder dans Oobega » dans le navigateur.
 5. Déclarer le sitemap dans Search Console et Bing.
 
