@@ -348,7 +348,7 @@ test('un enrichissement réussi remet le compteur de retry à zéro', () => {
   assert.equal(result.metaAttemptCount, 0);
   assert.equal(result.metaNextRetryAt, now + 24 * 60 * 60 * 1000);
   assert.equal(needsMeta(result, now), false);
-  assert.equal(needsMeta(result, result.metaNextRetryAt), true);
+  assert.equal(needsMeta(result, result.metaNextRetryAt), false);
 });
 
 test('le lecteur de métadonnées borne le flux avant de charger un corps illimité', async () => {
@@ -399,4 +399,13 @@ test('le parseur HTML conserve le premier attribut dupliqué et ignore les clés
   assert.equal(meta.title, 'First');
   assert.equal(meta.description, 'Safe');
   assert.equal({}.polluted, undefined);
+});
+
+test('une page lisible mais incomplète attend avant une nouvelle lecture', () => {
+  const now = 1_800_000_000_000;
+  const entry = { id: 'partial', url: 'https://example.test/cc', title: 'Sans titre' };
+  const result = applyMeta(entry, { title: 'Hair', description: 'Description' }, now);
+  assert.equal(result.title, 'Hair');
+  assert.equal(needsMeta(result, now), false);
+  assert.equal(needsMeta(result, result.metaNextRetryAt), true);
 });
