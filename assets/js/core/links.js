@@ -419,7 +419,7 @@ export function buildCreatorDirectory(catalog, personalPages = []) {
   return [...groups.values()].map((g) => ({
     id: g.id, name: g.name, aliases: [...g.aliases].sort(), itemIds: [...g.itemIds],
     profiles: [...g.profiles], avatars: [...g.avatars], categories: [...g.categories].sort(),
-    needsReview: g.profiles.length > 1 || g.avatars.length > 1,
+    needsReview: g.profiles.size > 1 || g.avatars.size > 1,
   })).sort((a, b) => a.name.localeCompare(b.name));
 }
 export function detectCreationVariants(entry, entries = []) {
