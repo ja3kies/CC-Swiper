@@ -258,10 +258,10 @@ test('Les variantes typographiques d’un créateur se regroupent sans fusionner
 test('L’annuaire créateur central agrège pièces, profils et avatars sans mutation du catalogue', () => {
   const catalog = [
     { id: '1', creator: 'Ada', creatorPage: 'https://ada.tumblr.com/', creatorAvatar: 'https://img.example/ada.jpg', category: 'CAS' },
-    { id: '2', creator: 'ada', links: [{ kind: 'creator-profile', url: 'https://www.patreon.com/ada' }], category: 'BuildBuy' },
+    { id: '2', creator: 'ada', links: [{ kind: 'creator-profile', url: 'https://adaofficial.tumblr.com/' }], category: 'BuildBuy' },
   ];
   const before = JSON.stringify(catalog);
-  const directory = buildCreatorDirectory(catalog, [['Ada', ['https://ada.tumblr.com/', 'https://www.patreon.com/ada']]]);
+  const directory = buildCreatorDirectory(catalog, [['Ada', ['https://ada.tumblr.com/', 'https://adaofficial.tumblr.com/']]]);
   assert.equal(directory.length, 1);
   assert.equal(directory[0].itemIds.length, 2);
   assert.equal(directory[0].profiles.length, 2);
@@ -299,8 +299,10 @@ test('Les liens et avatars créateur se propagent aux fiches liées sans écrase
     { id: 'other', creator: 'Bea' },
   ];
   const updated = propagateCreatorMetadata(source, rows);
-  assert.deepEqual(updated.map((row) => row.id), ['target']);
+  assert.deepEqual(updated.map((row) => row.id), ['target', 'manual']);
   assert.equal(updated[0].creatorPage, 'https://ada.tumblr.com/');
   assert.equal(updated[0].creatorAvatar, 'https://img.example/ada.jpg');
+  assert.equal(updated[1].creatorPage, 'https://custom.example/profile');
+  assert.equal(updated[1].creatorAvatar, 'https://img.example/ada.jpg');
   assert.equal(rows[0].creatorPage, undefined);
 });
