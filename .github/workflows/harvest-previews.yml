@@ -1,0 +1,26 @@
+name: Aperçus depuis Tumblr
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - run: python3 scripts/harvest_creator_previews.py
+      - run: python3 scripts/build_catalogue_manifest.py && python3 scripts/validate_catalogue.py
+      - name: Proposer en PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet && exit 0
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git checkout -B previews/auto
+          git commit -am "data: aperçus Tumblr des créateurs"
+          git push -f origin previews/auto
+          gh pr view previews/auto --json state -q .state | grep -q OPEN || gh pr create --fill --head previews/auto
