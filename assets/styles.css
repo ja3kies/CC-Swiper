@@ -448,10 +448,3 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 #creatorTitle, #creatorLinksList { padding-inline: var(--s5); }
 #creatorTitle { padding-top: var(--s5); }
 .detail > * { min-width: 0; }
-
-/* Identité multi-plateforme : conserver le portrait du créateur et afficher les logos de ses pages à côté. */
-.creator-brandmarks { display: flex; align-items: center; gap: 5px; flex: none; }
-.creator-brandmarks .initial { width: 48px; height: 48px; }
-.creator-mark { display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid var(--line); border-radius: 50%; overflow: hidden; background: var(--white); flex: none; transition: transform .15s, box-shadow .15s; }
-.creator-mark:hover { transform: translateY(-2px) scale(1.08); box-shadow: 0 3px 10px #14104420; }
-.creator-mark img { width: 17px; height: 17px; object-fit: contain; }

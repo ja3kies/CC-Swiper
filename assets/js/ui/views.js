@@ -83,23 +83,13 @@ export function tickHero() {
   if (!paused && !document.hidden && !document.querySelector('.hero:hover, .hero :focus-visible')) nextHero();
 }
 
-const creatorProfileUrls = (c) => [...new Set([...c.links.keys(), ...(state.creatorPages.get(c.name) || [])])];
-const avatarOf = (c) => c.avatar || state.avatars.get(c.name) || creatorProfileUrls(c).map(tumblrAvatar).find(Boolean);
-const profileMark = (url, name) => {
-  let favicon = '';
-  try { const host = new URL(url).hostname; favicon = `https://icons.duckduckgo.com/ip3/${host}.ico`; } catch { return ''; }
-  return html`<a class="creator-mark" href="${url}" target="_blank" rel="noopener noreferrer" title="${name} — ${siteOf(url).name}" aria-label="${name} — ${siteOf(url).name}"><img src="${favicon}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>`;
-};
-const creatorTile = (c) => {
-  const urls = creatorProfileUrls(c);
-  return html`<a class="creator" href="${`#/boutique?creator=${encodeURIComponent(c.name)}`}">
-    <span class="creator-brandmarks"><span class="initial t${tint(c.name)}">${[...c.name][0]}${avatarOf(c) ? html`<img src="${avatarOf(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
-    ${urls.slice(0, 3).map((url) => profileMark(url, c.name))}</span>
-    <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} installée${c.installed > 1 ? 's' : ''}` : ''}</small></span></a>`;
-};
+const avatarOf = (c) => c.avatar || state.avatars.get(c.name) || [...c.links.keys()].map(tumblrAvatar).find(Boolean);
+const creatorTile = (c) => html`<a class="creator" href="${`#/boutique?creator=${encodeURIComponent(c.name)}`}">
+  <span class="initial t${tint(c.name)}">${[...c.name][0]}${avatarOf(c) ? html`<img src="${avatarOf(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
+  <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} installée${c.installed > 1 ? 's' : ''}` : ''}</small></span></a>`;
 const iconLink = (url, name, iconName) => html`<a class="site" href="${url}" target="_blank" rel="noopener noreferrer" title="${name}" aria-label="${name}">${icon(iconName)}</a>`;
 function creatorLinks(c) {
-  const bySite = new Map(creatorProfileUrls(c).map((url) => [siteOf(url).name, url]));
+  const bySite = new Map([...c.links.keys()].map((url) => [siteOf(url).name, url]));
   return html`<span class="creator-links">${bySite.size ? [...bySite].slice(0, 4).map(([name, url]) => iconLink(url, `${c.name} : ${name}`, siteOf(url).icon))
     : iconLink(webSearch(c.name), `Chercher ${c.name} sur le web`, 'search-01')}</span>`;
 }

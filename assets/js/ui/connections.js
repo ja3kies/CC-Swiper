@@ -185,31 +185,18 @@ export async function enrichPending() {
 }
 
 /* Photo de profil des créateurs dont on a la page mais pas l’image. */
-const askedAvatars = new Map();
-const AVATAR_RETRY_MS = 6 * 60 * 60 * 1000;
+const askedAvatars = new Set();
 export async function fetchAvatars(people) {
-  const now = Date.now();
-  const todo = people.filter((c) => !c.avatar && !state.avatars.has(c.name)
-    && now - (askedAvatars.get(c.name) || 0) >= AVATAR_RETRY_MS && c.links.size).slice(0, 12);
+  const todo = people.filter((c) => !c.avatar && !state.avatars.has(c.name) && !askedAvatars.has(c.name) && c.links.size).slice(0, 12);
   if (!todo.length) return;
+  todo.forEach((c) => askedAvatars.add(c.name));
   let news = false;
-  let cursor = 0;
-  const worker = async () => {
-    while (cursor < todo.length) {
-      const c = todo[cursor++];
-      askedAvatars.set(c.name, now);
-      // Une page peut refuser les lecteurs publics alors qu'une autre expose son avatar.
-      for (const url of c.links.keys()) {
-        const meta = await metadataFor(url);
-        const image = safeUrl(meta?.creatorAvatar) || safeUrl(meta?.cover);
-        if (!image) continue;
-        state.avatars.set(c.name, image);
-        news = true;
-        break;
-      }
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(3, todo.length) }, worker));
+  for (const c of todo) {
+    const [url] = c.links.keys();
+    const meta = await metadataFor(url);
+    const image = safeUrl(meta?.creatorAvatar) || safeUrl(meta?.cover);
+    if (image) { state.avatars.set(c.name, image); news = true; }
+  }
   if (!news) return;
   await db.setPref('avatars', [...state.avatars]);
   state.rerender();
@@ -308,12 +295,7 @@ export async function submitLink(form) {
   });
   if (!entry) return toast('Cette adresse n’est pas valide. Elle doit commencer par https://');
   const auto = autoFields(form);
-  const fields = { title: 'userTitle', creator: 'userCreator', category: 'userCategory', description: 'userDescription',
-    creatorPage: 'userCreatorPage', creatorAvatar: 'userCreatorAvatar', cover: 'userCover' };
-  for (const [field, flag] of Object.entries(fields)) {
-    const value = String(data.get(field) || '').trim();
-    if (value && auto[field] !== value) entry[flag] = true;
-  }
+  if (String(data.get('title') || '').trim() && auto.title !== String(data.get('title')).trim()) entry.userTitle = true;
   const { added } = await saveEntries([entry], { force: true });
   form.reset();
   delete form.dataset.auto;

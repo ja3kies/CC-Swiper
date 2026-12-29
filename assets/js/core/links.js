@@ -212,12 +212,6 @@ export function mergeEntry(existing, incoming) {
     addedAt: existing.addedAt,
     ...(keepSource ? { sourceUrl: existing.sourceUrl, platform: existing.platform, kind: existing.kind, userSource: true } : {}),
     ...(existing.userTitle ? { title: existing.title, userTitle: true } : {}),
-    ...(existing.userCreator ? { creator: existing.creator, userCreator: true } : {}),
-    ...(existing.userCategory ? { category: existing.category, userCategory: true } : {}),
-    ...(existing.userDescription ? { description: existing.description, userDescription: true } : {}),
-    ...(existing.userCreatorPage ? { creatorPage: existing.creatorPage, userCreatorPage: true } : {}),
-    ...(existing.userCreatorAvatar ? { creatorAvatar: existing.creatorAvatar, userCreatorAvatar: true } : {}),
-    ...(existing.userCover ? { coverUrl: existing.coverUrl, userCover: true } : {}),
     // Titre lu sur la page : une nouvelle synchronisation ne le remplace pas par celui du favori.
     ...(existing.metaTitle && !existing.userTitle ? { title: existing.title, metaTitle: true } : {}),
     ...(existing.metaTried ? { metaTried: existing.metaTried } : {}),
@@ -225,6 +219,7 @@ export function mergeEntry(existing, incoming) {
   for (const field of ['creator', 'category', 'description', 'creatorAvatar', 'creatorPage', 'coverUrl', 'sourceUrl', 'pinUrl']) {
     if (!merged[field] && existing[field]) merged[field] = existing[field];
   }
+  if (!merged.description && existing.description) merged.description = existing.description;
   return merged;
 }
 
@@ -236,10 +231,7 @@ export function applyMeta(entry, meta, now = Date.now()) {
   const next = { ...entry, metaTried: now };
   const found = meta && entryFromBookmark({ ...meta, link: entry.url, sourceUrl: meta.sourceUrl || entry.sourceUrl });
   if (!found) return next;
-  for (const field of ['creator', 'category', 'description', 'creatorAvatar', 'creatorPage', 'coverUrl']) {
-    const flag = ({ creator: 'userCreator', category: 'userCategory', description: 'userDescription', creatorAvatar: 'userCreatorAvatar', creatorPage: 'userCreatorPage', coverUrl: 'userCover' })[field];
-    if (!entry[flag] && !next[field]) next[field] = found[field];
-  }
+  for (const field of ['creator', 'category', 'description', 'creatorAvatar', 'creatorPage', 'coverUrl']) next[field] ||= found[field];
   if (!entry.userTitle && found.title !== 'Sans titre') Object.assign(next, { title: found.title, metaTitle: true });
   if (!entry.userSource && entry.kind !== 'cc' && found.kind === 'cc') {
     Object.assign(next, { sourceUrl: found.sourceUrl, platform: found.platform, kind: 'cc' });
