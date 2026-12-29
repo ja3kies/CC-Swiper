@@ -368,7 +368,7 @@ function bindEvents() {
     if (form.method === 'dialog') return;
     e.preventDefault();
     if (form.id === 'linkForm') return conn.submitLink(form);
-    if (form.id === 'creatorForm') return addCreatorLink(form);
+    if (form.matches('[data-creator-form]')) return addCreatorLink(form);
     if (form.id === 'searchForm') { location.hash = `#/boutique?q=${encodeURIComponent(new FormData(form).get('q'))}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();
@@ -408,7 +408,7 @@ function bindEvents() {
     });
   }
   // Une image distante qui ne répond plus laisse voir l’affiche placée dessous.
-  document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.card-media, .initial')) e.target.remove(); }, true);
+  document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.card-media, .initial, .maker-preview')) e.target.remove(); }, true);
   $('#cartDialog').addEventListener('click', (e) => { if (e.target.closest('[data-close-cart]')) $('#cartDialog').close(); });
   bindSuggest();
   $('#detailDialog').addEventListener('close', () => {

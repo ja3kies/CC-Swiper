@@ -268,14 +268,18 @@ export function creators(items) {
     if (!it.creator) continue;
     const key = creatorKey(it.creator);
     if (!key) continue;
-    const c = map.get(key) || { name: it.creator, aliases: new Set(), count: 0, installed: 0, links: new Map(), avatar: '' };
+    const c = map.get(key) || { name: it.creator, aliases: new Set(), count: 0, installed: 0, links: new Map(), avatar: '', previews: [] };
     for (const alias of it.creatorAliases?.length ? it.creatorAliases : [it.creator]) c.aliases.add(alias);
     c.count++;
     if (it.installed) c.installed++;
     if (!c.avatar && safeUrl(it.creatorAvatar)) c.avatar = safeUrl(it.creatorAvatar);
+    // Aperçus de ses CC : image de la page d’abord, sinon vignette du jeu ; installés en priorité à qualité égale.
+    const url = cleanUrl(it.images[0]?.url || ''), thumb = it.thumbIds[0] || '';
+    if (url || thumb) c.previews.push({ url, thumb, rank: (url ? 2 : 0) + (it.installed ? 1 : 0) });
     for (const l of it.links) if (PROFILE_KINDS.includes(l.kind) && safeUrl(l.url)) c.links.set(safeUrl(l.url), l);
     map.set(key, c);
   }
-  return [...map.values()].map((c) => ({ ...c, aliases: [...c.aliases].sort(collator.compare) }))
+  return [...map.values()].map((c) => ({ ...c, aliases: [...c.aliases].sort(collator.compare),
+    previews: c.previews.sort((a, b) => b.rank - a.rank).slice(0, 3).map(({ url, thumb }) => ({ url, thumb })) }))
     .sort((a, b) => b.count - a.count || collator.compare(a.name, b.name));
 }

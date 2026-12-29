@@ -147,7 +147,6 @@ main { padding: var(--s6) var(--gutter) var(--s7); max-width: 1560px; margin: 0 
 .initial { display: grid; place-items: center; font: 22px/1 var(--display); text-transform: uppercase; }
 .creator strong { display: block; overflow-wrap: anywhere; } .creator small { color: var(--ink-soft); }
 .creator-links { display: flex; gap: var(--s3); padding-left: 68px; font-size: 13px; }
-.creator-cell .btn-small:hover { transform: scale(1.05); transition: transform .12s ease; }
 
 /* Boutique */
 .shop { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--s6); align-items: start; }
@@ -502,7 +501,17 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .maker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: var(--s3); }
 .creator-cell { display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding: var(--s4) var(--s2) var(--s3); background: var(--white); border-radius: 20px; text-align: center; min-width: 0; }
 .maker { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; color: var(--ink); text-decoration: none; }
-.maker strong { overflow-wrap: anywhere; } .maker small { color: var(--ink-soft); }
+.maker-visual { position: relative; display: grid; place-items: center; width: 100%; height: 96px; margin-bottom: var(--s2); }
+.maker-visual .portrait { margin: 0; }
+.maker-preview { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 2px; overflow: hidden; border-radius: 24px; background: var(--paper); opacity: 0; visibility: hidden; transition: opacity .15s; }
+.maker-preview.n2 { grid-template-columns: 1fr 1fr; }
+.maker-preview.n3 { grid-template-columns: repeat(3, 1fr); }
+.maker-preview img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; background: var(--white); }
+.maker-preview img.from-game { object-fit: contain; padding: 4%; background: #e4e9f8; }
+.creator-cell:hover .maker-preview, .maker:focus-visible .maker-preview { opacity: 1; visibility: visible; }
+@media (hover: none) { .maker-preview { display: none; } }
+.maker-mine { display: inline-flex; align-items: center; margin-top: 2px; padding: 2px 8px; border-radius: 999px; background: #e1f3ed; color: var(--live); font-size: 12px; font-weight: 600; }
+.maker strong { display: grid; align-content: center; min-height: 2.4em; line-height: 1.2; overflow-wrap: anywhere; } .maker small { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .maker:hover strong { color: var(--cobalt); }
 .creator-cell .creator-links { padding: 0; margin: auto 0 0; justify-content: center; flex-wrap: wrap; gap: var(--s1); min-height: 44px; align-items: center; }
 .creator-cell .site { background: var(--paper); }
@@ -515,11 +524,17 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .maker-tools + .note { margin: var(--s2) 0 var(--s4); }
 .back { margin-bottom: var(--s3); }
 .back a { display: inline-flex; align-items: center; min-height: 44px; }
-.maker-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s5); margin-bottom: var(--s5); }
+.maker-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s5); margin-bottom: var(--s4); }
 .maker-head h1 { overflow-wrap: anywhere; }
 .maker-head > div { flex: 1 1 260px; min-width: 0; } .maker-head .row { flex-wrap: wrap; margin-top: var(--s3); }
-.maker-links { background: var(--white); border-radius: 20px; padding: var(--s4); margin-bottom: var(--s6); max-width: 720px; }
-.maker-links h2 { margin-bottom: var(--s2); } .maker-links form { margin-top: var(--s3); }
+.maker-links { background: var(--white); border-radius: 20px; padding: var(--s4); margin-top: var(--s6); max-width: 720px; }
+.maker-links h2 { margin-bottom: var(--s2); }
+.maker-add { margin-top: var(--s3); }
+.maker-add summary { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; cursor: pointer; font-weight: 600; }
+.maker-add summary .icon { transition: transform .15s; }
+.maker-add[open] summary .icon { transform: rotate(180deg); }
+.maker-add[open] summary { margin-bottom: var(--s2); }
+.maker-links form { margin-top: var(--s2); }
 .maker-links .row { display: flex; gap: var(--s2); } .maker-links input { flex: 1; min-width: 0; }
 .maker-links .path { overflow-wrap: anywhere; }
 /* Public : Tous, Femme, Homme, Enfant. */
