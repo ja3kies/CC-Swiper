@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, resolveCreatorIdentity, applyCreatorIdentity, findDuplicateCandidates, normalizeCreatorName, creatorNameAliases, detectCreatorVariants, buildCreatorDirectory, detectCreationVariants, createIdentityReview, propagateCreatorMetadata, sanitizeBatchItems,
+  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, resolveCreatorIdentity, applyCreatorIdentity, applyMeta, needsMeta, metadataRetryDelay, findDuplicateCandidates, normalizeCreatorName, creatorNameAliases, detectCreatorVariants, buildCreatorDirectory, detectCreationVariants, createIdentityReview, propagateCreatorMetadata, sanitizeBatchItems,
   cleanTitle, splitCreator, avatarForProfile, MAX_BATCH,
 } from '../assets/js/core/links.js';
 import { parsePageMetadata } from '../assets/js/core/page-meta.js';
@@ -325,4 +325,27 @@ test('une identité à forte confiance complète uniquement les champs automatiq
   assert.equal(manual.creatorPage, 'https://custom.example/');
   assert.equal(manual.creatorAvatar, 'https://img.example/custom.jpg');
   assert.equal(applyCreatorIdentity(entry, { status: 'ambiguous', candidate: resolution.candidate }).creator, undefined);
+});
+
+test('un échec de lecture des métadonnées programme une nouvelle tentative progressive', () => {
+  const now = 1_800_000_000_000;
+  const entry = { id: 'retry', url: 'https://example.test/cc', title: 'Sans titre' };
+  const failed = applyMeta(entry, null, now);
+  assert.equal(failed.metaAttemptCount, 1);
+  assert.equal(failed.metaNextRetryAt, now + 5 * 60 * 1000);
+  assert.equal(needsMeta(failed, now), false);
+  assert.equal(needsMeta(failed, failed.metaNextRetryAt), true);
+  const failedAgain = applyMeta(failed, null, failed.metaNextRetryAt);
+  assert.equal(failedAgain.metaAttemptCount, 2);
+  assert.equal(failedAgain.metaNextRetryAt - failedAgain.metaTried, 10 * 60 * 1000);
+  assert.equal(metadataRetryDelay(100), 6 * 60 * 60 * 1000);
+});
+test('un enrichissement réussi remet le compteur de retry à zéro', () => {
+  const now = 1_800_000_000_000;
+  const entry = { id: 'retry', url: 'https://example.test/cc', title: 'Sans titre', metaAttemptCount: 4, metaNextRetryAt: now };
+  const result = applyMeta(entry, { title: 'Hair by Ada', creator: 'Ada', cover: 'https://img.example/hair.jpg' }, now);
+  assert.equal(result.creator, 'Ada');
+  assert.equal(result.metaAttemptCount, 0);
+  assert.equal(result.metaNextRetryAt, 0);
+  assert.equal(needsMeta(result, now), false);
 });
