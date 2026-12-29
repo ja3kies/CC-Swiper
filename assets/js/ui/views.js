@@ -63,8 +63,8 @@ export const discover = {
   },
 };
 
-/* Vitrine : 5 autres CC toutes les 2 minutes (pause au survol, au focus, ou sur demande — WCAG 2.2.2). */
-export const HERO_DELAY = 120000;
+/* Vitrine : 5 autres CC toutes les 15 secondes (pause au survol, au focus, ou sur demande — WCAG 2.2.2). */
+export const HERO_DELAY = 15000;
 let turn = Math.floor(Date.now() / HERO_DELAY), paused = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
 const heroPool = (visual) => [...new Set([...new Map(visual.map((i) => [i.creator, i])).values(), ...visual])];
 function heroLooks(visual) {
@@ -72,11 +72,18 @@ function heroLooks(visual) {
   return Array.from({ length: Math.min(5, pool.length) }, (_, i) => pool[(turn * 5 + i) % pool.length]);
 }
 const looks = (items) => items.map((it) => html`<a class="look" href="${link({ item: it.id })}"><span class="card-media">${media(it)}</span><span>${it.title}</span></a>`);
+let lastPool = '';
 export function nextHero() {
   const box = $('.lookbook');
   if (!box) return;
   turn++;
-  set(box, looks(heroLooks(query(all().filter((i) => i.inCatalogue), { preview: true }))));
+  const visual = query(all().filter((i) => i.inCatalogue), { preview: true });
+  const pool = heroPool(visual);
+  // N'actualise le DOM que si le pool a changé (évite des mises à jour inutiles toutes les 15 s).
+  if (pool !== lastPool) {
+    lastPool = pool;
+    set(box, looks(pool));
+  }
 }
 export function toggleHero() { paused = !paused; discover.update(); }
 export function tickHero() {
