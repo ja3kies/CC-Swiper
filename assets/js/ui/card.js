@@ -39,4 +39,17 @@ export function card(it) {
 
 export const grid = (items) => html`<div class="grid">${items.map(card)}</div>`;
 
-export const empty = (title, text, actions = '') => html`<div class="empty"><h2>${title}</h2><p>${text}</p><div class="row">${actions}</div></div>`;
+/* Chargement : des blocs gris qui brillent, puis le contenu prend la place. */
+const skLines = html`<span class="sk sk-line"></span><span class="sk sk-line short"></span>`;
+const skCard = html`<div class="sk-card"><span class="sk sk-media"></span>${skLines}</div>`;
+const skTile = html`<div class="sk-tile"><span class="sk sk-portrait"></span>${skLines}</div>`;
+const skRow = html`<div class="sk-row"><span class="sk sk-thumb"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>`;
+export const skeleton = (kind = 'cards', n = 12, label = '') => html`<div class="sk-block" aria-busy="true">${label ? html`<span class="visually-hidden" role="status">${label}</span>` : ''}${kind === 'tiles'
+  ? html`<div class="maker-grid" aria-hidden="true">${Array.from({ length: n }, () => skTile)}</div>`
+  : kind === 'rows' ? html`<div class="sk-rows" aria-hidden="true">${Array.from({ length: n }, () => skRow)}</div>`
+    : html`<div class="grid" aria-hidden="true">${Array.from({ length: n }, () => skCard)}</div>`}</div>`;
+
+/* Émoticônes de la mascotte pour les états : bookmark, error, filter, refresh, searching, settings, success, upload. */
+export const emote = (name, cls = '') => html`<img class="state-emote ${cls}" src="./assets/brand/emotes/emote-${name}.svg" alt="" width="128" height="128" decoding="async">`;
+export const loadingState = (label) => html`<p class="loading-state" role="status"><img class="state-emote refresh" src="./assets/brand/emotes/emote-refresh.svg" alt="" width="96" height="96" decoding="async"><span>${label}</span></p>`;
+export const empty = (title, text, actions = '', face = 'upload') => html`<div class="empty">${emote(face)}<h2>${title}</h2><p>${text}</p><div class="row">${actions}</div></div>`;

@@ -8,7 +8,9 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = "https://ja3kies.github.io/CC-Swiper/"
+# Adresse publique : une seule source, site.config.json (voir scripts/set_domain.py).
+CONFIG = ROOT / "site.config.json"
+SITE = json.loads(CONFIG.read_text(encoding="utf-8"))["url"] if CONFIG.exists() else "https://ja3kies.github.io/CC-Swiper/"
 RAW = "https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/"
 CSP = "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
 

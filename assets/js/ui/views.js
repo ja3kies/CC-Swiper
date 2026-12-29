@@ -1,7 +1,7 @@
 // Découvrir, Boutique, Créateurs, Mon coffre. Chaque vue : shell() une fois, update() à chaque changement.
 import { fetchAvatars } from './connections.js';
 import { html, set, $, icon, nf, plural } from './dom.js';
-import { card, grid, empty, media, tint } from './card.js';
+import { card, grid, empty, media, tint, skeleton } from './card.js';
 import { state, route, link, thumbUrl } from './state.js';
 import { query, VIEWS, creators, inVault, collator, norm } from '../core/library.js';
 import { KINDS, AUDIENCES } from '../core/kind.js';
@@ -99,7 +99,7 @@ const creatorProfileUrls = (c) => [...new Set([...c.links.keys(), ...(state.crea
 const avatarOf = (c) => c.avatar || state.avatars.get(c.name) || creatorProfileUrls(c).map(tumblrAvatar).find(Boolean);
 const creatorHref = (name) => `#/createurs?name=${encodeURIComponent(name)}`;
 /* Photo entière, jamais rognée : le fond teinté remplit ce que l’image ne couvre pas. */
-const portrait = (c, size = '') => html`<span class="portrait ${size} t${tint(c.name)}">${[...c.name][0]}${avatarOf(c) ? html`<img src="${avatarOf(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>`;
+const portrait = (c, size = '') => html`<span class="portrait ${size} t${tint(c.name)}" data-avatar="${c.name}">${[...c.name][0]}${avatarOf(c) ? html`<img src="${avatarOf(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>`;
 const creatorTile = (c) => html`<a class="creator" href="${creatorHref(c.name)}">${portrait(c)}
   <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} dans ton jeu` : ''}</small></span></a>`;
 /* Aperçu de ses CC, montré au survol ou au focus : jusqu’à trois images. */
@@ -144,7 +144,7 @@ const creatorPageShell = (p) => html`<p class="back"><a href="#/createurs">Tous 
 function creatorPage(p) {
   const c = creators(all()).find((x) => x.name === p.name || x.aliases.includes(p.name));
   if (!c) {
-    set($('#makerHead'), empty('Créateur introuvable', 'Ce nom n’est pas dans le catalogue.'));
+    set($('#makerHead'), empty('Créateur introuvable', 'Ce nom n’est pas dans le catalogue.', html`<a class="btn primary" href="#/createurs">Voir tous les créateurs</a>`, 'searching'));
     $('.maker-links').hidden = true;
     set($('#makerCC'), '');
     return;
@@ -171,10 +171,12 @@ function creatorPage(p) {
     ? html`<ul class="files">${mine.map((url) => html`<li><a class="path" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>
         <button type="button" class="btn small" data-action="creator-unlink" data-name="${c.name}" data-url="${url}">Retirer</button></li>`)}</ul>`
     : html`<p class="note">Aucune page ajoutée par toi. Une page ajoutée ici sert à tous ses CC qui n’ont pas la leur.</p>`);
-  set($('#makerCC'), html`<h2>Ses CC</h2>${whoChips(p, items)}
+  // Recherche ou public choisi : on dit combien de pièces restent sur le total.
+  const count = p.q || p.who ? html`<p class="maker-count note" role="status">${plural(rows.length, 'pièce')} sur ${nf.format(items.length)}${p.q ? ` pour « ${p.q} »` : ''}${p.who ? ` · ${AUDIENCES[p.who] || p.who}` : ''}</p>` : '';
+  set($('#makerCC'), html`<h2>Ses CC</h2>${whoChips(p, items)}${count}
     ${rows.length ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}`
-      : p.q ? empty('Aucune pièce trouvée', 'Essaie un autre mot ou efface la recherche.', html`<a class="btn" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`)
-        : empty('Aucune pièce pour ce public', 'Choisis « Tous » pour voir toutes ses pièces.', html`<a class="btn" href="${link({ who: '', n: '' })}">Voir toutes ses pièces</a>`)}`);
+      : p.q ? empty('Aucune pièce trouvée', 'Essaie un autre mot ou efface la recherche.', html`<a class="btn" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`, 'searching')
+        : empty('Aucune pièce pour ce public', 'Choisis « Tous » pour voir toutes ses pièces.', html`<a class="btn" href="${link({ who: '', n: '' })}">Voir toutes ses pièces</a>`, 'filter')}`);
   if (!avatarOf(c)) fetchAvatars([c]);
 }
 
@@ -190,6 +192,10 @@ async function directory(p) {
   });
   if (p.sort === 'name') list.sort((a, b) => collator.compare(a.name, b.name));
   const shown = Number(p.n) || PAGE;
+  const listEl = $('#creatorList');
+  if (!listEl) return;
+  // Premier affichage : squelettes le temps de lire les données locales.
+  if (!listEl.childElementCount) set(listEl, skeleton('tiles', 12, 'Chargement des créateurs…'));
   const queue = (await db.pref('identityReviewQueue', [])).filter((task) => task.status === 'pending');
   if (!$('#creatorList')) return; // on a quitté l’annuaire entre-temps
   $('#creatorCount').textContent = plural(list.length, 'créateur');
@@ -215,8 +221,8 @@ async function directory(p) {
           ${c.installed ? html`<span class="maker-mine">${c.installed} dans ton jeu</span>` : ''}</a>
         ${creatorLinks(c)}</article>`)}</div>${moreButton(list.length, shown)}`
     : p.mine && !p.cq && !p.site
-      ? empty('Aucun créateur dans ton jeu', 'Installe des pièces ou connecte ton dossier Mods pour savoir ce qui est dans ton jeu.', html`<a class="btn primary" href="#/mods">Ouvrir Mes Mods</a>`)
-      : empty('Aucun créateur trouvé', 'Change la recherche ou le filtre de site.'));
+      ? empty('Aucun créateur dans ton jeu', 'Installe des pièces ou connecte ton dossier Mods pour savoir ce qui est dans ton jeu.', html`<a class="btn primary" href="#/mods">Ouvrir Mes Mods</a>`, 'upload')
+      : empty('Aucun créateur trouvé', 'Change la recherche ou le filtre de site.', html`<a class="btn primary" href="#/createurs">Voir tous les créateurs</a>`, 'filter'));
   fetchAvatars(list.slice(shown - PAGE, shown).filter((c) => !avatarOf(c)));
 }
 
@@ -281,7 +287,7 @@ export const shop = (remote) => ({
     $('#shopCount').textContent = (rows.fuzzy ? `Résultats proches de « ${p.q} » : ` : '') + plural(rows.length, 'pièce');
     set($('#results'), rows.length
       ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}`
-      : empty('Rien dans ce rayon', 'Aucune pièce ne correspond à ces filtres.', filterKeys.some((k) => p[k]) ? html`<a class="btn primary" href="#/boutique">Effacer les filtres</a>` : ''));
+      : empty('Rien dans ce rayon', 'Aucune pièce ne correspond à ces filtres.', filterKeys.some((k) => p[k]) ? html`<a class="btn primary" href="#/boutique">Effacer les filtres</a>` : '', 'filter'));
   },
 });
 
@@ -302,6 +308,8 @@ const emptyVault = {
   installed: ['Rien d’installé repéré', 'Connecte ton dossier Mods pour savoir ce qui est dans ton jeu.'],
   favorites: ['Aucun favori', 'Touche le cœur d’une pièce pour la garder sous la main.'],
 };
+// Un coffre vide est une invitation ; « rien à faire » est une bonne nouvelle.
+const emptyFace = { all: 'upload', inspirations: 'bookmark', todo: 'success', downloaded: 'success', installed: 'settings', favorites: 'bookmark' };
 
 export const vault = {
   title: 'Mon coffre',
@@ -331,8 +339,8 @@ export const vault = {
     $('#searchStatus').textContent = p.q ? `${plural(rows.length, 'résultat')} ${rows.fuzzy ? 'proches de' : 'pour'} « ${p.q} »` : '';
     set($('#results'), rows.length
       ? html`${grid(rows.slice(0, shown))}${rows.length > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir la suite</button></p>` : ''}`
-      : collection ? empty('Collection vide', 'Ouvre une pièce et ajoute-la à cette collection.', html`<a class="btn primary" href="#/boutique">Parcourir la boutique</a>`)
-        : p.q ? empty('Aucun résultat', 'Rien dans cette vue ne correspond à ta recherche.')
-          : empty(...emptyVault[view], view === 'installed' || view === 'downloaded' ? html`<a class="btn primary" href="#/mods">Ouvrir Mes Mods</a>` : html`<button type="button" class="btn primary" data-action="add-link">Ajouter un lien</button>`));
+      : collection ? empty('Collection vide', 'Ouvre une pièce et ajoute-la à cette collection.', html`<a class="btn primary" href="#/boutique">Parcourir la boutique</a>`, 'bookmark')
+        : p.q ? empty('Aucun résultat', 'Rien dans cette vue ne correspond à ta recherche.', html`<a class="btn" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`, 'searching')
+          : empty(...emptyVault[view], view === 'installed' || view === 'downloaded' ? html`<a class="btn primary" href="#/mods">Ouvrir Mes Mods</a>` : html`<button type="button" class="btn primary" data-action="add-link">Ajouter un lien</button>`, emptyFace[view]));
   },
 };
