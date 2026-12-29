@@ -200,7 +200,7 @@ function fromMicrolink(data, raw) {
 }
 
 // Adresse du Worker « oobega » (voir worker.js et .github/workflows/deploy-worker.yml). Renseignée : plus aucun lecteur tiers.
-export const RELAY = '';
+export const RELAY = 'https://oobega.ja3kies.workers.dev';
 export const relayBase = () => RELAY || (globalThis.location?.hostname.endsWith('.workers.dev') ? globalThis.location.origin : '');
 
 const READERS = [
