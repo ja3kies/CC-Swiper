@@ -391,3 +391,12 @@ test('les URL avec identifiants intégrés sont rejetées avant toute requête d
   assert.equal(safeUrl('https://user:secret@cdn.example/avatar.jpg'), '');
   assert.equal(parseLink('https://example.test/cc').url, 'https://example.test/cc');
 });
+
+test('le parseur HTML conserve le premier attribut dupliqué et ignore les clés prototype', () => {
+  const page = `<meta __proto__="polluted" property="og:title" content="First" content="Second">
+    <meta property="og:description" content="Safe">`;
+  const meta = parsePageMetadata(page, 'https://example.test/page');
+  assert.equal(meta.title, 'First');
+  assert.equal(meta.description, 'Safe');
+  assert.equal({}.polluted, undefined);
+});
