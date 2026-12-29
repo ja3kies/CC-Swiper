@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, resolveCreatorIdentity, findDuplicateCandidates, sanitizeBatchItems,
+  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, resolveCreatorIdentity, findDuplicateCandidates, normalizeCreatorName, creatorNameAliases, detectCreatorVariants, buildCreatorDirectory, detectCreationVariants, createIdentityReview, sanitizeBatchItems,
   cleanTitle, splitCreator, avatarForProfile, MAX_BATCH,
 } from '../assets/js/core/links.js';
 import { parsePageMetadata } from '../assets/js/core/page-meta.js';
@@ -240,4 +240,53 @@ test('Les doublons ne sont proposés qu’avec des indices suffisamment forts', 
   assert.deepEqual(found.map((item) => item.id), ['same-source', 'same-title-creator']);
   assert.equal(found[0].score, 100);
   assert.equal(found[1].score, 95);
+});
+
+test('Les variantes typographiques d’un créateur se regroupent sans fusionner les homonymes courts', () => {
+  assert.equal(normalizeCreatorName('GreenLlamas'), normalizeCreatorName('green_llamas'));
+  assert.equal(normalizeCreatorName('AH00B Sims 4'), normalizeCreatorName('ah00b'));
+  assert.ok(creatorNameAliases('Green Llamas CC').includes('greenllamas'));
+  const groups = detectCreatorVariants([
+    { id: '1', creator: 'GreenLlamas', creatorAvatar: 'https://img.example/a.jpg' },
+    { id: '2', creator: 'green_llamas', creatorAvatar: 'https://img.example/a.jpg' },
+    { id: '3', creator: 'Bee' },
+  ]);
+  assert.equal(groups.length, 2);
+  assert.deepEqual(groups.find((g) => g.canonical === 'GreenLlamas').variants, ['GreenLlamas', 'green_llamas']);
+});
+
+test('L’annuaire créateur central agrège pièces, profils et avatars sans mutation du catalogue', () => {
+  const catalog = [
+    { id: '1', creator: 'Ada', creatorPage: 'https://ada.tumblr.com/', creatorAvatar: 'https://img.example/ada.jpg', category: 'CAS' },
+    { id: '2', creator: 'ada', links: [{ kind: 'creator-profile', url: 'https://www.patreon.com/ada' }], category: 'BuildBuy' },
+  ];
+  const before = JSON.stringify(catalog);
+  const directory = buildCreatorDirectory(catalog, [['Ada', ['https://ada.tumblr.com/', 'https://www.patreon.com/ada']]]);
+  assert.equal(directory.length, 1);
+  assert.equal(directory[0].itemIds.length, 2);
+  assert.equal(directory[0].profiles.length, 2);
+  assert.deepEqual(directory[0].categories, ['BuildBuy', 'CAS']);
+  assert.equal(directory[0].needsReview, true);
+  assert.equal(JSON.stringify(catalog), before);
+});
+
+test('Les recolors et conversions sont regroupés comme variantes, pas comme doublons', () => {
+  const entry = { id: 'a', title: 'Moonlight Bedroom Set Recolor', creator: 'Ada' };
+  const rows = [
+    { id: 'b', title: 'Moonlight Bedroom Set', creator: 'Ada' },
+    { id: 'c', title: 'Moonlight Bedroom Set Conversion', creator: 'Ada' },
+    { id: 'd', title: 'Moonlight Bedroom Set', creator: 'Bea' },
+  ];
+  const variants = detectCreationVariants(entry, rows);
+  assert.deepEqual(variants.map((v) => v.id), ['b', 'c']);
+  assert.ok(variants.every((v) => v.relation === 'recolor-or-retexture'));
+});
+
+test('Les cas incertains produisent une tâche de vérification explicable', () => {
+  const row = { id: 'link:123', title: 'Hair', creator: '' };
+  const task = createIdentityReview(row, { status: 'ambiguous', suggestions: [{ creator: 'Ada', score: 75, reasons: ['titre-identique'] }] }, []);
+  assert.equal(task.status, 'pending');
+  assert.equal(task.identityStatus, 'ambiguous');
+  assert.equal(task.suggestions[0].creator, 'Ada');
+  assert.equal(createIdentityReview(row, { status: 'matched' }, []), null);
 });
