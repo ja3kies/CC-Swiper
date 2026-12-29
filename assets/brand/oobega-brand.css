@@ -1,0 +1,4 @@
+:root{--oobega-indigo:#170B42;--oobega-purple:#6324E6;--oobega-lime:#96FF00;--oobega-cyan:#00E5FF;--oobega-background:#F8F9FC}
+.wordmark{gap:10px}
+.wordmark img{display:block;width:154px;height:auto;max-height:46px;object-fit:contain}
+@media(max-width:760px){.wordmark img{width:128px;max-height:40px}}
