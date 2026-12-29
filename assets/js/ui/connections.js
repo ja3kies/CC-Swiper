@@ -3,7 +3,7 @@ import { html, set, $, icon, toast, plural, nf } from './dom.js';
 import { state, changed, link } from './state.js';
 import * as db from '../core/db.js';
 import { readIndex, readResource, alfaMask, imageMime, thumbIdsFor, THUMB_TYPES, hex32, instanceHex } from '../core/dbpf.js';
-import { entryFromBookmark, mergeEntry, parseLink, enrichEntryFromCatalog, sanitizeBatchItems, safeUrl, needsMeta, applyMeta, findDuplicateCandidates, propagateCreatorMetadata, resolveCreatorIdentity, createIdentityReview } from '../core/links.js';
+import { entryFromBookmark, mergeEntry, parseLink, enrichEntryFromCatalog, sanitizeBatchItems, safeUrl, needsMeta, applyMeta, findDuplicateCandidates, propagateCreatorMetadata, resolveCreatorIdentity, applyCreatorIdentity, createIdentityReview } from '../core/links.js';
 import { fetchPageMetadata } from '../core/page-meta.js';
 import * as secrets from '../core/secrets.js';
 import * as raindrop from '../connectors/raindrop.js';
@@ -38,12 +38,7 @@ async function resolveAndQueueIdentity(entry, existingRows = null) {
   const rows = existingRows || await db.getAll('entries');
   const resolution = resolveCreatorIdentity(entry, state.catalog);
   const duplicates = findDuplicateCandidates(entry, rows);
-  if (resolution.status === 'matched' && resolution.candidate) {
-    const candidate = resolution.candidate;
-    if (!entry.userCreator && !entry.creator) entry.creator = candidate.creator;
-    if (!entry.userCreatorPage && !entry.creatorPage && candidate.creatorPage) entry.creatorPage = candidate.creatorPage;
-    if (!entry.userCreatorAvatar && !entry.creatorAvatar && candidate.creatorAvatar) entry.creatorAvatar = candidate.creatorAvatar;
-  }
+  entry = applyCreatorIdentity(entry, resolution);
   const reviewResolution = resolution.status === 'unresolved' && !duplicates.length ? { ...resolution, status: 'none' } : resolution;
   const review = createIdentityReview(entry, reviewResolution, duplicates);
   if (review) {
