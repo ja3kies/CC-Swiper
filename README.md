@@ -11,6 +11,10 @@ Découvrir, ranger, télécharger et installer ses CC. Site statique, sans compt
 
 `worker.js` est un Worker Cloudflare : `GET /api/meta?url=`. Il ne lit que des plateformes connues (et WordPress/Blogspot), limite à 100 demandes par minute et par adresse, et ne renvoie que des métadonnées. Il se déploie seul à chaque changement sur `main` (`.github/workflows/deploy-worker.yml`, secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`). Son adresse est dans `RELAY` (`assets/js/core/page-meta.js`) : `https://oobega.ja3kies.workers.dev`. Le site lit donc les pages par ce relais, sans lecteur tiers. Si `RELAY` est vide, les lecteurs tiers restent utilisés.
 
+## Images d’aperçu (cache local)
+
+`scripts/cache_previews.py` télécharge chaque image d’aperçu affichée par le site (74 images pour 244 fiches aujourd’hui), la réduit à 640 px et l’écrit en WebP dans `assets/previews/` (1,7 Mo en tout). `assets/preview-cache.json` donne l’adresse source → fichier local. Le site lit le fichier local ; si une image manque, il garde l’adresse distante. Le workflow `Cache des aperçus` (`.github/workflows/cache-previews.yml`) complète le cache chaque lundi et propose une PR. À la main : `python3 -m pip install pillow`, puis `python3 scripts/cache_previews.py` (`--check` vérifie sans réseau, `--force` retélécharge tout).
+
 ## Ce que ça fait
 
 - **Découvrir / Boutique / Créateurs** : catalogue public de 5 084 fiches (244 avec image), rayons, filtres, liens vers les pages d’origine.
@@ -50,6 +54,6 @@ Sans dépendance ni build. Documents : [plan v3](./docs/PLAN-OOBEGA-V3.md), [pla
 
 ## Droits
 
-Code sous licence MIT (`LICENSE`). Elle ne couvre ni les créations, ni les images, ni les marques des créateurs tiers. Polices Poppins et DM Sans sous OFL (`assets/fonts`).
+Code sous licence MIT (`LICENSE`). Elle ne couvre ni les créations, ni les images, ni les marques des créateurs tiers. Les images d’aperçu copiées dans `assets/previews/` restent à leurs créateurs : elles servent seulement d’aperçu, avec le crédit et le lien vers la page d’origine. Polices Poppins et DM Sans sous OFL (`assets/fonts`).
 
 Icônes de sites : Simple Icons (CC0) ; les marques restent à leurs propriétaires.

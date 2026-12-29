@@ -63,10 +63,15 @@ function blank(id) {
     entry: null, note: '', creatorAvatar: '', creatorSource: null };
 }
 
-export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), pageNames = {}, thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
+export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), previewCache = new Map(), pageNames = {}, thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
   const items = new Map();
   const byName = new Map();
   const byPage = new Map();
+  // Image d’aperçu locale (assets/preview-cache.json) quand elle existe ; sinon l’adresse distante.
+  const localImage = (raw) => {
+    const clean = cleanUrl(raw);
+    return (clean && (previewCache.get(clean) || previewCache.get(raw))) || clean || '';
+  };
 
   // Variantes d’un même créateur (« SIMSTEFANI » / « simstefani ») : un seul nom retenu.
   const names = new Map();
@@ -93,11 +98,12 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
       description: c.description, filename: c.filename, status: c.status, links: c.links || [], inCatalogue: true,
       pageUrl: cleanUrl(pageOf(c.links)), creatorAvatar: cleanUrl(c.creatorAvatar) || '',
     });
-    const own = cleanUrl(c.previewUrl);
+    const own = localImage(c.previewUrl);
     const found = previews.get(c.id);
+    const foundImage = found && !found.error && found.confidence === 'high' && ['accepted', 'confirmed'].includes(found.review) ? localImage(found.imageUrl) : '';
     if (own) it.images.push({ url: own, credit: c.previewCredit || '' });
-    else if (found && !found.error && found.confidence === 'high' && ['accepted', 'confirmed'].includes(found.review) && cleanUrl(found.imageUrl)) {
-      it.images.push({ url: cleanUrl(found.imageUrl), credit: found.credit || found.domain || '' });
+    else if (foundImage) {
+      it.images.push({ url: foundImage, credit: found.credit || found.domain || '' });
     }
     if (it.pageUrl) { it.platform = platformOf(it.pageUrl); byPage.set(key(it.pageUrl), it); }
     items.set(it.id, it);
@@ -166,8 +172,9 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
       it.userPages = (pages.get(it.id) || []).map(cleanUrl).filter(Boolean);
       if (e.sourceUrl) byPage.set(key(e.sourceUrl), it);
     }
-    if (cleanUrl(e.coverUrl) && !it.images.some((i) => i.url === e.coverUrl)) {
-      it.images.push({ url: e.coverUrl, credit: e.pinUrl ? 'Pinterest' : '' });
+    const cover = localImage(e.coverUrl);
+    if (cover && !it.images.some((i) => i.url === cover)) {
+      it.images.push({ url: cover, credit: e.pinUrl ? 'Pinterest' : '' });
     }
     items.set(it.id, it);
   }

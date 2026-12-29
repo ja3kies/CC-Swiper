@@ -1,0 +1,41 @@
+name: Cache des aperçus
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 4 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - assets/preview-index.ndjson
+      - assets/catalogue-*.ndjson
+      - scripts/cache_previews.py
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - name: Pillow (redimensionnement WebP)
+        run: python3 -m pip install --quiet --break-system-packages pillow
+      - name: Télécharger les images manquantes
+        run: python3 scripts/cache_previews.py
+      - run: python3 scripts/cache_previews.py --check
+      - run: python3 scripts/sync.py
+      - run: python3 scripts/build_catalogue_manifest.py && python3 scripts/validate_catalogue.py
+      - name: Proposer en PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A -- assets/previews assets/preview-cache.json sw.js assets/catalogue-manifest.json
+          git diff --cached --quiet && exit 0
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git checkout -B previews/cache
+          git commit -qm "data: cache local des images d’aperçu"
+          git push -f origin previews/cache
+          gh pr view previews/cache --json state -q .state | grep -q OPEN || gh pr create --fill --head previews/cache
