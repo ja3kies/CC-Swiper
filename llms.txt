@@ -1,0 +1,17 @@
+# Oobega
+
+> Catalogue français de Custom Content Sims 4 : titres, créateurs, liens vers les pages d'origine.
+
+## Pages
+
+- [Créateurs et leurs CC](https://ja3kies.github.io/CC-Swiper/catalogue/)
+- [Application](https://ja3kies.github.io/CC-Swiper/)
+
+## Données brutes (une fiche JSON par ligne)
+
+- [catalogue-01.ndjson](https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/assets/catalogue-01.ndjson)
+- [catalogue-02.ndjson](https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/assets/catalogue-02.ndjson)
+- [catalogue-03.ndjson](https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/assets/catalogue-03.ndjson)
+- [catalogue-04.ndjson](https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/assets/catalogue-04.ndjson)
+- [catalogue-05.ndjson](https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/assets/catalogue-05.ndjson)
+- [catalogue-06.ndjson](https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/assets/catalogue-06.ndjson)

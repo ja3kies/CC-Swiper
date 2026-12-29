@@ -29,7 +29,7 @@ def cache_version(sw_text):
 
 
 def main():
-    for name in ("enrich_creator_profiles", "apply_cc_pages", "build_catalogue_manifest"):
+    for name in ("enrich_creator_profiles", "apply_cc_pages", "build_catalogue_manifest", "build_seo"):
         subprocess.run([sys.executable, str(ROOT / "scripts" / f"{name}.py")], check=True, cwd=ROOT)
     sw = ROOT / "sw.js"
     text = sw.read_bytes().decode("utf-8")

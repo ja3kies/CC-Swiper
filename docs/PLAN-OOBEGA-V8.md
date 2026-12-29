@@ -13,3 +13,8 @@
 ## Pas fait
 - Pas de second format JSON (le NDJSON sert déjà).
 - Inscription Search Console / Bing : demande le compte du propriétaire.
+
+## Résultat
+- `catalogue/` (139 pages), `sitemap.xml`, `llms.txt` générés ; lus sans JavaScript à 390 px.
+- Régénérés par `sync.py` (hook et `sync.yml`).
+- Reste au propriétaire : Search Console et Bing (balise de vérification), puis envoyer le sitemap.
