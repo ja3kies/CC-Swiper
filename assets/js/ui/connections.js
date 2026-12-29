@@ -136,6 +136,7 @@ export async function restoreBackup(file) {
 /* Métadonnées d’une page publique, lues par le site lui-même (lecteurs publics). */
 const metaCache = new Map();
 const pendingMeta = new Map();
+const prefillGeneration = new WeakMap();
 async function metadataFor(url) {
   const key = parseLink(url)?.url;
   if (!key) return null;
@@ -245,6 +246,8 @@ function fillAuto(form, fields) {
    Un champ déjà rempli par l’utilisateur n’est jamais écrasé. */
 export async function prefillLinkForm(form, { force = false } = {}) {
   const status = $('#linkStatus');
+  const generation = (prefillGeneration.get(form) || 0) + 1;
+  prefillGeneration.set(form, generation);
   const url = String(form.elements.url?.value || '').trim();
   if (!parseLink(url)) { if (status) status.textContent = ''; return null; }
   const previous = form.dataset.fetchedUrl || '';
@@ -259,7 +262,7 @@ export async function prefillLinkForm(form, { force = false } = {}) {
   form.dataset.fetchedUrl = url;
   if (status) status.textContent = 'Lecture de la page…';
   const meta = await metadataFor(url);
-  if (String(form.elements.url?.value || '').trim() !== url) return null;
+  if (prefillGeneration.get(form) !== generation || String(form.elements.url?.value || '').trim() !== url) return null;
   if (!meta) {
     const entry = enrichEntryFromCatalog(entryFromBookmark({ link: url }), state.catalog);
     fillAuto(form, entryFields(entry));
