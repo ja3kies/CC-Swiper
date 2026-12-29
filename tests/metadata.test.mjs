@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, sanitizeBatchItems,
+  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, sanitizeBatchItems,
   cleanTitle, splitCreator, avatarForProfile, MAX_BATCH,
 } from '../assets/js/core/links.js';
 import { parsePageMetadata } from '../assets/js/core/page-meta.js';
@@ -183,4 +183,27 @@ test('Les corrections manuelles de métadonnées survivent aux enrichissements',
   assert.equal(merged.creatorPage, 'https://monprofil.tumblr.com/');
   assert.equal(merged.creatorAvatar, 'https://img.example/mon-avatar.jpg');
   assert.equal(merged.coverUrl, 'https://img.example/ma-cover.jpg');
+});
+
+test('Le rapprochement de titres approximatifs exige une correspondance forte et non ambiguë', () => {
+  const catalog = [
+    { id: 'a', title: 'Moonlight Bedroom Set', creator: 'Ada', links: [] },
+    { id: 'b', title: 'Moonlight Bedroom Set Recolor', creator: 'Bea', links: [] },
+  ];
+  const exact = findCatalogMatch(entryFromBookmark({ link: 'https://example.test/cc', title: 'Moonlight Bedroom Set' }), catalog);
+  assert.equal(exact.creator, 'Ada');
+  const unrelated = findCatalogMatch(entryFromBookmark({ link: 'https://example.test/other', title: 'Moonlight Bedroom' }), catalog);
+  assert.equal(unrelated, null);
+  const weak = findCatalogMatch(entryFromBookmark({ link: 'https://example.test/third', title: 'Bedroom Set' }), catalog);
+  assert.equal(weak, null);
+});
+
+test('Les doublons de liens normalisés ne créent pas de candidats distincts', () => {
+  const items = sanitizeBatchItems([
+    { url: 'https://www.patreon.com/cw/greenllamas?utm_source=share' },
+    { url: 'https://patreon.com/greenllamas/' },
+    { url: 'https://patreon.com/posts/greenllamas-hair-123' },
+  ]);
+  assert.equal(items.length, 2);
+  assert.equal(items[0].url, 'https://patreon.com/greenllamas');
 });
