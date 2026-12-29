@@ -14,12 +14,29 @@ export const nf = new Intl.NumberFormat('fr-FR');
 export const plural = (n, one, many = one + 's') => `${nf.format(n)} ${n > 1 ? many : one}`;
 export const fileSize = (b) => b < 1024 ? `${b} o` : b < 1048576 ? `${nf.format(Math.round(b / 1024))} Ko` : `${nf.format(Math.round(b / 104857.6) / 10)} Mo`;
 
-let timer;
+let timer, hideTimer;
 export function toast(message, action) {
   const el = $('#toast');
   set(el, html`<span>${message}</span>${action ? html`<button type="button">${action.label}</button>` : ''}`);
-  if (action) $('button', el).onclick = () => { el.classList.remove('show'); action.run(); };
-  el.classList.add('show');
   clearTimeout(timer);
-  timer = setTimeout(() => el.classList.remove('show'), action ? 8000 : 4200);
+  clearTimeout(hideTimer);
+  const hide = () => {
+    el.classList.remove('show');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { try { el.hidePopover?.(); } catch { /* ancien navigateur */ } }, 180);
+  };
+  if (action) $('button', el).onclick = () => { hide(); action.run(); };
+  // Une fenêtre modale rend le reste de la page inerte : le message vit dans la modale ouverte.
+  const dialog = document.querySelector('dialog[open]');
+  if (dialog) {
+    try { if (el.matches(':popover-open')) el.hidePopover(); } catch { /* ancien navigateur */ }
+    el.removeAttribute('popover');
+    if (el.parentElement !== dialog) dialog.append(el);
+  } else {
+    if (!el.hasAttribute('popover')) el.setAttribute('popover', 'manual');
+    if (el.parentElement !== document.body) document.body.append(el);
+    try { if (el.showPopover && !el.matches(':popover-open')) el.showPopover(); } catch { /* ancien navigateur */ }
+  }
+  el.classList.add('show');
+  timer = setTimeout(hide, action ? 8000 : 4200);
 }

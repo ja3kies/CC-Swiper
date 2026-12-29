@@ -14,8 +14,8 @@ export function poster(it) {
 export function media(it, { eager = false } = {}) {
   const local = it.thumbIds.map(thumbUrl).find(Boolean);
   const remote = it.images[0]?.url;
-  return html`${poster(it)}${local ? html`<img class="from-game" src="${local}" alt="">` : ''}${remote
-    ? html`<img src="${remote}" alt="" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? 'high' : 'auto'}" decoding="async" referrerpolicy="no-referrer">` : ''}`;
+  return html`${poster(it)}${local ? html`<img class="from-game" src="${local}" alt="" width="64" height="64" loading="lazy" decoding="async">` : ''}${remote
+    ? html`<img src="${remote}" alt="" width="640" height="640" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? 'high' : 'auto'}" decoding="async" referrerpolicy="no-referrer">` : ''}`;
 }
 
 export const highest = (it) => it.installed ? 'Installé' : it.disabled ? 'Désactivé' : it.downloaded ? 'Téléchargé'
@@ -25,15 +25,15 @@ export const hem = (it) => html`<span class="hem" aria-hidden="true">${STATES.ma
 
 export function card(it) {
   return html`<article class="card">
-    <a class="card-link" href="${link({ item: it.id })}">
+    <a class="card-link" href="${link({ item: it.id })}" title="${it.title}">
       <span class="card-media">${media(it)}</span>
       ${hem(it)}
       <h3 class="card-title">${it.title}</h3>
       <span class="card-meta">${it.creator || 'Créateur inconnu'}</span>
       <span class="card-state">${highest(it)}</span>
     </a>
-    <button type="button" class="fav" data-action="favorite" data-id="${it.id}" aria-pressed="${String(!!(it.favorite))}" aria-label="${it.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${it.title}">${icon('heart')}</button>
-    <button type="button" class="cart-btn" data-action="cart" data-id="${it.id}" aria-pressed="${String(!!(state.cart.has(it.id)))}" aria-label="${state.cart.has(it.id) ? 'Retirer du panier' : 'Mettre au panier'} : ${it.title}">${icon('cart')}</button>
+    <button type="button" class="fav" data-action="favorite" data-id="${it.id}" aria-pressed="${String(!!(it.favorite))}" aria-label="${it.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${it.title}" title="${it.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${icon('heart')}</button>
+    <button type="button" class="cart-btn" data-action="cart" data-id="${it.id}" aria-pressed="${String(!!(state.cart.has(it.id)))}" aria-label="${state.cart.has(it.id) ? 'Retirer du panier' : 'Ajouter au panier'} : ${it.title}" title="${state.cart.has(it.id) ? 'Retirer du panier' : 'Ajouter au panier'}">${icon('cart')}</button>
   </article>`;
 }
 

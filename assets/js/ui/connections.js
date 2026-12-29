@@ -436,7 +436,7 @@ export async function disconnect(key) {
   await db.del('prefs', key);
   if (key === 'raindropToken') raindropCollections = null;
   await changed();
-  toast('Déconnecté. Tes fiches restent dans le coffre.');
+  toast(key === 'raindropToken' ? 'Raindrop déconnecté. Tes fiches restent dans le coffre.' : 'Clé CurseForge oubliée.');
 }
 
 export async function clearThumbs() {
@@ -448,8 +448,8 @@ export async function clearThumbs() {
 }
 
 export const connections = {
-  title: 'Connexions',
-  shell: () => html`<header class="page-head"><h1>Connexions</h1><p>Tout reste dans ce navigateur. Oobega n’a ni compte ni serveur.</p></header><div id="connectionsBody">${skeleton('rows', 6, 'Chargement des connexions…')}</div>`,
+  title: 'Connexions et réglages',
+  shell: () => html`<header class="page-head"><h1>Connexions et réglages</h1><p>Tout reste dans ce navigateur. Oobega n’a ni compte ni serveur.</p></header><div id="connectionsBody">${skeleton('rows', 6, 'Chargement des connexions…')}</div>`,
   async update() {
     const [lockState, chosen, syncedAt] = await Promise.all([secrets.status(), db.pref('raindropCollection', 0), db.pref('raindropSyncedAt', 0)]);
     const { raindropToken: token, curseforgeKey: key } = lockState.has;
@@ -461,10 +461,10 @@ export const connections = {
         <p>Enregistre tes épingles Pinterest dans une collection Raindrop, puis importe-les. Une épingle reste une inspiration tant que la page du CC n’est pas connue. Pour qu’elle soit reliée automatiquement, colle l’adresse de la page dans la note du favori.</p>
         ${token ? html`<div class="row"><select data-pref="raindropCollection" aria-label="Collection à importer">${(raindropCollections || [{ id: chosen, title: chosen ? 'Collection choisie' : 'Tous les favoris' }]).map((c) => html`<option value="${c.id}" ${c.id === chosen ? 'selected' : ''}>${c.title}</option>`)}</select>
             <button type="button" class="btn primary" data-action="sync">Importer maintenant</button>
-            ${raindropCollections ? '' : html`<button type="button" class="btn" data-action="load-collections">Choisir une collection</button>`}
-            <button type="button" class="btn" data-action="disconnect" data-key="raindropToken">Déconnecter</button></div>
+            ${raindropCollections ? '' : html`<button type="button" class="btn" data-action="load-collections">Charger mes collections</button>`}
+            <button type="button" class="btn" data-action="disconnect" data-key="raindropToken">Déconnecter Raindrop</button></div>
             ${syncedAt ? html`<p class="note">Dernier import : ${new Date(syncedAt).toLocaleString('fr-FR')}</p>` : ''}`
-          : html`<form data-token="raindropToken"><label for="rdToken">Jeton de test</label><div class="row"><input id="rdToken" name="token" type="password" autocomplete="off" required><button class="btn primary">Connecter</button></div></form>
+          : html`<form data-token="raindropToken"><label for="rdToken">Jeton de test</label><div class="row"><input id="rdToken" name="token" type="password" autocomplete="off" required><button class="btn primary">Connecter Raindrop</button></div></form>
             <p class="note">Dans <a href="https://app.raindrop.io/settings/integrations" target="_blank" rel="noopener noreferrer">les intégrations Raindrop</a>, crée une application puis copie son « test token ». Il ne donne accès qu’à ton compte.</p>`}
         <p id="raindropStatus" role="status">${syncStatus}</p></div></section>
 
@@ -476,7 +476,7 @@ export const connections = {
 
       <section class="conn"><div><h2>Vignettes du jeu</h2>${state.thumbs.size ? html`<span class="pill on">${nf.format(state.thumbs.size)} images</span>` : html`<span class="pill">Non importé</span>`}</div><div>
         <p>Le fichier <code>localthumbcache.package</code>, à côté du dossier Mods, contient les images que le jeu a déjà créées. Elles illustrent tes CC installés quand leur identifiant correspond ; toutes n’ont pas d’image.</p>
-        <label class="btn primary">Importer le cache<input type="file" data-files="cache" accept=".package" hidden></label>
+        <label class="btn primary">${state.thumbs.size ? 'Remplacer par un nouveau cache' : 'Importer le cache'}<input type="file" data-files="cache" accept=".package" class="visually-hidden"></label>
         ${state.thumbs.size ? html`<button type="button" class="btn danger" data-action="clear-thumbs">Supprimer les vignettes</button>` : ''}<p id="cacheStatus" role="status"></p></div></section>
 
       <section class="conn"><div><h2>Nexus Mods</h2><span class="pill on">Sans compte</span></div><div>
@@ -484,21 +484,23 @@ export const connections = {
         <a class="btn" href="#/boutique?source=nexus">Chercher sur Nexus Mods</a></div></section>
 
       <section class="conn"><div><h2>The Sims Resource et Pinterest</h2><span class="pill">Liens seulement</span></div><div>
-        <p>Ni TSR ni Pinterest ne permettent à un site comme celui-ci de lire leurs catalogues. Colle leurs adresses avec « Ajouter un lien » : Oobega lit le titre, l’image, le créateur et sa photo sur la page publique, ou passe par Raindrop.</p>
+        <p>Ni TSR ni Pinterest ne permettent à un site comme celui-ci de lire leurs catalogues. Ajoute leurs adresses : Oobega lit le titre, l’image, le créateur et sa photo sur la page publique, ou passe par Raindrop.</p>
+        <div class="row"><button type="button" class="btn primary" data-action="add-link">Ajouter un lien</button></div>
         <p class="note">Pour lire une page collée à la main, Oobega passe par un lecteur public (Microlink, AllOrigins, CodeTabs). Seule l’adresse de la page lui est transmise.</p></div></section>
 
       <section class="conn"><div><h2>Sims 4 Mod Manager</h2><span class="pill">Même dossier</span></div><div>
-        <p>S4MM n’a pas d’API. Oobega lit le même dossier Mods, reconnaît les fichiers désactivés (.off, .disabled) et ne change rien sans ta demande. Actualise « Mes Mods » après avoir utilisé S4MM.</p></div></section>
+        <p>S4MM n’a pas d’API. Oobega lit le même dossier Mods, reconnaît les fichiers désactivés (.off, .disabled) et ne change rien sans ta demande. Actualise « Mes Mods » après avoir utilisé S4MM.</p>
+        <div class="row"><a class="btn" href="#/mods">Ouvrir Mes Mods</a></div></div></section>
 
       <section class="conn"><div><h2>Protection des jetons</h2>${lockState.sealed ? html`<span class="pill on">${lockState.locked ? 'Verrouillés' : 'Chiffrés'}</span>` : html`<span class="pill">En clair</span>`}</div><div>
         <p>Un mot de passe chiffre ton jeton Raindrop et ta clé CurseForge dans ce navigateur. Il n’est enregistré nulle part : oublié, il faut déconnecter puis ressaisir les jetons.</p>
         ${lockState.sealed && !lockState.locked ? html`<button type="button" class="btn" data-action="lock-secrets">Verrouiller maintenant</button>`
-          : html`<form data-password="${lockState.locked ? 'unlock' : 'protect'}"><label for="pw">Mot de passe</label><div class="row"><input id="pw" name="password" type="password" minlength="8" required autocomplete="${lockState.locked ? 'current-password' : 'new-password'}"><button class="btn primary">${lockState.locked ? 'Déverrouiller' : 'Chiffrer mes jetons'}</button></div></form>`}</div></section>
+          : html`<form data-password="${lockState.locked ? 'unlock' : 'protect'}"><label for="pw">${lockState.locked ? 'Mot de passe' : 'Nouveau mot de passe (8 caractères minimum)'}</label><div class="row"><input id="pw" name="password" type="password" minlength="8" required autocomplete="${lockState.locked ? 'current-password' : 'new-password'}"><button class="btn primary">${lockState.locked ? 'Déverrouiller' : 'Chiffrer mes jetons'}</button></div></form>`}</div></section>
 
       <section class="conn"><div><h2>Sauvegarde</h2></div><div>
-        <p>Favoris, notes, liens et collections. La restauration ajoute à ce qui existe, sans rien effacer.</p>
-        <div class="row"><button type="button" class="btn" data-action="backup">${icon('download-01')} Exporter</button>
-        <label class="btn">${icon('upload-01')} Restaurer<input type="file" data-files="backup" accept=".json,application/json" hidden></label></div></div></section>
+        <p>Favoris, notes, liens, collections, panier et pages de créateurs. La restauration ajoute à ce qui existe, sans rien effacer.</p>
+        <div class="row"><button type="button" class="btn" data-action="backup">${icon('download-01')} Exporter la sauvegarde</button>
+        <label class="btn">${icon('upload-01')} Restaurer une sauvegarde<input type="file" data-files="backup" accept=".json,application/json" class="visually-hidden"></label></div></div></section>
 
       <section class="conn"><div><h2>Mes données</h2></div><div>
         <p>Efface de ce navigateur tes jetons, favoris, notes, liens, collections et ton coffre de fichiers. Ton dossier Mods n’est pas touché.</p>

@@ -14,20 +14,23 @@ let run = 0;
 
 const installedNames = () => new Set(state.files.filter((f) => f.root === 'mods' && !f.removed).map((f) => norm(f.name)));
 
+const platformName = (r) => r.platform === 'nexus' ? 'Nexus Mods' : 'CurseForge';
+const isSaved = (r) => state.entries.some((e) => e.sourceUrl && parseLink(e.sourceUrl)?.url === parseLink(r.pageUrl)?.url);
 function remoteCard(r, installed, saved) {
   const has = r.fileNames.some((n) => installed.has(norm(n)));
+  const kept = saved.has(parseLink(r.pageUrl)?.url);
   return html`<article class="card">
     <a class="card-link" href="${r.pageUrl}" data-action="preview-remote" data-id="${r.externalId}">
-      <span class="card-media">${poster({ title: r.title, creator: r.creator, category: r.category })}${r.image ? html`<img src="${r.image}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
+      <span class="card-media">${poster({ title: r.title, creator: r.creator, category: r.category })}${r.image ? html`<img src="${r.image}" alt="" width="640" height="640" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}</span>
       <span class="card-title">${r.title}</span>
       <span class="card-meta">${r.creator || 'Créateur inconnu'}${r.category ? ' · ' + r.category : ''}</span>
       <span class="card-state">${has ? 'Fichier présent dans tes Mods' : r.downloads != null ? plural(r.downloads, 'téléchargement') : ''}</span>
     </a>
     ${r.summary ? html`<p class="card-summary">${r.summary}</p>` : ''}
     <div class="row">
-      <button type="button" class="btn small" data-action="save-remote" data-id="${r.externalId}" ${saved.has(parseLink(r.pageUrl)?.url) ? 'disabled' : ''}>${saved.has(parseLink(r.pageUrl)?.url) ? 'Enregistré' : 'Enregistrer'}</button>
-      ${r.downloadUrl ? html`<a class="btn small" href="${r.downloadUrl}" rel="noopener noreferrer" referrerpolicy="no-referrer">Télécharger</a>` : ''}
-      ${r.creatorUrl ? html`<a class="quiet" href="${r.creatorUrl}" target="_blank" rel="noopener noreferrer">Profil ${icon('external-link')}</a>` : ''}
+      <button type="button" class="btn small" data-action="save-remote" data-id="${r.externalId}" ${kept ? 'disabled' : ''}>${kept ? 'Dans ton coffre' : 'Ajouter à mon coffre'}</button>
+      ${r.downloadUrl ? html`<a class="btn small" href="${r.downloadUrl}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Télécharger sur ${platformName(r)}</a>` : ''}
+      ${r.creatorUrl ? html`<a class="quiet" href="${r.creatorUrl}" target="_blank" rel="noopener noreferrer">Profil du créateur ${icon('external-link')}</a>` : ''}
     </div></article>`;
 }
 
@@ -42,23 +45,26 @@ export async function saveRemote(externalId) {
   entry.sourceUrl = entry.url;
   await db.put('entries', entry);
   await changed();
-  toast('Enregistré dans ton coffre.');
+  const dialogButton = $(`#remoteDialog [data-action="save-remote"][data-id="${CSS.escape(externalId)}"]`);
+  if (dialogButton) { dialogButton.disabled = true; dialogButton.textContent = 'Dans ton coffre'; }
+  toast('Ajouté à ton coffre.');
 }
 
 const searchForm = (p, sorts, extra = '') => html`<form class="remote-search" data-remote>
-  <input type="search" name="rq" value="${p.rq || ''}" placeholder="Chercher sur la plateforme" aria-label="Recherche">
+  <input type="search" name="rq" value="${p.rq || ''}" placeholder="Chercher sur ${p.source === 'curseforge' ? 'CurseForge' : 'Nexus Mods'}" aria-label="Chercher sur ${p.source === 'curseforge' ? 'CurseForge' : 'Nexus Mods'}">
   ${extra}<select name="rsort" aria-label="Trier">${Object.entries(sorts).map(([k, v]) => html`<option value="${k}" ${p.rsort === k ? 'selected' : ''}>${Array.isArray(v) ? v[1] : v}</option>`)}</select>
-  <button class="btn primary">Chercher</button></form>`;
+  <button class="btn primary">Chercher sur ${p.source === 'curseforge' ? 'CurseForge' : 'Nexus Mods'}</button></form>`;
 
 /* Fiche dans Oobega ; on ne part sur la plateforme que sur demande. */
 export function previewRemote(id) {
   const r = results.get(id);
   if (!r) return;
-  const site = r.platform === 'nexus' ? 'Nexus Mods' : 'CurseForge';
-  set($('#remoteBody'), html`${r.image ? html`<img src="${r.image}" alt="" referrerpolicy="no-referrer">` : ''}
+  const site = platformName(r);
+  const kept = isSaved(r);
+  set($('#remoteBody'), html`${r.image ? html`<img src="${r.image}" alt="" width="640" height="480" decoding="async" referrerpolicy="no-referrer">` : ''}
     <h2 id="remoteTitle">${r.title}</h2><p class="note">${r.creator || 'Créateur inconnu'}${r.category ? ' · ' + r.category : ''}${r.downloads != null ? ' · ' + plural(r.downloads, 'téléchargement') : ''}</p>
     <p>${r.summary}</p><div class="row"><a class="btn primary" href="${r.pageUrl}" target="_blank" rel="noopener noreferrer">Télécharger sur ${site} ${icon('external-link')}</a>
-    <button type="button" class="btn" data-action="save-remote" data-id="${r.externalId}">Enregistrer</button></div>`);
+    <button type="button" class="btn" data-action="save-remote" data-id="${r.externalId}" ${kept ? 'disabled' : ''}>${kept ? 'Dans ton coffre' : 'Ajouter à mon coffre'}</button></div>`);
   $('#remoteDialog').showModal();
 }
 
@@ -99,7 +105,7 @@ export const remote = {
       if (p.source === 'curseforge') {
         const key = await secrets.get('curseforgeKey');
         if (token !== run) return;
-        if (!key) return set(box, empty('Connecte ta clé CurseForge', 'CurseForge demande une clé personnelle, gratuite, créée dans leur console développeur. Elle reste dans ce navigateur.', html`<a class="btn primary" href="#/connexions">Ajouter ma clé</a>`, 'settings'));
+        if (!key) return set(box, empty('Connecte ta clé CurseForge', 'CurseForge demande une clé personnelle, gratuite, créée dans leur console développeur. Elle reste dans ce navigateur.', html`<a class="btn primary" href="#/connexions">Ajouter ma clé CurseForge</a>`, 'settings'));
         const cats = await curseforge.categories(key);
         if (token !== run) return;
         set($('#remoteHead'), searchForm(p, curseforge.SORTS, html`<select name="rcat" aria-label="Catégorie"><option value="">Toutes les catégories</option>${cats.map((c) => html`<option value="${c.id}" ${String(c.id) === p.rcat ? 'selected' : ''}>${c.name}</option>`)}</select>`));

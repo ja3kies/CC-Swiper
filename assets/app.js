@@ -2,10 +2,10 @@
 import { openCreator, addCreatorLink, removeCreatorLink, renameCreator, reviewIdentity } from './js/ui/creator.js';
 import { nextHero, PAGE } from './js/ui/views.js';
 import { html, set, $, toast, policy } from './js/ui/dom.js';
-import { state, reload, rebuild, route, link, go, changed } from './js/ui/state.js';
+import { state, reload, rebuild, route, link, go, changed, setNote, flushNotes } from './js/ui/state.js';
 import { discover, shop, creatorsView, vault } from './js/ui/views.js';
 import { remote, saveRemote, previewRemote } from './js/ui/remote.js';
-import { syncDetail, linkSource, unlinkSource } from './js/ui/detail.js';
+import { syncDetail, linkSource, unlinkSource, restoreDetailFocus } from './js/ui/detail.js';
 import * as mods from './js/ui/mods.js';
 import * as conn from './js/ui/connections.js';
 import * as db from './js/core/db.js';
@@ -42,7 +42,8 @@ function paint() {
   }
   // Redessiner remplace les boutons : le clavier doit rester sur celui qu’on vient d’activer.
   const before = document.activeElement;
-  const { action, id } = before?.dataset || {};
+  const fromDialog = before?.closest?.('dialog[open]') || null;
+  const { action, id, key: btnKey } = before?.dataset || {};
   // « Voir … de plus » : le bouton reste ou disparaît. On garde le clavier dessus, sinon sur la première nouveauté.
   const more = action === 'more' ? before : null;
   const previous = more ? Math.max(0, (Number(more.dataset.n) || PAGE) - PAGE) : 0;
@@ -52,13 +53,17 @@ function paint() {
     toast('Cette pièce n’existe plus dans le catalogue.');
     params.item = '';
   }
-  syncDetail(params.item);
+  syncDetail(params.item, before);
+  paintCart();
   if (action && !before.isConnected) {
-    const match = id ? `[data-id="${CSS.escape(id)}"]` : '';
-    (document.querySelector('dialog[open]') || document).querySelector(`[data-action="${CSS.escape(action)}"]${match}`)?.focus({ preventScroll: true });
+    const match = id ? `[data-id="${CSS.escape(id)}"]` : btnKey ? `[data-key="${CSS.escape(btnKey)}"]` : '';
+    const same = (document.querySelector('dialog[open]') || document).querySelector(`[data-action="${CSS.escape(action)}"]${match}`);
+    if (same) same.focus({ preventScroll: true });
+  }
+  if (fromDialog?.open && (!document.activeElement || document.activeElement === document.body || !fromDialog.contains(document.activeElement))) {
+    fromDialog.querySelector('[data-close], button:not(:disabled), a[href], input:not([type=file]):not(:disabled), select, textarea')?.focus({ preventScroll: true });
   }
   if (more) waitForMore(more, previous);
-  paintCart();
 }
 
 /* L’annuaire et Mes Mods lisent leurs données avant de redessiner : on attend que le bouton soit remplacé. */
@@ -259,19 +264,23 @@ const actions = {
     await db.del('collections', el.dataset.id);
     history.replaceState(null, '', '#/vault');
     await changed();
+    toast('Collection supprimée.');
   },
   async 'toggle-collection'(el) {
     const c = state.collections.find((x) => x.id === el.dataset.collection);
     const ids = new Set(c.itemIds);
-    ids.has(el.dataset.id) ? ids.delete(el.dataset.id) : ids.add(el.dataset.id);
+    const added = !ids.has(el.dataset.id);
+    added ? ids.add(el.dataset.id) : ids.delete(el.dataset.id);
     await db.put('collections', { ...c, itemIds: [...ids] });
     await changed();
+    toast(added ? `Pièce ajoutée à « ${c.name} ».` : `Pièce retirée de « ${c.name} ».`);
   },
   async 'delete-entry'(el) {
     if (!confirm('Supprimer ce lien de ton coffre ? Aucun fichier n’est touché.')) return;
     await conn.deleteEntry(el.dataset.id);
     history.replaceState(null, '', link({ item: '' }));
     await changed();
+    toast('Lien supprimé du coffre.');
   },
   gallery(el) {
     const img = $('#bigImage img');
@@ -289,7 +298,7 @@ const actions = {
   'install-download': (el) => mods.installDownload(el.dataset.key),
   sync: () => conn.syncRaindrop(),
   async 'load-collections'() {
-    try { await conn.loadRaindropCollections(await secrets.get('raindropToken')); render(); }
+    try { await conn.loadRaindropCollections(await secrets.get('raindropToken')); render(); toast('Collections Raindrop chargées : choisis-en une.'); }
     catch (err) { toast(err.message); }
   },
   disconnect: (el) => conn.disconnect(el.dataset.key),
@@ -369,10 +378,29 @@ function bindEvents() {
       }, vaultSearch ? 450 : el.type === 'search' ? 150 : 0);
     }
     if (el.matches('[data-note]')) {
-      el.value ? state.notes.set(el.dataset.note, el.value) : state.notes.delete(el.dataset.note);
+      setNote(el.dataset.note, el.value);
       clearTimeout(noting);
-      noting = setTimeout(() => db.setPref('notes', [...state.notes]).catch(() => toast('Note non enregistrée.')), 400);
+      const status = $('#noteStatus');
+      if (status) status.textContent = 'Enregistrement…';
+      noting = setTimeout(async () => {
+        try {
+          await flushNotes();
+          if (status?.isConnected) status.textContent = 'Note enregistrée.';
+        } catch {
+          if (status?.isConnected) status.textContent = '';
+          toast('Note non enregistrée.');
+        }
+      }, 400);
     }
+  });
+  document.addEventListener('focusout', async (e) => {
+    if (!e.target.matches?.('[data-note]')) return;
+    clearTimeout(noting);
+    const status = $('#noteStatus');
+    try {
+      await flushNotes();
+      if (status?.isConnected && status.textContent === 'Enregistrement…') status.textContent = 'Note enregistrée.';
+    } catch { toast('Note non enregistrée.'); }
   });
   document.addEventListener('change', async (e) => {
     const el = e.target;
@@ -404,7 +432,9 @@ function bindEvents() {
       await db.put('collections', { id: crypto.randomUUID(), name, itemIds: item ? [item] : [] });
       form.reset();
       $('#collectionDialog').close();
-      return changed();
+      await changed();
+      toast(`Collection « ${name} » créée.`);
+      return;
     }
     if (form.matches('[data-remote]')) return go({ ...Object.fromEntries(new FormData(form)), page: '' });
     if (form.matches('[data-source]')) return linkSource(form.dataset.source, new FormData(form).get('url'));
@@ -467,6 +497,7 @@ function bindEvents() {
   $('#detailDialog').addEventListener('close', () => {
     if (route().params.item) history.replaceState(null, '', link({ item: '' }));
     render();
+    restoreDetailFocus();
   });
   $('.skip-link').addEventListener('click', (e) => { e.preventDefault(); $('#view').focus(); });
   document.addEventListener('keydown', (e) => {
@@ -558,9 +589,7 @@ async function loadCatalogue({ strict = true, ...options } = {}) {
 
 async function start() {
   // GitHub Pages ne permet pas l’en-tête frame-ancestors : on refuse nous-mêmes l’affichage encadré.
-  // Exception étroite : les hôtes de preview locaux, pour voir le site dans le panneau de prévisualisation.
-  const previewHost = /(^|\.)(freebuff\.site|agent37\.app)$/.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname);
-  if (window.top !== window.self && !previewHost) return set($('#view'), html`<p>Ouvre Oobega directement dans un onglet.</p>`);
+  if (window.top !== window.self) return set($('#view'), html`<p>Ouvre Oobega directement dans un onglet.</p>`);
   try {
     // Le catalogue et les index d’aperçus partent tout de suite, pendant que le coffre s’ouvre.
     // L’index d’aperçus, les images locales et les noms de créateurs sont facultatifs.

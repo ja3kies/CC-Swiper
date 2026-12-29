@@ -75,8 +75,17 @@ try {
   });
 
   await step('aperçu local chargé dans la vitrine', async () => {
-    await page.waitForFunction(() => [...document.querySelectorAll('.lookbook img')]
+    await page.waitForFunction(() => [...document.querySelectorAll('.loge-item img')]
       .some((img) => img.src.includes('/assets/previews/') && img.complete && img.naturalWidth > 0), null, { timeout: TIMEOUT });
+  });
+
+  await step('tendance : le CTA ouvre la boutique avec le filtre actif', async () => {
+    const trend = page.locator('.discover .shelf a[href="#/boutique?trend=1"]');
+    await trend.waitFor({ timeout: TIMEOUT });
+    await trend.click();
+    await page.waitForSelector('.filters input[data-param="trend"]:checked', { timeout: TIMEOUT });
+    const hash = await page.evaluate(() => location.hash);
+    assert.ok(hash.startsWith('#/boutique?trend=1'), `adresse inattendue : ${hash}`);
   });
 
   await step('boutique : navigation et recherche', async () => {

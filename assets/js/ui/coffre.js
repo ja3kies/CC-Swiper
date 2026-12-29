@@ -44,4 +44,5 @@ export async function removeStored(id) {
   if (!confirm('Retirer ce fichier du coffre ? Sans autre copie, il sera perdu.')) return;
   await db.del('blobs', id);
   await changed();
+  toast('Fichier retiré du coffre.');
 }

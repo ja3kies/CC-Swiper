@@ -26,7 +26,25 @@ export function rebuild() {
   state.items = buildLibrary({ ...state, thumbsByInstance: byInstance });
 }
 
+let notesDirty = false;
+
+export function setNote(id, value) {
+  value ? state.notes.set(id, value) : state.notes.delete(id);
+  notesDirty = true;
+}
+
+export async function flushNotes() {
+  if (!notesDirty) return;
+  const snapshot = [...state.notes];
+  notesDirty = false;
+  try { await db.setPref('notes', snapshot); }
+  catch (err) { notesDirty = true; throw err; }
+}
+
 export async function reload() {
+  // Une note en cours d’écriture ne doit pas être écrasée par l’ancienne valeur relue.
+  const pendingNotes = notesDirty ? new Map(state.notes) : null;
+  if (notesDirty) { try { await flushNotes(); } catch { /* on garde les notes en mémoire */ } }
   const [thumbs, matches, entries, files, collections, handles, favorites, notes, blobs, pages, cart, avatars, creatorPages, creatorNameOverrides] = await Promise.all([
     db.getAll('thumbs'), db.getAll('matches'), db.getAll('entries'), db.getAll('files'), db.getAll('collections'),
     db.getAll('handles'), db.pref('favorites', []), db.pref('notes', []), db.getAll('blobs'), db.pref('pages', []), db.pref('cart', []), db.pref('avatars', []), db.pref('creatorPages', []), db.pref('creatorNameOverrides', []),
@@ -35,6 +53,7 @@ export async function reload() {
   urls.clear();
   Object.assign(state, { thumbs: new Map(thumbs.map((t) => [t.id, t])), matches, entries, files, collections, blobs,
     handles: new Map(handles.map((h) => [h.key, h.handle])), favorites: new Set(favorites), notes: new Map(notes), pages: new Map(pages), cart: new Set(cart), avatars: new Map(avatars), creatorPages: new Map(creatorPages), creatorNameOverrides: new Map(creatorNameOverrides) });
+  if (pendingNotes) for (const [k, v] of pendingNotes) state.notes.set(k, v);
   rebuild();
   await repairLinks();
 }

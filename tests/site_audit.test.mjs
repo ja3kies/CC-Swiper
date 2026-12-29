@@ -65,10 +65,10 @@ for (const selector of [
   '.btn',
   '.sheet',
   '.toast',
-  '.hero',
+  '.discover-hero',
   '.aisle-bar',
   '.search',
-  '.lookbook',
+  '.loge-item',
   '.cart-open',
 ]) {
   test(`CSS s?lecteur pr?sent: ${selector}`, () => {

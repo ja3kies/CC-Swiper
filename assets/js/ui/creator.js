@@ -9,7 +9,7 @@ function paint(name) {
   const urls = state.creatorPages.get(name) || [];
   set($('#creatorLinksList'), urls.length
     ? html`<ul class="files">${urls.map((url) => html`<li><a class="path" href="${url}" target="_blank" rel="noopener noreferrer">${siteOf(url).name}</a>
-      <button type="button" class="btn small" data-action="creator-unlink" data-url="${url}" aria-label="Retirer ce lien de créateur">Retirer</button></li>`)}</ul>`
+      <button type="button" class="btn small" data-action="creator-unlink" data-url="${url}" aria-label="Retirer la page ${siteOf(url).name} de ce créateur">Retirer la page</button></li>`)}</ul>`
     : html`<p class="note">Aucun lien ajouté par toi.</p>`);
 }
 export function openCreator(name) {
@@ -39,12 +39,13 @@ export async function addCreatorLink(form) {
   form.reset();
   // Le dernier ajouté passe devant : c’est lui que ses CC utilisent.
   await save(name, [profileUrl, ...current.filter((u) => u !== profileUrl)].slice(0, 6));
-  toast('Lien ajouté à tous ses CC sans page.');
+  toast('Page ajoutée à tous ses CC sans page.');
 }
-export const removeCreatorLink = (url, from) => {
+export async function removeCreatorLink(url, from) {
   const name = from || $('#creatorDialog').dataset.name;
-  return save(name, (state.creatorPages.get(name) || []).filter((u) => u !== url));
-};
+  await save(name, (state.creatorPages.get(name) || []).filter((u) => u !== url));
+  toast('Page retirée de ce créateur.');
+}
 
 export async function renameCreator(oldName, newName) {
   const name = String(newName || '').trim().slice(0, 80);
