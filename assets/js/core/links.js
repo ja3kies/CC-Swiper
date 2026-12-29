@@ -351,7 +351,79 @@ export function findCatalogMatch(entry, catalog) {
   return creator ? { creator, creatorPage: copy.creatorPage || '', creatorAvatar: copy.creatorAvatar || '' } : null;
 }
 
-/* Lot reçu de l’extension : on ne fait confiance à aucun champ, on borne tout. */
+
+/* Résolution d'identité explicable : les suggestions ne fusionnent jamais les fiches seules. */
+export function resolveCreatorIdentity(entry, catalog) {
+  if (!entry || !Array.isArray(catalog) || !catalog.length) return { status: 'unresolved', confidence: 0, candidate: null, reasons: [] };
+  const page = parseLink(entry.creatorPage || '')?.url || '';
+  const source = parseLink(entry.sourceUrl || entry.url || '')?.url || '';
+  const creatorKey = normText(entry.creator || '');
+  const titleKey = normText(entry.title || '');
+  const candidates = new Map();
+  const add = (record, points, reason) => {
+    if (!record?.creator || record.creator === 'Non identifié') return;
+    const key = normText(record.creator);
+    const current = candidates.get(key) || { creator: record.creator, creatorPage: '', creatorAvatar: '', score: 0, reasons: [] };
+    if (!current.reasons.includes(reason)) {
+      current.score = Math.min(100, current.score + points);
+      current.reasons.push(reason);
+    }
+    for (const item of record.links || []) {
+      const parsed = parseLink(item.url);
+      if (parsed && ['creator-profile', 'creator-shop', 'creator-downloads'].includes(item.kind) && !current.creatorPage) current.creatorPage = parsed.url;
+    }
+    current.creatorAvatar ||= safeUrl(record.creatorAvatar);
+    candidates.set(key, current);
+  };
+  for (const record of catalog) {
+    const links = record.links || [];
+    const hasSource = source && links.some((item) => ['cc-page', 'preview-source'].includes(item.kind) && parseLink(item.url)?.url === source);
+    const hasProfile = page && links.some((item) => ['creator-profile', 'creator-shop', 'creator-downloads'].includes(item.kind) && parseLink(item.url)?.url === page);
+    const sameCreator = creatorKey && normText(record.creator || '') === creatorKey;
+    const sameTitle = titleKey && normText(record.title || '') === titleKey;
+    if (hasSource) add(record, 100, 'page-cc-identique');
+    if (hasProfile) add(record, 100, 'profil-créateur-identique');
+    if (sameCreator) add(record, 65, 'nom-créateur-identique');
+    if (sameTitle) add(record, 35, 'titre-identique');
+  }
+  const ranked = [...candidates.values()].sort((a, b) => b.score - a.score);
+  if (!ranked.length) return { status: 'unresolved', confidence: 0, candidate: null, reasons: [] };
+  const top = ranked[0], second = ranked[1];
+  const margin = top.score - (second?.score || 0);
+  const confidence = Math.min(100, top.score);
+  const status = confidence >= 80 && margin >= 20 ? 'matched' : 'ambiguous';
+  return { status, confidence, candidate: status === 'matched' ? {
+    creator: top.creator, creatorPage: top.creatorPage, creatorAvatar: top.creatorAvatar,
+  } : null, suggestions: ranked.slice(0, 3).map(({ creator, creatorPage, score, reasons }) => ({ creator, creatorPage, score: Math.min(100, score), reasons })), reasons: top.reasons };
+}
+
+/* Détecte des doublons potentiels sans fusion destructive. */
+export function findDuplicateCandidates(entry, entries = []) {
+  if (!entry) return [];
+  const source = parseLink(entry.sourceUrl || '')?.url || '';
+  const parsed = parseLink(entry.url || '');
+  const title = normText(entry.title || '');
+  const creator = normText(entry.creator || '');
+  const results = [];
+  for (const other of entries) {
+    if (!other || other.id === entry.id) continue;
+    const otherSource = parseLink(other.sourceUrl || '')?.url || '';
+    const otherParsed = parseLink(other.url || '');
+    let score = 0;
+    const reasons = [];
+    if (source && (source === otherSource || source === otherParsed?.url)) { score = 100; reasons.push('même-page-source'); }
+    if (parsed?.platform && parsed.platform === otherParsed?.platform && parsed.externalId && parsed.externalId === otherParsed.externalId) {
+      score = Math.max(score, 100); reasons.push('même-identifiant-externe');
+    }
+    if (title && title === normText(other.title || '')) {
+      score = Math.max(score, creator && creator === normText(other.creator || '') ? 95 : 65);
+      reasons.push(creator && creator === normText(other.creator || '') ? 'même-titre-et-créateur' : 'même-titre');
+    }
+    if (score >= 90) results.push({ id: other.id, title: other.title || '', creator: other.creator || '', score, reasons });
+  }
+  return results.sort((a, b) => b.score - a.score);
+}
+\n/* Lot reçu de l’extension : on ne fait confiance à aucun champ, on borne tout. */
 export const MAX_BATCH = 50;
 export function sanitizeBatchItems(items) {
   if (!Array.isArray(items)) return [];
