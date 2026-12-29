@@ -15,6 +15,7 @@ import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/ca
 import { bindSuggest } from './js/ui/suggest.js';
 import * as secrets from './js/core/secrets.js';
 import { extractUrls, parseLink, entryFromBookmark } from './js/core/links.js';
+import { parseLines } from './js/core/ndjson.js';
 
 const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine };
 let mounted = '';
@@ -408,7 +409,6 @@ async function fetchText(url, options) {
   if (!res.ok) throw new Error(`Fichier introuvable : ${url}`);
   return res.text();
 }
-const parseLines = (text) => text.split('\\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
 const fetchLines = async (url) => parseLines(await fetchText(url));
 const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
