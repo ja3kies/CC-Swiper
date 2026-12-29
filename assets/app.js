@@ -10,7 +10,7 @@ import * as mods from './js/ui/mods.js';
 import * as conn from './js/ui/connections.js';
 import * as db from './js/core/db.js';
 import * as coffre from './js/ui/coffre.js';
-import { cabine, spin, lock, keep, turn, setMode, toggleSlot, toCart } from './js/ui/cabine.js';
+import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart } from './js/ui/cabine.js';
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
 import { bindSuggest } from './js/ui/suggest.js';
 import * as secrets from './js/core/secrets.js';
@@ -250,6 +250,7 @@ const actions = {
   'clear-thumbs': () => conn.clearThumbs(),
   'lock-secrets': () => { secrets.lock(); render(); },
   'outfit-step': (el) => turn(el.dataset.slot, Number(el.dataset.dir)),
+  'outfit-who': (el) => setWho(el.dataset.who),
   'outfit-mode': (el) => setMode(el.dataset.mode),
   'outfit-slot': (el) => toggleSlot(el.dataset.slot),
   'outfit-cart': () => toCart(),

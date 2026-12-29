@@ -4,13 +4,14 @@ export const KINDS = { hair: 'Coiffure', hat: 'Couvre-chef', face: 'Maquillage',
 
 const SKIP = /tattoo|tatou|beard|barbe|brow|sourcil|lash|\bcils\b|stubble|mu?oustache|body ?hair|\bpoils?\b|skin|peau/;
 const RULES = [
+  ['face', /eye ?bags?\b|cernes/],
   ['shoes', /\bshoes?\b|\bboots?\b|sneaker|\bheels?\b|sandal|loafer|chaussure|\bbottes?\b|\bbaskets?\b|talons/],
   ['jewelry', /earring|necklace|\brings?\b|bracelet|anklet|piercing|septum|choker|jewel|boucles? d|collier|\bbagues?\b|bijou/],
   ['glasses', /glasses|lunettes|goggles/],
   ['hat', /\bhat\b|\bcap\b|beanie|beret|crown|tiara|bonnet|chapeau|casquette|couvre-chef|headphones/],
   ['bag', /\bbags?\b|purse|backpack|scarf|écharpe|echarpe|\bsacs?\b|gloves|\bgants\b|\bbelts?\b|ceinture/],
   ['full', /dress|\brobe\b|jumpsuit|romper|outfit|bodysuit|full ?body|\bsuit\b|\bgown\b|overall|\btenue\b|ensemble|combinaison/],
-  ['bottom', /\bpants?\b|jeans|skirt|\bshorts?\b|trouser|legging|jogger|pantalon|\bjupe\b|tights|denim/],
+  ['bottom', /\bpants?\b|jeans|skirt|\bshorts?\b(?! ?sleeve)|trouser|legging|jogger|pantalon|\bjupe\b|tights|denim/],
   ['top', /\btop\b|shirt|\btee\b|hoodie|sweat|sweater|jacket|\bcoat\b|cardigan|\bvest\b|blouse|blazer|corset|\bhaut\b|\bveste\b|\bpull\b|chemise|\btank\b|windbreaker/],
   ['face', /blush|\blips?\b|lipgloss|lipstick|eyeshadow|eyeliner|highlight|freckle|makeup/],
 ];
