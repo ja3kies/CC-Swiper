@@ -70,7 +70,8 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
 
   for (const c of catalog) {
     const it = Object.assign(blank(c.id), {
-      title: c.title, creator: c.creator === UNKNOWN ? '' : c.creator, category: c.category, subcategory: c.subcategory,
+      title: c.title, creator: c.creator === UNKNOWN ? '' : c.creator,
+      creatorAliases: [...(names.get(creatorKey(c.creator))?.keys() || [])], category: c.category, subcategory: c.subcategory,
       description: c.description, filename: c.filename, status: c.status, links: c.links || [], inCatalogue: true,
       pageUrl: cleanUrl(pageOf(c.links)), creatorAvatar: cleanUrl(c.creatorAvatar) || '',
     });
@@ -248,7 +249,7 @@ export function creators(items) {
     const key = creatorKey(it.creator);
     if (!key) continue;
     const c = map.get(key) || { name: it.creator, aliases: new Set(), count: 0, installed: 0, links: new Map(), avatar: '' };
-    c.aliases.add(it.creator);
+    for (const alias of it.creatorAliases?.length ? it.creatorAliases : [it.creator]) c.aliases.add(alias);
     c.count++;
     if (it.installed) c.installed++;
     if (!c.avatar && safeUrl(it.creatorAvatar)) c.avatar = safeUrl(it.creatorAvatar);
