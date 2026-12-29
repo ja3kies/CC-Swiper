@@ -137,16 +137,33 @@ export async function restoreBackup(file) {
 const metaCache = new Map();
 const pendingMeta = new Map();
 const prefillGeneration = new WeakMap();
+const META_SUCCESS_TTL = 24 * 60 * 60 * 1000;
+const META_FAILURE_TTL = 5 * 60 * 1000;
+const META_CACHE_LIMIT = 500;
+function rememberMeta(key, meta, now = Date.now()) {
+  metaCache.delete(key);
+  metaCache.set(key, { at: now, meta });
+  while (metaCache.size > META_CACHE_LIMIT) metaCache.delete(metaCache.keys().next().value);
+}
 async function metadataFor(url) {
   const key = parseLink(url)?.url;
   if (!key) return null;
+  const now = Date.now();
   const hit = metaCache.get(key);
-  if (hit && (hit.meta || Date.now() - hit.at < 30000)) return hit.meta;
+  if (hit) {
+    const ttl = hit.meta ? META_SUCCESS_TTL : META_FAILURE_TTL;
+    if (now - hit.at < ttl) {
+      metaCache.delete(key);
+      metaCache.set(key, hit);
+      return hit.meta;
+    }
+    metaCache.delete(key);
+  }
   if (pendingMeta.has(key)) return pendingMeta.get(key);
   const job = (async () => {
     let meta = null;
     try { meta = await fetchPageMetadata(key); } catch { meta = null; }
-    metaCache.set(key, { at: Date.now(), meta });
+    rememberMeta(key, meta);
     return meta;
   })();
   pendingMeta.set(key, job);
