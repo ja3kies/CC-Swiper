@@ -30,3 +30,28 @@ export function kindOf({ title = '', filename = '', category = '', subcategory =
   if (sub.startsWith('cheveux')) return 'hair';
   return sub.startsWith('maquillage') ? 'face' : '';
 }
+
+// Public visé, lu dans les marques explicites du titre ou du fichier. Vide = rien d’écrit, on ne devine pas.
+export const AUDIENCES = { f: 'Femme', m: 'Homme', k: 'Enfant' };
+const CHILD = /^(child|children|kids?|toddlers?|infants?|enfant|bebe|bébé|cf|cu|pf|pu|iu)$/i;
+const FEMALE = /^(female|famale|femme|fem|[yate]f)$/i;
+const MALE = /^(male|homme|masc|[yate]m)$/i;
+const BOTH = /^(unisex|[yate]u)$/i;
+
+export function audienceOf({ title = '', filename = '', category = '' }) {
+  if (category && category !== 'CAS' && category !== 'À examiner') return [];
+  const found = new Set();
+  for (const text of [title, filename.replace(/\.(package|ts4script|zip)$/i, '')]) {
+    const tokens = text.replace(/(^|[_\s-])([fm])(?=[A-Z])/g, (_, sep, c) => `${sep}${c.toUpperCase()} `)
+      .replace(/([a-z])([A-Z][a-z])/g, '$1 $2').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    tokens.forEach((token, i) => {
+      // « F » ou « M » seul : pas une taille (« M-SIZE ») ni un code (« B M »).
+      const letter = (token === 'F' || token === 'M') && !/^size$/i.test(tokens[i + 1] || '') && !/^[A-Z]$/.test(tokens[i - 1] || '');
+      if (CHILD.test(token)) found.add('k');
+      if (FEMALE.test(token) || (letter && token === 'F')) found.add('f');
+      if (MALE.test(token) || (letter && token === 'M')) found.add('m');
+      if (BOTH.test(token)) { found.add('f'); found.add('m'); }
+    });
+  }
+  return found.has('k') ? ['k'] : [...found].sort();
+}

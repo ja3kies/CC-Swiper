@@ -28,7 +28,8 @@ async function save(name, urls) {
   paint(name);
 }
 export async function addCreatorLink(form) {
-  const name = $('#creatorDialog').dataset.name;
+  // Le formulaire de la page créateur porte son nom ; celui de la fenêtre l’emprunte à la fenêtre.
+  const name = form.dataset.name || $('#creatorDialog').dataset.name;
   const profileUrl = creatorProfileUrl(new FormData(form).get('url'), true);
   if (!profileUrl) return toast('Cette adresse ne ressemble pas à une page de profil créateur. Colle sa page publique, pas une page de téléchargement.');
   const current = state.creatorPages.get(name) || [];
@@ -38,8 +39,8 @@ export async function addCreatorLink(form) {
   await save(name, [profileUrl, ...current.filter((u) => u !== profileUrl)].slice(0, 6));
   toast('Lien ajouté à tous ses CC sans page.');
 }
-export const removeCreatorLink = (url) => {
-  const name = $('#creatorDialog').dataset.name;
+export const removeCreatorLink = (url, from) => {
+  const name = from || $('#creatorDialog').dataset.name;
   return save(name, (state.creatorPages.get(name) || []).filter((u) => u !== url));
 };
 

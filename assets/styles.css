@@ -456,7 +456,6 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 /* Identité multi-plateforme : conserver le portrait du créateur et afficher les logos de ses pages à côté. */
 
 /* Annuaire central et revue des identités : compact, lisible et utilisable au clavier. */
-.creator-directory-summary { margin: 0 0 var(--s4); color: var(--ink-soft); }
 .creator-review { margin: var(--s4) 0; padding: var(--s4); border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
 .creator-review > header h2 { margin: 0; }
 .creator-review > header p { margin: 4px 0 var(--s3); color: var(--muted); }
@@ -465,18 +464,13 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .creator-suggestion { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
 .creator-review-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: none; }
 @media (max-width: 700px) { .creator-review-item { flex-direction: column; } .creator-review-actions { justify-content: flex-start; } }
-/* Aide affich?e seulement si l?application n?a pas d?marr? au bout de 8 secondes. */
+/* Aide affichée seulement si l’application n’a pas démarré au bout de 8 secondes. */
 .boot-help { visibility: hidden; animation: boot-help 0s 8s forwards; }
 @keyframes boot-help { to { visibility: visible; } }
 
 .creator-review-item small { color: var(--ink-soft); }
-/* Cr?ateurs : une carte par personne, liens et action sur la m?me ligne. */
-.creator-cell { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s3); padding: var(--s3); background: var(--white); border-radius: 16px; min-width: 0; }
-.creator-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); }
-.creator-foot .creator-links { padding-left: 0; margin: 0; gap: var(--s1); }
-.creator-foot .site { background: var(--paper); }
 #creatorRename { margin-top: var(--s3); }
-/* Cabine : puces de pi?ces l?g?res, la s?lection se lit par le contour. */
+/* Cabine : puces de pièces légères, la sélection se lit par le contour. */
 #outfitSlots .chip[aria-pressed='true'] { background: #6324E61a; border-color: var(--cobalt); color: var(--ink); }
 .slot-tools { gap: var(--s1); }
 .slot-tools .chip { padding: 0 8px; }
@@ -485,7 +479,7 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
   #outfitSlots { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--s1); }
   #outfitSlots .chip { flex: none; }
 }
-/* Boutique : filtres align?s en colonnes ?gales. */
+/* Boutique : filtres alignés en colonnes égales. */
 @media (min-width: 860px) {
   .filters .filter-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); align-items: end; gap: var(--s3) var(--s4); }
   .filters .filter-row > * { width: 100%; min-width: 0; }
@@ -495,7 +489,6 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 
 .slot, .slot-tools { min-width: 0; }
 .slot-tools { flex-wrap: wrap; justify-content: center; }
-.btn[data-action="creator-edit"] { border-color: transparent; background: none; color: var(--ink-soft); text-decoration: underline; padding-inline: 0; }
 @media (max-width: 380px) {
   .masthead .connect-link { font-size: 12px; padding-inline: 4px; }
   .main-nav a { min-width: 0; white-space: normal; line-height: 1.15; display: grid; place-items: center; }
@@ -505,3 +498,30 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .creator-stats > span { flex: 1 1 90px; min-width: 0; }
 :root { --muted: var(--ink-soft); }
 @media (max-width: 380px) { .search:not(:focus-within) input::placeholder { color: transparent; } .search:not(:focus-within) { flex: 0 0 48px; margin-left: auto; } }
+/* Créateurs : annuaire en cartes, puis une page par personne. */
+.maker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: var(--s3); }
+.creator-cell { display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding: var(--s4) var(--s2) var(--s3); background: var(--white); border-radius: 20px; text-align: center; min-width: 0; }
+.maker { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; color: var(--ink); text-decoration: none; }
+.maker strong { overflow-wrap: anywhere; } .maker small { color: var(--ink-soft); }
+.maker:hover strong { color: var(--cobalt); }
+.creator-cell .creator-links { padding: 0; margin: auto 0 0; justify-content: center; flex-wrap: wrap; gap: var(--s1); min-height: 44px; align-items: center; }
+.creator-cell .site { background: var(--paper); }
+.portrait { position: relative; display: grid; place-items: center; width: 96px; height: 96px; flex: none; overflow: hidden; border-radius: 28px; font: 36px/1 var(--display); text-transform: uppercase; margin-bottom: var(--s2); }
+.portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: inherit; }
+.creator .portrait { width: 56px; height: 56px; border-radius: 18px; font-size: 22px; margin: 0; }
+.portrait.big { width: 144px; height: 144px; border-radius: 40px; font-size: 56px; margin: 0; }
+.maker-tools { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.maker-tools input { flex: 2 1 220px; width: auto; } .maker-tools select { flex: 1 1 150px; width: auto; }
+.maker-tools + .note { margin: var(--s2) 0 var(--s4); }
+.back { margin-bottom: var(--s3); }
+.back a { display: inline-flex; align-items: center; min-height: 44px; }
+.maker-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s5); margin-bottom: var(--s5); }
+.maker-head h1 { overflow-wrap: anywhere; }
+.maker-head > div { flex: 1 1 260px; min-width: 0; } .maker-head .row { flex-wrap: wrap; margin-top: var(--s3); }
+.maker-links { background: var(--white); border-radius: 20px; padding: var(--s4); margin-bottom: var(--s6); max-width: 720px; }
+.maker-links h2 { margin-bottom: var(--s2); } .maker-links form { margin-top: var(--s3); }
+.maker-links .row { display: flex; gap: var(--s2); } .maker-links input { flex: 1; min-width: 0; }
+.maker-links .path { overflow-wrap: anywhere; }
+/* Public : Tous, Femme, Homme, Enfant. */
+.who { margin-bottom: var(--s3); } .who span { font-weight: 400; font-variant-numeric: tabular-nums; }
+#makerCC h2 { margin-bottom: var(--s3); }

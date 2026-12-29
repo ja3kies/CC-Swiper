@@ -105,3 +105,7 @@ Constats et corrections : `docs/PLAN-OOBEGA-V6.md`. Pour tester l'interface, rem
 ## Pour reprendre
 
 Répondre en français simple. Lire ce fichier et `README.md`.
+
+## V7 — Créateurs et public (29/12/2026)
+- Onglet Créateurs refait : annuaire avec recherche, filtre par site et tri ; une page par créateur avec ses liens et ses CC.
+- Filtres Femme, Homme, Enfant en boutique et sur les pages créateur.
