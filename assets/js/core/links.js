@@ -227,6 +227,8 @@ export function mergeEntry(existing, incoming) {
     // Titre lu sur la page : une nouvelle synchronisation ne le remplace pas par celui du favori.
     ...(existing.metaTitle && !existing.userTitle ? { title: existing.title, metaTitle: true } : {}),
     ...(existing.metaTried ? { metaTried: existing.metaTried } : {}),
+    ...(Number.isFinite(existing.metaAttemptCount) ? { metaAttemptCount: existing.metaAttemptCount } : {}),
+    ...(Number.isFinite(existing.metaNextRetryAt) ? { metaNextRetryAt: existing.metaNextRetryAt } : {}),
   };
   for (const field of ['creator', 'category', 'description', 'creatorAvatar', 'creatorPage', 'coverUrl', 'sourceUrl', 'pinUrl']) {
     if (!merged[field] && existing[field]) merged[field] = existing[field];
