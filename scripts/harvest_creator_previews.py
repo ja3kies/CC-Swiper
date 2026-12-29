@@ -90,7 +90,6 @@ def compact(text):
 def base_title(title):
     title = re.sub(r"\s*—.*$", "", str(title or ""))
     title = re.sub(r"\s+V\d+[A-Za-z]?\b.*$", "", title)
-    title = re.sub(r"\s+\d+\s*$", "", title)
     return title.strip()
 
 
@@ -267,6 +266,21 @@ def words(text):
     return norm(re.sub(r"(?<=[a-z])(?=[A-Z])", " ", str(text or "")))
 
 
+# Le nom du CC doit ouvrir le titre ou le slug du billet (après un court préfixe du créateur),
+# ou remplir un tag. Un billet fourre-tout qui cite le CC au milieu de trente autres ne compte pas :
+# son image montre la collection, pas ce CC. Les nombres du nom restent : « FHair 18 » n’est pas « FHair 026 ».
+MATCH_ANCHOR = 40
+
+
+def post_matches(base, post):
+    phrase = re.compile(r"\b" + r" ?".join(map(re.escape, base.split())) + r"\b")
+    for field in (words(post.get("title")), words(post.get("slug"))):
+        found = phrase.search(field)
+        if found and found.start() <= MATCH_ANCHOR:
+            return True
+    return bool(phrase.search(words(post.get("tags"))))
+
+
 def match_tumblr(records, tumblr_posts):
     found = {}
     for record in records:
@@ -275,9 +289,8 @@ def match_tumblr(records, tumblr_posts):
         base = words(base_title(record.get("title")))
         if len(base.replace(" ", "")) < 5:
             continue  # nom trop court pour être sûr
-        phrase = re.compile(r"\b" + r" ?".join(map(re.escape, base.split())) + r"\b")
         candidates = [p for blog in tumblr_blogs(record) for p in tumblr_posts.get(blog) or []
-                      if any(phrase.search(words(p.get(k))) for k in ("title", "slug", "tags"))]
+                      if post_matches(base, p)]
         if candidates:
             candidates.sort(key=lambda p: len(p.get("slug") or ""))
             post = candidates[0]

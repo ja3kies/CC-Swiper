@@ -1,0 +1,128 @@
+// Test de fumée navigateur : le site s’ouvre, montre le catalogue, cherche, ouvre une fiche.
+// Lancement : node tests/smoke.mjs (Playwright + Chromium requis, voir .github/workflows/validate.yml).
+// PLAYWRIGHT_DIR peut pointer vers un dossier qui contient node_modules/playwright.
+import { createServer } from 'node:http';
+import { readFileSync, existsSync } from 'node:fs';
+import { stat, readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { extname, join, normalize, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.ndjson': 'application/x-ndjson',
+  '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png',
+  '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
+};
+const TIMEOUT = 60_000;
+const steps = [];
+const step = async (name, fn) => { await fn(); steps.push(name); console.log(`ok - ${name}`); };
+
+async function loadPlaywright() {
+  try { return await import('playwright'); } catch { /* essaie le dossier fourni */ }
+  const dir = process.env.PLAYWRIGHT_DIR;
+  if (!dir) throw new Error('Playwright absent : installe-le (npm install playwright) ou définis PLAYWRIGHT_DIR.');
+  const require = createRequire(join(dir, 'package.json'));
+  return require('playwright');
+}
+
+// Serveur statique minimal, comme GitHub Pages : fichiers du dossier, sans écriture.
+const server = createServer(async (req, res) => {
+  try {
+    const path = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+    let file = normalize(join(ROOT, path));
+    if (file !== ROOT.replace(new RegExp(`${sep}$`), '') && !file.startsWith(ROOT.endsWith(sep) ? ROOT : ROOT + sep)) {
+      res.writeHead(403).end(); return;
+    }
+    if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
+    const body = await readFile(file);
+    res.writeHead(200, { 'content-type': TYPES[extname(file).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' });
+    res.end(body);
+  } catch {
+    res.writeHead(404, { 'content-type': 'text/plain' }).end('not found');
+  }
+});
+
+const { chromium } = await loadPlaywright();
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const origin = `http://127.0.0.1:${server.address().port}`;
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+// Aucune requête externe : le test ne dépend ni du réseau ni des sites des créateurs.
+await context.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
+const page = await context.newPage();
+const problems = [];
+page.on('pageerror', (error) => problems.push(`erreur de page : ${error.message}`));
+page.on('console', (msg) => {
+  if (msg.type() !== 'error') return;
+  const url = msg.location().url || '';
+  // Les images distantes coupées par le test ne comptent pas ; ce qui vient du site, oui.
+  if (url && !url.startsWith(origin)) return;
+  problems.push(`console : ${msg.text()} (${url || 'page'})`);
+});
+page.on('requestfailed', (req) => { if (req.url().startsWith(origin)) problems.push(`requête locale échouée : ${req.url()}`); });
+
+let failed = false;
+try {
+  await step('accueil : le catalogue s’affiche', async () => {
+    await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+    await page.waitForSelector('.card', { timeout: TIMEOUT });
+    const cards = await page.locator('.card').count();
+    assert.ok(cards > 0, 'aucune carte');
+    assert.equal(await page.locator('.boot-sk').count(), 0, 'le squelette de démarrage reste affiché');
+  });
+
+  await step('aperçu local chargé dans la vitrine', async () => {
+    await page.waitForFunction(() => [...document.querySelectorAll('.lookbook img')]
+      .some((img) => img.src.includes('/assets/previews/') && img.complete && img.naturalWidth > 0), null, { timeout: TIMEOUT });
+  });
+
+  await step('boutique : navigation et recherche', async () => {
+    await page.click('a[data-nav="boutique"]');
+    await page.waitForSelector('#results .card', { timeout: TIMEOUT });
+    await page.fill('#globalSearch', 'Malika');
+    await page.press('#globalSearch', 'Enter');
+    await page.waitForFunction(() => location.hash.startsWith('#/boutique') && document.querySelector('#shopCount')?.textContent?.includes('pièce'), null, { timeout: TIMEOUT });
+    await page.waitForSelector('#results .card', { timeout: TIMEOUT });
+    const titles = await page.locator('#results .card-title').allTextContents();
+    assert.ok(titles.length > 0 && titles.some((title) => /malika/i.test(title)), `résultats inattendus : ${titles.slice(0, 3).join(', ')}`);
+  });
+
+  await step('fiche : ouverture et fermeture', async () => {
+    await page.click('#results .card-link');
+    await page.waitForSelector('#detailDialog[open]', { timeout: TIMEOUT });
+    const title = (await page.locator('#detailTitle').textContent())?.trim();
+    assert.ok(title && title.length > 0, 'titre de fiche vide');
+    await page.click('#detailDialog [data-close]');
+    await page.waitForFunction(() => !document.querySelector('#detailDialog')?.open, null, { timeout: TIMEOUT });
+  });
+
+  await step('créateurs : l’annuaire s’affiche', async () => {
+    await page.click('a[data-nav="createurs"]');
+    await page.waitForSelector('.creator-cell', { timeout: TIMEOUT });
+    assert.ok((await page.locator('.creator-cell').count()) > 0, 'aucun créateur');
+  });
+
+  await step('service worker : installation terminée', async () => {
+    const active = await page.evaluate(() => Promise.race([
+      navigator.serviceWorker?.ready.then((reg) => Boolean(reg.active)),
+      new Promise((resolve) => setTimeout(() => resolve('délai'), 30_000)),
+    ]));
+    assert.notEqual(active, 'délai', 'service worker non prêt après 30 s (un fichier cité dans sw.js manque ?)');
+  });
+
+  await step('aucune erreur de page ni de console', async () => {
+    assert.deepEqual(problems, []);
+  });
+} catch (error) {
+  failed = true;
+  console.error(`échec : ${error.message}`);
+  if (problems.length) console.error(problems.join('\n'));
+} finally {
+  await browser.close();
+  await new Promise((resolve) => server.close(resolve));
+}
+console.log(failed ? `ÉCHEC (${steps.length} étapes OK)` : `OK : ${steps.length} étapes`);
+process.exit(failed ? 1 : 0);
