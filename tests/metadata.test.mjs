@@ -346,8 +346,9 @@ test('un enrichissement réussi remet le compteur de retry à zéro', () => {
   const result = applyMeta(entry, { title: 'Hair by Ada', creator: 'Ada', cover: 'https://img.example/hair.jpg' }, now);
   assert.equal(result.creator, 'Ada');
   assert.equal(result.metaAttemptCount, 0);
-  assert.equal(result.metaNextRetryAt, 0);
+  assert.equal(result.metaNextRetryAt, now + 24 * 60 * 60 * 1000);
   assert.equal(needsMeta(result, now), false);
+  assert.equal(needsMeta(result, result.metaNextRetryAt), true);
 });
 
 test('le lecteur de métadonnées borne le flux avant de charger un corps illimité', async () => {
