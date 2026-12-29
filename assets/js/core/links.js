@@ -144,6 +144,12 @@ export function parseLink(input) {
 
 export const extractUrls = (text) => (String(text || '').match(/https?:\/\/[^\s<>"'()\[\]]+/g) || []).map((s) => s.replace(/[.,;!?]+$/, ''));
 
+/* Un lien de créateur doit réellement pointer vers une page de profil reconnue. */
+export function creatorProfileUrl(value) {
+  const found = parseLink(value);
+  return found?.isCreatorPage ? found.url : '';
+}
+
 export const safeUrl = (value) => {
   try { const u = new URL(String(value || '')); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; }
 };
@@ -304,13 +310,13 @@ export function enrichEntryFromCatalog(entry, catalog) {
   }
   const profile = entry.creatorPage ? byProfile.get(parseLink(entry.creatorPage)?.url || '') : null;
   if (record) {
-    if (record.creator && record.creator !== 'Non identifié') entry.creator = record.creator;
-    if (!entry.category && record.category) entry.category = record.category;
-    if (!entry.description && record.description) entry.description = text(record.description, 600);
-    if (!entry.coverUrl && safeUrl(record.previewUrl)) entry.coverUrl = safeUrl(record.previewUrl);
-    if (!entry.creatorAvatar && safeUrl(record.creatorAvatar)) entry.creatorAvatar = safeUrl(record.creatorAvatar);
+    if (!entry.userCreator && record.creator && record.creator !== 'Non identifié') entry.creator = record.creator;
+    if (!entry.userCategory && !entry.category && record.category) entry.category = record.category;
+    if (!entry.userDescription && !entry.description && record.description) entry.description = text(record.description, 600);
+    if (!entry.userCover && !entry.coverUrl && safeUrl(record.previewUrl)) entry.coverUrl = safeUrl(record.previewUrl);
+    if (!entry.userCreatorAvatar && !entry.creatorAvatar && safeUrl(record.creatorAvatar)) entry.creatorAvatar = safeUrl(record.creatorAvatar);
   }
-  if (profile && profile.creator && profile.creator !== 'Non identifié') entry.creator = profile.creator;
+  if (!entry.userCreator && profile && profile.creator && profile.creator !== 'Non identifié') entry.creator = profile.creator;
   if (!entry.creator) {
     const hay = `${entry.title || ''} ${entry.description || ''} ${(entry.tags || []).join(' ')}`;
     const found = names.find((n) => hasName(hay, n.key));
@@ -318,8 +324,8 @@ export function enrichEntryFromCatalog(entry, catalog) {
   }
   if (!entry.creator && entry.creatorPage) entry.creator = parseLink(entry.creatorPage)?.creator || '';
   const known = entry.creator ? people.get(normText(entry.creator)) : null;
-  if (!entry.creatorPage && known?.page) entry.creatorPage = known.page;
-  if (!entry.creatorAvatar) entry.creatorAvatar = safeUrl(known?.avatar) || avatarForProfile(entry.creatorPage);
+  if (!entry.userCreatorPage && !entry.creatorPage && known?.page) entry.creatorPage = known.page;
+  if (!entry.userCreatorAvatar && !entry.creatorAvatar) entry.creatorAvatar = safeUrl(known?.avatar) || avatarForProfile(entry.creatorPage);
   return entry;
 }
 
