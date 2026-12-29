@@ -474,4 +474,6 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .creator-suggestion { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
 .creator-review-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: none; }
 @media (max-width: 700px) { .creator-review-item { flex-direction: column; } .creator-review-actions { justify-content: flex-start; } }
-\n/* OObega brand identity */\n.wordmark{gap:10px}.wordmark img{display:block;width:154px;height:auto;max-height:46px;object-fit:contain}@media(max-width:760px){.wordmark img{width:128px;max-height:40px}}\n
+
+/* OObega brand identity */
+.wordmark{gap:10px}.wordmark img{display:block;width:154px;height:auto;max-height:46px;object-fit:contain}@media(max-width:760px){.wordmark img{width:128px;max-height:40px}}
