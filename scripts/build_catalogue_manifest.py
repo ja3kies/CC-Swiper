@@ -31,8 +31,23 @@ def main() -> None:
     target = ASSETS / "catalogue-manifest.json"
     text = json.dumps(manifest, indent=2) + "\n"
     if "--check" in sys.argv:
-        if not target.is_file() or target.read_text(encoding="utf-8") != text:
-            raise SystemExit("catalogue-manifest.json périmé : lance python scripts/build_catalogue_manifest.py")
+        try:
+            current = json.loads(target.read_text(encoding="utf-8")) if target.is_file() else None
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            current = None
+        # Compare les données, pas la mise en forme ou les fins de ligne du fichier JSON.
+        if current != manifest:
+            if current is None:
+                raise SystemExit("catalogue-manifest.json absent ou JSON invalide : lance python scripts/build_catalogue_manifest.py")
+            differences = [
+                f"{key}: manifest={current.get(key)!r}, calculé={value!r}"
+                for key, value in manifest.items()
+                if current.get(key) != value
+            ]
+            extra = sorted(set(current) - set(manifest))
+            if extra:
+                differences.append(f"clés inattendues: {extra!r}")
+            raise SystemExit("catalogue-manifest.json incohérent : " + "; ".join(differences))
         print(f"OK: {target.relative_to(ROOT)} à jour ({count} records, sha256 {manifest['sha256'][:12]}…)")
         return
     target.write_text(text, encoding="utf-8", newline="\n")

@@ -14,8 +14,25 @@ const words = (slug) => {
 };
 const TSR_CATEGORY = [[/hair/i, 'Cheveux'], [/clothing|shoes/i, 'Vêtements'], [/makeup|skin|eyecolor/i, 'Maquillage et peau'],
   [/accessor/i, 'Accessoires'], [/objects|walls|floors|sets/i, 'Build & Buy'], [/mods/i, 'Gameplay']];
-// Le nom du site est souvent collé au titre : on le retire pour garder le vrai nom du CC.
-const SITE_SUFFIX = /\s+(?:[-|–—]\s*)?(?:The Sims 4 Custom Content|The Sims Resource|SimsFinds|Sims 4 Finds|Sims4Mods|Patreon|Tumblr|CurseForge|Nexus Mods)\s*$/i;
+// Liste des noms de site — extraite pour éviter les chaînes codées en dur
+const SITE_NAMES = [
+  'The Sims 4 Custom Content',
+  'The Sims Resource',
+  'SimsFinds',
+  'Sims 4 Finds',
+  'Sims4Mods',
+  'Patreon',
+  'Tumblr',
+  'CurseForge',
+  'Nexus Mods',
+];
+// Construction du suffixe de site depuis la liste SITE_NAMES (pas de chaîne codée en dur dans le regex)
+const SITE_PATTERNS = SITE_NAMES.map((name) =>
+  name.replace(/[.*+?^${}()|[\]\\\\]/g, '\\$&')
+);
+const SITE_SUFFIX = new RegExp(
+  '\\s+(?:[-|–—]\\s*)?(?:' + SITE_PATTERNS.join('|') + ')\\s*$'
+);
 const BY_CREATOR = /\s+(?:by|par)\s+([\p{L}\p{N}][\p{L}\p{N}._\- ]{1,39})$/iu;
 
 export function cleanTitle(value) {
@@ -37,7 +54,7 @@ const isHost = (host, domain) => host === domain || host.endsWith('.' + domain);
 export function parseLink(input) {
   let u;
   try { u = new URL(String(input).trim()); } catch { return null; }
-  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password) return null;
   u.protocol = 'https:';
   u.hash = '';
   for (const key of [...u.searchParams.keys()]) if (TRACKING.test(key)) u.searchParams.delete(key);
@@ -144,8 +161,14 @@ export function parseLink(input) {
 
 export const extractUrls = (text) => (String(text || '').match(/https?:\/\/[^\s<>"'()\[\]]+/g) || []).map((s) => s.replace(/[.,;!?]+$/, ''));
 
+/* Un lien de créateur doit réellement pointer vers une page de profil reconnue. */
+export function creatorProfileUrl(value) {
+  const found = parseLink(value);
+  return found?.isCreatorPage ? found.url : '';
+}
+
 export const safeUrl = (value) => {
-  try { const u = new URL(String(value || '')); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; }
+  try { const u = new URL(String(value || '')); return u.protocol === 'https:' && !u.username && !u.password ? u.href : ''; } catch { return ''; }
 };
 
 /* Photo de profil publique d’un blog Tumblr, déduite de son adresse. */
@@ -194,10 +217,10 @@ export function entryFromBookmark({
     coverUrl: safeUrl(coverUrl || cover),
     creatorPage: safeUrl(profile),
     creatorAvatar: avatar,
-    tags: (Array.isArray(tags) ? tags : []).map(String).slice(0, 20),
-    origin: raindropId ? 'raindrop' : 'manual',
-    raindropId,
-    addedAt: created || new Date().toISOString(),
+    tags: [...new Set((Array.isArray(tags) ? tags : []).map((tag) => text(typeof tag === 'string' ? tag : tag?.name, 60)).filter(Boolean))].slice(0, 20),
+    origin: typeof raindropId === 'string' || typeof raindropId === 'number' ? 'raindrop' : 'manual',
+    raindropId: (typeof raindropId === 'string' || typeof raindropId === 'number') ? String(raindropId).slice(0, 100) : null,
+    addedAt: typeof created === 'string' && created.length <= 40 ? created : new Date().toISOString(),
   };
 }
 
@@ -212,26 +235,52 @@ export function mergeEntry(existing, incoming) {
     addedAt: existing.addedAt,
     ...(keepSource ? { sourceUrl: existing.sourceUrl, platform: existing.platform, kind: existing.kind, userSource: true } : {}),
     ...(existing.userTitle ? { title: existing.title, userTitle: true } : {}),
+    ...(existing.userCreator ? { creator: existing.creator, userCreator: true } : {}),
+    ...(existing.userCategory ? { category: existing.category, userCategory: true } : {}),
+    ...(existing.userDescription ? { description: existing.description, userDescription: true } : {}),
+    ...(existing.userCreatorPage ? { creatorPage: existing.creatorPage, userCreatorPage: true } : {}),
+    ...(existing.userCreatorAvatar ? { creatorAvatar: existing.creatorAvatar, userCreatorAvatar: true } : {}),
+    ...(existing.userCover ? { coverUrl: existing.coverUrl, userCover: true } : {}),
     // Titre lu sur la page : une nouvelle synchronisation ne le remplace pas par celui du favori.
     ...(existing.metaTitle && !existing.userTitle ? { title: existing.title, metaTitle: true } : {}),
     ...(existing.metaTried ? { metaTried: existing.metaTried } : {}),
+    ...(Number.isFinite(existing.metaAttemptCount) ? { metaAttemptCount: existing.metaAttemptCount } : {}),
+    ...(Number.isFinite(existing.metaNextRetryAt) ? { metaNextRetryAt: existing.metaNextRetryAt } : {}),
   };
   for (const field of ['creator', 'category', 'description', 'creatorAvatar', 'creatorPage', 'coverUrl', 'sourceUrl', 'pinUrl']) {
     if (!merged[field] && existing[field]) merged[field] = existing[field];
   }
-  if (!merged.description && existing.description) merged.description = existing.description;
   return merged;
 }
 
-export const needsMeta = (e, now = Date.now()) => !!(!e.creator || !e.coverUrl || e.title === 'Sans titre'
-  || (e.creatorPage && !e.creatorAvatar)) && !(e.metaTried > now - 86400000);
+const META_RETRY_BASE_MS = 5 * 60 * 1000;
+const META_RETRY_MAX_MS = 6 * 60 * 60 * 1000;
+const META_REFRESH_MS = 24 * 60 * 60 * 1000;
+export const metadataRetryDelay = (attempt) => Math.min(META_RETRY_MAX_MS,
+  META_RETRY_BASE_MS * (2 ** Math.max(0, Math.min(10, Number(attempt || 1) - 1))));
 
-/* Complète une entrée avec ce qui a été lu sur sa page, sans écraser les choix de la personne. */
+export const needsMeta = (e, now = Date.now()) => {
+  const missing = !!(!e.creator || !e.coverUrl || e.title === 'Sans titre' || (e.creatorPage && !e.creatorAvatar));
+  if (!missing) return false;
+  if (Number.isFinite(e.metaNextRetryAt)) return e.metaNextRetryAt <= now;
+  // Compatibilité avec les fiches enregistrées par les anciennes versions.
+  return !(e.metaTried > now - 86400000);
+};
+
+/* Complète une entrée avec ce qui a été lu sur sa page, sans écraser les choix de la personne.
+   Un échec réseau déclenche un backoff progressif au lieu de bloquer la fiche 24 heures. */
 export function applyMeta(entry, meta, now = Date.now()) {
-  const next = { ...entry, metaTried: now };
   const found = meta && entryFromBookmark({ ...meta, link: entry.url, sourceUrl: meta.sourceUrl || entry.sourceUrl });
-  if (!found) return next;
-  for (const field of ['creator', 'category', 'description', 'creatorAvatar', 'creatorPage', 'coverUrl']) next[field] ||= found[field];
+  if (!found) {
+    const attempts = Math.min(12, Math.max(0, Number(entry.metaAttemptCount) || 0) + 1);
+    return { ...entry, metaTried: now, metaAttemptCount: attempts,
+      metaNextRetryAt: now + metadataRetryDelay(attempts) };
+  }
+  const next = { ...entry, metaTried: now, metaAttemptCount: 0, metaNextRetryAt: now + META_REFRESH_MS };
+  for (const field of ['creator', 'category', 'description', 'creatorAvatar', 'creatorPage', 'coverUrl']) {
+    const flag = ({ creator: 'userCreator', category: 'userCategory', description: 'userDescription', creatorAvatar: 'userCreatorAvatar', creatorPage: 'userCreatorPage', coverUrl: 'userCover' })[field];
+    if (!entry[flag] && !next[field]) next[field] = found[field];
+  }
   if (!entry.userTitle && found.title !== 'Sans titre') Object.assign(next, { title: found.title, metaTitle: true });
   if (!entry.userSource && entry.kind !== 'cc' && found.kind === 'cc') {
     Object.assign(next, { sourceUrl: found.sourceUrl, platform: found.platform, kind: 'cc' });
@@ -292,17 +341,31 @@ export function enrichEntryFromCatalog(entry, catalog) {
   let record = (page && byPage.get(page.url)) || byPage.get(parseLink(entry.url)?.url || '');
   if (!record && entry.title) {
     const key = normText(entry.title);
-    record = byTitle.get(key) || [...byTitle.entries()].find(([t]) => t.length >= 10 && (key.includes(` ${t} `) || t.includes(` ${key} `)))?.[1];
+    record = byTitle.get(key);
+    // Fuzzy matching is allowed only for a unique, high-overlap candidate.
+    // A short/common title must never silently attach another creator's CC.
+    if (!record && key.length >= 12) {
+      const tokens = new Set(key.split(' ').filter((token) => token.length >= 3));
+      const candidates = [...byTitle.entries()].map(([candidate, value]) => {
+        const words = candidate.split(' ').filter((token) => token.length >= 3);
+        const overlap = words.filter((token) => tokens.has(token)).length / Math.max(words.length, tokens.size);
+        return { value, overlap, length: Math.abs(candidate.length - key.length) };
+      }).filter((candidate) => candidate.overlap >= 0.82 && candidate.length <= Math.max(12, key.length * 0.18))
+        .sort((a, b) => b.overlap - a.overlap || a.length - b.length);
+      if (candidates.length && (candidates.length === 1 || candidates[0].overlap > candidates[1].overlap + 0.12)) {
+        record = candidates[0].value;
+      }
+    }
   }
   const profile = entry.creatorPage ? byProfile.get(parseLink(entry.creatorPage)?.url || '') : null;
   if (record) {
-    if (record.creator && record.creator !== 'Non identifié') entry.creator = record.creator;
-    if (!entry.category && record.category) entry.category = record.category;
-    if (!entry.description && record.description) entry.description = text(record.description, 600);
-    if (!entry.coverUrl && safeUrl(record.previewUrl)) entry.coverUrl = safeUrl(record.previewUrl);
-    if (!entry.creatorAvatar && safeUrl(record.creatorAvatar)) entry.creatorAvatar = safeUrl(record.creatorAvatar);
+    if (!entry.userCreator && record.creator && record.creator !== 'Non identifié') entry.creator = record.creator;
+    if (!entry.userCategory && !entry.category && record.category) entry.category = record.category;
+    if (!entry.userDescription && !entry.description && record.description) entry.description = text(record.description, 600);
+    if (!entry.userCover && !entry.coverUrl && safeUrl(record.previewUrl)) entry.coverUrl = safeUrl(record.previewUrl);
+    if (!entry.userCreatorAvatar && !entry.creatorAvatar && safeUrl(record.creatorAvatar)) entry.creatorAvatar = safeUrl(record.creatorAvatar);
   }
-  if (profile && profile.creator && profile.creator !== 'Non identifié') entry.creator = profile.creator;
+  if (!entry.userCreator && profile && profile.creator && profile.creator !== 'Non identifié') entry.creator = profile.creator;
   if (!entry.creator) {
     const hay = `${entry.title || ''} ${entry.description || ''} ${(entry.tags || []).join(' ')}`;
     const found = names.find((n) => hasName(hay, n.key));
@@ -310,9 +373,210 @@ export function enrichEntryFromCatalog(entry, catalog) {
   }
   if (!entry.creator && entry.creatorPage) entry.creator = parseLink(entry.creatorPage)?.creator || '';
   const known = entry.creator ? people.get(normText(entry.creator)) : null;
-  if (!entry.creatorPage && known?.page) entry.creatorPage = known.page;
-  if (!entry.creatorAvatar) entry.creatorAvatar = safeUrl(known?.avatar) || avatarForProfile(entry.creatorPage);
+  if (!entry.userCreatorPage && !entry.creatorPage && known?.page) entry.creatorPage = known.page;
+  if (!entry.userCreatorAvatar && !entry.creatorAvatar) entry.creatorAvatar = safeUrl(known?.avatar) || avatarForProfile(entry.creatorPage);
   return entry;
+}
+
+export function findCatalogMatch(entry, catalog) {
+  if (!entry || !Array.isArray(catalog)) return null;
+  const copy = { ...entry };
+  enrichEntryFromCatalog(copy, catalog);
+  const creator = copy.creator && copy.creator !== 'Non identifié' ? copy.creator : '';
+  return creator ? { creator, creatorPage: copy.creatorPage || '', creatorAvatar: copy.creatorAvatar || '' } : null;
+}
+
+
+
+const CREATOR_SUFFIX = /(?:[_ .-]?(?:sims ?4|cc|official|creates?|designs?))+$/i;
+export function normalizeCreatorName(value) {
+  return String(value || '').normalize('NFKC').normalize('NFD').replace(/\p{M}/gu, '')
+    .toLowerCase().replace(/^@/, '').replace(CREATOR_SUFFIX, '').replace(/[^\p{L}\p{N}]+/gu, '').trim();
+}
+export function creatorNameAliases(value) {
+  const raw = String(value || '').trim();
+  const normalized = normalizeCreatorName(raw);
+  if (!normalized) return [];
+  const aliases = new Set([normalized]);
+  const noDigits = normalized.replace(/\d+$/g, '');
+  if (noDigits.length >= 3) aliases.add(noDigits);
+  const wordsOnly = raw.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/\b(?:the sims? ?4?|official|cc)\b/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  if (wordsOnly) aliases.add(wordsOnly.replace(/\s+/g, ''));
+  return [...aliases].filter((x) => x.length >= 3);
+}
+export function detectCreatorVariants(catalog) {
+  const groups = new Map();
+  for (const row of catalog || []) {
+    const name = String(row.creator || '').trim();
+    const key = normalizeCreatorName(name);
+    if (!key) continue;
+    if (!groups.has(key)) groups.set(key, { canonical: name, variants: new Set(), itemIds: [], profiles: new Set(), avatars: new Set() });
+    const group = groups.get(key);
+    group.variants.add(name);
+    if (row.id) group.itemIds.push(row.id);
+    if (safeUrl(row.creatorAvatar)) group.avatars.add(safeUrl(row.creatorAvatar));
+    for (const item of row.links || []) {
+      if (!['creator-profile', 'creator-shop', 'creator-downloads'].includes(item.kind)) continue;
+      const parsed = parseLink(item.url);
+      if (parsed?.isCreatorPage) group.profiles.add(parsed.url);
+    }
+    if (group.canonical.length > name.length) group.canonical = name;
+  }
+  return [...groups.values()].map((g) => ({ canonical: g.canonical, variants: [...g.variants].sort(),
+    itemIds: [...new Set(g.itemIds)], profiles: [...g.profiles], avatars: [...g.avatars],
+    needsReview: g.variants.size > 1 || g.profiles.size > 1 || g.avatars.size > 1 }))
+    .filter((g) => g.itemIds.length);
+}
+export function buildCreatorDirectory(catalog, personalPages = []) {
+  const groups = new Map();
+  for (const row of catalog || []) {
+    const name = String(row.creator || '').trim();
+    const key = normalizeCreatorName(name);
+    if (!key) continue;
+    const g = groups.get(key) || { id: key, name, aliases: new Set(), itemIds: new Set(), profiles: new Set(), avatars: new Set(), categories: new Set() };
+    if (name.length < g.name.length) g.name = name;
+    g.aliases.add(name);
+    if (row.id) g.itemIds.add(row.id);
+    if (row.category) g.categories.add(row.category);
+    if (safeUrl(row.creatorAvatar)) g.avatars.add(safeUrl(row.creatorAvatar));
+    if (row.creatorPage && creatorProfileUrl(row.creatorPage)) g.profiles.add(creatorProfileUrl(row.creatorPage));
+    for (const item of row.links || []) if (['creator-profile', 'creator-shop', 'creator-downloads'].includes(item.kind)) {
+      const url = creatorProfileUrl(item.url); if (url) g.profiles.add(url);
+    }
+    groups.set(key, g);
+  }
+  for (const [name, urls] of personalPages || []) {
+    const key = normalizeCreatorName(name);
+    const g = groups.get(key);
+    if (!g) continue;
+    for (const url of urls || []) { const valid = creatorProfileUrl(url); if (valid) g.profiles.add(valid); }
+  }
+  return [...groups.values()].map((g) => ({
+    id: g.id, name: g.name, aliases: [...g.aliases].sort(), itemIds: [...g.itemIds],
+    profiles: [...g.profiles], avatars: [...g.avatars], categories: [...g.categories].sort(),
+    needsReview: g.profiles.size > 1 || g.avatars.size > 1,
+  })).sort((a, b) => a.name.localeCompare(b.name));
+}
+export function detectCreationVariants(entry, entries = []) {
+  if (!entry?.title) return [];
+  const normalize = (value) => normText(value)
+    .replace(/\b(?:recolor|recolour|retexture|override|default|non default|default replacement|conversion|updated|update|v\d+)\b/g, ' ')
+    .replace(/\b(?:set|collection)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const base = normalize(entry.title);
+  if (base.length < 5) return [];
+  const creator = normalizeCreatorName(entry.creator);
+  return entries.filter((other) => other?.id !== entry.id && other?.title && normalize(other.title) === base
+    && (!creator || !other.creator || normalizeCreatorName(other.creator) === creator))
+    .map((other) => ({ id: other.id, title: other.title, creator: other.creator || '', relation: /recolou?r|retexture/i.test(other.title) || /recolou?r|retexture/i.test(entry.title) ? 'recolor-or-retexture' : 'title-variant' }));
+}
+
+export function propagateCreatorMetadata(entry, entries = []) {
+  const key = normalizeCreatorName(entry?.creator);
+  if (!key) return [];
+  const page = creatorProfileUrl(entry.creatorPage);
+  const avatar = safeUrl(entry.creatorAvatar);
+  if (!page && !avatar) return [];
+  const updates = [];
+  for (const row of entries) {
+    if (!row?.id || row.id === entry.id || normalizeCreatorName(row.creator) !== key) continue;
+    const next = { ...row };
+    let changed = false;
+    if (page && !next.creatorPage && !next.userCreatorPage) { next.creatorPage = page; changed = true; }
+    if (avatar && !next.creatorAvatar && !next.userCreatorAvatar) { next.creatorAvatar = avatar; changed = true; }
+    if (changed) updates.push(next);
+  }
+  return updates;
+}
+
+export function createIdentityReview(entry, resolution, duplicateCandidates = []) {
+  if (!entry?.id) return null;
+  if (resolution?.status !== 'ambiguous' && resolution?.status !== 'unresolved' && !duplicateCandidates.length) return null;
+  return { id: entry.id, title: entry.title || '', creator: entry.creator || '', createdAt: Date.now(),
+    status: 'pending', identityStatus: resolution?.status || 'unresolved',
+    suggestions: (resolution?.suggestions || []).slice(0, 3), duplicates: duplicateCandidates.slice(0, 5) };
+}
+
+/* Résolution d'identité explicable : les suggestions ne fusionnent jamais les fiches seules. */
+export function resolveCreatorIdentity(entry, catalog) {
+  if (!entry || !Array.isArray(catalog) || !catalog.length) return { status: 'unresolved', confidence: 0, candidate: null, reasons: [] };
+  const page = parseLink(entry.creatorPage || '')?.url || '';
+  const source = parseLink(entry.sourceUrl || entry.url || '')?.url || '';
+  const creatorKey = normText(entry.creator || '');
+  const titleKey = normText(entry.title || '');
+  const candidates = new Map();
+  const add = (record, points, reason) => {
+    if (!record?.creator || record.creator === 'Non identifié') return;
+    const key = normText(record.creator);
+    const current = candidates.get(key) || { creator: record.creator, creatorPage: '', creatorAvatar: '', score: 0, reasons: [] };
+    if (!current.reasons.includes(reason)) {
+      current.score = Math.min(100, current.score + points);
+      current.reasons.push(reason);
+    }
+    for (const item of record.links || []) {
+      const parsed = parseLink(item.url);
+      if (parsed && ['creator-profile', 'creator-shop', 'creator-downloads'].includes(item.kind) && !current.creatorPage) current.creatorPage = parsed.url;
+    }
+    current.creatorAvatar ||= safeUrl(record.creatorAvatar);
+    candidates.set(key, current);
+  };
+  for (const record of catalog) {
+    const links = record.links || [];
+    const hasSource = source && links.some((item) => ['cc-page', 'preview-source'].includes(item.kind) && parseLink(item.url)?.url === source);
+    const hasProfile = page && links.some((item) => ['creator-profile', 'creator-shop', 'creator-downloads'].includes(item.kind) && parseLink(item.url)?.url === page);
+    const sameCreator = creatorKey && normText(record.creator || '') === creatorKey;
+    const sameTitle = titleKey && normText(record.title || '') === titleKey;
+    if (hasSource) add(record, 100, 'page-cc-identique');
+    if (hasProfile) add(record, 100, 'profil-créateur-identique');
+    if (sameCreator) add(record, 65, 'nom-créateur-identique');
+    if (sameTitle) add(record, 35, 'titre-identique');
+  }
+  const ranked = [...candidates.values()].sort((a, b) => b.score - a.score);
+  if (!ranked.length) return { status: 'unresolved', confidence: 0, candidate: null, reasons: [] };
+  const top = ranked[0], second = ranked[1];
+  const margin = top.score - (second?.score || 0);
+  const confidence = Math.min(100, top.score);
+  const status = confidence >= 80 && margin >= 20 ? 'matched' : 'ambiguous';
+  return { status, confidence, candidate: status === 'matched' ? {
+    creator: top.creator, creatorPage: top.creatorPage, creatorAvatar: top.creatorAvatar,
+  } : null, suggestions: ranked.slice(0, 3).map(({ creator, creatorPage, score, reasons }) => ({ creator, creatorPage, score: Math.min(100, score), reasons })), reasons: top.reasons };
+}
+
+/* Applique uniquement une identité à forte confiance ; les champs manuels et déjà renseignés restent prioritaires. */
+export function applyCreatorIdentity(entry, resolution) {
+  if (!entry || resolution?.status !== 'matched' || !resolution.candidate?.creator) return entry;
+  const candidate = resolution.candidate;
+  const next = { ...entry };
+  if (!next.userCreator && !next.creator) next.creator = text(candidate.creator, 80);
+  if (!next.userCreatorPage && !next.creatorPage) next.creatorPage = creatorProfileUrl(candidate.creatorPage);
+  if (!next.userCreatorAvatar && !next.creatorAvatar) next.creatorAvatar = safeUrl(candidate.creatorAvatar);
+  return next;
+}
+
+/* Détecte des doublons potentiels sans fusion destructive. */
+export function findDuplicateCandidates(entry, entries = []) {
+  if (!entry) return [];
+  const source = parseLink(entry.sourceUrl || '')?.url || '';
+  const parsed = parseLink(entry.url || '');
+  const title = normText(entry.title || '');
+  const creator = normText(entry.creator || '');
+  const results = [];
+  for (const other of entries) {
+    if (!other || other.id === entry.id) continue;
+    const otherSource = parseLink(other.sourceUrl || '')?.url || '';
+    const otherParsed = parseLink(other.url || '');
+    let score = 0;
+    const reasons = [];
+    if (source && (source === otherSource || source === otherParsed?.url)) { score = 100; reasons.push('même-page-source'); }
+    if (parsed?.platform && parsed.platform === otherParsed?.platform && parsed.externalId && parsed.externalId === otherParsed.externalId) {
+      score = Math.max(score, 100); reasons.push('même-identifiant-externe');
+    }
+    if (title && title === normText(other.title || '')) {
+      score = Math.max(score, creator && creator === normText(other.creator || '') ? 95 : 65);
+      reasons.push(creator && creator === normText(other.creator || '') ? 'même-titre-et-créateur' : 'même-titre');
+    }
+    if (score >= 90) results.push({ id: other.id, title: other.title || '', creator: other.creator || '', score, reasons });
+  }
+  return results.sort((a, b) => b.score - a.score);
 }
 
 /* Lot reçu de l’extension : on ne fait confiance à aucun champ, on borne tout. */
