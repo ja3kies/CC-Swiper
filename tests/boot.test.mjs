@@ -11,3 +11,11 @@ test('sw.js liste tous les modules', () => {
     }
   }
 });
+
+test('public visé : seulement les marques explicites', async () => {
+  const { audienceOf } = await import('../assets/js/core/kind.js');
+  const cases = [['Morgan_Hair_F_V1', ['f']], ['serenity_am_RamonTop', ['m']], ['Brand_fTop_Mini_Dress', ['f']], ['CozyFittedBeanie_M', ['m']],
+    ['EnriqueS4_yfHair_Romina', ['f']], ['Child Sneakers F', ['k']], ['Sneakers_au', ['f', 'm']], ['3D EYELASHES N3 M-SIZE', []], ['MMSIMS Eyelash v17 B M', []], ['It Girl Top', []]];
+  for (const [filename, expected] of cases) assert.deepEqual(audienceOf({ filename: `${filename}.package`, category: 'CAS' }), expected, filename);
+  assert.deepEqual(audienceOf({ filename: 'Male chair.package', category: 'Build & Buy' }), []);
+});

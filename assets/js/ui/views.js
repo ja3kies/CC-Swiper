@@ -4,9 +4,8 @@ import { html, set, $, icon, nf, plural } from './dom.js';
 import { card, grid, empty, media, tint } from './card.js';
 import { state, route, link } from './state.js';
 import { query, VIEWS, creators, inVault, collator, norm } from '../core/library.js';
-import { KINDS } from '../core/kind.js';
+import { KINDS, AUDIENCES } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
-import { buildCreatorDirectory } from '../core/links.js';
 import * as db from '../core/db.js';
 
 export const PAGE = 48;
@@ -98,30 +97,79 @@ export function tickHero() {
 
 const creatorProfileUrls = (c) => [...new Set([...c.links.keys(), ...(state.creatorPages.get(c.name) || [])])];
 const avatarOf = (c) => c.avatar || state.avatars.get(c.name) || creatorProfileUrls(c).map(tumblrAvatar).find(Boolean);
-const creatorTile = (c) => html`<a class="creator" href="${`#/boutique?creator=${encodeURIComponent(c.name)}`}">
-  <span class="initial t${tint(c.name)}">${[...c.name][0]}${avatarOf(c) ? html`<img src="${avatarOf(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
-  <span><strong>${c.name}</strong><small>${plural(c.count, 'pi?ce')}${c.installed ? ` ? ${c.installed} install?e${c.installed > 1 ? 's' : ''}` : ''}</small></span></a>`;
-const iconLink = (url, name, iconName) => html`<a class="site" href="${url}" target="_blank" rel="noopener noreferrer" title="${name}" aria-label="${name}">${icon(iconName)}</a>`;
+const creatorHref = (name) => `#/createurs?name=${encodeURIComponent(name)}`;
+/* Photo entière, jamais rognée : le fond teinté remplit ce que l’image ne couvre pas. */
+const portrait = (c, size = '') => html`<span class="portrait ${size} t${tint(c.name)}">${[...c.name][0]}${avatarOf(c) ? html`<img src="${avatarOf(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>`;
+const creatorTile = (c) => html`<a class="creator" href="${creatorHref(c.name)}">${portrait(c)}
+  <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} installée${c.installed > 1 ? 's' : ''}` : ''}</small></span></a>`;
+/* Une entrée par site : « Patreon », « Tumblr »… */
+const creatorSites = (c) => [...new Map(creatorProfileUrls(c).map((url) => [siteOf(url).name, url]))];
 function creatorLinks(c) {
-  const bySite = new Map(creatorProfileUrls(c).map((url) => [siteOf(url).name, url]));
-  return html`<span class="creator-links">${bySite.size ? [...bySite].slice(0, 6).map(([name, url]) => iconLink(url, `${c.name} : ${name}`, siteOf(url).icon))
-    : iconLink(webSearch(c.name), `Chercher ${c.name} sur le web`, 'search-01')}</span>`;
+  const sites = creatorSites(c);
+  return html`<span class="creator-links">${sites.length ? sites.slice(0, 6).map(([name, url]) => html`<a class="site" href="${url}" target="_blank" rel="noopener noreferrer" title="${name}" aria-label="${`${c.name} : ${name}`}">${icon(siteOf(url).icon)}</a>`)
+    : html`<small class="note">Aucune page connue</small>`}</span>`;
 }
 
-export const creatorsView = {
-  title: 'Créateurs',
-  shell: (p) => html`<header class="page-head"><h1>Créateurs</h1>
-    <input type="search" data-param="cq" value="${p.cq || ''}" placeholder="Chercher un créateur" aria-label="Chercher un créateur"></header>
-    <div id="creatorDirectorySummary" class="creator-directory-summary"></div>
-    <div id="creatorReviewQueue"></div>
-    <div id="creatorList"></div>`,
-  async update(p) {
-    const list = creators(all()).filter((c) => norm(c.name).includes(norm(p.cq)));
-    const shown = Number(p.n) || PAGE;
-    const directory = buildCreatorDirectory(state.catalog, [...state.creatorPages]);
-    const queue = (await db.pref('identityReviewQueue', [])).filter((task) => task.status === 'pending');
-    $('#creatorDirectorySummary').textContent = `${plural(directory.length, 'créateur identifié', 'créateurs identifiés')}${queue.length ? ` · ${queue.length} à vérifier` : ''}`;
-    set($('#creatorReviewQueue'), queue.length ? html`<section class="creator-review">
+/* Pastilles de public, partagées par la boutique et la page créateur. */
+function whoChips(p, items) {
+  const count = (id) => items.filter((i) => i.audience?.includes(id)).length;
+  const chip = (id, label, n) => html`<a class="chip" href="${link({ who: id, n: '' })}" aria-current="${String((p.who || '') === id)}">${label} <span>${nf.format(n)}</span></a>`;
+  const unknown = items.filter((i) => !i.audience?.length).length;
+  return html`<nav class="chips who" aria-label="Public">${chip('', 'Tous', items.length)}${Object.entries(AUDIENCES).map(([id, label]) => (count(id) || p.who === id) && chip(id, label, count(id)))}</nav>
+    ${p.who && unknown ? html`<p class="note">${plural(unknown, 'pièce')} sans public indiqué par le créateur : visibles sous « Tous ».</p>` : ''}`;
+}
+
+const moreButton = (total, shown) => total > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir ${Math.min(PAGE, total - shown)} de plus</button></p>` : '';
+
+const SITE_FILTERS = [['Patreon', 'Sur Patreon'], ['Tumblr', 'Sur Tumblr'], ['CurseForge', 'Sur CurseForge'], ['none', 'Sans page connue']];
+const creatorPageShell = (name) => html`<p class="back"><a href="#/createurs">Tous les créateurs</a></p>
+  <div id="makerHead"></div>
+  <section class="maker-links"><h2>Ses pages</h2><div id="makerLinks"></div>
+    <form id="creatorForm" data-name="${name}"><label for="makerUrl">Ajouter une page (Patreon, Tumblr…)</label>
+      <div class="row"><input id="makerUrl" name="url" type="url" required placeholder="https://…"><button class="btn primary">Ajouter</button></div></form></section>
+  <div id="makerCC"></div>`;
+
+function creatorPage(p) {
+  const c = creators(all()).find((x) => x.name === p.name || x.aliases.includes(p.name));
+  if (!c) {
+    set($('#makerHead'), empty('Créateur introuvable', 'Ce nom n’est pas dans le catalogue.'));
+    $('.maker-links').hidden = true;
+    set($('#makerCC'), '');
+    return;
+  }
+  const items = all().filter((i) => c.aliases.includes(i.creator) || i.creator === c.name);
+  const rows = query(items, { who: p.who });
+  const shown = Number(p.n) || PAGE;
+  const exact = items.filter((i) => i.pageUrl).length;
+  const sites = creatorSites(c);
+  set($('#makerHead'), html`<header class="maker-head">${portrait(c, 'big')}<div><h1>${c.name}</h1>
+    <p>${plural(c.count, 'pièce')} · ${nf.format(exact)} avec leur page de téléchargement</p>
+    <div class="row">${sites.map(([name, url]) => html`<a class="btn" href="${url}" target="_blank" rel="noopener noreferrer">${icon(siteOf(url).icon)} ${name}</a>`)}
+      ${sites.length ? '' : html`<a class="btn" href="${webSearch(c.name)}" target="_blank" rel="noopener noreferrer">${icon('search-01')} Chercher sa page sur le web</a>`}
+      <button type="button" class="btn small" data-action="creator-rename" data-name="${c.name}">Corriger la graphie du nom</button></div></div></header>`);
+  const mine = state.creatorPages.get(c.name) || [];
+  set($('#makerLinks'), mine.length
+    ? html`<ul class="files">${mine.map((url) => html`<li><a class="path" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>
+        <button type="button" class="btn small" data-action="creator-unlink" data-name="${c.name}" data-url="${url}">Retirer</button></li>`)}</ul>`
+    : html`<p class="note">Une page ajoutée ici sert à tous ses CC qui n’ont pas la leur.</p>`);
+  set($('#makerCC'), html`<h2>Ses CC</h2>${whoChips(p, items)}
+    ${rows.length ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}` : empty('Aucune pièce pour ce public', 'Choisis « Tous » pour voir toutes ses pièces.')}`);
+  if (!avatarOf(c)) fetchAvatars([c]);
+}
+
+async function directory(p) {
+  const list = creators(all()).filter((c) => {
+    if (!norm(c.name).includes(norm(p.cq))) return false;
+    if (!p.site) return true;
+    const sites = creatorSites(c).map(([name]) => name);
+    return p.site === 'none' ? !sites.length : sites.includes(p.site);
+  });
+  if (p.sort === 'name') list.sort((a, b) => collator.compare(a.name, b.name));
+  const shown = Number(p.n) || PAGE;
+  const queue = (await db.pref('identityReviewQueue', [])).filter((task) => task.status === 'pending');
+  if (!$('#creatorList')) return; // on a quitté l’annuaire entre-temps
+  $('#creatorCount').textContent = plural(list.length, 'créateur');
+  set($('#creatorReviewQueue'), queue.length ? html`<section class="creator-review">
       <header><h2>À vérifier</h2><p>Les propositions incertaines attendent ta confirmation.</p></header>
       ${queue.slice(0, 20).map((task) => html`<article class="creator-review-item">
         <div><strong>${task.title || task.id}</strong><small>${task.creator || 'Créateur inconnu'} · ${task.identityStatus}</small>
@@ -133,17 +181,29 @@ export const creatorsView = {
           <a class="btn small" href="${link({ item: task.id }, 'vault')}">Ouvrir la fiche</a>
         </div></article>`)}
       ${queue.length > 20 ? html`<p class="note">${queue.length - 20} autres vérifications restent en attente.</p>` : ''}</section>` : '');
-    set($('#creatorList'), list.length
-      ? html`<div class="creator-grid">${list.slice(0, shown).map((c) => html`<div class="creator-cell">${creatorTile(c)}<div class="creator-foot">${creatorLinks(c)}
-          <button type="button" class="btn small" data-action="creator-edit" data-name="${c.name}" aria-label="Modifier ${c.name}">Modifier</button></div></div>`)}</div>
-          ${list.length > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir ${Math.min(PAGE, list.length - shown)} de plus</button></p>` : ''}`
-      : empty('Aucun créateur trouvé', 'Vérifie l’orthographe ou efface la recherche.'));
-    fetchAvatars(list.slice(shown - PAGE, shown).filter((c) => !avatarOf(c)));
-  },
+  set($('#creatorList'), list.length
+    ? html`<div class="maker-grid">${list.slice(0, shown).map((c) => html`<article class="creator-cell" data-name="${c.name}">
+        <a class="maker" href="${creatorHref(c.name)}">${portrait(c)}<strong>${c.name}</strong><small>${plural(c.count, 'pièce')}</small></a>
+        ${creatorLinks(c)}</article>`)}</div>${moreButton(list.length, shown)}`
+    : empty('Aucun créateur trouvé', 'Change la recherche ou le filtre de site.'));
+  fetchAvatars(list.slice(shown - PAGE, shown).filter((c) => !avatarOf(c)));
+}
+
+export const creatorsView = {
+  title: 'Créateurs',
+  key: (p) => p.name || '',
+  shell: (p) => p.name ? creatorPageShell(p.name) : html`<header class="page-head"><h1>Créateurs</h1><p id="creatorCount" role="status"></p></header>
+    <div class="maker-tools"><input type="search" data-param="cq" value="${p.cq || ''}" placeholder="Chercher un créateur" aria-label="Chercher un créateur">
+      <select data-param="site" aria-label="Filtrer par site">${options(SITE_FILTERS, p.site, 'Tous les sites')}</select>
+      <select data-param="sort" aria-label="Trier">${options([['name', 'Nom (A → Z)']], p.sort, 'Plus de pièces')}</select></div>
+    <p class="note">Touche un créateur pour voir ses CC et ajouter ses pages. Clic droit : ajout rapide d’un lien.</p>
+    <div id="creatorReviewQueue"></div>
+    <div id="creatorList"></div>`,
+  update: (p) => p.name ? creatorPage(p) : directory(p),
 };
 
 export const SOURCES = [['', 'Catalogue'], ['curseforge', 'CurseForge'], ['nexus', 'Nexus Mods'], ['tsr', 'The Sims Resource']];
-const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview'];
+const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview', 'who'];
 
 export const shop = (remote) => ({
   title: 'Boutique',
@@ -167,7 +227,7 @@ export const shop = (remote) => ({
           <label class="check"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''}> Avec une image</label>
           <a class="clear" href="#/boutique">Effacer les filtres</a>
         </div></details>
-        <div><div id="results"></div></div>
+        <div><div id="who"></div><div id="results"></div></div>
       </div>`;
   },
   update(p) {
@@ -184,10 +244,11 @@ export const shop = (remote) => ({
       if (!allowed.includes(params.subcategory)) params.subcategory = '';
     }
     const rows = query(items, params);
+    set($('#who'), whoChips(p, query(items, { ...params, who: '' })));
     const shown = Number(p.n) || PAGE;
     $('#shopCount').textContent = (rows.fuzzy ? `Résultats proches de « ${p.q} » : ` : '') + plural(rows.length, 'pièce');
     set($('#results'), rows.length
-      ? html`${grid(rows.slice(0, shown))}${rows.length > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir ${Math.min(PAGE, rows.length - shown)} de plus</button></p>` : ''}`
+      ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}`
       : empty('Rien dans ce rayon', 'Aucune pièce ne correspond à ces filtres.', filterKeys.some((k) => p[k]) ? html`<a class="btn primary" href="#/boutique">Effacer les filtres</a>` : ''));
   },
 });

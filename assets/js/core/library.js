@@ -2,7 +2,7 @@
 import { parseLink, safeUrl, normalizeCreatorName } from './links.js';
 import { creatorSearch } from './sites.js';
 import { thumbIdsFor } from './dbpf.js';
-import { kindOf } from './kind.js';
+import { kindOf, audienceOf } from './kind.js';
 
 export const norm = (v) => String(v || '').normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
 export const collator = new Intl.Collator('fr-FR', { sensitivity: 'base', numeric: true });
@@ -201,6 +201,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     const search = !it.source && profile ? creatorSearch(profile, it.title) : '';
     it.creatorSource = profile ? { url: search || profile, search: !!search } : null;
     it.kind = kindOf(it);
+    it.audience = audienceOf(it);
     it.search = searchable([it.title, it.filename, it.creator, it.category, it.subcategory, it.description, it.tags.join(' ')].join(' '));
   }
   return items;
@@ -235,11 +236,12 @@ function closeWord(a, b) {
   return true;
 }
 
-export function query(items, { q = '', category = '', subcategory = '', kind = '', creator = '', state = '', preview = false, sort = 'curated' } = {}) {
+export function query(items, { q = '', category = '', subcategory = '', kind = '', creator = '', state = '', preview = false, who = '', sort = 'curated' } = {}) {
   const words = norm(q).split(/\s+/).filter(Boolean);
   const terms = words.map(matcher);
   const base = items.filter((it) => (!category || it.category === category) && (!subcategory || it.subcategory === subcategory) && (!kind || it.kind === kind)
     && (!creator || it.creator === creator)
+    && (!who || it.audience?.includes(who))
     && (!state || (state === 'none' ? !inVault(it) : it[state]))
     && (!preview || it.images.length || it.thumbIds.length));
   let rows = base.filter((it) => terms.every((match) => match(it.search)));

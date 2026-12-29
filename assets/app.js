@@ -189,12 +189,15 @@ const actions = {
   favorite: (el) => toggleFavorite(el.dataset.id),
   more: (el) => go({ n: el.dataset.n }, undefined, true),
   'creator-edit': (el) => openCreator(el.dataset.name),
-  'creator-unlink': (el) => removeCreatorLink(el.dataset.url),
+  'creator-unlink': (el) => removeCreatorLink(el.dataset.url, el.dataset.name),
   'creator-rename': (el) => {
     const next = prompt(`Corriger la graphie de « ${el.dataset.name} » (sans changer d’identité) :`, el.dataset.name);
     if (next === null) return;
     $('#creatorDialog').close();
-    renameCreator(el.dataset.name, next);
+    renameCreator(el.dataset.name, next).then(() => {
+      // La page créateur suit la nouvelle graphie.
+      if (route().params.name === el.dataset.name) go({ name: next.trim() }, undefined, true);
+    });
   },
   'identity-accept': (el) => reviewIdentity(el.dataset.id, 'accept', el.dataset.creator),
   'identity-dismiss': (el) => reviewIdentity(el.dataset.id, 'dismiss'),
@@ -324,7 +327,7 @@ function bindEvents() {
   setInterval(tickHero, HERO_DELAY);
   document.addEventListener('contextmenu', (e) => {
     const cell = e.target.closest('.creator-cell');
-    const name = cell?.querySelector('[data-action="creator-edit"]')?.dataset.name;
+    const name = cell?.dataset.name;
     if (name) { e.preventDefault(); openCreator(name); }
   });
   let typing, noting, linkTyping;

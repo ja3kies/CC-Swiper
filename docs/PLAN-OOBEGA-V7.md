@@ -13,3 +13,9 @@ Idées reprises des demandes précédentes.
 - Déduit seulement de marques explicites du titre ou du fichier (`female`, `yf`, `_F`, `male`, `am`, `_M`, `child`, `toddler`, `cu`…). `unisex`, `au` : Femme et Homme.
 - Pas de marque : la pièce n'est classée nulle part (le nombre est affiché). Rien n'est deviné.
 - Pastilles « Tous, Femme, Homme, Enfant » au-dessus des résultats.
+
+## Résultat
+- Annuaire, page créateur, ajout et retrait de lien, clic droit, filtre public : vérifiés à 360 px et 1366 px (images remplacées par un motif), sans débordement ni erreur.
+- Public déduit des seules marques explicites : Femme 351+, Homme 256, Enfant 103 ; environ 85 % des pièces Créer un Sim n'en portent aucune.
+- Fusion avec les commits parallèles : accents abîmés dans styles.css et views.js réparés.
+- Non vérifié : Safari, Firefox, vraies images, clavier seul.
