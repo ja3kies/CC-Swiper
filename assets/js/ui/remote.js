@@ -17,7 +17,7 @@ const installedNames = () => new Set(state.files.filter((f) => f.root === 'mods'
 const platformName = (r) => r.platform === 'nexus' ? 'Nexus Mods' : 'CurseForge';
 const isSaved = (r) => state.entries.some((e) => e.sourceUrl && parseLink(e.sourceUrl)?.url === parseLink(r.pageUrl)?.url);
 function remoteCard(r, installed, saved) {
-  const has = r.fileNames.some((n) => installed.has(norm(n)));
+  const has = (Array.isArray(r.fileNames) ? r.fileNames : []).some((n) => installed.has(norm(n)));
   const kept = saved.has(parseLink(r.pageUrl)?.url);
   return html`<article class="card">
     <a class="card-link" href="${r.pageUrl}" data-action="preview-remote" data-id="${r.externalId}">
@@ -38,6 +38,7 @@ export async function saveRemote(externalId) {
   const r = results.get(externalId);
   if (!r) return;
   const entry = entryFromBookmark({ link: r.pageUrl, title: r.title });
+  if (!entry) return toast('Adresse de pièce illisible.');
   // CurseForge interdit la mise en cache : on ne garde que l’adresse (le titre en est déduit).
   if (r.platform === 'curseforge') entry.title = parseLink(r.pageUrl)?.title || entry.title;
   else Object.assign(entry, { title: r.title, creator: r.creator, coverUrl: r.image });
@@ -63,7 +64,7 @@ export function previewRemote(id) {
   const kept = isSaved(r);
   set($('#remoteBody'), html`${r.image ? html`<img src="${r.image}" alt="" width="640" height="480" decoding="async" referrerpolicy="no-referrer">` : ''}
     <h2 id="remoteTitle">${r.title}</h2><p class="note">${r.creator || 'Créateur inconnu'}${r.category ? ' · ' + r.category : ''}${r.downloads != null ? ' · ' + plural(r.downloads, 'téléchargement') : ''}</p>
-    <p>${r.summary}</p><div class="row"><a class="btn primary" href="${r.pageUrl}" target="_blank" rel="noopener noreferrer">Télécharger sur ${site} ${icon('external-link')}</a>
+    <p>${r.summary || ''}</p><div class="row"><a class="btn primary" href="${r.pageUrl}" target="_blank" rel="noopener noreferrer">Télécharger sur ${site} ${icon('external-link')}</a>
     <button type="button" class="btn" data-action="save-remote" data-id="${r.externalId}" ${kept ? 'disabled' : ''}>${kept ? 'Dans ton coffre' : 'Ajouter à mon coffre'}</button></div>`);
   $('#remoteDialog').showModal();
 }
@@ -88,13 +89,14 @@ export const remote = {
       const mine = state.entries.filter((e) => e.platform === 'tsr');
       return set(box, mine.length ? html`<h2>Tes pièces TSR</h2><ul class="list">${mine.map((e) => html`<li><a href="${link({ item: e.id })}">${e.title}</a><a class="quiet" href="${safeUrl(e.sourceUrl)}" target="_blank" rel="noopener noreferrer">Page TSR ${icon('external-link')}</a></li>`)}</ul>` : '');
     }
-    const page = Number(p.page) || 0;
+    const page = Math.max(0, Number(p.page) || 0);
     const signature = JSON.stringify([p.source, p.rq, p.rsort, p.rcat, page]);
     const paint = (data) => {
       const installed = installedNames();
-      results = new Map(data.results.map((r) => [r.externalId, r]));
-      set(box, data.results.length ? html`<p class="note">${plural(data.total, 'résultat')}</p>
-        <div class="grid">${data.results.map((r) => remoteCard(r, installed, saved))}</div>
+      const rows = Array.isArray(data?.results) ? data.results : [];
+      results = new Map(rows.map((r) => [r.externalId, r]));
+      set(box, rows.length ? html`<p class="note">${plural(data.total ?? rows.length, 'résultat')}</p>
+        <div class="grid">${rows.map((r) => remoteCard(r, installed, saved))}</div>
         <p class="more">${page > 0 ? html`<a class="btn" href="${link({ page: page - 1 || '' })}">Page précédente</a>` : ''}${data.more ? html`<a class="btn" href="${link({ page: page + 1 })}">Page suivante</a>` : ''}</p>`
         : empty('Aucun résultat', 'Essaie un autre mot-clé.', '', 'searching'));
     };

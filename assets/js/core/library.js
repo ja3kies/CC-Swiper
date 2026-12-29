@@ -1,6 +1,6 @@
 // La bibliothèque unifiée : catalogue, liens ajoutés et fichiers locaux → une liste de fiches.
 import { parseLink, safeUrl, normalizeCreatorName } from './links.js';
-import { creatorSearch } from './sites.js';
+import { creatorSearch, siteOf } from './sites.js';
 import { thumbIdsFor } from './dbpf.js';
 import { kindOf, audienceOf } from './kind.js';
 
@@ -43,21 +43,15 @@ const pageOf = (links) => (links || []).find((l) => l.kind === 'cc-page')?.url |
 // La bibliothèque est recalculée à chaque clic : les analyses d’adresses et de textes sont gardées en mémoire.
 const memo = (fn, cache = new Map()) => (v) => cache.get(v) ?? (cache.set(v, fn(v)), cache.get(v));
 
-/* Throttle query calls: only re-filter after 3 consecutive calls with same params,
-   reducing work during rapid hashchange navigation. */
-const queryThrottle = (fn, limit = 3) => {
-  let calls = 0, lastParams = '';
-  return (...args) => {
-    const key = JSON.stringify(args[1]);
-    if (key === lastParams) { calls++; } else { calls = 1; lastParams = key; }
-    if (calls >= limit) { calls = 0; return fn(...args); }
-    return fn(...args); // short-circuit: run anyway after limit
-  };
-};
-export const throttledQuery = queryThrottle(query, 3);
 const parsedUrl = memo((url) => parseLink(url));
 const key = memo((url) => parsedUrl(url)?.url || '');
 const cleanUrl = memo(safeUrl);
+// Aperçu : chemin local du cache (relatif) ou adresse distante sûre.
+const LOCAL_PREVIEW = /^assets\/previews\/[0-9a-f]{16}\.webp$/;
+const previewImage = (raw) => {
+  const value = String(raw || '');
+  return LOCAL_PREVIEW.test(value) ? value : cleanUrl(value);
+};
 const platformOf = memo((url) => parsedUrl(url)?.platform || '');
 /* « ElviraDress2 » se cherche aussi comme « elvira dress 2 ». */
 const searchable = memo((v) => `${norm(v)} ${norm(String(v).replace(/(\p{Ll})(\p{Lu})|(\p{L})(?=\d)|(\d)(?=\p{L})/gu, '$1$3$4 $2'))}`);
@@ -69,7 +63,10 @@ function blank(id) {
     entry: null, note: '', creatorAvatar: '', creatorSource: null };
 }
 
-export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), previewCache = new Map(), pageNames = {}, thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
+/* Page illisible : un nom parlant à l’écran, la donnée enregistrée reste « Sans titre ». */
+const linkTitle = (e) => (parseLink(e.url)?.isCreatorPage && e.creator ? `Page de ${e.creator}` : `Lien ${siteOf(e.url).name}`);
+
+export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previewCache = new Map(), pageNames = {}, thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
   const items = new Map();
   const byName = new Map();
   const byPage = new Map();
@@ -91,7 +88,10 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
   const canon = new Map();
   for (const [k, variants] of names) canon.set(k, [...variants].sort((a, b) => b[1] - a[1])[0][0]);
   const pageCanon = new Map();
-  for (const [n, value] of Object.entries(pageNames.creators || {})) pageCanon.set(creatorKey(n), value);
+  for (const [n, value] of Object.entries(pageNames.creators || {})) {
+    const k = creatorKey(n);
+    if (!pageCanon.has(k)) pageCanon.set(k, value);
+  }
   const canonicalCache = new Map();
   const canonical = (name) => {
     if (!name || name === UNKNOWN) return '';
@@ -110,12 +110,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
       pageUrl: cleanUrl(pageOf(c.links)), creatorAvatar: cleanUrl(c.creatorAvatar) || '',
     });
     const own = localImage(c.previewUrl);
-    const found = previews.get(c.id);
-    const foundImage = found && !found.error && found.confidence === 'high' && ['accepted', 'confirmed'].includes(found.review) ? localImage(found.imageUrl) : '';
     if (own) it.images.push({ url: own, credit: c.previewCredit || '' });
-    else if (foundImage) {
-      it.images.push({ url: foundImage, credit: found.credit || found.domain || '' });
-    }
     if (it.pageUrl) { it.platform = platformOf(it.pageUrl); byPage.set(key(it.pageUrl), it); }
     items.set(it.id, it);
     byName.set(norm(c.filename), it);
@@ -178,7 +173,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
       }
     }
     if (!known) {
-      Object.assign(it, { title: e.title, creator: it.creator || e.creator, category: e.category, platform: e.platform,
+      Object.assign(it, { title: e.title === 'Sans titre' ? linkTitle(e) : e.title, creator: it.creator || e.creator, category: e.category, platform: e.platform,
         pageUrl: cleanUrl(e.sourceUrl), description: it.description || e.description || '' });
       it.userPages = (pages.get(it.id) || []).map(cleanUrl).filter(Boolean);
       if (e.sourceUrl) byPage.set(key(e.sourceUrl), it);
@@ -288,6 +283,13 @@ export function query(items, { q = '', category = '', subcategory = '', kind = '
   return rows.sort(sorts[sort] || sorts.curated);
 }
 
+/* Pages ajoutées à la main : retrouvées quelle que soit la graphie du nom, la graphie actuelle d’abord. */
+export function pagesOf(map, name) {
+  const key = creatorKey(name);
+  const rows = [...map].filter(([n]) => creatorKey(n) === key).sort((a, b) => (b[0] === name) - (a[0] === name));
+  return [...new Set(rows.flatMap(([, urls]) => urls))];
+}
+
 export function creators(items) {
   const map = new Map();
   for (const it of items) {
@@ -300,7 +302,7 @@ export function creators(items) {
     if (it.installed) c.installed++;
     if (!c.avatar && cleanUrl(it.creatorAvatar)) c.avatar = cleanUrl(it.creatorAvatar);
     // Aperçus de ses CC : image de la page d’abord, sinon vignette du jeu ; installés en priorité à qualité égale.
-    const url = cleanUrl(it.images[0]?.url || ''), thumb = it.thumbIds[0] || '';
+    const url = previewImage(it.images[0]?.url), thumb = it.thumbIds[0] || '';
     if (url || thumb) c.previews.push({ url, thumb, rank: (url ? 2 : 0) + (it.installed ? 1 : 0) });
     for (const l of it.links) if (PROFILE_KINDS.includes(l.kind) && cleanUrl(l.url)) c.links.set(cleanUrl(l.url), l);
     map.set(key, c);

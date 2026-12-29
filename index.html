@@ -80,7 +80,7 @@
     <div class="boot-sk" aria-busy="true">
       <div class="sk sk-title" aria-hidden="true"></div>
       <div class="sk-chips" aria-hidden="true"><span class="sk sk-chip"></span><span class="sk sk-chip"></span><span class="sk sk-chip"></span></div>
-      <p class="loading-state" role="status"><img class="state-emote refresh" src="./assets/brand/emotes/emote-refresh.svg" alt="" width="96" height="96" decoding="async"><span>Ouverture du coffre…</span></p>
+      <p class="loading-state" role="status"><picture><source srcset="./assets/brand/emotes/emote-refresh-spin.svg" media="(prefers-reduced-motion: no-preference)"><img class="state-emote refresh" src="./assets/brand/emotes/emote-refresh.svg" alt="" width="96" height="96" decoding="async"></picture><span>Ouverture du coffre…</span></p>
       <div class="grid" aria-hidden="true">
         <div class="sk-card"><span class="sk sk-media"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
         <div class="sk-card"><span class="sk sk-media"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
@@ -119,14 +119,14 @@
     <form id="linkForm">
       <h2 id="linkTitle">Ajouter un lien</h2>
       <p class="warn" id="linkFromOutside" hidden>Ce formulaire a été rempli de l’extérieur. Vérifie l’adresse avant d’ajouter.</p>
-      <label>Adresse<input name="url" type="url" required maxlength="2000" placeholder="https://…" autocomplete="off"></label>
+      <label>Adresse <small>Patreon, Boosty, CurseForge, Tumblr…</small><input name="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" required maxlength="2000" placeholder="https://…" autocomplete="off"></label>
       <p class="note" id="linkStatus" role="status"></p>
       <label>Nom <small>facultatif</small><input name="title" maxlength="200" autocomplete="off"></label>
       <label>Créateur <small>facultatif</small><input name="creator" maxlength="80" autocomplete="off"></label>
-      <label>Page du créateur <small>facultative</small><input name="creatorPage" type="url" maxlength="2000" placeholder="https://…"></label>
+      <label>Page du créateur <small>facultative</small><input name="creatorPage" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="https://…"></label>
       <label>Image <small>facultative</small><input name="cover" type="url" maxlength="2000" placeholder="https://…"></label>
       <label>Description <small>facultative</small><textarea name="description" rows="2" maxlength="600" autocomplete="off"></textarea></label>
-      <label>Page du CC <small>si c’est une épingle, colle ici l’adresse de la page du CC si tu la connais</small><textarea name="note" rows="2" maxlength="2000"></textarea></label>
+      <label>Note <small>pour une épingle, colle ici la page du CC si tu la connais</small><textarea name="note" rows="2" maxlength="2000"></textarea></label>
       <input type="hidden" name="category"><input type="hidden" name="creatorAvatar"><input type="hidden" name="sourceUrl">
       <details class="bulk"><summary>Ajouter plusieurs liens à la fois</summary>
         <label>Adresses, une par ligne<textarea name="bulk" rows="3" maxlength="8000" placeholder="https://…"></textarea></label>

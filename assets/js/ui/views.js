@@ -2,8 +2,8 @@
 import { fetchAvatars } from './connections.js';
 import { html, set, $, icon, nf, plural } from './dom.js';
 import { card, grid, empty, media, tint, skeleton } from './card.js';
-import { state, route, link, thumbUrl } from './state.js';
-import { query, VIEWS, creators, collator, norm } from '../core/library.js';
+import { state, route, link, thumbUrl, shownCount } from './state.js';
+import { query, VIEWS, creators, inVault, collator, norm, pagesOf } from '../core/library.js';
 import { discoverModel, trendList, RAYON_LABELS } from '../core/discover.js';
 import { KINDS, AUDIENCES } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
@@ -95,7 +95,7 @@ export const discover = {
   },
 };
 
-const creatorProfileUrls = (c) => [...new Set([...c.links.keys(), ...(state.creatorPages.get(c.name) || [])])];
+const creatorProfileUrls = (c) => [...new Set([...c.links.keys(), ...pagesOf(state.creatorPages, c.name)])];
 const avatarOf = (c) => c.avatar || state.avatars.get(c.name) || creatorProfileUrls(c).map(tumblrAvatar).find(Boolean);
 const creatorHref = (name) => `#/createurs?name=${encodeURIComponent(name)}`;
 /* Photo entière, jamais rognée : le fond teinté remplit ce que l’image ne couvre pas. */
@@ -155,7 +155,7 @@ function creatorPage(p) {
   }
   const items = all().filter((i) => c.aliases.includes(i.creator) || i.creator === c.name);
   const rows = query(items, { who: p.who, q: p.q, sort: p.sort });
-  const shown = Number(p.n) || PAGE;
+  const shown = shownCount(p.n, PAGE);
   const exact = items.filter((i) => i.pageUrl).length;
   const sites = creatorSites(c);
   const summary = `${plural(c.count, 'pièce')}${exact ? `, dont ${nf.format(exact)} avec une page de téléchargement` : ''}${c.installed ? ` · ${c.installed} dans ton jeu` : ''}`;
@@ -164,7 +164,7 @@ function creatorPage(p) {
     <div class="row">${sites.map(([name, url]) => html`<a class="btn" href="${url}" target="_blank" rel="noopener noreferrer">${icon(siteOf(url).icon)} ${name}</a>`)}
       ${sites.length ? '' : html`<a class="btn" href="${webSearch(c.name)}" target="_blank" rel="noopener noreferrer">${icon('search-01')} Chercher sa page sur le web</a>`}
       <button type="button" class="btn small" data-action="creator-edit" data-name="${c.name}">Modifier le créateur</button></div></div></header>`);
-  const mine = state.creatorPages.get(c.name) || [];
+  const mine = pagesOf(state.creatorPages, c.name);
   set($('#makerLinks'), mine.length
     ? html`<ul class="files">${mine.map((url) => html`<li><a class="path" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>
         <button type="button" class="btn small" data-action="creator-unlink" data-name="${c.name}" data-url="${url}">Retirer la page</button></li>`)}</ul>`
@@ -189,7 +189,7 @@ async function directory(p) {
     return p.site === 'none' ? !sites.length : sites.includes(p.site);
   });
   if (p.sort === 'name') list.sort((a, b) => collator.compare(a.name, b.name));
-  const shown = Number(p.n) || PAGE;
+  const shown = shownCount(p.n, PAGE);
   const listEl = $('#creatorList');
   if (!listEl) return;
   // Premier affichage : squelettes le temps de lire les données locales.
@@ -286,7 +286,7 @@ export const shop = (remote) => ({
       rows = rows.filter((it) => order.has(it.id)).sort((a, b) => order.get(a.id) - order.get(b.id));
     }
     set($('#who'), whoChips(p, query(items, { ...params, who: '' })));
-    const shown = Number(p.n) || PAGE;
+    const shown = shownCount(p.n, PAGE);
     $('#shopCount').textContent = (rows.fuzzy ? `Résultats proches de « ${p.q} » : ` : '') + plural(rows.length, 'pièce');
     set($('#results'), rows.length
       ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}`
@@ -333,7 +333,7 @@ export const vault = {
       ${collection ? html`<button type="button" class="chip danger" data-action="delete-collection" data-id="${collection.id}">Supprimer la collection</button>` : ''}</div>`);
     const base = collection ? items.filter((i) => collection.itemIds.includes(i.id)) : items.filter(VIEWS[view]);
     const rows = query(base, { q: p.q, sort: p.sort });
-    const shown = Number(p.n) || PAGE;
+    const shown = shownCount(p.n, PAGE);
     // Coffre vide : onglets à zéro, recherche et tri ne servent à rien.
     const noItems = !p.q && !items.some(VIEWS.all);
     const bare = noItems && !state.collections.length;

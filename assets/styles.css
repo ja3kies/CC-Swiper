@@ -573,6 +573,7 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .chip { transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease; }
 .tabs a { transition: color .16s ease, border-color .16s ease; }
 .maker-count { margin: -4px 0 var(--s4); }
+.chips#outfitWho, .chips#outfitMode { margin-bottom: var(--s2); }
 
 /* ——— Actions : cible claire, retour visible ——— */
 label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; }

@@ -1,0 +1,47 @@
+# Déploiement et mise à jour
+
+Le site est fait de fichiers statiques. Il n’y a ni build ni serveur à lancer : une poussée sur `main` suffit.
+
+## Qui déploie quoi
+
+| Élément | Qui déploie | Quand |
+| --- | --- | --- |
+| Site (fichiers statiques) | GitHub Pages, réglé sur la branche `main`, dossier racine | À chaque poussée sur `main` (environ 1 minute) |
+| Site (copie Cloudflare) | Cloudflare Workers Builds, projet `oobega` relié au dépôt GitHub | À chaque poussée sur `main` |
+| Relais `/api/meta` | Workflow `Relais Cloudflare` (`.github/workflows/deploy-worker.yml`) | À chaque poussée sur `main` qui change `worker.js`, `wrangler.jsonc`, `page-meta.js`, `links.js` |
+| Aperçus et images | Workflows `Aperçus depuis Tumblr` et `Cache des aperçus` | Chaque lundi, ou à la main ; ils ouvrent une PR `previews/auto` |
+
+Les workflows `Validate CC Vault` et `Synchronisation automatique` ne déploient rien : ils vérifient le dépôt et régénèrent `catalogue/`, `sitemap.xml`, `llms.txt` sur `main`.
+
+## Ce qu’il faut faire une fois
+
+1. **GitHub Pages** : Settings → Pages → Source = `Deploy from a branch`, branche `main`, dossier `/ (root)`. Rien d’autre à faire : Pages republie à chaque poussée.
+2. **Cloudflare Workers Builds** : dans le tableau de bord Cloudflare, le projet `oobega` est déjà relié au dépôt `ja3kies/CC-Swiper`, branche `main`, commande de déploiement vide. Il republie seul à chaque poussée. Le projet `cc-swiper` (relais) suit le même dépôt.
+3. **Relais Cloudflare** (optionnel) : ajouter les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` dans GitHub → Settings → Secrets and variables → Actions. Sans eux, le workflow saute le déploiement sans échouer ; le relais déjà en ligne continue de marcher.
+4. **Domaine** (plus tard) : `python3 scripts/set_domain.py https://ton-domaine.fr/`, puis commit et poussée sur `main` (voir `docs/LAUNCH.md`).
+
+## Vérifier ce qui est en ligne
+
+```bash
+python3 scripts/check_live.py
+```
+
+Le script compare le manifeste du catalogue et la version du service worker (`CACHE` dans `sw.js`) sur GitHub Pages et sur Cloudflare avec les fichiers locaux. Il sort en erreur si un hébergeur joignable sert une version plus ancienne. Après une poussée, GitHub Pages peut mettre une minute à publier : relancer le script un peu plus tard si besoin.
+
+## Pourquoi le navigateur montre la bonne version
+
+- `sw.js` va chercher les pages et les scripts avec `cache: 'no-cache'`. GitHub Pages envoie `max-age=600` : sans cela, le navigateur peut garder une ancienne page pendant dix minutes.
+- Le service worker s’installe fichier par fichier. Un fichier absent ne bloque plus la nouvelle version.
+- Chaque changement de contenu change `CACHE = 'oobega-v…'` dans `sw.js`. Le nouveau service worker prend la main (`skipWaiting`), la page se recharge une fois (`controllerchange`), et les nouveaux scripts s’appliquent sans vider le cache à la main.
+- Au retour sur l’onglet, le site cherche une nouvelle version (`registration.update()`).
+- `tests/sw.test.mjs` et `tests/site_audit.test.mjs` gardent ces règles : un test échoue si elles disparaissent.
+
+Si un test échoue après avoir modifié `sw.js`, mettre à jour `CACHE` : un nouveau contenu doit toujours avoir un nouveau nom de cache.
+
+## Lancer les aperçus à la main
+
+GitHub → Actions → `Aperçus depuis Tumblr` → `Run workflow`. L’option `only_sites` lit seulement les sites des créateurs (sans Tumblr), ce qui est plus rapide pour débloquer une image Wix ou WordPress. Le workflow pousse la branche `previews/auto` et ouvre une PR ; il reste à la relire puis à la fusionner dans `main`. Pour que la PR s’ouvre seule, activer une fois : GitHub → Settings → Actions → General → Workflow permissions → `Allow GitHub Actions to create and approve pull requests`. Sans ce réglage, le workflow reste vert, la branche `previews/auto` est poussée, et un message rappelle d’ouvrir la PR à la main.
+
+Les images Wix (`static.wixstatic.com`) répondent 403 aux centres de données (VM et runner GitHub) : elles restent distantes et ne passent pas par `cache_previews.py`. Si Wix change d’avis, retirer `static.wixstatic.com` de `REMOTE_ONLY_HOSTS` (`harvest_creator_previews.py`) et de `UNCACHED_HOSTS` (`cache_previews.py`).
+
+En local : `python3 scripts/harvest_creator_previews.py --only-sites`, puis `python3 scripts/cache_previews.py`, `python3 scripts/sync.py`, `python3 scripts/build_catalogue_manifest.py --check`, `python3 scripts/validate_catalogue.py`.
