@@ -16,10 +16,10 @@ const decode = (value) => String(value || '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+
 const clean = (value, max = 600) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const stripTags = (value) => clean(decode(String(value || '').replace(/<[^>]*>/g, ' ')), 400);
 const attrsOf = (tag) => {
-  const out = {};
+  const out = Object.create(null);
   const re = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
   let m;
-  while ((m = re.exec(tag))) out[m[1].toLowerCase()] = decode(m[2] ?? m[3] ?? m[4] ?? '');
+  while ((m = re.exec(tag))) { const key = m[1].toLowerCase(); if (!(key in out)) out[key] = decode(m[2] ?? m[3] ?? m[4] ?? ''); }
   return out;
 };
 const absUrl = (value, base) => {
@@ -47,19 +47,16 @@ function jsonLdNodes(html) {
 }
 
 function findCreatorPage(html, base) {
-  let fallback = '';
   let count = 0;
-  for (const m of html.matchAll(/<a\b[^>]*>/gi)) {
+  for (const m of html.matchAll(/<a\\b[^>]*>/gi)) {
     if (++count > 6000) break;
     const a = attrsOf(m[0]);
+    if (!/author|creator/i.test(`${a.rel || ''} ${a.class || ''} ${a.id || ''} ${a.itemprop || ''}`)) continue;
     const parsed = parseLink(absUrl(a.href, base));
-    if (!parsed?.isCreatorPage) continue;
-    if (/author|creator/i.test(`${a.rel || ''} ${a.class || ''} ${a.id || ''}`)) return parsed.url;
-    if (!fallback) fallback = parsed.url;
+    if (parsed?.isCreatorPage) return parsed.url;
   }
-  return fallback;
+  return '';
 }
-
 function findAvatar(html, base, creatorPage, authorImage) {
   const tumblr = avatarForProfile(creatorPage);
   if (tumblr) return tumblr;
@@ -212,11 +209,44 @@ const READERS = [
   { kind: 'microlink', url: (u) => `https://api.microlink.io/?url=${encodeURIComponent(u)}&data.pic.selector=${encodeURIComponent('article img')}&data.pic.attr=src` },
 ];
 
+const MAX_HTML_BYTES = 800_000;
+const MAX_JSON_BYTES = 1_000_000;
+
+/* Lit une réponse avec une borne réelle en mémoire ; .text().slice() lit trop tard. */
+export async function readResponseTextLimited(response, maxBytes) {
+  const declared = Number(response.headers?.get?.('content-length'));
+  if (Number.isFinite(declared) && declared > maxBytes) throw new Error('Réponse de métadonnées trop volumineuse.');
+  if (!response.body?.getReader) {
+    const text = await response.text();
+    if (new TextEncoder().encode(text).byteLength > maxBytes) throw new Error('Réponse de métadonnées trop volumineuse.');
+    return text;
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0, output = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error('Réponse de métadonnées trop volumineuse.');
+      }
+      output += decoder.decode(value, { stream: true });
+    }
+    return output + decoder.decode();
+  } finally {
+    reader.releaseLock?.();
+  }
+}
+
 async function get(url, outerSignal) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   const relay = () => controller.abort();
-  outerSignal?.addEventListener('abort', relay, { once: true });
+  if (outerSignal?.aborted) controller.abort();
+  else outerSignal?.addEventListener('abort', relay, { once: true });
   try {
     return await fetch(url, { signal: controller.signal, referrerPolicy: 'no-referrer', headers: { Accept: '*/*' } });
   } finally {
@@ -234,7 +264,7 @@ export async function fetchPageMetadata(input, { signal } = {}) {
   if (relay) {
     try {
       const res = await get(`${relay}/api/meta?url=${encodeURIComponent(raw)}`, signal);
-      const data = res.ok ? await res.json() : null;
+      const data = res.ok ? JSON.parse(await readResponseTextLimited(res, MAX_JSON_BYTES)) : null;
       return data && !data.error ? data : null;
     } catch { return null; }
   }
@@ -244,13 +274,13 @@ export async function fetchPageMetadata(input, { signal } = {}) {
       const res = await get(reader.url(raw), signal);
       if (!res.ok) continue;
       if (reader.kind === 'html') {
-        const html = (await res.text()).slice(0, 800000);
+        const html = await readResponseTextLimited(res, MAX_HTML_BYTES);
         if (!/<(?:html|head|body|meta|title)\b/i.test(html)) continue;
         const meta = parsePageMetadata(html, raw);
         if (meta.title === 'Sans titre' && !meta.cover && !meta.creator && !meta.description) continue;
         return meta;
       }
-      const json = await res.json().catch(() => null);
+      const json = await readResponseTextLimited(res, MAX_JSON_BYTES).then((body) => JSON.parse(body)).catch(() => null);
       if (!json || json.status !== 'success' || !json.data) continue;
       return fromMicrolink(json.data, raw);
     } catch { /* lecteur suivant */ }

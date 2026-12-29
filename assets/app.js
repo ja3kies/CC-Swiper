@@ -408,23 +408,43 @@ async function fetchText(url, options) {
   if (!res.ok) throw new Error(`Fichier introuvable : ${url}`);
   return res.text();
 }
-const parseLines = (text) => text.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
+const parseLines = (text) => text.split('\\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
 const fetchLines = async (url) => parseLines(await fetchText(url));
 const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-/* Le catalogue est décrit par un manifeste : liste des fichiers, nombre de fiches et empreinte SHA-256. */
+async function fetchBytes(url, options) {
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error(`Fichier introuvable : ${url}`);
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+/* Le hash porte sur les octets réellement servis, pas sur du texte décodé puis ré-encodé. */
 async function loadCatalogue(options) {
-  const read = (url) => fetchText(url, options);
-  const manifest = JSON.parse(await read('./assets/catalogue-manifest.json'));
+  const manifest = JSON.parse(await fetchText('./assets/catalogue-manifest.json', options));
   if (!Array.isArray(manifest.files) || !manifest.files.length || !Number.isInteger(manifest.count)) {
     throw new Error('Manifeste du catalogue illisible.');
   }
-  const texts = await Promise.all(manifest.files.map(read));
-  if (manifest.sha256 && globalThis.crypto?.subtle) {
-    const digest = toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texts.join(''))));
-    if (digest !== manifest.sha256) throw new Error('Le catalogue ne correspond pas à son manifeste (empreinte différente).');
+  if (!/^[a-f0-9]{64}$/i.test(manifest.sha256 || '') || !Number.isSafeInteger(manifest.bytes) || manifest.bytes < 1) {
+    throw new Error('Empreinte ou taille du catalogue invalide.');
   }
-  const rows = texts.flatMap(parseLines);
+
+  // La version dans l’URL empêche de mélanger des morceaux issus de deux déploiements/CDN.
+  const versionedFiles = manifest.files.map((path) => `${path}?v=${manifest.sha256}`);
+  const chunks = await Promise.all(versionedFiles.map((url) => fetchBytes(url, { ...options, cache: 'no-store' })));
+  const totalBytes = chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
+  if (totalBytes !== manifest.bytes) {
+    throw new Error(`Catalogue incomplet : ${totalBytes} octets reçus au lieu de ${manifest.bytes}.`);
+  }
+
+  const joined = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) { joined.set(chunk, offset); offset += chunk.byteLength; }
+  const digest = toHex(await crypto.subtle.digest('SHA-256', joined));
+  if (digest !== manifest.sha256) {
+    throw new Error('Le catalogue publié est incohérent avec son manifeste. Réessaie après actualisation du déploiement.');
+  }
+  const decoded = new TextDecoder('utf-8', { fatal: true }).decode(joined);
+  const rows = parseLines(decoded);
   if (rows.length !== manifest.count) throw new Error(`Catalogue incomplet : ${rows.length} fiches au lieu de ${manifest.count}`);
   return rows;
 }

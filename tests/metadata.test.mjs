@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, resolveCreatorIdentity, applyCreatorIdentity, findDuplicateCandidates, normalizeCreatorName, creatorNameAliases, detectCreatorVariants, buildCreatorDirectory, detectCreationVariants, createIdentityReview, propagateCreatorMetadata, sanitizeBatchItems,
+  parseLink, safeUrl, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, resolveCreatorIdentity, applyCreatorIdentity, applyMeta, needsMeta, metadataRetryDelay, findDuplicateCandidates, normalizeCreatorName, creatorNameAliases, detectCreatorVariants, buildCreatorDirectory, detectCreationVariants, createIdentityReview, propagateCreatorMetadata, sanitizeBatchItems,
   cleanTitle, splitCreator, avatarForProfile, MAX_BATCH,
 } from '../assets/js/core/links.js';
-import { parsePageMetadata } from '../assets/js/core/page-meta.js';
+import { parsePageMetadata, readResponseTextLimited } from '../assets/js/core/page-meta.js';
 
 test('Reconnaît SimsFinds, Sims 4 Finds et les pages de créateur', () => {
   const finds = parseLink('https://simsfinds.com/downloads/412486/vibamp-alya-corset-top-sims4');
@@ -325,4 +325,87 @@ test('une identité à forte confiance complète uniquement les champs automatiq
   assert.equal(manual.creatorPage, 'https://custom.example/');
   assert.equal(manual.creatorAvatar, 'https://img.example/custom.jpg');
   assert.equal(applyCreatorIdentity(entry, { status: 'ambiguous', candidate: resolution.candidate }).creator, undefined);
+});
+
+test('un échec de lecture des métadonnées programme une nouvelle tentative progressive', () => {
+  const now = 1_800_000_000_000;
+  const entry = { id: 'retry', url: 'https://example.test/cc', title: 'Sans titre' };
+  const failed = applyMeta(entry, null, now);
+  assert.equal(failed.metaAttemptCount, 1);
+  assert.equal(failed.metaNextRetryAt, now + 5 * 60 * 1000);
+  assert.equal(needsMeta(failed, now), false);
+  assert.equal(needsMeta(failed, failed.metaNextRetryAt), true);
+  const failedAgain = applyMeta(failed, null, failed.metaNextRetryAt);
+  assert.equal(failedAgain.metaAttemptCount, 2);
+  assert.equal(failedAgain.metaNextRetryAt - failedAgain.metaTried, 10 * 60 * 1000);
+  assert.equal(metadataRetryDelay(100), 6 * 60 * 60 * 1000);
+});
+test('un enrichissement réussi remet le compteur de retry à zéro', () => {
+  const now = 1_800_000_000_000;
+  const entry = { id: 'retry', url: 'https://example.test/cc', title: 'Sans titre', metaAttemptCount: 4, metaNextRetryAt: now };
+  const result = applyMeta(entry, { title: 'Hair by Ada', creator: 'Ada', cover: 'https://img.example/hair.jpg' }, now);
+  assert.equal(result.creator, 'Ada');
+  assert.equal(result.metaAttemptCount, 0);
+  assert.equal(result.metaNextRetryAt, now + 24 * 60 * 60 * 1000);
+  assert.equal(needsMeta(result, now), false);
+  assert.equal(needsMeta(result, result.metaNextRetryAt), false);
+});
+
+test('le lecteur de métadonnées borne le flux avant de charger un corps illimité', async () => {
+  const response = new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('1234'));
+      controller.enqueue(new TextEncoder().encode('5678'));
+      controller.close();
+    },
+  }));
+  await assert.rejects(readResponseTextLimited(response, 6), /trop volumineuse/);
+  const small = new Response('{"ok":true}');
+  assert.equal(await readResponseTextLimited(small, 64), '{"ok":true}');
+});
+
+test('un lien de profil sans rôle auteur n’est pas attribué arbitrairement au créateur', () => {
+  const page = `<meta property="og:title" content="Hair collection">
+    <a href="https://unrelated.tumblr.com/">Recommended blog</a>`;
+  const meta = parsePageMetadata(page, 'https://example.test/hair');
+  assert.equal(meta.creatorPage, '');
+  assert.equal(meta.creator, '');
+});
+
+test('les tags et identifiants de favoris importés sont bornés et dédupliqués', () => {
+  const entry = entryFromBookmark({
+    link: 'https://example.test/cc',
+    tags: ['CAS', 'CAS', { name: 'Hair' }, { name: 'x'.repeat(100) }, null],
+    raindropId: { unsafe: true },
+    created: { unsafe: true },
+  });
+  assert.deepEqual(entry.tags, ['CAS', 'Hair', 'x'.repeat(60)]);
+  assert.equal(entry.raindropId, null);
+  assert.equal(entry.origin, 'manual');
+  assert.equal(typeof entry.addedAt, 'string');
+  assert.ok(entry.addedAt.length <= 40);
+});
+
+test('les URL avec identifiants intégrés sont rejetées avant toute requête de métadonnées', () => {
+  assert.equal(parseLink('https://user:secret@example.test/cc'), null);
+  assert.equal(safeUrl('https://user:secret@cdn.example/avatar.jpg'), '');
+  assert.equal(parseLink('https://example.test/cc').url, 'https://example.test/cc');
+});
+
+test('le parseur HTML conserve le premier attribut dupliqué et ignore les clés prototype', () => {
+  const page = `<meta __proto__="polluted" property="og:title" content="First" content="Second">
+    <meta property="og:description" content="Safe">`;
+  const meta = parsePageMetadata(page, 'https://example.test/page');
+  assert.equal(meta.title, 'First');
+  assert.equal(meta.description, 'Safe');
+  assert.equal({}.polluted, undefined);
+});
+
+test('une page lisible mais incomplète attend avant une nouvelle lecture', () => {
+  const now = 1_800_000_000_000;
+  const entry = { id: 'partial', url: 'https://example.test/cc', title: 'Sans titre' };
+  const result = applyMeta(entry, { title: 'Hair', description: 'Description' }, now);
+  assert.equal(result.title, 'Hair');
+  assert.equal(needsMeta(result, now), false);
+  assert.equal(needsMeta(result, result.metaNextRetryAt), true);
 });

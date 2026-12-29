@@ -37,7 +37,7 @@ const isHost = (host, domain) => host === domain || host.endsWith('.' + domain);
 export function parseLink(input) {
   let u;
   try { u = new URL(String(input).trim()); } catch { return null; }
-  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password) return null;
   u.protocol = 'https:';
   u.hash = '';
   for (const key of [...u.searchParams.keys()]) if (TRACKING.test(key)) u.searchParams.delete(key);
@@ -151,7 +151,7 @@ export function creatorProfileUrl(value) {
 }
 
 export const safeUrl = (value) => {
-  try { const u = new URL(String(value || '')); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; }
+  try { const u = new URL(String(value || '')); return u.protocol === 'https:' && !u.username && !u.password ? u.href : ''; } catch { return ''; }
 };
 
 /* Photo de profil publique d’un blog Tumblr, déduite de son adresse. */
@@ -200,10 +200,10 @@ export function entryFromBookmark({
     coverUrl: safeUrl(coverUrl || cover),
     creatorPage: safeUrl(profile),
     creatorAvatar: avatar,
-    tags: (Array.isArray(tags) ? tags : []).map(String).slice(0, 20),
-    origin: raindropId ? 'raindrop' : 'manual',
-    raindropId,
-    addedAt: created || new Date().toISOString(),
+    tags: [...new Set((Array.isArray(tags) ? tags : []).map((tag) => text(typeof tag === 'string' ? tag : tag?.name, 60)).filter(Boolean))].slice(0, 20),
+    origin: typeof raindropId === 'string' || typeof raindropId === 'number' ? 'raindrop' : 'manual',
+    raindropId: (typeof raindropId === 'string' || typeof raindropId === 'number') ? String(raindropId).slice(0, 100) : null,
+    addedAt: typeof created === 'string' && created.length <= 40 ? created : new Date().toISOString(),
   };
 }
 
@@ -227,6 +227,8 @@ export function mergeEntry(existing, incoming) {
     // Titre lu sur la page : une nouvelle synchronisation ne le remplace pas par celui du favori.
     ...(existing.metaTitle && !existing.userTitle ? { title: existing.title, metaTitle: true } : {}),
     ...(existing.metaTried ? { metaTried: existing.metaTried } : {}),
+    ...(Number.isFinite(existing.metaAttemptCount) ? { metaAttemptCount: existing.metaAttemptCount } : {}),
+    ...(Number.isFinite(existing.metaNextRetryAt) ? { metaNextRetryAt: existing.metaNextRetryAt } : {}),
   };
   for (const field of ['creator', 'category', 'description', 'creatorAvatar', 'creatorPage', 'coverUrl', 'sourceUrl', 'pinUrl']) {
     if (!merged[field] && existing[field]) merged[field] = existing[field];
@@ -234,14 +236,30 @@ export function mergeEntry(existing, incoming) {
   return merged;
 }
 
-export const needsMeta = (e, now = Date.now()) => !!(!e.creator || !e.coverUrl || e.title === 'Sans titre'
-  || (e.creatorPage && !e.creatorAvatar)) && !(e.metaTried > now - 86400000);
+const META_RETRY_BASE_MS = 5 * 60 * 1000;
+const META_RETRY_MAX_MS = 6 * 60 * 60 * 1000;
+const META_REFRESH_MS = 24 * 60 * 60 * 1000;
+export const metadataRetryDelay = (attempt) => Math.min(META_RETRY_MAX_MS,
+  META_RETRY_BASE_MS * (2 ** Math.max(0, Math.min(10, Number(attempt || 1) - 1))));
 
-/* Complète une entrée avec ce qui a été lu sur sa page, sans écraser les choix de la personne. */
+export const needsMeta = (e, now = Date.now()) => {
+  const missing = !!(!e.creator || !e.coverUrl || e.title === 'Sans titre' || (e.creatorPage && !e.creatorAvatar));
+  if (!missing) return false;
+  if (Number.isFinite(e.metaNextRetryAt)) return e.metaNextRetryAt <= now;
+  // Compatibilité avec les fiches enregistrées par les anciennes versions.
+  return !(e.metaTried > now - 86400000);
+};
+
+/* Complète une entrée avec ce qui a été lu sur sa page, sans écraser les choix de la personne.
+   Un échec réseau déclenche un backoff progressif au lieu de bloquer la fiche 24 heures. */
 export function applyMeta(entry, meta, now = Date.now()) {
-  const next = { ...entry, metaTried: now };
   const found = meta && entryFromBookmark({ ...meta, link: entry.url, sourceUrl: meta.sourceUrl || entry.sourceUrl });
-  if (!found) return next;
+  if (!found) {
+    const attempts = Math.min(12, Math.max(0, Number(entry.metaAttemptCount) || 0) + 1);
+    return { ...entry, metaTried: now, metaAttemptCount: attempts,
+      metaNextRetryAt: now + metadataRetryDelay(attempts) };
+  }
+  const next = { ...entry, metaTried: now, metaAttemptCount: 0, metaNextRetryAt: now + META_REFRESH_MS };
   for (const field of ['creator', 'category', 'description', 'creatorAvatar', 'creatorPage', 'coverUrl']) {
     const flag = ({ creator: 'userCreator', category: 'userCategory', description: 'userDescription', creatorAvatar: 'userCreatorAvatar', creatorPage: 'userCreatorPage', coverUrl: 'userCover' })[field];
     if (!entry[flag] && !next[field]) next[field] = found[field];
