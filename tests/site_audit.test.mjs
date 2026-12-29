@@ -140,7 +140,13 @@ test('relais : le workflow déploie worker.js avec les secrets Cloudflare', () =
 test('fumée : la CI lance le test navigateur Playwright', () => {
   const wf = read('.github/workflows/validate.yml');
   assert.ok(wf.includes('node tests/smoke.mjs'), 'test de fumée absent de validate.yml');
-  assert.ok(wf.includes('install --with-deps chromium'), 'Chromium non installé');
+  assert.ok(wf.includes('install --with-deps --only-shell chromium'), 'Chromium sans tête non installé');
+  // Le cache de Chromium est une action épinglée et sa clé suit la version de Playwright.
+  assert.match(wf, /uses: actions\/cache@[0-9a-f]{40} # v\d/, 'cache Chromium absent ou non épinglé');
+  const version = wf.match(/playwright@(\d+\.\d+\.\d+)/);
+  assert.ok(version, 'version de Playwright absente');
+  assert.ok(wf.includes(`path: ~/.cache/ms-playwright`), 'dossier de Chromium non mis en cache');
+  assert.match(wf, new RegExp(`key: playwright-\\$\\{\\{ runner\\.os \\}\\}-chromium-shell-${version[1].replace(/\./g, '\\.')}-v\\d`), 'clé de cache non liée à la version de Playwright');
   const smoke = read('tests/smoke.mjs');
   assert.ok(smoke.includes('chromium.launch'), 'smoke.mjs ne lance pas Chromium');
 });
