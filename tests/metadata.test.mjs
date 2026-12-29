@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, sanitizeBatchItems,
+  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, resolveCreatorIdentity, findDuplicateCandidates, sanitizeBatchItems,
   cleanTitle, splitCreator, avatarForProfile, MAX_BATCH,
 } from '../assets/js/core/links.js';
 import { parsePageMetadata } from '../assets/js/core/page-meta.js';
@@ -206,4 +206,38 @@ test('Les doublons de liens normalisés ne créent pas de candidats distincts', 
   ]);
   assert.equal(items.length, 2);
   assert.equal(items[0].url, 'https://www.patreon.com/greenllamas');
+});
+
+test('La résolution du créateur explique ses indices et refuse les cas ambigus', () => {
+  const catalog = [
+    { id: 'a', title: 'Moonlight Bedroom Set', creator: 'Ada', creatorAvatar: 'https://img.example/ada.jpg',
+      links: [{ kind: 'creator-profile', url: 'https://ada.tumblr.com/' }, { kind: 'cc-page', url: 'https://example.test/ada-set' }] },
+    { id: 'b', title: 'Other Set', creator: 'Bea', links: [{ kind: 'creator-profile', url: 'https://bea.tumblr.com/' }] },
+  ];
+  const byPage = resolveCreatorIdentity({ url: 'https://example.test/pin', sourceUrl: 'https://example.test/ada-set' }, catalog);
+  assert.equal(byPage.status, 'matched');
+  assert.equal(byPage.candidate.creator, 'Ada');
+  assert.ok(byPage.reasons.includes('page-cc-identique'));
+  const byProfile = resolveCreatorIdentity({ url: 'https://example.test/item', creatorPage: 'https://ada.tumblr.com/' }, catalog);
+  assert.equal(byProfile.candidate.creator, 'Ada');
+  const ambiguous = resolveCreatorIdentity({ url: 'https://example.test/item', title: 'Other Set' }, [
+    { id: 'x', title: 'Other Set', creator: 'Bea', links: [] },
+    { id: 'y', title: 'Other Set', creator: 'Bea Two', links: [] },
+  ]);
+  assert.equal(ambiguous.status, 'ambiguous');
+  assert.equal(ambiguous.candidate, null);
+});
+
+test('Les doublons ne sont proposés qu’avec des indices suffisamment forts', () => {
+  const entry = { id: 'new', url: 'https://example.test/pin', sourceUrl: 'https://simsfinds.com/downloads/42/robe',
+    title: 'Robe', creator: 'Ada' };
+  const rows = [
+    { id: 'same-source', url: 'https://other.example/x', sourceUrl: 'https://simsfinds.com/downloads/42/robe', title: 'Robe', creator: 'Ada' },
+    { id: 'same-title', url: 'https://other.example/y', title: 'Robe', creator: 'Autre' },
+    { id: 'same-title-creator', url: 'https://other.example/z', title: 'Robe', creator: 'Ada' },
+  ];
+  const found = findDuplicateCandidates(entry, rows);
+  assert.deepEqual(found.map((item) => item.id), ['same-source', 'same-title-creator']);
+  assert.equal(found[0].score, 100);
+  assert.equal(found[1].score, 95);
 });
