@@ -265,6 +265,13 @@ export function query(items, { q = '', category = '', subcategory = '', kind = '
   return rows.sort(sorts[sort] || sorts.curated);
 }
 
+/* Pages ajoutées à la main : retrouvées quelle que soit la graphie du nom, la graphie actuelle d’abord. */
+export function pagesOf(map, name) {
+  const key = creatorKey(name);
+  const rows = [...map].filter(([n]) => creatorKey(n) === key).sort((a, b) => (b[0] === name) - (a[0] === name));
+  return [...new Set(rows.flatMap(([, urls]) => urls))];
+}
+
 export function creators(items) {
   const map = new Map();
   for (const it of items) {
