@@ -91,6 +91,10 @@ python -m http.server 8000
 - Panne : `await` sans `async` dans `views.js` et manifeste faux. Avant de pousser : `node --test tests/*.test.mjs` et `python3 scripts/build_catalogue_manifest.py --check`.
 - Kit logo dans `assets/brand/`. Détail de l'audit : `docs/PLAN-OOBEGA-V5.md`.
 
+## Audit visuel (29/12)
+
+Constats et corrections : `docs/PLAN-OOBEGA-V6.md`. Pour tester l'interface, remplacer les images externes par une image témoin : les bloquer cache des défauts.
+
 ## Limites connues
 
 - 4840 CC sans aperçu.

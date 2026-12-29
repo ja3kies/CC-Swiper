@@ -14,3 +14,8 @@ Méthode : chaque onglet capturé à 390 et 1366 px, images externes remplacées
 | Panier | Titre collé au texte | Finition | Espace |
 
 Rien à corriger de visible : Mon coffre, Mes Mods, Connexions, fiche produit.
+
+## Résultat
+Tous les constats du tableau sont corrigés. Ajout : nom de créateur trop long sur une affiche tronqué.
+Mesuré à 360, 390, 768 et 1366 px sur chaque onglet : aucun débordement, aucun avatar géant, aucun lien imbriqué.
+Non fait : clavier seul, lecteur d'écran, Safari, Firefox, vraies images.

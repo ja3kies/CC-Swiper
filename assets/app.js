@@ -180,7 +180,9 @@ const actions = {
   'creator-unlink': (el) => removeCreatorLink(el.dataset.url),
   'creator-rename': (el) => {
     const next = prompt(`Corriger la graphie de « ${el.dataset.name} » (sans changer d’identité) :`, el.dataset.name);
-    if (next !== null) renameCreator(el.dataset.name, next);
+    if (next === null) return;
+    $('#creatorDialog').close();
+    renameCreator(el.dataset.name, next);
   },
   'identity-accept': (el) => reviewIdentity(el.dataset.id, 'accept', el.dataset.creator),
   'identity-dismiss': (el) => reviewIdentity(el.dataset.id, 'dismiss'),
