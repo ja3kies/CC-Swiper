@@ -116,3 +116,4 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 ## Technique (29/12/2026)
 - Relais : `RELAY` = `https://oobega.ja3kies.workers.dev` ; `.github/workflows/deploy-worker.yml` déploie `worker.js` sur `main` (secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` à ajouter dans GitHub).
 - Cache des aperçus : `scripts/cache_previews.py` range 74 images d’aperçu en WebP 640 px dans `assets/previews/` (1,7 Mo) et écrit `assets/preview-cache.json`. Le site lit l’image locale, sinon l’adresse distante. Workflow `Cache des aperçus` (lundi + PR).
+- Service worker : cache d’abord pour les adresses d’asset avec `?v=` (morceaux du catalogue, empreinte SHA-256) ; réseau d’abord pour le reste. Hors ligne, pas de repli sans `?v=` pour une adresse versionnée.
