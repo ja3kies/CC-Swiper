@@ -3,7 +3,7 @@ import { html, set, $, icon, toast, plural, nf } from './dom.js';
 import { state, changed, link } from './state.js';
 import * as db from '../core/db.js';
 import { readIndex, readResource, alfaMask, imageMime, thumbIdsFor, THUMB_TYPES, hex32, instanceHex } from '../core/dbpf.js';
-import { entryFromBookmark, mergeEntry, parseLink, enrichEntryFromCatalog, sanitizeBatchItems, safeUrl, needsMeta, applyMeta, findDuplicateCandidates } from '../core/links.js';
+import { entryFromBookmark, mergeEntry, parseLink, enrichEntryFromCatalog, sanitizeBatchItems, safeUrl, needsMeta, applyMeta, findDuplicateCandidates, propagateCreatorMetadata, resolveCreatorIdentity, createIdentityReview } from '../core/links.js';
 import { fetchPageMetadata } from '../core/page-meta.js';
 import * as secrets from '../core/secrets.js';
 import * as raindrop from '../connectors/raindrop.js';
@@ -23,9 +23,14 @@ export async function saveEntries(incoming, { force = false } = {}) {
     existing.set(entry.id, merged);
     rows.push(merged);
   }
-  await db.putMany('entries', rows);
+  const propagated = new Map();
+  for (const entry of rows) {
+    for (const update of propagateCreatorMetadata(entry, [...existing.values()])) propagated.set(update.id, update);
+  }
+  const writes = [...rows, ...propagated.values()];
+  await db.putMany('entries', writes);
   await db.setPref('ignoredLinks', [...ignored]);
-  return { added, updated };
+  return { added, updated, propagated: propagated.size };
 }
 export async function deleteEntry(id) {
   await db.del('entries', id);
@@ -336,6 +341,14 @@ export async function submitLink(form) {
   }
   const existingRows = await db.getAll('entries');
   const duplicates = findDuplicateCandidates(entry, existingRows);
+  const identity = resolveCreatorIdentity(entry, state.catalog);
+  const review = createIdentityReview(entry, identity, duplicates);
+  if (review) {
+    const queue = await db.pref('identityReviewQueue', []);
+    if (!queue.some((item) => item.id === review.id && item.status === 'pending')) {
+      await db.setPref('identityReviewQueue', [...queue.filter((item) => item.id !== review.id), review].slice(-500));
+    }
+  }
   const { added } = await saveEntries([entry], { force: true });
   form.reset();
   delete form.dataset.auto;
