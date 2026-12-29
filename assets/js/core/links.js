@@ -506,6 +506,17 @@ export function resolveCreatorIdentity(entry, catalog) {
   } : null, suggestions: ranked.slice(0, 3).map(({ creator, creatorPage, score, reasons }) => ({ creator, creatorPage, score: Math.min(100, score), reasons })), reasons: top.reasons };
 }
 
+/* Applique uniquement une identité à forte confiance ; les champs manuels et déjà renseignés restent prioritaires. */
+export function applyCreatorIdentity(entry, resolution) {
+  if (!entry || resolution?.status !== 'matched' || !resolution.candidate?.creator) return entry;
+  const candidate = resolution.candidate;
+  const next = { ...entry };
+  if (!next.userCreator && !next.creator) next.creator = text(candidate.creator, 80);
+  if (!next.userCreatorPage && !next.creatorPage) next.creatorPage = creatorProfileUrl(candidate.creatorPage);
+  if (!next.userCreatorAvatar && !next.creatorAvatar) next.creatorAvatar = safeUrl(candidate.creatorAvatar);
+  return next;
+}
+
 /* Détecte des doublons potentiels sans fusion destructive. */
 export function findDuplicateCandidates(entry, entries = []) {
   if (!entry) return [];
