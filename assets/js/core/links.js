@@ -37,7 +37,7 @@ const isHost = (host, domain) => host === domain || host.endsWith('.' + domain);
 export function parseLink(input) {
   let u;
   try { u = new URL(String(input).trim()); } catch { return null; }
-  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password) return null;
   u.protocol = 'https:';
   u.hash = '';
   for (const key of [...u.searchParams.keys()]) if (TRACKING.test(key)) u.searchParams.delete(key);
@@ -151,7 +151,7 @@ export function creatorProfileUrl(value) {
 }
 
 export const safeUrl = (value) => {
-  try { const u = new URL(String(value || '')); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; }
+  try { const u = new URL(String(value || '')); return u.protocol === 'https:' && !u.username && !u.password ? u.href : ''; } catch { return ''; }
 };
 
 /* Photo de profil publique d’un blog Tumblr, déduite de son adresse. */
