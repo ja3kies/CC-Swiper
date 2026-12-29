@@ -245,7 +245,8 @@ async function get(url, outerSignal) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   const relay = () => controller.abort();
-  outerSignal?.addEventListener('abort', relay, { once: true });
+  if (outerSignal?.aborted) controller.abort();
+  else outerSignal?.addEventListener('abort', relay, { once: true });
   try {
     return await fetch(url, { signal: controller.signal, referrerPolicy: 'no-referrer', headers: { Accept: '*/*' } });
   } finally {
