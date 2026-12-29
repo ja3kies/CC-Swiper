@@ -104,7 +104,7 @@ const creatorTile = (c) => html`<a class="creator" href="${`#/boutique?creator=$
 const iconLink = (url, name, iconName) => html`<a class="site" href="${url}" target="_blank" rel="noopener noreferrer" title="${name}" aria-label="${name}">${icon(iconName)}</a>`;
 function creatorLinks(c) {
   const bySite = new Map(creatorProfileUrls(c).map((url) => [siteOf(url).name, url]));
-  return html`<span class="creator-links">${bySite.size ? [...bySite].slice(0, 4).map(([name, url]) => iconLink(url, `${c.name} : ${name}`, siteOf(url).icon))
+  return html`<span class="creator-links">${bySite.size ? [...bySite].slice(0, 6).map(([name, url]) => iconLink(url, `${c.name} : ${name}`, siteOf(url).icon))
     : iconLink(webSearch(c.name), `Chercher ${c.name} sur le web`, 'search-01')}</span>`;
 }
 

@@ -3,7 +3,7 @@
 export const PLATFORMS = {
   curseforge: 'CurseForge', tsr: 'The Sims Resource', nexus: 'Nexus Mods', patreon: 'Patreon', tumblr: 'Tumblr',
   modthesims: 'Mod The Sims', simfileshare: 'SimFileShare', pinterest: 'Pinterest', simsfinds: 'SimsFinds',
-  sims4finds: 'Sims 4 Finds', sims4mods: 'Sims4Mods', web: 'Web',
+  sims4finds: 'Sims 4 Finds', sims4mods: 'Sims4Mods', boosty: 'Boosty', blogspot: 'Blogspot', wordpress: 'WordPress', web: 'Web',
 };
 const TRACKING = /^(utm_|fbclid|gclid|igsh|ref$|ref_|amp$|source$|si$)/i;
 const words = (slug) => {
@@ -148,6 +148,14 @@ export function parseLink(input) {
       out.title = split.title; out.creator = split.creator;
       out.url = `https://sims4finds.com${path}/`;
     }
+  } else if (host === 'boosty.to') {
+    out.platform = 'boosty';
+    out.isItemPage = seg[1] === 'posts' && !!seg[2];
+    if (seg.length === 1) { out.isCreatorPage = true; out.creator = seg[0]; out.url = `https://boosty.to/${seg[0]}`; }
+  } else if (/^[a-z0-9-]+\.(blogspot\.[a-z.]{2,6}|wordpress\.com)$/.test(host)) {
+    out.platform = host.includes('.blogspot.') ? 'blogspot' : 'wordpress';
+    out.isItemPage = /^\d{4}$/.test(seg[0] || '') && seg.length > 2;
+    if (!seg.length) { out.isCreatorPage = true; out.creator = host.split('.')[0]; out.url = `https://${host}/`; }
   } else if (isHost(host, 'sims4mods.cc')) {
     out.platform = 'sims4mods';
     if (seg[0] === 'mod' && seg[1]) {
@@ -162,9 +170,13 @@ export function parseLink(input) {
 export const extractUrls = (text) => (String(text || '').match(/https?:\/\/[^\s<>"'()\[\]]+/g) || []).map((s) => s.replace(/[.,;!?]+$/, ''));
 
 /* Un lien de créateur doit réellement pointer vers une page de profil reconnue. */
-export function creatorProfileUrl(value) {
+export function creatorProfileUrl(value, own = false) {
   const found = parseLink(value);
-  return found?.isCreatorPage ? found.url : '';
+  if (found?.isCreatorPage) return found.url;
+  // own : adresse saisie à la main. Le blog sur son propre domaine est alors accepté (racine, /blog ou blog.…).
+  if (!own || found?.platform !== 'web') return '';
+  const { hostname, pathname, search } = new URL(found.url);
+  return !search && hostname.includes('.') && /^\/(blog\/?)?$/.test(pathname) ? found.url : '';
 }
 
 export const safeUrl = (value) => {
@@ -449,7 +461,7 @@ export function buildCreatorDirectory(catalog, personalPages = []) {
     const key = normalizeCreatorName(name);
     const g = groups.get(key);
     if (!g) continue;
-    for (const url of urls || []) { const valid = creatorProfileUrl(url); if (valid) g.profiles.add(valid); }
+    for (const url of urls || []) { const valid = creatorProfileUrl(url, true); if (valid) g.profiles.add(valid); }
   }
   return [...groups.values()].map((g) => ({
     id: g.id, name: g.name, aliases: [...g.aliases].sort(), itemIds: [...g.itemIds],
