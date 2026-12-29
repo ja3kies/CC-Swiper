@@ -107,3 +107,75 @@ class Match(unittest.TestCase):
     def test_robots_refusal(self):
         with mock.patch.object(h, "_get_text", lambda url, **k: "User-agent: *\nDisallow: /api/\n"):
             self.assertEqual(h.fetch_tumblr_posts(["demo"]), {})
+
+    def test_robots_rate_page_is_unknown_not_refused(self):
+        page = "<!DOCTYPE html><html><head><title>Rate limit exceeded.</title></head></html>"
+        with mock.patch.object(h, "_get_text", lambda url, **k: page):
+            self.assertIsNone(h.robots_allows("https://demo.tumblr.com/api/read/json"))
+        with mock.patch.object(h, "_get_text", lambda url, **k: page), mock.patch.object(h.time, "sleep"):
+            self.assertEqual(h.fetch_tumblr_posts(["demo"]), {})
+
+    def test_rate_limited_page_is_retried(self):
+        photo = lambda n: {"photo-url-1280": f"https://64.media.tumblr.com/{n}.png"}
+        post = {"id": "1", "url": "u", "regular-title": "Adela Hair", "photos": [photo("a")]}
+        good = "var tumblr_api_read = " + json.dumps({"posts": [post], "posts-total": 1}) + ";"
+        calls = {"api": 0}
+
+        def fake_get_text(url, **k):
+            if url.endswith("robots.txt"):
+                return ""
+            calls["api"] += 1
+            return "<html>Rate limit exceeded.</html>" if calls["api"] < 3 else good
+
+        with mock.patch.object(h, "_get_text", fake_get_text), mock.patch.object(h.time, "sleep"):
+            got = h.fetch_tumblr_posts(["demo"])["demo"]
+        self.assertEqual(calls["api"], 3)
+        self.assertEqual([p["title"] for p in got], ["Adela Hair"])
+
+    def test_retry_wait_honours_retry_after(self):
+        import urllib.error
+        import email.message
+
+        def err(code, after=None):
+            headers = email.message.Message()
+            if after is not None:
+                headers["Retry-After"] = after
+            return urllib.error.HTTPError("u", code, "x", headers, None)
+
+        self.assertEqual(h._retry_wait(err(429, "12"), 0), 12.0)
+        self.assertEqual(h._retry_wait(err(429, "999"), 0), 60.0)
+        self.assertEqual(h._retry_wait(err(429), 0), 8.0)
+        self.assertEqual(h._retry_wait(err(503), 1), 16.0)
+        self.assertEqual(h._retry_wait(err(429), 5), 60.0)
+
+    def test_get_waits_and_retries_after_429(self):
+        import urllib.error
+        import email.message
+
+        headers = email.message.Message()
+        headers["Retry-After"] = "7"
+        boom = urllib.error.HTTPError("u", 429, "too many", headers, None)
+
+        class Resp:
+            status = 200
+            headers = {"Content-Type": "image/png"}
+
+            def geturl(self):
+                return "https://64.media.tumblr.com/x.png"
+
+            def read(self):
+                return b"png"
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        waits = []
+        with mock.patch.object(h.urllib.request, "urlopen", side_effect=[boom, Resp()]), \
+             mock.patch.object(h.time, "sleep", lambda s: waits.append(s)):
+            status, _, ctype, body = h._get("https://64.media.tumblr.com/x.png")
+        self.assertEqual(status, 200)
+        self.assertEqual(body, b"png")
+        self.assertEqual(waits, [7.0])
