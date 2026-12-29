@@ -102,3 +102,27 @@ test('worker.js parseable', () => {
   const w = read('worker.js');
   assert.ok(w.includes('export default'));
 });
+
+// Avant un lancement sur un vrai domaine : une seule adresse, partout la même.
+test('domaine : site.config.json donne l’adresse de tous les fichiers', () => {
+  const { url } = JSON.parse(read('site.config.json'));
+  assert.match(url, /^https:\/\/[^/]+\/.+\/$/);
+  const origin = new URL(url).origin;
+  assert.ok(read('index.html').includes(`<link rel="canonical" href="${url}">`), 'canonical');
+  assert.ok(read('index.html').includes(`<meta property="og:url" content="${url}">`), 'og:url');
+  assert.ok(read('index.html').includes(`<meta property="og:image" content="${url}assets/brand/oobega-og.png">`), 'og:image');
+  assert.ok(read('robots.txt').includes(`Sitemap: ${url}sitemap.xml`), 'robots.txt');
+  assert.ok(read('sitemap.xml').includes(`<loc>${url}</loc>`), 'sitemap.xml');
+  assert.ok(read('worker.js').includes(`const SITE = '${origin}';`), 'worker.js');
+  assert.ok(read('extension/content.js').includes(`const APP = '${url}';`), 'extension');
+});
+
+test('mascotte : les huit émoticônes existent et sont des SVG sans script', () => {
+  for (const name of ['bookmark', 'error', 'filter', 'refresh', 'searching', 'settings', 'success', 'upload']) {
+    const file = `assets/brand/emotes/emote-${name}.svg`;
+    assert.equal(existsSync(file), true, file);
+    const svg = read(file);
+    assert.ok(svg.includes('<svg xmlns="http://www.w3.org/2000/svg"'), file);
+    assert.equal(/<script/i.test(svg), false, file);
+  }
+});

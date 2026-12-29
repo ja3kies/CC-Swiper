@@ -1,6 +1,6 @@
 // Onglets CurseForge, Nexus Mods et TSR de la Boutique. Résultats gardés en mémoire seulement.
 import { html, set, $, icon, toast, plural } from './dom.js';
-import { empty, poster } from './card.js';
+import { empty, poster, skeleton, loadingState } from './card.js';
 import { state, route, link, changed } from './state.js';
 import * as curseforge from '../connectors/curseforge.js';
 import * as nexus from '../connectors/nexus.js';
@@ -90,16 +90,16 @@ export const remote = {
       set(box, data.results.length ? html`<p class="note">${plural(data.total, 'résultat')}</p>
         <div class="grid">${data.results.map((r) => remoteCard(r, installed, saved))}</div>
         <p class="more">${page > 0 ? html`<a class="btn" href="${link({ page: page - 1 || '' })}">Page précédente</a>` : ''}${data.more ? html`<a class="btn" href="${link({ page: page + 1 })}">Page suivante</a>` : ''}</p>`
-        : empty('Aucun résultat', 'Essaie un autre mot-clé.'));
+        : empty('Aucun résultat', 'Essaie un autre mot-clé.', '', 'searching'));
     };
     if (box.dataset.signature === signature && box.cache) return paint(box.cache);
-    set(box, html`<div class="grid skeleton" aria-busy="true" aria-label="Chargement">${Array.from({ length: 8 }, () => html`<div></div>`)}</div>`);
+    set(box, html`${loadingState(p.source === 'curseforge' ? 'Recherche sur CurseForge…' : 'Recherche sur Nexus Mods…')}${skeleton('cards', 8)}`);
     try {
       let data;
       if (p.source === 'curseforge') {
         const key = await secrets.get('curseforgeKey');
         if (token !== run) return;
-        if (!key) return set(box, empty('Connecte ta clé CurseForge', 'CurseForge demande une clé personnelle, gratuite, créée dans leur console développeur. Elle reste dans ce navigateur.', html`<a class="btn primary" href="#/connexions">Ajouter ma clé</a>`));
+        if (!key) return set(box, empty('Connecte ta clé CurseForge', 'CurseForge demande une clé personnelle, gratuite, créée dans leur console développeur. Elle reste dans ce navigateur.', html`<a class="btn primary" href="#/connexions">Ajouter ma clé</a>`, 'settings'));
         const cats = await curseforge.categories(key);
         if (token !== run) return;
         set($('#remoteHead'), searchForm(p, curseforge.SORTS, html`<select name="rcat" aria-label="Catégorie"><option value="">Toutes les catégories</option>${cats.map((c) => html`<option value="${c.id}" ${String(c.id) === p.rcat ? 'selected' : ''}>${c.name}</option>`)}</select>`));
@@ -114,7 +114,7 @@ export const remote = {
     } catch (err) {
       if (token !== run) return;
       const site = p.source === 'curseforge' ? 'https://www.curseforge.com/sims4' : 'https://www.nexusmods.com/thesims4';
-      set(box, empty('Recherche impossible', err.message, html`<button type="button" class="btn primary" data-action="retry">Réessayer</button><a class="btn" href="${site}" target="_blank" rel="noopener noreferrer">Ouvrir le site ${icon('external-link')}</a>`));
+      set(box, empty('Recherche impossible', err.message, html`<button type="button" class="btn primary" data-action="retry">Réessayer</button><a class="btn" href="${site}" target="_blank" rel="noopener noreferrer">Ouvrir le site ${icon('external-link')}</a>`, 'error'));
     }
   },
 };
