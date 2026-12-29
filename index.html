@@ -26,6 +26,36 @@
   <link rel="apple-touch-icon" href="./assets/brand/oobega-apple-180.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="modulepreload" href="./assets/js/ui/creator.js">
+  <link rel="modulepreload" href="./assets/js/ui/views.js">
+  <link rel="modulepreload" href="./assets/js/ui/dom.js">
+  <link rel="modulepreload" href="./assets/js/ui/state.js">
+  <link rel="modulepreload" href="./assets/js/ui/remote.js">
+  <link rel="modulepreload" href="./assets/js/ui/detail.js">
+  <link rel="modulepreload" href="./assets/js/ui/mods.js">
+  <link rel="modulepreload" href="./assets/js/ui/connections.js">
+  <link rel="modulepreload" href="./assets/js/ui/coffre.js">
+  <link rel="modulepreload" href="./assets/js/ui/cabine.js">
+  <link rel="modulepreload" href="./assets/js/ui/cart.js">
+  <link rel="modulepreload" href="./assets/js/ui/suggest.js">
+  <link rel="modulepreload" href="./assets/js/ui/card.js">
+  <link rel="modulepreload" href="./assets/js/core/library.js">
+  <link rel="modulepreload" href="./assets/js/core/kind.js">
+  <link rel="modulepreload" href="./assets/js/core/sites.js">
+  <link rel="modulepreload" href="./assets/js/core/links.js">
+  <link rel="modulepreload" href="./assets/js/core/ndjson.js">
+  <link rel="modulepreload" href="./assets/js/core/db.js">
+  <link rel="modulepreload" href="./assets/js/core/dbpf.js">
+  <link rel="modulepreload" href="./assets/js/core/files.js">
+  <link rel="modulepreload" href="./assets/js/core/page-meta.js">
+  <link rel="modulepreload" href="./assets/js/core/outfit.js">
+  <link rel="modulepreload" href="./assets/js/core/coffre.js">
+  <link rel="modulepreload" href="./assets/js/core/secrets.js">
+  <link rel="modulepreload" href="./assets/js/core/zip.js">
+  <link rel="modulepreload" href="./assets/js/connectors/http.js">
+  <link rel="modulepreload" href="./assets/js/connectors/curseforge.js">
+  <link rel="modulepreload" href="./assets/js/connectors/nexus.js">
+  <link rel="modulepreload" href="./assets/js/connectors/raindrop.js">
   <script type="module" src="./assets/app.js"></script>
 </head>
 <body>
@@ -63,8 +93,19 @@
       </div>
     </div>
     <p class="boot-help">Toujours rien ? Recharge la page. Si tu as ouvert le fichier par double-clic, passe par <a href="https://ja3kies.github.io/CC-Swiper/">le site en ligne</a> : un navigateur ne lance pas l’application depuis un dossier.</p></main>
-  <footer class="footer"><p>Les créations appartiennent à leurs créateurs. Oobega est un projet libre, sans lien avec Electronic Arts.</p>
-    <p><a href="./catalogue/">Tous les créateurs et leurs CC</a> · <a href="./confidentialite.html">Confidentialité</a> · <a href="./signaler.html">Retrait et signalement</a></p></footer>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="footer-mark" href="#/decouvrir"><img src="./assets/brand/oobega-mark.svg" alt="" width="40" height="40">Oobega</a>
+        <p>Tes CC Sims 4 à retrouver, ranger et installer. Tout reste dans ton navigateur.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Liens de pied de page">
+        <div><h2>Explorer</h2><a href="#/boutique">Boutique</a><a href="#/createurs">Créateurs</a><a href="#/cabine">La cabine</a><a href="./catalogue/">Catalogue complet</a></div>
+        <div><h2>Infos</h2><a href="#/connexions">Connexions</a><a href="./confidentialite.html">Confidentialité</a><a href="./signaler.html">Retrait et signalement</a></div>
+      </nav>
+    </div>
+    <div class="footer-bottom"><p>Les créations appartiennent à leurs créateurs. Oobega est un projet libre, sans lien avec Electronic Arts.</p></div>
+  </footer>
 
   <dialog id="detailDialog" class="sheet" aria-labelledby="detailTitle">
     <button type="button" class="close" data-close aria-label="Fermer la fiche"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>

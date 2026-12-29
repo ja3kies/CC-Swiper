@@ -1,6 +1,6 @@
 // Oobega : démarrage, routage et délégation des événements.
 import { openCreator, addCreatorLink, removeCreatorLink, renameCreator, reviewIdentity } from './js/ui/creator.js';
-import { nextHero, toggleHero, tickHero, HERO_DELAY, PAGE } from './js/ui/views.js';
+import { nextHero, PAGE } from './js/ui/views.js';
 import { html, set, $, toast, policy } from './js/ui/dom.js';
 import { state, reload, rebuild, route, link, go, changed } from './js/ui/state.js';
 import { discover, shop, creatorsView, vault } from './js/ui/views.js';
@@ -53,8 +53,9 @@ function paint() {
     params.item = '';
   }
   syncDetail(params.item);
-  if (action && id && !before.isConnected) {
-    (document.querySelector('dialog[open]') || document).querySelector(`[data-action="${CSS.escape(action)}"][data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  if (action && !before.isConnected) {
+    const match = id ? `[data-id="${CSS.escape(id)}"]` : '';
+    (document.querySelector('dialog[open]') || document).querySelector(`[data-action="${CSS.escape(action)}"]${match}`)?.focus({ preventScroll: true });
   }
   if (more) waitForMore(more, previous);
   paintCart();
@@ -221,7 +222,6 @@ const actions = {
   'identity-accept': (el) => reviewIdentity(el.dataset.id, 'accept', el.dataset.creator),
   'identity-dismiss': (el) => reviewIdentity(el.dataset.id, 'dismiss'),
   'hero-next': () => nextHero(),
-  'hero-pause': () => toggleHero(),
   'add-link': () => {
     const form = $('#linkForm');
     form.reset(); $('#linkFromOutside').hidden = true;
@@ -343,7 +343,6 @@ function bindEvents() {
     // Clic sur le fond d’une boîte de dialogue : on ferme.
     if (e.target instanceof HTMLDialogElement) e.target.close();
   });
-  setInterval(tickHero, HERO_DELAY);
   document.addEventListener('contextmenu', (e) => {
     const cell = e.target.closest('.creator-cell');
     const name = cell?.dataset.name;
@@ -559,25 +558,32 @@ async function loadCatalogue({ strict = true, ...options } = {}) {
 
 async function start() {
   // GitHub Pages ne permet pas l’en-tête frame-ancestors : on refuse nous-mêmes l’affichage encadré.
-  if (window.top !== window.self) return set($('#view'), html`<p>Ouvre Oobega directement dans un onglet.</p>`);
+  // Exception étroite : les hôtes de preview locaux, pour voir le site dans le panneau de prévisualisation.
+  const previewHost = /(^|\.)(freebuff\.site|agent37\.app)$/.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname);
+  if (window.top !== window.self && !previewHost) return set($('#view'), html`<p>Ouvre Oobega directement dans un onglet.</p>`);
   try {
-    await db.openDB();
-    // Ancienne version : clé CurseForge sous un autre nom, résultats mis en cache (interdit par CurseForge).
-    const oldKey = await db.pref('curseforgeApiKey', '');
-    if (oldKey) await db.setPref('curseforgeKey', oldKey);
-    await db.del('prefs', 'curseforgeApiKey');
-    await db.del('prefs', 'curseforgeItems');
-    // Après une mise à jour, un morceau périmé peut rester en cache : on relit tout sans cache avant d’abandonner.
-    state.catalog = await loadCatalogue().catch(() => loadCatalogue({ cache: 'reload' }))
+    // Le catalogue et les index d’aperçus partent tout de suite, pendant que le coffre s’ouvre.
+    // L’index d’aperçus, les images locales et les noms de créateurs sont facultatifs.
+    const catalogLoad = loadCatalogue().catch(() => loadCatalogue({ cache: 'reload' }))
       .catch(() => loadCatalogue({ cache: 'reload', strict: false }));
-    // L’index d’aperçus est facultatif.
-    const previews = await fetchLines('./assets/preview-index.ndjson').catch(() => []);
+    const previewsLoad = fetchLines('./assets/preview-index.ndjson').catch(() => []);
+    const cacheLoad = fetch('./assets/preview-cache.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const pageNamesLoad = fetch('./assets/creator-pages.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    const [, catalog, previews, cache, pageNames] = await Promise.all([
+      (async () => {
+        await db.openDB();
+        // Ancienne version : clé CurseForge sous un autre nom, résultats mis en cache (interdit par CurseForge).
+        const oldKey = await db.pref('curseforgeApiKey', '');
+        if (oldKey) await db.setPref('curseforgeKey', oldKey);
+        await db.del('prefs', 'curseforgeApiKey');
+        await db.del('prefs', 'curseforgeItems');
+      })(),
+      catalogLoad, previewsLoad, cacheLoad, pageNamesLoad,
+    ]);
+    state.catalog = catalog;
     state.previews = new Map(previews.map((p) => [p.itemId, p]));
-    // Images d’aperçu en cache local (adresse source → fichier) : facultatif.
-    const cache = await fetch('./assets/preview-cache.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
     state.previewCache = new Map(cache && typeof cache === 'object' && !Array.isArray(cache) ? Object.entries(cache) : []);
-    // Noms tels qu’écrits sur les pages des créateurs : facultatif.
-    state.pageNames = await fetch('./assets/creator-pages.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    state.pageNames = pageNames;
     await reload();
     bindEvents();
     render();
