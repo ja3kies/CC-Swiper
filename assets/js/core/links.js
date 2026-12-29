@@ -434,7 +434,25 @@ export function detectCreationVariants(entry, entries = []) {
     && (!creator || !other.creator || normalizeCreatorName(other.creator) === creator))
     .map((other) => ({ id: other.id, title: other.title, creator: other.creator || '', relation: /recolou?r|retexture/i.test(other.title) || /recolou?r|retexture/i.test(entry.title) ? 'recolor-or-retexture' : 'title-variant' }));
 }
-export function createIdentityReview(entry, resolution, duplicateCandidates = []) {
+
+export function propagateCreatorMetadata(entry, entries = []) {
+  const key = normalizeCreatorName(entry?.creator);
+  if (!key) return [];
+  const page = creatorProfileUrl(entry.creatorPage);
+  const avatar = safeUrl(entry.creatorAvatar);
+  if (!page && !avatar) return [];
+  const updates = [];
+  for (const row of entries) {
+    if (!row?.id || row.id === entry.id || normalizeCreatorName(row.creator) !== key) continue;
+    const next = { ...row };
+    let changed = false;
+    if (page && !next.creatorPage && !next.userCreatorPage) { next.creatorPage = page; changed = true; }
+    if (avatar && !next.creatorAvatar && !next.userCreatorAvatar) { next.creatorAvatar = avatar; changed = true; }
+    if (changed) updates.push(next);
+  }
+  return updates;
+}
+\nexport function createIdentityReview(entry, resolution, duplicateCandidates = []) {
   if (!entry?.id) return null;
   if (resolution?.status !== 'ambiguous' && resolution?.status !== 'unresolved' && !duplicateCandidates.length) return null;
   return { id: entry.id, title: entry.title || '', creator: entry.creator || '', createdAt: Date.now(),
