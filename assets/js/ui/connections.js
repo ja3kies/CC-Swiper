@@ -3,7 +3,7 @@ import { html, set, $, icon, toast, plural, nf } from './dom.js';
 import { state, changed, link } from './state.js';
 import * as db from '../core/db.js';
 import { readIndex, readResource, alfaMask, imageMime, thumbIdsFor, THUMB_TYPES, hex32, instanceHex } from '../core/dbpf.js';
-import { entryFromBookmark, mergeEntry, parseLink, enrichEntryFromCatalog, sanitizeBatchItems, safeUrl, needsMeta, applyMeta } from '../core/links.js';
+import { entryFromBookmark, mergeEntry, parseLink, enrichEntryFromCatalog, sanitizeBatchItems, safeUrl, needsMeta, applyMeta, findDuplicateCandidates } from '../core/links.js';
 import { fetchPageMetadata } from '../core/page-meta.js';
 import * as secrets from '../core/secrets.js';
 import * as raindrop from '../connectors/raindrop.js';
@@ -334,6 +334,8 @@ export async function submitLink(form) {
     const value = String(data.get(field) || '').trim();
     if (value && auto[field] !== value) entry[flag] = true;
   }
+  const existingRows = await db.getAll('entries');
+  const duplicates = findDuplicateCandidates(entry, existingRows);
   const { added } = await saveEntries([entry], { force: true });
   form.reset();
   delete form.dataset.auto;
@@ -341,8 +343,14 @@ export async function submitLink(form) {
   if ($('#linkStatus')) $('#linkStatus').textContent = '';
   form.closest('dialog').close();
   await changed();
-  toast(added ? (entry.kind === 'cc' ? 'Page de CC ajoutée à ton coffre.' : 'Ajouté dans tes inspirations.') : 'Ce lien était déjà dans ton coffre : mis à jour.',
-    { label: 'Voir', run: () => { location.hash = link({ item: entry.id }); } });
+  if (duplicates.length) {
+    const best = duplicates[0];
+    toast(`Ajout effectué. Possible doublon : ${best.title || best.creator || 'fiche existante'} (${best.score} %).`,
+      { label: 'Comparer', run: () => { location.hash = link({ item: best.id }); } });
+  } else {
+    toast(added ? (entry.kind === 'cc' ? 'Page de CC ajoutée à ton coffre.' : 'Ajouté dans tes inspirations.') : 'Ce lien était déjà dans ton coffre : mis à jour.',
+      { label: 'Voir', run: () => { location.hash = link({ item: entry.id }); } });
+  }
 }
 
 /* Lot envoyé par l’extension : tout est revalidé ici, rien n’est ajouté sans confirmation. */
