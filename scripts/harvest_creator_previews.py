@@ -483,6 +483,11 @@ def match_tumblr(records, tumblr_posts):
 # Image check
 # --------------------------------------------------------------------------- #
 
+# Hôtes dont le CDN refuse les requêtes des centres de données (403, quel que soit l’en-tête) :
+# l’image reste distante et c’est le navigateur de la personne qui la charge depuis le site du créateur.
+REMOTE_ONLY_HOSTS = {"static.wixstatic.com"}
+
+
 class ImageVerifier:
     def __init__(self):
         self.cache = {}
@@ -490,6 +495,10 @@ class ImageVerifier:
     def ok(self, url):
         if url in self.cache:
             return self.cache[url]
+        host = host_of(url)
+        if host and any(host == h or host.endswith("." + h) for h in REMOTE_ONLY_HOSTS):
+            self.cache[url] = True
+            return True
         status, final_url, ctype, body = _get(url, timeout=REQUEST_TIMEOUT, retries=1)
         good = False
         if status and body:

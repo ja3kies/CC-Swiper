@@ -321,3 +321,16 @@ class CreatorSites(unittest.TestCase):
                 '<meta content="https://a/2.png" property="og:image">')
         self.assertEqual(h.meta_all(text, "og:image"), ["https://a/1.png", "https://a/2.png"])
         self.assertIsNone(h.meta_content(text, "og:title"))
+
+
+class RemoteOnly(unittest.TestCase):
+    def test_wix_images_are_trusted_without_download(self):
+        # Wix répond 403 aux centres de données : l’image reste distante, sans vérification réseau.
+        with mock.patch.object(h, "_get", side_effect=AssertionError("aucun appel réseau attendu")):
+            verifier = h.ImageVerifier()
+            self.assertTrue(verifier.ok("https://static.wixstatic.com/media/abc~mv2.png"))
+            self.assertTrue(verifier.ok("https://static.wixstatic.com/media/abc~mv2.png"))
+
+    def test_other_hosts_still_need_a_real_image(self):
+        with mock.patch.object(h, "_get", return_value=(403, "https://cdn.example/a.png", "text/plain", b"Forbidden")):
+            self.assertFalse(h.ImageVerifier().ok("https://cdn.example/a.png"))

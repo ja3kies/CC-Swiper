@@ -77,6 +77,7 @@ class SelectionTests(unittest.TestCase):
             {"id": "4", "previewUrl": None},
             {"id": "5", "previewUrl": "http://img.example/insecure.jpg"},
             {"id": "6", "previewUrl": "https://user:pass@img.example/secret.jpg"},
+            {"id": "7", "previewUrl": "https://static.wixstatic.com/media/abc~mv2.png"},
         ], [
             {"itemId": "7", "confidence": "high", "review": "confirmed", "imageUrl": IMG_INDEX},
             {"itemId": "8", "confidence": "high", "review": "accepted", "finalImage": IMG_INDEX},
