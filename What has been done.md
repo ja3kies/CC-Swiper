@@ -86,6 +86,11 @@ python -m http.server 8000
 - Piste : `patreon.com/<créateur>/sitemap` donne l'adresse exacte de chaque post. À faire pour Northern Siberia Winds et sims3melancholic.
 - Fiche : « Du même créateur ». Créateurs : 48 par page. Cibles tactiles 44 px. Catalogue relu sans cache si l'empreinte diffère.
 
+## Panne, logo, audit (29/12)
+
+- Panne : `await` sans `async` dans `views.js` et manifeste faux. Avant de pousser : `node --test tests/*.test.mjs` et `python3 scripts/build_catalogue_manifest.py --check`.
+- Kit logo dans `assets/brand/`. Détail de l'audit : `docs/PLAN-OOBEGA-V5.md`.
+
 ## Limites connues
 
 - 4840 CC sans aperçu.
