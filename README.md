@@ -9,7 +9,7 @@ Découvrir, ranger, télécharger et installer ses CC. Site statique, sans compt
 
 ## Lecture des pages (relais)
 
-`worker.js` est un Worker Cloudflare : `GET /api/meta?url=`. Il ne lit que des plateformes connues (et WordPress/Blogspot), limite à 100 demandes par minute et par adresse, et ne renvoie que des métadonnées. Sur `*.workers.dev` le site l’utilise seul. Sur GitHub Pages, écrire son adresse dans `RELAY` (`assets/js/core/page-meta.js`) ; tant que `RELAY` est vide, les lecteurs tiers restent utilisés.
+`worker.js` est un Worker Cloudflare : `GET /api/meta?url=`. Il ne lit que des plateformes connues (et WordPress/Blogspot), limite à 100 demandes par minute et par adresse, et ne renvoie que des métadonnées. Il se déploie seul à chaque changement sur `main` (`.github/workflows/deploy-worker.yml`, secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`). Son adresse (`https://oobega.<sous-domaine>.workers.dev`) va dans `RELAY` (`assets/js/core/page-meta.js`). Sur `*.workers.dev` le site l’utilise seul ; sur GitHub Pages, il l’utilise dès que `RELAY` est rempli. Tant que `RELAY` est vide, les lecteurs tiers restent utilisés.
 
 ## Ce que ça fait
 

@@ -11,7 +11,7 @@
 | N7 tests Python en CI | Fait |
 | 1 aperçus 40 % | À faire (toujours 244) |
 | 2 créateurs inconnus | À faire (3147) |
-| 7 relais | Déployé ; `RELAY` à renseigner pour GitHub Pages |
+| 7 relais | Déploiement automatique par `.github/workflows/deploy-worker.yml` ; `RELAY` à renseigner pour GitHub Pages |
 | 8 robots.txt | Lignes retirées ; domaine propre à faire |
 | 12 accueil | Fait |
 | 13 cartes sans image | Fait |

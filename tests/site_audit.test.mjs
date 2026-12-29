@@ -117,6 +117,26 @@ test('domaine : site.config.json donne l’adresse de tous les fichiers', () => 
   assert.ok(read('extension/content.js').includes(`const APP = '${url}';`), 'extension');
 });
 
+test('relais : RELAY est vide ou une adresse workers.dev permise par la CSP', () => {
+  const meta = read('assets/js/core/page-meta.js');
+  const match = meta.match(/export const RELAY = '([^']*)';/);
+  assert.ok(match, 'RELAY présent');
+  const relay = match[1];
+  if (!relay) return;
+  assert.match(relay, /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev$/, 'adresse https sans barre finale');
+  const csp = read('index.html').match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  const connect = csp.split(';').map((s) => s.trim()).find((s) => s.startsWith('connect-src'));
+  assert.ok(connect, 'connect-src présent');
+  assert.ok(connect.split(/\s+/).includes('https://*.workers.dev') || connect.includes(new URL(relay).origin), 'CSP connect-src');
+});
+
+test('relais : le workflow déploie worker.js avec les secrets Cloudflare', () => {
+  const wf = read('.github/workflows/deploy-worker.yml');
+  assert.ok(wf.includes('wrangler@4.177.0 deploy'), 'wrangler deploy');
+  assert.ok(wf.includes('secrets.CLOUDFLARE_API_TOKEN'), 'secret API');
+  assert.ok(wf.includes('secrets.CLOUDFLARE_ACCOUNT_ID'), 'secret compte');
+});
+
 test('mascotte : les huit émoticônes existent et sont des SVG sans script', () => {
   for (const name of ['bookmark', 'error', 'filter', 'refresh', 'searching', 'settings', 'success', 'upload']) {
     const file = `assets/brand/emotes/emote-${name}.svg`;
