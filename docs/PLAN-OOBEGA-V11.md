@@ -12,3 +12,7 @@
 2. Titre affiché de secours : « Page de X » ou « Lien Patreon » (la donnée enregistrée ne change pas).
 3. « Sans titre » ne compte plus pour les doublons.
 4. Libellé du champ : Patreon, Boosty, CurseForge, Tumblr…
+
+## Résultat
+- 11 adresses ajoutées dans le navigateur, avec et sans `https://` ; « bonjour » reste refusé.
+- Non vérifié : lecture réelle des pages (réseau coupé pendant l’essai), Safari, Firefox.

@@ -14,7 +14,7 @@ import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart } f
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
 import { bindSuggest } from './js/ui/suggest.js';
 import * as secrets from './js/core/secrets.js';
-import { extractUrls, parseLink, entryFromBookmark } from './js/core/links.js';
+import { extractUrls, parseLink, withScheme, entryFromBookmark } from './js/core/links.js';
 import { parseLines } from './js/core/ndjson.js';
 
 const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine };
@@ -249,8 +249,8 @@ const actions = {
   },
   'prepare-batch': () => {
     const form = $('#linkForm');
-    const urls = [...new Set(extractUrls(form.elements.bulk?.value || '').map((u) => parseLink(u)?.url).filter(Boolean))];
-    if (urls.length < 2) return toast('Colle au moins deux adresses https:// dans la zone des adresses.');
+    const urls = [...new Set(extractUrls(String(form.elements.bulk?.value || '').split(/\s+/).map(withScheme).join('\n')).map((u) => parseLink(u)?.url).filter(Boolean))];
+    if (urls.length < 2) return toast('Colle au moins deux adresses dans la zone des adresses.');
     form.reset(); delete form.dataset.auto; delete form.dataset.fetchedUrl;
     if ($('#linkStatus')) $('#linkStatus').textContent = '';
     $('#linkDialog').close();
@@ -402,7 +402,8 @@ function bindEvents() {
   document.addEventListener('change', async (e) => {
     const el = e.target;
     if (el.matches('[data-files]')) onFiles(el);
-    if (el.matches('#linkForm [name="url"]')) { clearTimeout(linkTyping); conn.prefillLinkForm(el.form); }
+    if (el.matches('#linkForm [name="creatorPage"]')) conn.tidyLinkForm(el.form);
+    if (el.matches('#linkForm [name="url"]')) { clearTimeout(linkTyping); conn.tidyLinkForm(el.form); conn.prefillLinkForm(el.form); }
     if (el.matches('[data-select]')) mods.toggleSelect(el.dataset.select, el.checked);
     if (el.matches('[data-pref]')) await db.setPref(el.dataset.pref, Number(el.value));
   });
