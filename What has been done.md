@@ -127,3 +127,6 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 
 ## V10 — La cabine (29/12/2026)
 - Filtre Tous / Femme / Homme / Enfant, tenue mémorisée, pièces gardées conservées, maquillage et classement corrigés.
+
+## Correctif (29/12/2026)
+- Créateurs : les pages ajoutées à la main sont retrouvées quelle que soit la graphie du nom (`pagesOf`).

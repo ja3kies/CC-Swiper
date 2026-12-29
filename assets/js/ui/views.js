@@ -3,7 +3,7 @@ import { fetchAvatars } from './connections.js';
 import { html, set, $, icon, nf, plural } from './dom.js';
 import { card, grid, empty, media, tint, skeleton } from './card.js';
 import { state, route, link, thumbUrl } from './state.js';
-import { query, VIEWS, creators, inVault, collator, norm } from '../core/library.js';
+import { query, VIEWS, creators, inVault, collator, norm, pagesOf } from '../core/library.js';
 import { KINDS, AUDIENCES } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
 import * as db from '../core/db.js';
@@ -95,7 +95,7 @@ export function tickHero() {
   if (!paused() && !document.hidden && !document.querySelector('.hero:hover, .hero :focus-visible')) nextHero();
 }
 
-const creatorProfileUrls = (c) => [...new Set([...c.links.keys(), ...(state.creatorPages.get(c.name) || [])])];
+const creatorProfileUrls = (c) => [...new Set([...c.links.keys(), ...pagesOf(state.creatorPages, c.name)])];
 const avatarOf = (c) => c.avatar || state.avatars.get(c.name) || creatorProfileUrls(c).map(tumblrAvatar).find(Boolean);
 const creatorHref = (name) => `#/createurs?name=${encodeURIComponent(name)}`;
 /* Photo entière, jamais rognée : le fond teinté remplit ce que l’image ne couvre pas. */
@@ -166,7 +166,7 @@ function creatorPage(p) {
     <div class="row">${sites.map(([name, url]) => html`<a class="btn" href="${url}" target="_blank" rel="noopener noreferrer">${icon(siteOf(url).icon)} ${name}</a>`)}
       ${sites.length ? '' : html`<a class="btn" href="${webSearch(c.name)}" target="_blank" rel="noopener noreferrer">${icon('search-01')} Chercher sa page sur le web</a>`}
       <button type="button" class="btn small" data-action="creator-edit" data-name="${c.name}">Modifier la fiche</button></div></div></header>`);
-  const mine = state.creatorPages.get(c.name) || [];
+  const mine = pagesOf(state.creatorPages, c.name);
   set($('#makerLinks'), mine.length
     ? html`<ul class="files">${mine.map((url) => html`<li><a class="path" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>
         <button type="button" class="btn small" data-action="creator-unlink" data-name="${c.name}" data-url="${url}">Retirer</button></li>`)}</ul>`
