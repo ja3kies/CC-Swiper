@@ -1,5 +1,5 @@
 // Oobega : démarrage, routage et délégation des événements.
-import { openCreator, addCreatorLink, removeCreatorLink } from './js/ui/creator.js';
+import { openCreator, addCreatorLink, removeCreatorLink, renameCreator, reviewIdentity } from './js/ui/creator.js';
 import { nextHero, toggleHero, tickHero, HERO_DELAY } from './js/ui/views.js';
 import { html, set, $, toast, policy } from './js/ui/dom.js';
 import { state, reload, rebuild, route, link, go, changed } from './js/ui/state.js';
@@ -177,6 +177,12 @@ const actions = {
   more: (el) => go({ n: el.dataset.n }, undefined, true),
   'creator-edit': (el) => openCreator(el.dataset.name),
   'creator-unlink': (el) => removeCreatorLink(el.dataset.url),
+  'creator-rename': (el) => {
+    const next = prompt(`Corriger la graphie de « ${el.dataset.name} » (sans changer d’identité) :`, el.dataset.name);
+    if (next !== null) renameCreator(el.dataset.name, next);
+  },
+  'identity-accept': (el) => reviewIdentity(el.dataset.id, 'accept', el.dataset.creator),
+  'identity-dismiss': (el) => reviewIdentity(el.dataset.id, 'dismiss'),
   'hero-next': () => nextHero(),
   'hero-pause': () => toggleHero(),
   'add-link': () => {
