@@ -18,6 +18,29 @@ class Match(unittest.TestCase):
         records = [record("AdelaHair V2"), record("Adela Hairband"), record("Adela Hair", previewUrl="x")]
         self.assertEqual(list(h.match_tumblr(records, {"demo": [POST]})), ["AdelaHair V2"])
 
+    def test_name_at_start_or_after_short_prefix(self):
+        posts = {"demo": [
+            {**POST, "title": "FRZRBUNNY - Vanilla Hair", "slug": "frzrbunny-vanilla-hair"},
+            {**POST, "title": "", "slug": "komfy-collection-starr-earrings"},
+        ]}
+        records = [record("Vanilla Hair"), record("Starr earrings")]
+        self.assertEqual(sorted(h.match_tumblr(records, posts)), ["Starr earrings", "Vanilla Hair"])
+
+    def test_tag_match_counts(self):
+        post = {**POST, "title": "Photo du jour", "slug": "photo", "tags": "sims 4, adela hair, cc"}
+        self.assertEqual(list(h.match_tumblr([record("Adela Hair")], {"demo": [post]})), ["Adela Hair"])
+
+    def test_number_kept_so_fhair_18_is_not_fhair_026(self):
+        post = {**POST, "title": "[Maxis Match] FHair 026 V1", "slug": "maxis-match-fhair-026-v1", "tags": "maxis match hair"}
+        records = [record("Maxis Match FHair 18 V1"), record("Maxis Match FHair 026 V1")]
+        self.assertEqual(list(h.match_tumblr(records, {"demo": [post]})), ["Maxis Match FHair 026 V1"])
+
+    def test_collection_post_mentioning_item_late_is_ignored(self):
+        caption = ("🌸 CLEAVAGE SET 🌸 CLEAVAGE MASK N4 90 + ∞ from light to dark tone colors; compatible with sliders; "
+                   "for females, teens+. " * 2 + "HEART SHAPE BIRTHMARK 5 types with 75 + ∞ colors; for all ages.")
+        post = {**POST, "title": caption, "slug": "cleavage-set-cleavage-mask-n4-90-from", "tags": "ts4cc"}
+        self.assertEqual(h.match_tumblr([record("HEART SHAPE BIRTHMARK")], {"demo": [post]}), {})
+
     def test_own_posts_first_photo(self):
         photo = lambda n: {"photo-url-1280": f"https://64.media.tumblr.com/{n}.png"}
         posts = [{"id": "1", "url": "u", "regular-title": "Adela Hair", "photos": [photo("first"), photo("second")]},

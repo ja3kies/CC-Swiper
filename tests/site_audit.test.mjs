@@ -137,6 +137,14 @@ test('relais : le workflow déploie worker.js avec les secrets Cloudflare', () =
   assert.ok(wf.includes('secrets.CLOUDFLARE_ACCOUNT_ID'), 'secret compte');
 });
 
+test('fumée : la CI lance le test navigateur Playwright', () => {
+  const wf = read('.github/workflows/validate.yml');
+  assert.ok(wf.includes('node tests/smoke.mjs'), 'test de fumée absent de validate.yml');
+  assert.ok(wf.includes('install --with-deps chromium'), 'Chromium non installé');
+  const smoke = read('tests/smoke.mjs');
+  assert.ok(smoke.includes('chromium.launch'), 'smoke.mjs ne lance pas Chromium');
+});
+
 test('aperçus : le cache local est valide, borné et complet', () => {
   const map = JSON.parse(read('assets/preview-cache.json'));
   const entries = Object.entries(map);
