@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, resolveCreatorIdentity, findDuplicateCandidates, normalizeCreatorName, creatorNameAliases, detectCreatorVariants, buildCreatorDirectory, detectCreationVariants, createIdentityReview, propagateCreatorMetadata, sanitizeBatchItems,
+  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, resolveCreatorIdentity, applyCreatorIdentity, findDuplicateCandidates, normalizeCreatorName, creatorNameAliases, detectCreatorVariants, buildCreatorDirectory, detectCreationVariants, createIdentityReview, propagateCreatorMetadata, sanitizeBatchItems,
   cleanTitle, splitCreator, avatarForProfile, MAX_BATCH,
 } from '../assets/js/core/links.js';
 import { parsePageMetadata } from '../assets/js/core/page-meta.js';
@@ -305,4 +305,24 @@ test('Les liens et avatars créateur se propagent aux fiches liées sans écrase
   assert.equal(updated[1].creatorPage, 'https://custom.example/profile');
   assert.equal(updated[1].creatorAvatar, 'https://img.example/ada.jpg');
   assert.equal(rows[0].creatorPage, undefined);
+});
+
+test('une identité à forte confiance complète uniquement les champs automatiques manquants', () => {
+  const resolution = { status: 'matched', candidate: {
+    creator: 'Ada', creatorPage: 'https://ada.tumblr.com/', creatorAvatar: 'https://img.example/ada.jpg',
+  } };
+  const entry = { id: 'x', title: 'Hair' };
+  const completed = applyCreatorIdentity(entry, resolution);
+  assert.equal(completed.creator, 'Ada');
+  assert.equal(completed.creatorPage, 'https://ada.tumblr.com/');
+  assert.equal(completed.creatorAvatar, 'https://img.example/ada.jpg');
+  assert.equal(entry.creator, undefined);
+  const manual = applyCreatorIdentity({
+    id: 'y', creator: 'Mon choix', creatorPage: 'https://custom.example/', userCreator: true,
+    creatorAvatar: 'https://img.example/custom.jpg', userCreatorAvatar: true,
+  }, resolution);
+  assert.equal(manual.creator, 'Mon choix');
+  assert.equal(manual.creatorPage, 'https://custom.example/');
+  assert.equal(manual.creatorAvatar, 'https://img.example/custom.jpg');
+  assert.equal(applyCreatorIdentity(entry, { status: 'ambiguous', candidate: resolution.candidate }).creator, undefined);
 });
