@@ -1,7 +1,7 @@
 // Mes Mods : dossier local, installation, désactivation, retrait, journal.
 import { html, set, $, icon, toast, plural, fileSize, nf } from './dom.js';
 import { empty, media, tint, skeleton } from './card.js';
-import { state, link, changed, route } from './state.js';
+import { state, link, changed, route, shownCount } from './state.js';
 import * as db from '../core/db.js';
 import * as fs from '../core/files.js';
 import { unzipMods } from '../core/zip.js';
@@ -182,7 +182,7 @@ export const mods = {
     }
     const rows = here.filter((f) => norm(f.path).includes(norm(p.q)) && (!p.only || (p.only === 'disabled' ? f.disabled : p.only === 'deep' ? fs.tooDeep(f) : f.error)))
       .sort((a, b) => a.path.localeCompare(b.path));
-    const shown = Number(p.n) || PAGE;
+    const shown = shownCount(p.n, PAGE);
     const itemByKey = new Map();
     for (const it of state.items.values()) for (const f of it.files) itemByKey.set(f.key, it);
     const issues = { disabled: files.filter((f) => f.disabled && !f.removed).length, deep: files.filter(fs.tooDeep).length, broken: files.filter((f) => f.error && !f.removed).length };

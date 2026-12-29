@@ -38,20 +38,14 @@ const pageOf = (links) => (links || []).find((l) => l.kind === 'cc-page')?.url |
 // La bibliothèque est recalculée à chaque clic : les analyses d’adresses et de textes sont gardées en mémoire.
 const memo = (fn, cache = new Map()) => (v) => cache.get(v) ?? (cache.set(v, fn(v)), cache.get(v));
 
-/* Throttle query calls: only re-filter after 3 consecutive calls with same params,
-   reducing work during rapid hashchange navigation. */
-const queryThrottle = (fn, limit = 3) => {
-  let calls = 0, lastParams = '';
-  return (...args) => {
-    const key = JSON.stringify(args[1]);
-    if (key === lastParams) { calls++; } else { calls = 1; lastParams = key; }
-    if (calls >= limit) { calls = 0; return fn(...args); }
-    return fn(...args); // short-circuit: run anyway after limit
-  };
-};
-export const throttledQuery = queryThrottle(query, 3);
 const key = memo((url) => parseLink(url)?.url || '');
 const cleanUrl = memo(safeUrl);
+// Aperçu : chemin local du cache (relatif) ou adresse distante sûre.
+const LOCAL_PREVIEW = /^assets\/previews\/[0-9a-f]{16}\.webp$/;
+const previewImage = (raw) => {
+  const value = String(raw || '');
+  return LOCAL_PREVIEW.test(value) ? value : cleanUrl(value);
+};
 const platformOf = memo((url) => parseLink(url)?.platform || '');
 /* « ElviraDress2 » se cherche aussi comme « elvira dress 2 ». */
 const searchable = memo((v) => `${norm(v)} ${norm(String(v).replace(/(\p{Ll})(\p{Lu})|(\p{L})(?=\d)|(\d)(?=\p{L})/gu, '$1$3$4 $2'))}`);
@@ -284,7 +278,7 @@ export function creators(items) {
     if (it.installed) c.installed++;
     if (!c.avatar && safeUrl(it.creatorAvatar)) c.avatar = safeUrl(it.creatorAvatar);
     // Aperçus de ses CC : image de la page d’abord, sinon vignette du jeu ; installés en priorité à qualité égale.
-    const url = cleanUrl(it.images[0]?.url || ''), thumb = it.thumbIds[0] || '';
+    const url = previewImage(it.images[0]?.url), thumb = it.thumbIds[0] || '';
     if (url || thumb) c.previews.push({ url, thumb, rank: (url ? 2 : 0) + (it.installed ? 1 : 0) });
     for (const l of it.links) if (PROFILE_KINDS.includes(l.kind) && safeUrl(l.url)) c.links.set(safeUrl(l.url), l);
     map.set(key, c);

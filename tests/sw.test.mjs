@@ -12,10 +12,15 @@ const CACHE_NAME = readFileSync(new URL('../sw.js', import.meta.url), 'utf8').ma
 function loadSw({ fetchImpl = async () => { throw new Error('hors ligne'); }, entries = [] } = {}) {
   const handlers = {};
   const store = new Map(entries);
-  const calls = { fetch: [], put: [] };
+  const calls = { fetch: [], init: [], put: [], req: [] };
+  const stats = { skipWaiting: 0, claimed: 0 };
   const cache = {
     async addAll() {},
-    async put(req, res) { calls.put.push(req.url); store.set(req.url, res); },
+    async put(req, res) {
+      const url = typeof req === 'string' ? new URL(req, SCOPE).href : req.url;
+      calls.put.push(url);
+      store.set(url, res);
+    },
     async match(req, opts = {}) {
       const url = typeof req === 'string' ? new URL(req, SCOPE).href : req.url;
       if (store.has(url)) return store.get(url).clone();
@@ -27,20 +32,36 @@ function loadSw({ fetchImpl = async () => { throw new Error('hors ligne'); }, en
     },
   };
   const context = {
-    URL, Response, console,
+    URL, Request, Response, console: { warn() {}, error: console.error, log: console.log },
     location: { origin: 'https://ja3kies.github.io' },
     caches: { async open() { return cache; }, async keys() { return [CACHE_NAME]; }, async delete() { return true; } },
-    fetch: async (req) => { calls.fetch.push(typeof req === 'string' ? req : req.url); return fetchImpl(req); },
-    self: { registration: { scope: SCOPE }, addEventListener: (type, fn) => { handlers[type] = fn; }, skipWaiting: async () => {}, clients: { claim: async () => {} } },
+    fetch: async (req, init) => {
+      const url = typeof req === 'string' ? req : req.url;
+      calls.fetch.push(url);
+      calls.init.push(init);
+      calls.req.push(req);
+      return fetchImpl(url, init, req);
+    },
+    self: {
+      registration: { scope: SCOPE },
+      addEventListener: (type, fn) => { handlers[type] = fn; },
+      skipWaiting: async () => { stats.skipWaiting++; },
+      clients: { claim: async () => { stats.claimed++; } },
+    },
   };
   vm.runInNewContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), context);
-  async function request(url, method = 'GET') {
+  async function request(url, method = 'GET', mode) {
     let responded = null;
-    const event = { request: { url, method }, respondWith(promise) { responded = promise; } };
+    const event = { request: { url, method, mode }, respondWith(promise) { responded = promise; } };
     handlers.fetch(event);
     return responded ? await responded : null;
   }
-  return { request, calls, store };
+  async function install() {
+    let done = null;
+    handlers.install({ waitUntil: (promise) => { done = promise; } });
+    await done;
+  }
+  return { request, calls, store, install, stats };
 }
 
 test('sw : adresse versionnée déjà en cache → servie sans réseau', async () => {
@@ -67,6 +88,30 @@ test('sw : fichier sans ?v= → réseau d’abord, même s’il est en cache', a
   const res = await sw.request(url);
   assert.equal(await res.text(), 'neuf');
   assert.deepEqual(sw.calls.fetch, [url]);
+});
+
+test('sw : fichier sans ?v= → réseau sans cache HTTP (cache: no-cache)', async () => {
+  const url = `${SCOPE}assets/app.js`;
+  const sw = loadSw({ entries: [[url, new Response('vieux')]], fetchImpl: async () => new Response('neuf') });
+  const res = await sw.request(url);
+  assert.equal(await res.text(), 'neuf');
+  assert.equal(sw.calls.init.length, 1);
+  assert.equal(sw.calls.init[0]?.cache, 'no-cache');
+});
+
+test('sw : navigation → requête sans cache HTTP (GitHub Pages répond max-age=600)', async () => {
+  const url = `${SCOPE}`;
+  const sw = loadSw({ fetchImpl: async () => new Response('neuf') });
+  const res = await sw.request(url, 'GET', 'navigate');
+  assert.equal(await res.text(), 'neuf');
+  assert.equal(sw.calls.req[0].cache, 'no-cache');
+});
+
+test('sw : adresse versionnée → pas de nouvelle requête sans cache', async () => {
+  const url = `${CHUNK}?v=abc123`;
+  const sw = loadSw({ fetchImpl: async () => new Response('frais') });
+  await sw.request(url);
+  assert.equal(sw.calls.init[0], undefined);
 });
 
 test('sw : hors ligne, fichier sans ?v= → copie en cache', async () => {
@@ -101,4 +146,28 @@ test('sw : autre origine et requêtes non GET ne sont pas touchées', async () =
   assert.equal(await sw.request(`${CHUNK}?v=abc123`, 'POST'), null);
   const failed = await sw.request(`${SCOPE}assets/styles.css`).catch((e) => e.message);
   assert.match(failed, /hors ligne/);
+});
+
+test('sw : installation robuste — un fichier en échec ne bloque pas la mise à jour', async () => {
+  const failing = `${SCOPE}assets/fonts/dmsans.woff`;
+  const fetchImpl = async (url) => {
+    if (url.endsWith('catalogue-manifest.json')) {
+      return new Response(JSON.stringify({ files: ['assets/catalogue-01.ndjson'], sha256: 'abc' }), { headers: { 'Content-Type': 'application/json' } });
+    }
+    if (url === failing) return new Response('absent', { status: 404 });
+    return new Response('ok');
+  };
+  const sw = loadSw({ fetchImpl });
+  await sw.install();
+  assert.equal(sw.stats.skipWaiting, 1);
+  assert.ok(sw.calls.put.includes(`${SCOPE}assets/app.js`), 'app.js absent du cache');
+  assert.ok(sw.calls.put.includes(`${SCOPE}index.html`), 'index.html absent du cache');
+  assert.equal(sw.calls.put.includes(failing), false, 'fichier en échec rangé en cache');
+  assert.ok(sw.calls.put.some((u) => u.includes('catalogue-01.ndjson?v=abc')), 'morceau versionné absent');
+  const manifestIndex = sw.calls.fetch.findIndex((u) => u.endsWith('catalogue-manifest.json'));
+  assert.equal(sw.calls.init[manifestIndex]?.cache, 'no-store');
+  const chunkIndex = sw.calls.fetch.findIndex((u) => u.includes('catalogue-01.ndjson?v=abc'));
+  assert.equal(sw.calls.init[chunkIndex]?.cache, 'no-store');
+  const assetIndex = sw.calls.fetch.indexOf(`${SCOPE}assets/app.js`);
+  assert.equal(sw.calls.init[assetIndex]?.cache, 'no-cache');
 });
