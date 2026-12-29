@@ -39,7 +39,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.danger { border-color: var(--danger); color: var(--danger); }
 .btn.danger:hover { background: var(--danger); color: var(--white); }
 .btn:disabled { opacity: .55; cursor: default; background: transparent; color: var(--ink); }
-.btn[aria-pressed='true'] { color: var(--pink); border-color: var(--pink); }
+.btn[aria-pressed='true'] { color: var(--pink); border-color: var(--pink); position: relative; }
+.btn[aria-pressed='true']::after { content: ''; position: absolute; inset: 0; border-radius: 999px; background: var(--pink); opacity: .12; transition: opacity .16s; }
+.btn[aria-pressed='true']:hover::after { opacity: .18; }
 .btn[aria-pressed='true']:hover { background: var(--pink); color: var(--white); }
 .btn[aria-pressed='true'] .icon path { fill: currentColor; }
 label:has(> input[type=file]) { cursor: pointer; }
@@ -145,6 +147,7 @@ main { padding: var(--s6) var(--gutter) var(--s7); max-width: 1560px; margin: 0 
 .initial { display: grid; place-items: center; font: 22px/1 var(--display); text-transform: uppercase; }
 .creator strong { display: block; overflow-wrap: anywhere; } .creator small { color: var(--ink-soft); }
 .creator-links { display: flex; gap: var(--s3); padding-left: 68px; font-size: 13px; }
+.creator-cell .btn-small:hover { transform: scale(1.05); transition: transform .12s ease; }
 
 /* Boutique */
 .shop { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--s6); align-items: start; }
@@ -408,7 +411,8 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .search-status { display: flex; align-items: center; gap: var(--s2); font-weight: 600; }
 .search-status:not(:empty)::before { animation-iteration-count: 1; }
 @keyframes spin { to { transform: rotate(360deg); } }
-#results { transition: opacity .2s; } #results.searching { opacity: .4; }
+#results { transition: opacity .2s; } #results.searching { opacity: .4; animation: searchPulse 1.2s ease-in-out infinite; }
+@keyframes searchPulse { 0%, 100% { opacity: .4; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
 .suggest { position: absolute; top: calc(100% + 8px); right: 0; width: min(420px, 92vw); padding: var(--s2); background: var(--white); color: var(--ink); border-radius: 16px; box-shadow: 0 18px 50px #14104440; animation: rise .2s ease-out; }
 .suggest a { display: flex; gap: var(--s3); align-items: center; padding: var(--s2); border-radius: 10px; color: inherit; text-decoration: none; }
 .suggest a:hover, .suggest a:focus-visible { background: var(--paper); }
