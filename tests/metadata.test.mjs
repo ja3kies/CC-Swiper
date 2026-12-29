@@ -409,3 +409,12 @@ test('une page lisible mais incomplète attend avant une nouvelle lecture', () =
   assert.equal(needsMeta(result, now), false);
   assert.equal(needsMeta(result, result.metaNextRetryAt), true);
 });
+
+test('un lien auteur HTML suffit à découvrir la page du créateur', () => {
+  const page = `<html><head><meta property="og:title" content="Summer Hair"></head>
+    <body><a class="author-profile" href="https://ada.tumblr.com/">Ada</a></body></html>`;
+  const meta = parsePageMetadata(page, 'https://cc.example.test/summer-hair');
+  assert.equal(meta.creatorPage, 'https://ada.tumblr.com/');
+  assert.equal(meta.creator, 'ada');
+  assert.equal(meta.creatorAvatar, 'https://api.tumblr.com/v2/blog/ada.tumblr.com/avatar/128');
+});
