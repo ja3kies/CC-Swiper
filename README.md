@@ -13,11 +13,13 @@ Découvrir, ranger, télécharger et installer ses CC. Site statique, sans compt
 
 ## Images d’aperçu (cache local)
 
-`scripts/cache_previews.py` télécharge chaque image d’aperçu affichée par le site (74 images pour 244 fiches aujourd’hui), la réduit à 640 px et l’écrit en WebP dans `assets/previews/` (1,7 Mo en tout). `assets/preview-cache.json` donne l’adresse source → fichier local. Le site lit le fichier local ; si une image manque, il garde l’adresse distante. Le workflow `Cache des aperçus` (`.github/workflows/cache-previews.yml`) complète le cache chaque lundi et propose une PR. À la main : `python3 -m pip install pillow`, puis `python3 scripts/cache_previews.py` (`--check` vérifie sans réseau, `--force` retélécharge tout).
+`scripts/cache_previews.py` télécharge chaque image d’aperçu affichée par le site (229 images pour 467 fiches aujourd’hui), la réduit à 640 px et l’écrit en WebP dans `assets/previews/` (5 Mo en tout). `assets/preview-cache.json` donne l’adresse source → fichier local. Le site lit le fichier local ; si une image manque, il garde l’adresse distante. Le workflow `Cache des aperçus` (`.github/workflows/cache-previews.yml`) complète le cache chaque lundi et propose une PR. À la main : `python3 -m pip install pillow`, puis `python3 scripts/cache_previews.py` (`--check` vérifie sans réseau, `--force` retélécharge tout).
+
+Le ramassage Tumblr (`scripts/harvest_creator_previews.py`, workflow `Aperçus depuis Tumblr`) lit jusqu’à 4 000 billets par blog : les gros blogs en ont plus de 3 000. Il respecte `robots.txt` et ne garde que les billets du créateur. Patreon répond 403 aux robots (contrôle Cloudflare) : ses pages et aperçus restent ajoutés à la main (`scripts/cc-pages.json`, `scripts/creator-profiles.json`). Les pages des créateurs sur leur propre site (WordPress) se lisent par sitemap (`seoul-soul.com`).
 
 ## Ce que ça fait
 
-- **Découvrir / Boutique / Créateurs** : catalogue public de 5 084 fiches (244 avec image), rayons, filtres, liens vers les pages d’origine.
+- **Découvrir / Boutique / Créateurs** : catalogue public de 5 084 fiches (467 avec image), rayons, filtres, liens vers les pages d’origine.
 - **La cabine** : haut, bas, coiffure, bijoux… pièce par pièce ou au hasard ; type deviné d’après le nom.
 - **Panier**, liste de liens à partager, jusqu’à 3 pages par CC, jetons chiffrables par mot de passe.
 - **[Extension](./extension/)** « Garder dans Oobega » (ne télécharge rien).

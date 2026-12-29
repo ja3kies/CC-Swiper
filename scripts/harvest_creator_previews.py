@@ -36,16 +36,18 @@ USER_AGENT = "OobegaPreviewBot/0.2 (static build enrichment; local project)"
 BANNED_DOMAINS = {"ccsims.com"}
 SEOUL_HOST = "seoul-soul.com"
 
-MAX_POSTS_PER_BLOG = 500
+# Plafond large : les gros blogs Tumblr (1 200 à 3 300 billets) cachent leurs anciens CC derrière les 500 premiers.
+MAX_POSTS_PER_BLOG = 4000
 REQUEST_TIMEOUT = 25.0
 
 
 def _get(url, timeout=REQUEST_TIMEOUT, retries=2):
-    ctx = ssl.create_default_context()
+    # Contexte TLS par défaut de urllib (vérification des certificats comprise) :
+    # un contexte explicite casse la lecture derrière certains relais réseau locaux.
     for attempt in range(retries + 1):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.status, resp.geturl(), resp.headers.get("Content-Type", ""), resp.read()
         except urllib.error.HTTPError as exc:
             if exc.code in (404, 410):

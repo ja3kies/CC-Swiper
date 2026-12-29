@@ -28,6 +28,46 @@ class Match(unittest.TestCase):
             got = h.fetch_tumblr_posts(["demo"])["demo"]
         self.assertEqual([p["image"] for p in got], ["https://64.media.tumblr.com/first.png"])
 
+    def test_reads_posts_beyond_500(self):
+        photo = lambda n: {"photo-url-1280": f"https://64.media.tumblr.com/{n}.png"}
+        total = 1200
+
+        def posts_page(start, num=50):
+            batch = [{"id": str(i), "url": f"u{i}", "slug": f"piece-{i}", "regular-title": f"Piece {i}", "photos": [photo(i)]}
+                     for i in range(start, min(start + num, total))]
+            return "var tumblr_api_read = " + json.dumps({"posts": batch, "posts-total": total}) + ";"
+
+        starts = []
+
+        def fake_get_text(url, **k):
+            if url.endswith("robots.txt"):
+                return ""
+            start = int(url.split("start=")[1].split("&")[0])
+            starts.append(start)
+            return posts_page(start)
+
+        with mock.patch.object(h, "_get_text", fake_get_text), mock.patch.object(h.time, "sleep"):
+            got = h.fetch_tumblr_posts(["demo"])["demo"]
+        self.assertEqual(len(got), total)
+        self.assertGreater(max(starts), 500)
+        self.assertEqual(got[-1]["image"], "https://64.media.tumblr.com/1199.png")
+
+    def test_pagination_cap(self):
+        photo = lambda n: {"photo-url-1280": f"https://64.media.tumblr.com/{n}.png"}
+        calls = []
+
+        def fake_get_text(url, **k):
+            if url.endswith("robots.txt"):
+                return ""
+            start = int(url.split("start=")[1].split("&")[0])
+            calls.append(start)
+            batch = [{"id": str(i), "url": f"u{i}", "regular-title": f"Piece {i}", "photos": [photo(i)]} for i in range(start, start + 50)]
+            return "var tumblr_api_read = " + json.dumps({"posts": batch, "posts-total": 999999}) + ";"
+
+        with mock.patch.object(h, "_get_text", fake_get_text), mock.patch.object(h.time, "sleep"):
+            h.fetch_tumblr_posts(["demo"], max_posts=120)
+        self.assertEqual(calls, [0, 50, 100])
+
     def test_robots_refusal(self):
         with mock.patch.object(h, "_get_text", lambda url, **k: "User-agent: *\nDisallow: /api/\n"):
             self.assertEqual(h.fetch_tumblr_posts(["demo"]), {})

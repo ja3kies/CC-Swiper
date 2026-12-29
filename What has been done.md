@@ -97,7 +97,7 @@ Constats et corrections : `docs/PLAN-OOBEGA-V6.md`. Pour tester l'interface, rem
 
 ## Limites connues
 
-- 4840 CC sans aperçu.
+- 4617 CC sans aperçu (467 aperçus au 29/12/2026 ; avant 244).
 - CurseForge, Raindrop et Nexus : appels réels non testés.
 - Images des 244 aperçus non vérifiées à l'écran (sites bloqués dans l'environnement de test).
 - Safari et Firefox non testés.
@@ -117,3 +117,4 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 - Relais : `RELAY` = `https://oobega.ja3kies.workers.dev` ; `.github/workflows/deploy-worker.yml` déploie `worker.js` sur `main` (secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` à ajouter dans GitHub).
 - Cache des aperçus : `scripts/cache_previews.py` range 74 images d’aperçu en WebP 640 px dans `assets/previews/` (1,7 Mo) et écrit `assets/preview-cache.json`. Le site lit l’image locale, sinon l’adresse distante. Workflow `Cache des aperçus` (lundi + PR).
 - Service worker : cache d’abord pour les adresses d’asset avec `?v=` (morceaux du catalogue, empreinte SHA-256) ; réseau d’abord pour le reste. Hors ligne, pas de repli sans `?v=` pour une adresse versionnée.
+- Données (29/12/2026) : le ramassage Tumblr lit maintenant jusqu’à 4 000 billets par blog (avant 500) → +223 aperçus (244 → 467) et 229 images en cache local (5 Mo). `_get` de `harvest_creator_previews.py` utilise le contexte TLS par défaut de urllib. Patreon répond 403 aux robots (Cloudflare) : ses pages restent ajoutées à la main dans `scripts/cc-pages.json`.
