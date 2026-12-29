@@ -15,8 +15,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
-      - name: Validate catalogue and public links
-        run: python3 scripts/validate_catalogue.py
       - name: Python tests
         run: cd scripts && python3 -m unittest discover -p 'test_*.py'
       - name: Check catalogue manifest
@@ -29,3 +27,6 @@ jobs:
         run: for f in assets/app.js assets/js/*/*.js sw.js; do node --input-type=module --check < "$f" || exit 1; done
       - name: Run unit tests
         run: node --test tests/*.test.mjs
+
+      - name: Validate catalogue and public links
+        run: python3 scripts/validate_catalogue.py
