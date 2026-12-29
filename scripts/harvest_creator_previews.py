@@ -40,6 +40,16 @@ SEOUL_HOST = "seoul-soul.com"
 # Plafond large : les gros blogs Tumblr (1 200 à 3 300 billets) cachent leurs anciens CC derrière les 500 premiers.
 MAX_POSTS_PER_BLOG = 4000
 REQUEST_TIMEOUT = 25.0
+TUMBLR_PAUSE = 1.0  # un appel par seconde et par blog (Crawl-delay: 1 des blogs Tumblr)
+
+
+def _retry_wait(exc, attempt):
+    """Délai avant nouvel essai après une limite de débit (429/503)."""
+    headers = getattr(exc, "headers", None)
+    after = (headers.get("Retry-After") or "").strip() if headers else ""
+    if after.isdigit():
+        return min(float(after), 60.0)
+    return min(8.0 * (2 ** attempt), 60.0)
 
 
 def _get(url, timeout=REQUEST_TIMEOUT, retries=2):
@@ -54,7 +64,7 @@ def _get(url, timeout=REQUEST_TIMEOUT, retries=2):
             if exc.code in (404, 410):
                 return None, url, "", b""
             if exc.code in (429, 503) and attempt < retries:
-                time.sleep(5.0 * (attempt + 1))  # trop de demandes : attendre avant de réessayer
+                time.sleep(_retry_wait(exc, attempt))  # trop de demandes : attendre avant de réessayer
                 continue
         except Exception:
             pass
@@ -96,13 +106,38 @@ def tumblr_blogs(record):
 
 
 def robots_allows(url):
+    """True/False selon robots.txt ; None si le fichier est illisible (limite de débit).
+
+    Tumblr répond parfois par une page HTML « Rate limit exceeded » (code 200) :
+    ce n'est pas un robots.txt, donc on ne conclut pas et on réessaiera plus tard.
+    """
     parts = urllib.parse.urlsplit(url)
-    text = _get_text(f"{parts.scheme}://{parts.netloc}/robots.txt", retries=1)
+    text = _get_text(f"{parts.scheme}://{parts.netloc}/robots.txt", retries=3)
     if text is None:
-        return False  # robots.txt illisible : on s'abstient
+        return None
+    head = text[:400].lower()
+    if "<html" in head or "<!doctype" in head:
+        return None
     rules = urllib.robotparser.RobotFileParser()
     rules.parse(text.splitlines())
     return rules.can_fetch(USER_AGENT, url)
+
+
+def _tumblr_page(blog, start, attempts=3):
+    """Une page de 50 billets ; réessaie si Tumblr coupe la réponse ou limite le débit."""
+    url = f"https://{blog}.tumblr.com/api/read/json?num=50&start={start}"
+    for attempt in range(attempts):
+        txt = _get_text(url)
+        if txt:
+            match = re.search(r"var tumblr_api_read = (\{.*\});?\s*$", txt, re.S)
+            if match:
+                try:
+                    return json.loads(match.group(1))
+                except ValueError:
+                    pass
+        if attempt < attempts - 1:
+            time.sleep(10.0 * (attempt + 1))
+    return None
 
 
 def fetch_tumblr_posts(blogs, max_posts=MAX_POSTS_PER_BLOG):
@@ -110,21 +145,18 @@ def fetch_tumblr_posts(blogs, max_posts=MAX_POSTS_PER_BLOG):
     for blog in blogs:
         posts = {}
         start = 0
-        if not robots_allows(f"https://{blog}.tumblr.com/api/read/json"):
-            print(f"tumblr {blog}: refusé par robots.txt ou illisible", flush=True)
+        cut = False
+        allowed = robots_allows(f"https://{blog}.tumblr.com/api/read/json")
+        if allowed is None:
+            print(f"tumblr {blog}: robots.txt illisible (limite de débit), à réessayer", flush=True)
+            continue
+        if not allowed:
+            print(f"tumblr {blog}: refusé par robots.txt", flush=True)
             continue
         while start < max_posts:
-            url = (f"https://{blog}.tumblr.com/api/read/json"
-                   f"?num=50&start={start}")
-            txt = _get_text(url)
-            if not txt:
-                break
-            match = re.search(r"var tumblr_api_read = (\{.*\});?\s*$", txt, re.S)
-            if not match:
-                break
-            try:
-                data = json.loads(match.group(1))
-            except Exception:
+            data = _tumblr_page(blog, start)
+            if data is None:
+                cut = True
                 break
             batch = data.get("posts", [])
             if not batch:
@@ -171,9 +203,11 @@ def fetch_tumblr_posts(blogs, max_posts=MAX_POSTS_PER_BLOG):
             start += len(batch)
             if start >= total:
                 break
-            time.sleep(0.3)
+            time.sleep(TUMBLR_PAUSE)
         out[blog] = list(posts.values())
-        print(f"tumblr {blog}: {len(out[blog])} posts", flush=True)
+        note = f" (interrompu à start={start})" if cut else ""
+        print(f"tumblr {blog}: {len(out[blog])} posts{note}", flush=True)
+        time.sleep(TUMBLR_PAUSE)
     return out
 
 
