@@ -17,91 +17,120 @@ const options = (values, selected, first) => html`<option value="">${first}</opt
 })}`;
 export const unique = (items, field) => [...new Set(items.map((i) => i[field]).filter(Boolean))].sort(collator.compare);
 
-function shelf(title, items, href, more = 'Tout voir') {
+function shelf(title, items, href, more = 'Tout voir', sub = '') {
   if (!items.length) return '';
-  return html`<section class="shelf"><header><h2>${title}</h2><a href="${href}">${more}</a></header><div class="rail">${items.map(card)}</div></section>`;
+  return html`<section class="shelf"><header><div><h2>${title}</h2>${sub ? html`<p class="shelf-sub">${sub}</p>` : ''}</div><a href="${href}">${more}</a></header><div class="rail">${items.map(card)}</div></section>`;
 }
+
+/* Raccourcis par envie : les sous-rayons CAS les plus fournis du catalogue. */
+const QUICK = [
+  ['Cheveux', 'Cheveux, pilosité & cils'], ['Vêtements', 'Vêtements'], ['Chaussures', 'Chaussures'],
+  ['Maquillage', 'Maquillage & cils'], ['Accessoires', 'Accessoires'], ['Yeux & sourcils', 'Yeux & sourcils'],
+];
+const RAYON_LABELS = { CAS: 'Créer un Sim', 'Build & Buy': 'Construire et acheter' };
+
+/* La liste des créateurs ne change qu’avec la bibliothèque : on la garde pour les rendus suivants. */
+let creatorsCache = { items: null, list: [] };
+
+/* La loge : trois pièces à la fois, changées seulement sur demande. */
+let turn = 0;
+const heroPool = (visual) => {
+  const unique = [...new Map(visual.map((i) => [i.id, i])).values()];
+  const firstByCreator = new Map();
+  for (const it of unique) if (!firstByCreator.has(it.creator)) firstByCreator.set(it.creator, it);
+  return [...new Set([...firstByCreator.values(), ...unique])];
+};
+function heroPicks(visual) {
+  const pool = heroPool(visual);
+  if (!pool.length) return [];
+  const start = (turn * 3) % pool.length;
+  const picks = [0, 1, 2].map((i) => pool[(start + i) % pool.length]).filter(Boolean);
+  return picks.filter((it, i) => picks.indexOf(it) === i);
+}
+export function nextHero() { turn++; discover.update(); $('[data-action="hero-next"]')?.focus({ preventScroll: true }); }
+const lookCard = (it, cls) => html`<a class="loge-item ${cls}" href="${link({ item: it.id })}">
+  <span class="card-media loge-frame">${media(it, { eager: true })}</span>
+  <span class="loge-info"><strong>${it.title}</strong><small>${it.creator || it.category || 'Sans créateur'}</small></span></a>`;
 
 export const discover = {
   title: 'Découvrir',
-  shell: () => html`<div id="discover"></div>`,
+  shell: () => html`<div id="discover" class="discover"></div>`,
   update() {
     const items = all();
     const catalogue = items.filter((i) => i.inCatalogue);
     const visual = query(catalogue, { preview: true });
     const mine = items.filter(inVault);
-    const todo = items.filter(VIEWS.todo).slice(0, 12);
+    const todoAll = items.filter(VIEWS.todo);
+    const todo = todoAll.slice(0, 12);
     const recent = items.filter((i) => i.entry).sort((a, b) => String(b.addedAt).localeCompare(a.addedAt)).slice(0, 12);
-    const hero = heroLooks(visual);
+    const looksVisual = visual.filter((i) => i.category === 'CAS');
+    const picked = heroPicks(looksVisual.length ? looksVisual : visual);
+    const pickedIds = new Set(picked.map((i) => i.id));
+    const [main, ...minis] = picked;
     // « À examiner » est un rayon de tri interne : pas une vitrine.
     const categories = unique(catalogue, 'category').filter((c) => c !== 'À examiner');
+    const categoryCounts = new Map();
+    for (const it of catalogue) if (categories.includes(it.category)) categoryCounts.set(it.category, (categoryCounts.get(it.category) || 0) + 1);
+    const rays = categories.map((c) => [c, categoryCounts.get(c) || 0]).sort((a, b) => b[1] - a[1]);
+    const subs = new Set(catalogue.map((i) => i.subcategory));
+    const quick = QUICK.filter(([, sub]) => subs.has(sub));
+    if (creatorsCache.items !== state.items) creatorsCache = { items: state.items, list: creators(catalogue) };
+    const allCreators = creatorsCache.list;
+    const topCreators = allCreators.slice(0, 8);
+    const creatorRank = new Map(allCreators.map((c, i) => [c.name, i]));
+    // Tendance : les créateurs les plus présents d’abord, une pièce par créateur, puis on complète.
+    const trendBase = visual.filter((i) => i.category === 'CAS' && !pickedIds.has(i.id))
+      .sort((a, b) => (creatorRank.get(a.creator) ?? 9999) - (creatorRank.get(b.creator) ?? 9999));
+    const trendFirst = [...new Map(trendBase.map((i) => [i.creator, i])).values()];
+    const trendSeen = new Set(trendFirst.map((i) => i.id));
+    const trend = [...trendFirst, ...trendBase.filter((i) => !trendSeen.has(i.id))].slice(0, 12);
     const connected = state.handles.has('mods') || state.files.length || state.matches.length;
+    const secondary = connected ? ['Voir mes Mods', '#/mods'] : mine.length ? ['Ouvrir mon coffre', '#/vault'] : ['Essayer une tenue', '#/cabine'];
     set($('#discover'), html`
-      <section class="hero">
-        <div class="hero-copy">
-          <h1>Habille tes Sims. On range le reste.</h1>
-          <p>Retrouve les pièces que tu as repérées, celles que tu as téléchargées et celles qui sont vraiment dans ton jeu.</p>
-          <div class="row"><a class="btn go" href="#/boutique">Parcourir la boutique</a>
-          <a class="btn" href="${connected ? '#/mods' : '#/cabine'}">${connected ? 'Voir mes Mods' : 'Essayer une tenue'}</a></div>
+      <section class="discover-hero">
+        <div class="discover-intro">
+          <h1>Habille tes Sims.<br>On range le reste.</h1>
+          <p class="discover-lead">Retrouve les pièces que tu as repérées, celles que tu as téléchargées et celles qui sont vraiment dans ton jeu.</p>
+          <div class="row discover-actions"><a class="btn go" href="#/boutique">Parcourir la boutique</a>
+            <a class="btn" href="${secondary[1]}">${secondary[0]}</a></div>
+          ${quick.length ? html`<nav class="discover-quick" aria-label="Recherches courantes">${quick.map(([label, sub]) => html`<a class="chip" href="${`#/boutique?category=CAS&subcategory=${encodeURIComponent(sub)}`}">${label}</a>`)}</nav>` : ''}
+          ${mine.length ? html`<p class="discover-mine"><a href="#/vault">${plural(mine.length, 'pièce')} dans ton coffre</a>${todoAll.length ? `, ${plural(todoAll.length, 'pièce')} à télécharger.` : '.'}</p>` : ''}
         </div>
-        <div class="lookbook">${looks(hero)}</div>
-        <div class="hero-controls"><button type="button" class="btn small" data-action="hero-next">Voir d’autres CC</button>
-          <button type="button" class="btn small" data-action="hero-pause" aria-pressed="${String(paused())}">${paused() ? 'Reprendre la rotation' : 'Mettre en pause'}</button></div>
+        ${picked.length ? html`<div class="discover-stage">
+          <div class="discover-collage">
+            ${main ? lookCard(main, 'loge-main') : ''}
+            <div class="loge-minis">${minis.map((it) => lookCard(it, 'loge-mini'))}</div>
+          </div>
+          <div class="discover-stage-foot">
+            <button type="button" class="btn small" data-action="hero-next">${icon('refresh')} D’autres pièces</button>
+            <a class="quiet" href="#/boutique?preview=1">Toutes les images</a>
+          </div>
+        </div>` : html`<div class="discover-stage discover-stage-empty"><p>Pas encore d’aperçu à montrer.</p><a class="btn" href="#/boutique">Voir le catalogue</a></div>`}
       </section>
-      ${mine.length ? '' : html`<section class="starts">
+      ${mine.length ? '' : html`<section class="quickstart" aria-label="Raccourcis">
         <a href="#/mods"><strong>Ton dossier Mods</strong><span>Vois ce qui est installé, avec les vignettes du jeu.</span></a>
         <a href="#/connexions"><strong>Tes favoris Raindrop</strong><span>Transforme tes épingles Pinterest en liste à retrouver.</span></a>
         <button type="button" data-action="add-link"><strong>Un lien repéré</strong><span>Colle l’adresse d’une page de CC ou d’une épingle.</span></button>
       </section>`}
       ${shelf('À télécharger', todo, '#/vault?view=todo')}
       ${shelf('Ajoutés récemment', recent, '#/vault?sort=recent')}
-      ${shelf('En images', visual.slice(hero.length, hero.length + 14), '#/boutique?preview=1')}
-      <section class="aisles"><h2>Les rayons</h2><div>${categories.map((c) => {
-        const count = catalogue.filter((i) => i.category === c).length;
-        return html`<a class="aisle t${tint(c)}" href="${`#/boutique?category=${encodeURIComponent(c)}`}"><span>${c}</span><small>${plural(count, 'pièce')}</small></a>`;
-      })}</div></section>
-      <section class="shelf"><header><h2>Les créateurs les plus présents</h2><a href="#/createurs">Tous les créateurs</a></header>
-        <div class="creator-grid">${creators(catalogue).slice(0, 8).map(creatorTile)}</div></section>`);
+      ${shelf('Tendance', trend, '#/boutique', 'Tout voir', 'Avec aperçu, chez les créateurs les plus présents.')}
+      ${rays.length ? html`<section class="rayons" aria-labelledby="rayonsTitle">
+        <header><h2 id="rayonsTitle">Les rayons</h2><a class="quiet" href="#/boutique">Tout le catalogue</a></header>
+        <div class="rayon-grid">${rays.map(([c, count]) => html`<a class="rayon t${tint(c)}" href="${`#/boutique?category=${encodeURIComponent(c)}`}">
+          <span class="rayon-name">${RAYON_LABELS[c] || c}</span><small>${plural(count, 'pièce')}</small></a>`)}</div></section>` : ''}
+      ${topCreators.length ? html`<section class="casting" aria-labelledby="castingTitle">
+        <header><h2 id="castingTitle">Créateurs à découvrir</h2><a class="quiet" href="#/createurs">Tous les créateurs</a></header>
+        <div class="casting-grid">${topCreators.map((c) => html`<a class="casting-card" href="${creatorHref(c.name)}">${portrait(c)}
+          <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} dans ton jeu` : ''}</small></span></a>`)}</div></section>` : ''}`);
   },
 };
-
-/* Vitrine : 5 autres CC toutes les 2 minutes (pause au survol, au focus, ou sur demande — WCAG 2.2.2). */
-export const HERO_DELAY = 120000;
-let turn = Math.floor(Date.now() / HERO_DELAY);
-// Lu à chaque usage : le choix enregistré arrive après le chargement du module.
-const paused = () => state.heroPaused ?? !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-let lastHeroHash = '';
-let cachedHeroPool = [];
-const heroPool = (visual) => {
-  const hash = JSON.stringify(visual.map(i => [i.creator, i.id]).sort());
-  if (hash === lastHeroHash) return cachedHeroPool;
-  lastHeroHash = hash;
-  cachedHeroPool = [...new Set([...new Map(visual.map((i) => [i.creator, i])).values(), ...visual])];
-  return cachedHeroPool;
-};
-function heroLooks(visual) {
-  const pool = heroPool(visual);
-  return Array.from({ length: Math.min(5, pool.length) }, (_, i) => pool[(turn * 5 + i) % pool.length]);
-}
-const looks = (items) => items.map((it) => html`<a class="look" href="${link({ item: it.id })}"><span class="card-media">${media(it)}</span><span>${it.title}</span></a>`);
-export function nextHero() {
-  const box = $('.lookbook');
-  if (!box) return;
-  turn++;
-  set(box, looks(heroLooks(query(all().filter((i) => i.inCatalogue), { preview: true }))));
-}
-export async function toggleHero() { state.heroPaused = !paused(); discover.update(); await db.setPref('heroPaused', state.heroPaused); }
-export function tickHero() {
-  if (!paused() && !document.hidden && !document.querySelector('.hero:hover, .hero :focus-visible')) nextHero();
-}
 
 const creatorProfileUrls = (c) => [...new Set([...c.links.keys(), ...(state.creatorPages.get(c.name) || [])])];
 const avatarOf = (c) => c.avatar || state.avatars.get(c.name) || creatorProfileUrls(c).map(tumblrAvatar).find(Boolean);
 const creatorHref = (name) => `#/createurs?name=${encodeURIComponent(name)}`;
 /* Photo entière, jamais rognée : le fond teinté remplit ce que l’image ne couvre pas. */
 const portrait = (c, size = '') => html`<span class="portrait ${size} t${tint(c.name)}" data-avatar="${c.name}">${[...c.name][0]}${avatarOf(c) ? html`<img src="${avatarOf(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>`;
-const creatorTile = (c) => html`<a class="creator" href="${creatorHref(c.name)}">${portrait(c)}
-  <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} dans ton jeu` : ''}</small></span></a>`;
 /* Aperçu de ses CC, montré au survol ou au focus : jusqu’à trois images. */
 const previewShot = (p) => {
   const src = p.url || (p.thumb ? thumbUrl(p.thumb) : '');

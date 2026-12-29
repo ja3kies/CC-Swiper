@@ -11,11 +11,11 @@ export function poster(it) {
     <span class="poster-by">${it.creator || it.category || 'CC'}</span><span class="poster-name">${words}</span></span>`;
 }
 /* Image de la page du créateur d’abord ; la vignette du jeu reste dessous, au cas où l’adresse meurt. */
-export function media(it) {
+export function media(it, { eager = false } = {}) {
   const local = it.thumbIds.map(thumbUrl).find(Boolean);
   const remote = it.images[0]?.url;
   return html`${poster(it)}${local ? html`<img class="from-game" src="${local}" alt="">` : ''}${remote
-    ? html`<img src="${remote}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}`;
+    ? html`<img src="${remote}" alt="" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? 'high' : 'auto'}" decoding="async" referrerpolicy="no-referrer">` : ''}`;
 }
 
 export const highest = (it) => it.installed ? 'Installé' : it.disabled ? 'Désactivé' : it.downloaded ? 'Téléchargé'
@@ -28,7 +28,7 @@ export function card(it) {
     <a class="card-link" href="${link({ item: it.id })}">
       <span class="card-media">${media(it)}</span>
       ${hem(it)}
-      <span class="card-title">${it.title}</span>
+      <h3 class="card-title">${it.title}</h3>
       <span class="card-meta">${it.creator || 'Créateur inconnu'}</span>
       <span class="card-state">${highest(it)}</span>
     </a>
