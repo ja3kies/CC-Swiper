@@ -27,14 +27,14 @@ export function rebuild() {
 }
 
 export async function reload() {
-  const [thumbs, matches, entries, files, collections, handles, favorites, notes, blobs, pages, cart, avatars, creatorPages, creatorNameOverrides] = await Promise.all([
+  const [thumbs, matches, entries, files, collections, handles, favorites, notes, blobs, pages, cart, avatars, creatorPages, creatorNameOverrides, heroPaused] = await Promise.all([
     db.getAll('thumbs'), db.getAll('matches'), db.getAll('entries'), db.getAll('files'), db.getAll('collections'),
-    db.getAll('handles'), db.pref('favorites', []), db.pref('notes', []), db.getAll('blobs'), db.pref('pages', []), db.pref('cart', []), db.pref('avatars', []), db.pref('creatorPages', []), db.pref('creatorNameOverrides', []),
+    db.getAll('handles'), db.pref('favorites', []), db.pref('notes', []), db.getAll('blobs'), db.pref('pages', []), db.pref('cart', []), db.pref('avatars', []), db.pref('creatorPages', []), db.pref('creatorNameOverrides', []), db.pref('heroPaused'),
   ]);
   for (const u of urls.values()) URL.revokeObjectURL(u);
   urls.clear();
   Object.assign(state, { thumbs: new Map(thumbs.map((t) => [t.id, t])), matches, entries, files, collections, blobs,
-    handles: new Map(handles.map((h) => [h.key, h.handle])), favorites: new Set(favorites), notes: new Map(notes), pages: new Map(pages), cart: new Set(cart), avatars: new Map(avatars), creatorPages: new Map(creatorPages), creatorNameOverrides: new Map(creatorNameOverrides) });
+    handles: new Map(handles.map((h) => [h.key, h.handle])), favorites: new Set(favorites), notes: new Map(notes), pages: new Map(pages), cart: new Set(cart), avatars: new Map(avatars), creatorPages: new Map(creatorPages), creatorNameOverrides: new Map(creatorNameOverrides), heroPaused });
   rebuild();
   await repairLinks();
 }

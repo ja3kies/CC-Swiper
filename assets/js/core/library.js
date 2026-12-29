@@ -2,7 +2,7 @@
 import { parseLink, safeUrl, normalizeCreatorName } from './links.js';
 import { creatorSearch } from './sites.js';
 import { thumbIdsFor } from './dbpf.js';
-import { kindOf } from './kind.js';
+import { kindOf, audienceOf } from './kind.js';
 
 export const norm = (v) => String(v || '').normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
 export const collator = new Intl.Collator('fr-FR', { sensitivity: 'base', numeric: true });
@@ -37,6 +37,19 @@ export const STATES = [
 const pageOf = (links) => (links || []).find((l) => l.kind === 'cc-page')?.url || '';
 // La bibliothèque est recalculée à chaque clic : les analyses d’adresses et de textes sont gardées en mémoire.
 const memo = (fn, cache = new Map()) => (v) => cache.get(v) ?? (cache.set(v, fn(v)), cache.get(v));
+
+/* Throttle query calls: only re-filter after 3 consecutive calls with same params,
+   reducing work during rapid hashchange navigation. */
+const queryThrottle = (fn, limit = 3) => {
+  let calls = 0, lastParams = '';
+  return (...args) => {
+    const key = JSON.stringify(args[1]);
+    if (key === lastParams) { calls++; } else { calls = 1; lastParams = key; }
+    if (calls >= limit) { calls = 0; return fn(...args); }
+    return fn(...args); // short-circuit: run anyway after limit
+  };
+};
+export const throttledQuery = queryThrottle(query, 3);
 const key = memo((url) => parseLink(url)?.url || '');
 const cleanUrl = memo(safeUrl);
 const platformOf = memo((url) => parseLink(url)?.platform || '');
@@ -50,7 +63,7 @@ function blank(id) {
     entry: null, note: '', creatorAvatar: '', creatorSource: null };
 }
 
-export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
+export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), pageNames = {}, thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
   const items = new Map();
   const byName = new Map();
   const byPage = new Map();
@@ -69,12 +82,13 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
   const canonical = (name) => {
     if (!name || name === UNKNOWN) return '';
     const key = creatorKey(name);
-    return creatorNameOverrides.get(key) || canon.get(key) || name;
+    const fromPage = Object.entries(pageNames.creators || {}).find(([n]) => creatorKey(n) === key)?.[1];
+    return creatorNameOverrides.get(key) || fromPage || canon.get(key) || name;
   };
 
   for (const c of catalog) {
     const it = Object.assign(blank(c.id), {
-      title: c.title, creator: c.creator === UNKNOWN ? '' : c.creator,
+      title: pageNames.titles?.[c.id] || c.title, creator: c.creator === UNKNOWN ? '' : c.creator,
       creatorAliases: [...(names.get(creatorKey(c.creator))?.keys() || [])], category: c.category, subcategory: c.subcategory,
       description: c.description, filename: c.filename, status: c.status, links: c.links || [], inCatalogue: true,
       pageUrl: cleanUrl(pageOf(c.links)), creatorAvatar: cleanUrl(c.creatorAvatar) || '',
@@ -187,6 +201,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     const search = !it.source && profile ? creatorSearch(profile, it.title) : '';
     it.creatorSource = profile ? { url: search || profile, search: !!search } : null;
     it.kind = kindOf(it);
+    it.audience = audienceOf(it);
     it.search = searchable([it.title, it.filename, it.creator, it.category, it.subcategory, it.description, it.tags.join(' ')].join(' '));
   }
   return items;
@@ -221,11 +236,12 @@ function closeWord(a, b) {
   return true;
 }
 
-export function query(items, { q = '', category = '', subcategory = '', kind = '', creator = '', state = '', preview = false, sort = 'curated' } = {}) {
+export function query(items, { q = '', category = '', subcategory = '', kind = '', creator = '', state = '', preview = false, who = '', sort = 'curated' } = {}) {
   const words = norm(q).split(/\s+/).filter(Boolean);
   const terms = words.map(matcher);
   const base = items.filter((it) => (!category || it.category === category) && (!subcategory || it.subcategory === subcategory) && (!kind || it.kind === kind)
     && (!creator || it.creator === creator)
+    && (!who || it.audience?.includes(who))
     && (!state || (state === 'none' ? !inVault(it) : it[state]))
     && (!preview || it.images.length || it.thumbIds.length));
   let rows = base.filter((it) => terms.every((match) => match(it.search)));

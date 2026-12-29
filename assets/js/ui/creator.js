@@ -9,13 +9,14 @@ function paint(name) {
   const urls = state.creatorPages.get(name) || [];
   set($('#creatorLinksList'), urls.length
     ? html`<ul class="files">${urls.map((url) => html`<li><a class="path" href="${url}" target="_blank" rel="noopener noreferrer">${siteOf(url).name}</a>
-      <button type="button" class="btn small" data-action="creator-unlink" data-url="${url}">Retirer</button></li>`)}</ul>`
+      <button type="button" class="btn small" data-action="creator-unlink" data-url="${url}" aria-label="Retirer ce lien de créateur">Retirer</button></li>`)}</ul>`
     : html`<p class="note">Aucun lien ajouté par toi.</p>`);
 }
 export function openCreator(name) {
   const dialog = $('#creatorDialog');
   dialog.dataset.name = name;
   $('#creatorTitle').textContent = name;
+  $('#creatorRename').dataset.name = name;
   paint(name);
   if (!dialog.open) dialog.showModal();
 }
@@ -27,18 +28,19 @@ async function save(name, urls) {
   paint(name);
 }
 export async function addCreatorLink(form) {
-  const name = $('#creatorDialog').dataset.name;
-  const profileUrl = creatorProfileUrl(new FormData(form).get('url'));
+  // Le formulaire de la page créateur porte son nom ; celui de la fenêtre l’emprunte à la fenêtre.
+  const name = form.dataset.name || $('#creatorDialog').dataset.name;
+  const profileUrl = creatorProfileUrl(new FormData(form).get('url'), true);
   if (!profileUrl) return toast('Cette adresse ne ressemble pas à une page de profil créateur. Colle sa page publique, pas une page de téléchargement.');
   const current = state.creatorPages.get(name) || [];
   if (current.includes(profileUrl)) { form.reset(); return toast('Cette page créateur est déjà liée.'); }
   form.reset();
   // Le dernier ajouté passe devant : c’est lui que ses CC utilisent.
-  await save(name, [profileUrl, ...current.filter((u) => u !== profileUrl)].slice(0, 4));
+  await save(name, [profileUrl, ...current.filter((u) => u !== profileUrl)].slice(0, 6));
   toast('Lien ajouté à tous ses CC sans page.');
 }
-export const removeCreatorLink = (url) => {
-  const name = $('#creatorDialog').dataset.name;
+export const removeCreatorLink = (url, from) => {
+  const name = from || $('#creatorDialog').dataset.name;
   return save(name, (state.creatorPages.get(name) || []).filter((u) => u !== url));
 };
 
@@ -57,7 +59,7 @@ export async function renameCreator(oldName, newName) {
   const oldPages = state.creatorPages.get(oldName) || [];
   if (oldPages.length) {
     state.creatorPages.delete(oldName);
-    state.creatorPages.set(name, [...new Set([...(state.creatorPages.get(name) || []), ...oldPages])].slice(0, 4));
+    state.creatorPages.set(name, [...new Set([...(state.creatorPages.get(name) || []), ...oldPages])].slice(0, 6));
     await db.setPref('creatorPages', [...state.creatorPages]);
   }
   const oldAvatar = state.avatars.get(oldName);

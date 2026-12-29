@@ -86,6 +86,15 @@ python -m http.server 8000
 - Piste : `patreon.com/<créateur>/sitemap` donne l'adresse exacte de chaque post. À faire pour Northern Siberia Winds et sims3melancholic.
 - Fiche : « Du même créateur ». Créateurs : 48 par page. Cibles tactiles 44 px. Catalogue relu sans cache si l'empreinte diffère.
 
+## Panne, logo, audit (29/12)
+
+- Panne : `await` sans `async` dans `views.js` et manifeste faux. Avant de pousser : `node --test tests/*.test.mjs` et `python3 scripts/build_catalogue_manifest.py --check`.
+- Kit logo dans `assets/brand/`. Détail de l'audit : `docs/PLAN-OOBEGA-V5.md`.
+
+## Audit visuel (29/12)
+
+Constats et corrections : `docs/PLAN-OOBEGA-V6.md`. Pour tester l'interface, remplacer les images externes par une image témoin : les bloquer cache des défauts.
+
 ## Limites connues
 
 - 4840 CC sans aperçu.
@@ -96,3 +105,10 @@ python -m http.server 8000
 ## Pour reprendre
 
 Répondre en français simple. Lire ce fichier et `README.md`.
+
+## V7 — Créateurs et public (29/12/2026)
+- Onglet Créateurs refait : annuaire avec recherche, filtre par site et tri ; une page par créateur avec ses liens et ses CC.
+- Filtres Femme, Homme, Enfant en boutique et sur les pages créateur.
+
+## V8 — Référencement (29/12/2026)
+- Pages statiques `catalogue/`, `sitemap.xml`, `llms.txt`, régénérés à chaque push.

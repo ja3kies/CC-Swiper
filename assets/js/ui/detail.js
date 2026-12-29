@@ -42,19 +42,19 @@ export function detail(it) {
   return html`<div class="detail">
     <div class="detail-gallery">
       <div class="card-media big" id="bigImage">${media(it)}</div>
-      ${images.length > 1 ? html`<div class="thumbs">${images.map((im, i) => html`<button type="button" data-action="gallery" data-url="${im.url}" aria-label="Image ${i + 1}" aria-pressed="${i === 0}"><img src="${im.url}" alt="" referrerpolicy="no-referrer"></button>`)}</div>` : ''}
+      ${images.length > 1 ? html`<div class="thumbs">${images.map((im, i) => html`<button type="button" data-action="gallery" data-url="${im.url}" aria-label="Image ${i + 1}" aria-pressed="${String(!!(i === 0))}"><img src="${im.url}" alt="" referrerpolicy="no-referrer"></button>`)}</div>` : ''}
       <p class="note">${images.length ? images[0].credit ? `Image : ${images[0].credit}` : '' : 'Pas d’image disponible pour cette pièce.'}</p>
     </div>
     <div class="detail-info">
       <h2 id="detailTitle">${it.title}</h2>
-      <p class="byline">${it.creator ? html`<a class="byline-creator" href="${`#/boutique?creator=${encodeURIComponent(it.creator)}`}"><span class="initial t${tint(it.creator)}">${[...it.creator][0]}${(() => { const avatar = it.creatorAvatar || [...it.links.keys()].map(tumblrAvatar).find(Boolean); return avatar ? html`<img src="${avatar}" alt="" referrerpolicy="no-referrer">` : ''; })()}</span>${it.creator}</a>` : 'Créateur inconnu'}
+      <p class="byline">${it.creator ? html`<a class="byline-creator" href="${`#/createurs?name=${encodeURIComponent(it.creator)}`}"><span class="initial t${tint(it.creator)}">${[...it.creator][0]}${(() => { const avatar = it.creatorAvatar || [...it.links.keys()].map(tumblrAvatar).find(Boolean); return avatar ? html`<img src="${avatar}" alt="" referrerpolicy="no-referrer">` : ''; })()}</span>${it.creator}</a>` : 'Créateur inconnu'}
         ${it.category ? html` · ${it.category}` : ''}${it.subcategory ? html` · ${it.subcategory}` : ''}</p>
       <ol class="states">${STATES.map((s) => html`<li class="${it[s.key] ? 'on ' + s.key : ''}"><span>${s.label}</span><small>${it[s.key] ? 'oui' : 'non'}</small></li>`)}</ol>
       ${it.disabled ? html`<p class="warn">Ce CC est désactivé : le jeu ne le charge pas.</p>` : ''}
       <div class="downloads-stack">${main}${it.pages.map(pageButton)}${it.creatorSource ? html`<a class="btn page-btn" href="${it.creatorSource.url}" target="_blank" rel="noopener noreferrer">${it.creatorSource.search ? 'Chercher ce CC chez' : 'Voir la page de'} ${it.creator} ${icon('external-link')}</a>` : ''}</div>
       <div class="row actions">
-        <button type="button" class="btn" data-action="favorite" data-id="${it.id}" aria-pressed="${it.favorite}">${icon('heart')} ${it.favorite ? 'Favori' : 'Ajouter aux favoris'}</button>
-        <button type="button" class="btn" data-action="cart" data-id="${it.id}" aria-pressed="${state.cart.has(it.id)}">${icon('cart')} ${state.cart.has(it.id) ? 'Dans le panier' : 'Au panier'}</button></div>
+        <button type="button" class="btn" data-action="favorite" data-id="${it.id}" aria-pressed="${String(!!(it.favorite))}">${icon('heart')} ${it.favorite ? 'Favori' : 'Ajouter aux favoris'}</button>
+        <button type="button" class="btn" data-action="cart" data-id="${it.id}" aria-pressed="${String(!!(state.cart.has(it.id)))}">${icon('cart')} ${state.cart.has(it.id) ? 'Dans le panier' : 'Au panier'}</button></div>
       ${it.description ? html`<p>${it.description}</p>` : ''}
       ${it.inCatalogue && it.status !== 'confirmed' ? html`<p class="note">Fiche non vérifiée : le titre et le créateur sont des pistes tirées du nom de fichier.</p>` : ''}
       ${it.userPages.length ? html`<ul class="files">${it.userPages.map((url) => html`<li><span class="path">${icon(siteOf(url).icon)} ${siteOf(url).name} : page ajoutée par toi</span>
@@ -77,7 +77,7 @@ export function detail(it) {
         <span class="row"><button type="button" class="btn small" data-action="download-stored" data-id="${b.id}">Télécharger</button><button type="button" class="btn small danger" data-action="remove-stored" data-id="${b.id}">Retirer du coffre</button></span></li>`)}</ul>` : ''}
       <label class="btn small">${icon('upload-01')} Ajouter le fichier que j’ai<input type="file" data-files="coffre" data-item="${it.id}" accept=".package,.ts4script,.zip" hidden></label>
       <h3>Collections</h3>
-      <div class="chips">${state.collections.map((c) => html`<button type="button" class="chip" data-action="toggle-collection" data-collection="${c.id}" data-id="${it.id}" aria-pressed="${c.itemIds.includes(it.id)}">${c.name}</button>`)}
+      <div class="chips">${state.collections.map((c) => html`<button type="button" class="chip" data-action="toggle-collection" data-collection="${c.id}" data-id="${it.id}" aria-pressed="${String(!!(c.itemIds.includes(it.id)))}">${c.name}</button>`)}
         <button type="button" class="chip add" data-action="new-collection" data-id="${it.id}">Nouvelle collection</button></div>
       <p class="report"><a class="quiet" href="${`./signaler.html?item=${encodeURIComponent(it.id)}&title=${encodeURIComponent(it.title)}`}" target="_blank" rel="noopener noreferrer">Signaler cette fiche (lien mort, erreur, retrait)</a></p>
       <label class="notes" for="notes">Mes notes</label>

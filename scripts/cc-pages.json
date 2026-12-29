@@ -1,189 +1,107 @@
 [
-  {
-    "creator": "GegeSims",
-    "piece": "Elia",
-    "url": "https://www.patreon.com/gegesims/posts/elia-hair-78029651",
-    "source": "https://www.patreon.com/gegesims/sitemap"
-  },
-  {
-    "creator": "GegeSims",
-    "piece": "Ilyana",
-    "url": "https://www.patreon.com/gegesims/posts/ilyana-hair-175440546",
-    "source": "https://www.patreon.com/gegesims/sitemap"
-  },
-  {
-    "creator": "GegeSims",
-    "piece": "Inaya",
-    "url": "https://www.patreon.com/gegesims/posts/inaya-hair-101107890",
-    "source": "https://www.patreon.com/gegesims/sitemap"
-  },
-  {
-    "creator": "GegeSims",
-    "piece": "Mayra",
-    "url": "https://www.patreon.com/gegesims/posts/mayra-hair-166837851",
-    "source": "https://www.patreon.com/gegesims/sitemap"
-  },
-  {
-    "creator": "GegeSims",
-    "piece": "Nadya",
-    "url": "https://www.patreon.com/gegesims/posts/nadya-hair-88561365",
-    "source": "https://www.patreon.com/gegesims/sitemap"
-  },
-  {
-    "creator": "GegeSims",
-    "piece": "Naimah",
-    "url": "https://www.patreon.com/gegesims/posts/naimah-hair-168091309",
-    "source": "https://www.patreon.com/gegesims/sitemap"
-  },
-  {
-    "creator": "GegeSims",
-    "piece": "Press'd Brandi",
-    "url": "https://www.patreon.com/gegesims/posts/pressd-brandi-169878029",
-    "source": "https://www.patreon.com/gegesims/sitemap"
-  },
-  {
-    "creator": "GegeSims",
-    "piece": "Press'd Lori",
-    "url": "https://www.patreon.com/gegesims/posts/pressd-lori-hair-169878295",
-    "source": "https://www.patreon.com/gegesims/sitemap"
-  },
-  {
-    "creator": "GegeSims",
-    "piece": "Quiara",
-    "url": "https://www.patreon.com/gegesims/posts/quiara-hair-103382374",
-    "source": "https://www.patreon.com/gegesims/sitemap"
-  },
-  {
-    "creator": "GegeSims",
-    "piece": "Raquel",
-    "url": "https://www.patreon.com/gegesims/posts/raquel-hair-83157432",
-    "source": "https://www.patreon.com/gegesims/sitemap"
-  },
-  {
-    "creator": "GegeSims",
-    "piece": "Rosa",
-    "url": "https://www.patreon.com/gegesims/posts/rosa-hair-166191955",
-    "source": "https://www.patreon.com/gegesims/sitemap"
-  },
-  {
-    "creator": "GegeSims",
-    "piece": "Rosalia",
-    "url": "https://www.patreon.com/gegesims/posts/rosalia-hair-166192363",
-    "source": "https://www.patreon.com/gegesims/sitemap"
-  },
-  {
-    "creator": "GegeSims",
-    "piece": "Skai",
-    "url": "https://www.patreon.com/gegesims/posts/skai-hair-105303545",
-    "source": "https://www.patreon.com/gegesims/sitemap"
-  },
-  {
-    "creator": "GegeSims",
-    "piece": "Soraia",
-    "url": "https://www.patreon.com/gegesims/posts/soraia-hair-86859837",
-    "source": "https://www.patreon.com/gegesims/sitemap"
-  },
-  {
-    "creator": "greenllamas",
-    "piece": "Bianca",
-    "url": "https://www.patreon.com/greenllamas/posts/bianca-hair-47492697",
-    "source": "https://www.patreon.com/greenllamas/sitemap"
-  },
-  {
-    "creator": "greenllamas",
-    "piece": "Fae",
-    "url": "https://www.patreon.com/greenllamas/posts/fae-hair-71440617",
-    "source": "https://www.patreon.com/greenllamas/sitemap"
-  },
-  {
-    "creator": "greenllamas",
-    "piece": "BROWSET2",
-    "url": "https://www.patreon.com/greenllamas/posts/brow-set-2-7-172471762",
-    "source": "https://www.patreon.com/greenllamas/sitemap",
-    "prefix": true
-  },
-  {
-    "creator": "greenllamas",
-    "piece": "The Beard Set 3",
-    "url": "https://www.patreon.com/greenllamas/posts/beard-set-3-114752437",
-    "source": "https://www.patreon.com/greenllamas/sitemap",
-    "prefix": true
-  },
-  {
-    "creator": "greenllamas",
-    "piece": "OFFDUTY",
-    "url": "https://www.patreon.com/greenllamas/posts/offduty-9-items-87119689",
-    "source": "https://www.patreon.com/greenllamas/sitemap",
-    "prefix": true
-  },
-  {
-    "creator": "greenllamas",
-    "piece": "Sunset",
-    "url": "https://www.patreon.com/greenllamas/posts/sunset-set-7-106087420",
-    "source": "https://www.patreon.com/greenllamas/sitemap",
-    "prefix": true
-  },
-  {
-    "creator": "greenllamas",
-    "piece": "SOLSTICE",
-    "url": "https://www.patreon.com/greenllamas/posts/solstice-52211143",
-    "source": "https://www.patreon.com/greenllamas/sitemap",
-    "prefix": true
-  },
-  {
-    "creator": "greenllamas",
-    "piece": "GOSSIP",
-    "url": "https://www.patreon.com/greenllamas/posts/gossip-62771258",
-    "source": "https://www.patreon.com/greenllamas/sitemap",
-    "prefix": true
-  },
-  {
-    "creator": "AH00B",
-    "piece": "AdelaHair",
-    "url": "https://www.patreon.com/aharris00britney/posts/adela-hair-169716856",
-    "source": "https://www.patreon.com/aharris00britney/sitemap",
-    "prefix": true
-  },
-  {
-    "creator": "AH00B",
-    "piece": "LunaHair",
-    "url": "https://www.patreon.com/aharris00britney/posts/luna-hair-175525566",
-    "source": "https://www.patreon.com/aharris00britney/sitemap",
-    "prefix": true
-  },
-  {
-    "creator": "AH00B",
-    "piece": "ManonHair",
-    "url": "https://www.patreon.com/aharris00britney/posts/manon-hair-154858781",
-    "source": "https://www.patreon.com/aharris00britney/sitemap",
-    "prefix": true
-  },
-  {
-    "creator": "AH00B",
-    "piece": "MckayHair",
-    "url": "https://www.patreon.com/aharris00britney/posts/mckay-hair-166691665",
-    "source": "https://www.patreon.com/aharris00britney/sitemap",
-    "prefix": true
-  },
-  {
-    "creator": "AH00B",
-    "piece": "ShiaHair",
-    "url": "https://www.patreon.com/aharris00britney/posts/shia-hair-160974012",
-    "source": "https://www.patreon.com/aharris00britney/sitemap",
-    "prefix": true
-  },
-  {
-    "creator": "AH00B",
-    "piece": "SolHair",
-    "url": "https://www.patreon.com/aharris00britney/posts/sol-hair-175525559",
-    "source": "https://www.patreon.com/aharris00britney/sitemap",
-    "prefix": true
-  },
-  {
-    "creator": "AH00B",
-    "piece": "VixenHair",
-    "url": "https://www.patreon.com/aharris00britney/posts/vixen-hair-150770242",
-    "source": "https://www.patreon.com/aharris00britney/sitemap",
-    "prefix": true
-  }
+  {"creator": "GegeSims", "piece": "Elia", "url": "https://www.patreon.com/gegesims/posts/elia-hair-78029651", "source": "https://www.patreon.com/gegesims/sitemap"},
+  {"creator": "GegeSims", "piece": "Ilyana", "url": "https://www.patreon.com/gegesims/posts/ilyana-hair-175440546", "source": "https://www.patreon.com/gegesims/sitemap"},
+  {"creator": "GegeSims", "piece": "Inaya", "url": "https://www.patreon.com/gegesims/posts/inaya-hair-101107890", "source": "https://www.patreon.com/gegesims/sitemap"},
+  {"creator": "GegeSims", "piece": "Mayra", "url": "https://www.patreon.com/gegesims/posts/mayra-hair-166837851", "source": "https://www.patreon.com/gegesims/sitemap"},
+  {"creator": "GegeSims", "piece": "Nadya", "url": "https://www.patreon.com/gegesims/posts/nadya-hair-88561365", "source": "https://www.patreon.com/gegesims/sitemap"},
+  {"creator": "GegeSims", "piece": "Naimah", "url": "https://www.patreon.com/gegesims/posts/naimah-hair-168091309", "source": "https://www.patreon.com/gegesims/sitemap"},
+  {"creator": "GegeSims", "piece": "Press'd Brandi", "url": "https://www.patreon.com/gegesims/posts/pressd-brandi-169878029", "source": "https://www.patreon.com/gegesims/sitemap"},
+  {"creator": "GegeSims", "piece": "Press'd Lori", "url": "https://www.patreon.com/gegesims/posts/pressd-lori-hair-169878295", "source": "https://www.patreon.com/gegesims/sitemap"},
+  {"creator": "GegeSims", "piece": "Quiara", "url": "https://www.patreon.com/gegesims/posts/quiara-hair-103382374", "source": "https://www.patreon.com/gegesims/sitemap"},
+  {"creator": "GegeSims", "piece": "Raquel", "url": "https://www.patreon.com/gegesims/posts/raquel-hair-83157432", "source": "https://www.patreon.com/gegesims/sitemap"},
+  {"creator": "GegeSims", "piece": "Rosa", "url": "https://www.patreon.com/gegesims/posts/rosa-hair-166191955", "source": "https://www.patreon.com/gegesims/sitemap"},
+  {"creator": "GegeSims", "piece": "Rosalia", "url": "https://www.patreon.com/gegesims/posts/rosalia-hair-166192363", "source": "https://www.patreon.com/gegesims/sitemap"},
+  {"creator": "GegeSims", "piece": "Skai", "url": "https://www.patreon.com/gegesims/posts/skai-hair-105303545", "source": "https://www.patreon.com/gegesims/sitemap"},
+  {"creator": "GegeSims", "piece": "Soraia", "url": "https://www.patreon.com/gegesims/posts/soraia-hair-86859837", "source": "https://www.patreon.com/gegesims/sitemap"},
+  {"creator": "greenllamas", "piece": "Bianca", "url": "https://www.patreon.com/greenllamas/posts/bianca-hair-47492697", "source": "https://www.patreon.com/greenllamas/sitemap"},
+  {"creator": "greenllamas", "piece": "Fae", "url": "https://www.patreon.com/greenllamas/posts/fae-hair-71440617", "source": "https://www.patreon.com/greenllamas/sitemap"},
+  {"creator": "greenllamas", "piece": "BROWSET2", "url": "https://www.patreon.com/greenllamas/posts/brow-set-2-7-172471762", "source": "https://www.patreon.com/greenllamas/sitemap", "prefix": true},
+  {"creator": "greenllamas", "piece": "The Beard Set 3", "url": "https://www.patreon.com/greenllamas/posts/beard-set-3-114752437", "source": "https://www.patreon.com/greenllamas/sitemap", "prefix": true},
+  {"creator": "greenllamas", "piece": "OFFDUTY", "url": "https://www.patreon.com/greenllamas/posts/offduty-9-items-87119689", "source": "https://www.patreon.com/greenllamas/sitemap", "prefix": true},
+  {"creator": "greenllamas", "piece": "Sunset", "url": "https://www.patreon.com/greenllamas/posts/sunset-set-7-106087420", "source": "https://www.patreon.com/greenllamas/sitemap", "prefix": true},
+  {"creator": "greenllamas", "piece": "SOLSTICE", "url": "https://www.patreon.com/greenllamas/posts/solstice-52211143", "source": "https://www.patreon.com/greenllamas/sitemap", "prefix": true},
+  {"creator": "greenllamas", "piece": "GOSSIP", "url": "https://www.patreon.com/greenllamas/posts/gossip-62771258", "source": "https://www.patreon.com/greenllamas/sitemap", "prefix": true},
+  {"creator": "AH00B", "piece": "AdelaHair", "url": "https://www.patreon.com/aharris00britney/posts/adela-hair-169716856", "source": "https://www.patreon.com/aharris00britney/sitemap", "prefix": true},
+  {"creator": "AH00B", "piece": "LunaHair", "url": "https://www.patreon.com/aharris00britney/posts/luna-hair-175525566", "source": "https://www.patreon.com/aharris00britney/sitemap", "prefix": true},
+  {"creator": "AH00B", "piece": "ManonHair", "url": "https://www.patreon.com/aharris00britney/posts/manon-hair-154858781", "source": "https://www.patreon.com/aharris00britney/sitemap", "prefix": true},
+  {"creator": "AH00B", "piece": "MckayHair", "url": "https://www.patreon.com/aharris00britney/posts/mckay-hair-166691665", "source": "https://www.patreon.com/aharris00britney/sitemap", "prefix": true},
+  {"creator": "AH00B", "piece": "ShiaHair", "url": "https://www.patreon.com/aharris00britney/posts/shia-hair-160974012", "source": "https://www.patreon.com/aharris00britney/sitemap", "prefix": true},
+  {"creator": "AH00B", "piece": "SolHair", "url": "https://www.patreon.com/aharris00britney/posts/sol-hair-175525559", "source": "https://www.patreon.com/aharris00britney/sitemap", "prefix": true},
+  {"creator": "AH00B", "piece": "VixenHair", "url": "https://www.patreon.com/aharris00britney/posts/vixen-hair-150770242", "source": "https://www.patreon.com/aharris00britney/sitemap", "prefix": true},
+  {"creator": "JOSH JO_SE_OH", "piece": "Adamson Hair", "url": "https://www.patreon.com/jo_se_oh/posts/adamson-hair-109581620", "source": "https://www.patreon.com/jo_se_oh/posts/adamson-hair-109581620"},
+  {"creator": "JOSH JO_SE_OH", "piece": "Anthony Hair", "url": "https://www.patreon.com/jo_se_oh/posts/anthony-hair-106194822", "source": "https://www.patreon.com/jo_se_oh/posts/anthony-hair-106194822"},
+  {"creator": "JOSH JO_SE_OH", "piece": "Anthony Hair Overlay", "url": "https://www.patreon.com/jo_se_oh/posts/anthony-hair-106194822", "source": "https://www.patreon.com/jo_se_oh/posts/anthony-hair-106194822"},
+  {"creator": "JOSH JO_SE_OH", "piece": "Artemis Hair", "url": "https://www.patreon.com/jo_se_oh/posts/artemis-hair-111549624", "source": "https://www.patreon.com/jo_se_oh/posts/artemis-hair-111549624"},
+  {"creator": "JOSH JO_SE_OH", "piece": "Artemis Hair Overlay", "url": "https://www.patreon.com/jo_se_oh/posts/artemis-hair-111549624", "source": "https://www.patreon.com/jo_se_oh/posts/artemis-hair-111549624"},
+  {"creator": "JOSH JO_SE_OH", "piece": "Benji Hair", "url": "https://www.patreon.com/jo_se_oh/posts/benji-hair-free-124558606", "source": "https://www.patreon.com/jo_se_oh/posts/benji-hair-free-124558606"},
+  {"creator": "JOSH JO_SE_OH", "piece": "Cathy Hair", "url": "https://www.patreon.com/jo_se_oh/posts/cathy-hair-hair-87550685", "source": "https://www.patreon.com/jo_se_oh/posts/cathy-hair-hair-87550685"},
+  {"creator": "oakiyo", "piece": "Alexis Sweater", "url": "https://www.patreon.com/oakiyo/posts/purl-and-twill-119169640", "source": "https://www.patreon.com/oakiyo/posts/purl-and-twill-119169640"},
+  {"creator": "oakiyo", "piece": "Lacey Trenchcoat", "url": "https://www.patreon.com/oakiyo/posts/purl-and-twill-119169640", "source": "https://www.patreon.com/oakiyo/posts/purl-and-twill-119169640"},
+  {"creator": "oakiyo", "piece": "Nala Hair", "url": "https://www.patreon.com/oakiyo/posts/purl-and-twill-119169640", "source": "https://www.patreon.com/oakiyo/posts/purl-and-twill-119169640"},
+  {"creator": "oakiyo", "piece": "Olivia Hair", "url": "https://www.patreon.com/oakiyo/posts/purl-and-twill-119169640", "source": "https://www.patreon.com/oakiyo/posts/purl-and-twill-119169640"},
+  {"creator": "oakiyo", "piece": "Birdie Skirt", "url": "https://www.patreon.com/oakiyo/posts/january-2025-119169477", "source": "https://www.patreon.com/oakiyo/posts/january-2025-119169477"},
+  {"creator": "oakiyo", "piece": "Sammy Hair", "url": "https://www.patreon.com/oakiyo/posts/curls-collection-136044808", "source": "https://www.patreon.com/oakiyo/posts/curls-collection-136044808", "prefix": true},
+  {"creator": "oakiyo", "piece": "Stevie Hair", "url": "https://www.patreon.com/oakiyo/posts/curls-collection-136044808", "source": "https://www.patreon.com/oakiyo/posts/curls-collection-136044808", "prefix": true},
+  {"creator": "NICKNAME", "piece": "Maxis Match FHair 07 V1", "url": "https://www.patreon.com/nickname_sims4/posts/maxis-match-f007-102308731", "source": "https://www.patreon.com/nickname_sims4/posts/maxis-match-f007-102308731"},
+  {"creator": "NICKNAME", "piece": "Maxis Match FHair 07 hair claw clips", "url": "https://www.patreon.com/nickname_sims4/posts/maxis-match-f007-102308731", "source": "https://www.patreon.com/nickname_sims4/posts/maxis-match-f007-102308731"},
+  {"creator": "XiaoFuuu", "piece": "XiaoFuuu FoodPack V1.4.6", "url": "https://www.curseforge.com/sims4/mods/xiaofuuu-foodpack-script-library", "source": "https://www.curseforge.com/sims4/mods/xiaofuuu-foodpack-script-library"},
+  {"creator": "CeceSimsXO", "piece": "AJ Adult Hair", "url": "https://www.cecesimsxo.com/product-page/aj-hair", "source": "https://www.cecesimsxo.com/product-page/aj-hair"},
+  {"creator": "Andirz", "piece": "BetterPieMenu", "url": "https://andirz.com/mod/better-pie-menu/", "source": "https://andirz.com/mod/better-pie-menu/", "prefix": true},
+  {"creator": "dogsill", "piece": "Alpine headband", "url": "https://www.patreon.com/dogsill/posts/alpine-hair-96010538", "source": "https://www.patreon.com/dogsill/posts/alpine-hair-96010538", "prefix": true},
+  {"creator": "arethabee", "piece": "Pamela hair", "url": "https://www.curseforge.com/sims4/create-a-sim/pamela-hair-aretha", "source": "https://www.curseforge.com/sims4/create-a-sim/pamela-hair-aretha"},
+  {"creator": "oakiyo", "piece": "Bebe Hair", "url": "https://www.patreon.com/oakiyo/posts/bebe-hairstyle-147338442", "source": "https://www.patreon.com/oakiyo/posts/bebe-hairstyle-147338442"},
+  {"creator": "oakiyo", "piece": "Brandy Hair", "url": "https://www.patreon.com/oakiyo/posts/brandy-hair-94381572", "source": "https://www.patreon.com/oakiyo/posts/brandy-hair-94381572"},
+  {"creator": "oakiyo", "piece": "Celene Hair", "url": "https://www.patreon.com/oakiyo/posts/celene-hair-97844970", "source": "https://www.patreon.com/oakiyo/posts/celene-hair-97844970"},
+  {"creator": "oakiyo", "piece": "Isabella Hair", "url": "https://www.patreon.com/oakiyo/posts/isabella-hair-111567309", "source": "https://www.patreon.com/oakiyo/posts/isabella-hair-111567309"},
+  {"creator": "oakiyo", "piece": "Isabella Hair", "url": "https://www.patreon.com/oakiyo/posts/isabella-hair-111567309", "source": "https://www.patreon.com/oakiyo/posts/isabella-hair-111567309", "prefix": true},
+  {"creator": "oakiyo", "piece": "Renee Hair", "url": "https://www.patreon.com/oakiyo/posts/renee-hair-97844257", "source": "https://www.patreon.com/oakiyo/posts/renee-hair-97844257"},
+  {"creator": "oakiyo", "piece": "Renee Hair", "url": "https://www.patreon.com/oakiyo/posts/renee-hair-97844257", "source": "https://www.patreon.com/oakiyo/posts/renee-hair-97844257", "prefix": true},
+  {"creator": "JOSH JO_SE_OH", "piece": "Conan (Wishbone Era) Hair", "url": "https://www.patreon.com/jo_se_oh/posts/conan-hair-era-145988580", "source": "https://www.patreon.com/jo_se_oh/posts/conan-hair-era-145988580"},
+  {"creator": "dogsill", "piece": "Errin hair", "url": "https://www.patreon.com/dogsill/posts/errin-hair-140375011", "source": "https://www.patreon.com/dogsill/posts/errin-hair-140375011"},
+  {"creator": "dogsill", "piece": "Gianna braids", "url": "https://www.patreon.com/posts/gianna-braids-75562608", "source": "https://www.patreon.com/posts/gianna-braids-75562608"},
+  {"creator": "CeceSimsXO", "piece": "Alissa Hair", "url": "https://www.cecesimsxo.com/product-page/alissa-hair", "source": "https://www.cecesimsxo.com/product-page/alissa-hair"},
+  {"creator": "CeceSimsXO", "piece": "Carey Hair", "url": "https://www.cecesimsxo.com/product-page/carey-hair", "source": "https://www.cecesimsxo.com/product-page/carey-hair"},
+  {"creator": "imvikai", "piece": "CelesteHair", "url": "https://www.patreon.com/posts/celeste-hair-by-88540819", "source": "https://www.patreon.com/posts/celeste-hair-by-88540819"},
+  {"creator": "imvikai", "piece": "CelesteHair", "url": "https://www.patreon.com/posts/celeste-hair-by-88540819", "source": "https://www.patreon.com/posts/celeste-hair-by-88540819", "prefix": true},
+  {"creator": "Khadijah551", "piece": "Fresh Loc Retwist", "url": "https://www.patreon.com/khadijah551/posts/fresh-loc-175717123", "source": "https://www.patreon.com/khadijah551/posts/fresh-loc-175717123"},
+  {"creator": "Khadijah551", "piece": "Fresh Loc Retwist", "url": "https://www.patreon.com/khadijah551/posts/fresh-loc-175717123", "source": "https://www.patreon.com/khadijah551/posts/fresh-loc-175717123", "prefix": true},
+  {"creator": "LightDeficient", "piece": "The Smirk Collection", "url": "https://www.patreon.com/LightDeficient/posts/smirk-collection-115117013", "source": "https://www.patreon.com/LightDeficient/posts/smirk-collection-115117013"},
+  {"creator": "LightDeficient", "piece": "The Smirk Collection", "url": "https://www.patreon.com/LightDeficient/posts/smirk-collection-115117013", "source": "https://www.patreon.com/LightDeficient/posts/smirk-collection-115117013", "prefix": true},
+  {"creator": "Maoni_cat", "piece": "Jade Series", "url": "https://www.curseforge.com/sims4/create-a-sim/maoni-cat-jade-series", "source": "https://www.curseforge.com/sims4/create-a-sim/maoni-cat-jade-series", "prefix": true},
+  {"creator": "dhream", "piece": "Daphne Skirt", "url": "https://www.patreon.com/dhream/posts/maple-days-175510884", "source": "https://www.patreon.com/dhream/posts/maple-days-175510884"},
+  {"creator": "dhream", "piece": "Daphne Top", "url": "https://www.patreon.com/dhream/posts/maple-days-175510884", "source": "https://www.patreon.com/dhream/posts/maple-days-175510884"},
+  {"creator": "dhream", "piece": "Felicity Outfit", "url": "https://www.patreon.com/dhream/posts/maple-days-175510884", "source": "https://www.patreon.com/dhream/posts/maple-days-175510884"},
+  {"creator": "crypticsim", "piece": "Bethany lip combo", "url": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505", "source": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505"},
+  {"creator": "crypticsim", "piece": "Bethany lip combo", "url": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505", "source": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505", "prefix": true},
+  {"creator": "crypticsim", "piece": "Freckle lip blush", "url": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505", "source": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505"},
+  {"creator": "crypticsim", "piece": "Freckle lip blush", "url": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505", "source": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505", "prefix": true},
+  {"creator": "crypticsim", "piece": "Teddy Blush", "url": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505", "source": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505"},
+  {"creator": "crypticsim", "piece": "Teddy Blush", "url": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505", "source": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505", "prefix": true},
+  {"creator": "crypticsim", "piece": "Mist Glow Highlighter", "url": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505", "source": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505"},
+  {"creator": "crypticsim", "piece": "Mist Glow Highlighter", "url": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505", "source": "https://www.patreon.com/crypticsim/posts/rhode-standard-163378505", "prefix": true},
+  {"creator": "sims3melancholic", "piece": "Babyhairs #9", "url": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12", "source": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12"},
+  {"creator": "sims3melancholic", "piece": "Babyhairs #9", "url": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12", "source": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12", "prefix": true},
+  {"creator": "sims3melancholic", "piece": "Babyhairs #10", "url": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12", "source": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12"},
+  {"creator": "sims3melancholic", "piece": "Babyhairs #10", "url": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12", "source": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12", "prefix": true},
+  {"creator": "sims3melancholic", "piece": "Babyhairs #11", "url": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12", "source": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12"},
+  {"creator": "sims3melancholic", "piece": "Babyhairs #11", "url": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12", "source": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12", "prefix": true},
+  {"creator": "sims3melancholic", "piece": "Babyhairs #12", "url": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12", "source": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12"},
+  {"creator": "sims3melancholic", "piece": "Babyhairs #12", "url": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12", "source": "https://www.curseforge.com/sims4/create-a-sim/babyhairs-collection-9-12", "prefix": true},
+  {"creator": "POYOPOYO", "piece": "EYEBROWS N8", "url": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241", "source": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241"},
+  {"creator": "POYOPOYO", "piece": "EYEBROWS N8", "url": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241", "source": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241", "prefix": true},
+  {"creator": "POYOPOYO", "piece": "EYEBROWS N9", "url": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241", "source": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241"},
+  {"creator": "POYOPOYO", "piece": "EYEBROWS N9", "url": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241", "source": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241", "prefix": true},
+  {"creator": "POYOPOYO", "piece": "EYEBROWS N10", "url": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241", "source": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241"},
+  {"creator": "POYOPOYO", "piece": "EYEBROWS N10", "url": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241", "source": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241", "prefix": true},
+  {"creator": "POYOPOYO", "piece": "EYEBROWS N11", "url": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241", "source": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241"},
+  {"creator": "POYOPOYO", "piece": "EYEBROWS N11", "url": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241", "source": "https://www.patreon.com/poyopoyosim/posts/eyebrows-n8-11-89774241", "prefix": true},
+  {"creator": "Northern Siberia Winds", "piece": "3D EYELASHES N1", "url": "https://www.patreon.com/northernsiberiawinds/posts/3d-eyelashes-123193524", "source": "https://www.patreon.com/northernsiberiawinds/posts/3d-eyelashes-123193524"},
+  {"creator": "Northern Siberia Winds", "piece": "3D EYELASHES N1", "url": "https://www.patreon.com/northernsiberiawinds/posts/3d-eyelashes-123193524", "source": "https://www.patreon.com/northernsiberiawinds/posts/3d-eyelashes-123193524", "prefix": true},
+  {"creator": "Northern Siberia Winds", "piece": "3D EYELASHES N3", "url": "https://www.patreon.com/northernsiberiawinds/posts/3d-eyelashes-123193524", "source": "https://www.patreon.com/northernsiberiawinds/posts/3d-eyelashes-123193524"},
+  {"creator": "Northern Siberia Winds", "piece": "3D EYELASHES N3", "url": "https://www.patreon.com/northernsiberiawinds/posts/3d-eyelashes-123193524", "source": "https://www.patreon.com/northernsiberiawinds/posts/3d-eyelashes-123193524", "prefix": true},
+  {"creator": "arethabee", "piece": "Bling bracelet", "url": "https://www.patreon.com/arethabee/posts/bling-jewelry-129733718", "source": "https://www.patreon.com/arethabee/posts/bling-jewelry-129733718"},
+  {"creator": "arethabee", "piece": "Bling earrings", "url": "https://www.patreon.com/arethabee/posts/bling-jewelry-129733718", "source": "https://www.patreon.com/arethabee/posts/bling-jewelry-129733718"},
+  {"creator": "arethabee", "piece": "Bling rings", "url": "https://www.patreon.com/arethabee/posts/bling-jewelry-129733718", "source": "https://www.patreon.com/arethabee/posts/bling-jewelry-129733718"},
+  {"creator": "arethabee", "piece": "Chipped nails", "url": "https://www.curseforge.com/sims4/create-a-sim/chipped-nails", "source": "https://www.curseforge.com/sims4/create-a-sim/chipped-nails"},
+  {"creator": "arethabee", "piece": "Chipped nails", "url": "https://www.curseforge.com/sims4/create-a-sim/chipped-nails", "source": "https://www.curseforge.com/sims4/create-a-sim/chipped-nails", "prefix": true}
 ]

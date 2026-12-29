@@ -24,6 +24,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+import urllib.robotparser
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -35,21 +36,7 @@ USER_AGENT = "OobegaPreviewBot/0.2 (static build enrichment; local project)"
 BANNED_DOMAINS = {"ccsims.com"}
 SEOUL_HOST = "seoul-soul.com"
 
-# Tags that list each creator's own posts on their Tumblr blog.
-BLOG_TAGS = {
-    "gegesimmer": ["mycc", "ts4cc"],
-    "its-adrienpastel": ["mycc", "sims4cc"],
-    "imvikai": ["mycc", "sims4cc"],
-    "thisisthem": ["mycc", "ts4cc"],
-    "arethabee": ["mycc", "sims4cc"],
-    "simstefani": ["ts4cc"],
-    "gorillax3-cc": ["sims4cc"],
-    "rimings": ["sims4cc"],
-    "madlensims": ["cc"],
-    "dogsill": ["sims4cc"],
-    "xiaofuuu": ["sims4cc"],
-}
-MAX_POSTS_PER_BLOG = 320
+MAX_POSTS_PER_BLOG = 500
 REQUEST_TIMEOUT = 25.0
 
 
@@ -109,71 +96,89 @@ def base_title(title):
 # Sources
 # --------------------------------------------------------------------------- #
 
-def fetch_tumblr_posts(blog_tags=None, max_posts=MAX_POSTS_PER_BLOG):
-    blog_tags = blog_tags or BLOG_TAGS
+def tumblr_blogs(record):
+    """Blogs Tumblr du créateur de la fiche."""
+    hosts = (host_of(l.get("url")) for l in record.get("links") or [] if l.get("kind") == "creator-profile")
+    return [h.split(".")[0] for h in hosts if h.endswith(".tumblr.com") and h != "www.tumblr.com"]
+
+
+def robots_allows(url):
+    parts = urllib.parse.urlsplit(url)
+    text = _get_text(f"{parts.scheme}://{parts.netloc}/robots.txt", retries=1)
+    if text is None:
+        return False  # robots.txt illisible : on s'abstient
+    rules = urllib.robotparser.RobotFileParser()
+    rules.parse(text.splitlines())
+    return rules.can_fetch(USER_AGENT, url)
+
+
+def fetch_tumblr_posts(blogs, max_posts=MAX_POSTS_PER_BLOG):
     out = {}
-    for blog, tags in blog_tags.items():
+    for blog in blogs:
         posts = {}
-        for tag in tags:
-            start = 0
-            while start < max_posts:
-                url = (f"https://{blog}.tumblr.com/api/read/json"
-                       f"?tagged={urllib.parse.quote(tag)}&num=50&start={start}")
-                txt = _get_text(url)
-                if not txt:
-                    break
-                match = re.search(r"var tumblr_api_read = (\{.*\});?\s*$", txt, re.S)
-                if not match:
-                    break
-                try:
-                    data = json.loads(match.group(1))
-                except Exception:
-                    break
-                batch = data.get("posts", [])
-                if not batch:
-                    break
-                for post in batch:
-                    pid = post.get("id")
-                    if pid in posts:
-                        continue
-                    tumblelog = post.get("tumblelog")
-                    name = tumblelog.get("name") if isinstance(tumblelog, dict) else str(tumblelog)
-                    # Own posts only: never reblogs.
-                    if name and name.lower() != blog.lower():
-                        continue
-                    if post.get("reblogged-from-name") or post.get("reblogged-root-name"):
-                        continue
-                    body = post.get("regular-body") or ""
-                    title = post.get("regular-title") or ""
-                    if not title:
-                        h1 = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S)
-                        if h1:
-                            title = re.sub(r"<[^>]+>", "", h1.group(1))
-                    if not title:
-                        title = re.sub(r"<[^>]+>", " ", post.get("photo-caption") or "")
-                    title = html.unescape(re.sub(r"\s+", " ", title)).strip()
-                    photos = post.get("photos") or []
-                    image = post.get("photo-url-1280") or ""
-                    if not image and photos:
-                        image = photos[0].get("photo-url-1280") or photos[0].get("photo-url-500") or ""
-                    if not image:
-                        img = re.search(r'<img[^>]+src="(https://[^"]*media\.tumblr\.com[^"]*)"', body)
-                        if img:
-                            image = html.unescape(img.group(1))
-                    if not image or "media.tumblr.com" not in image:
-                        continue
-                    posts[pid] = {
-                        "blog": blog,
-                        "url": post.get("url-with-slug") or post.get("url"),
-                        "slug": post.get("slug") or "",
-                        "title": title,
-                        "image": image,
-                    }
-                total = int(data.get("posts-total") or 0)
-                start += len(batch)
-                if start >= total:
-                    break
-                time.sleep(0.3)
+        start = 0
+        if not robots_allows(f"https://{blog}.tumblr.com/api/read/json"):
+            print(f"tumblr {blog}: refusé par robots.txt ou illisible", flush=True)
+            continue
+        while start < max_posts:
+            url = (f"https://{blog}.tumblr.com/api/read/json"
+                   f"?num=50&start={start}")
+            txt = _get_text(url)
+            if not txt:
+                break
+            match = re.search(r"var tumblr_api_read = (\{.*\});?\s*$", txt, re.S)
+            if not match:
+                break
+            try:
+                data = json.loads(match.group(1))
+            except Exception:
+                break
+            batch = data.get("posts", [])
+            if not batch:
+                break
+            for post in batch:
+                pid = post.get("id")
+                if pid in posts:
+                    continue
+                tumblelog = post.get("tumblelog")
+                name = tumblelog.get("name") if isinstance(tumblelog, dict) else str(tumblelog or "")
+                # Own posts only: never reblogs.
+                if name and name.lower() != blog.lower():
+                    continue
+                if post.get("reblogged-from-name") or post.get("reblogged-root-name"):
+                    continue
+                body = post.get("regular-body") or ""
+                title = post.get("regular-title") or ""
+                if not title:
+                    h1 = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S)
+                    if h1:
+                        title = re.sub(r"<[^>]+>", "", h1.group(1))
+                if not title:
+                    title = re.sub(r"<[^>]+>", " ", post.get("photo-caption") or "")
+                title = html.unescape(re.sub(r"\s+", " ", title)).strip()
+                photos = post.get("photos") or []
+                image = post.get("photo-url-1280") or ""
+                if not image and photos:
+                    image = photos[0].get("photo-url-1280") or photos[0].get("photo-url-500") or ""
+                if not image:
+                    img = re.search(r'<img[^>]+src="(https://[^"]*media\.tumblr\.com[^"]*)"', body)
+                    if img:
+                        image = html.unescape(img.group(1))
+                if not image or "media.tumblr.com" not in image:
+                    continue
+                posts[pid] = {
+                    "blog": blog,
+                    "url": post.get("url-with-slug") or post.get("url"),
+                    "slug": post.get("slug") or "",
+                    "title": title,
+                    "tags": " ".join(post.get("tags") or []),
+                    "image": image,
+                }
+            total = int(data.get("posts-total") or 0)
+            start += len(batch)
+            if start >= total:
+                break
+            time.sleep(0.3)
         out[blog] = list(posts.values())
         print(f"tumblr {blog}: {len(out[blog])} posts", flush=True)
     return out
@@ -255,31 +260,23 @@ def match_seoul(records, pages):
     return found
 
 
+def words(text):
+    # « AdelaHair » et « Adela Hair » doivent se trouver.
+    return norm(re.sub(r"(?<=[a-z])(?=[A-Z])", " ", str(text or "")))
+
+
 def match_tumblr(records, tumblr_posts):
-    items_by_blog = {}
-    for record in records:
-        for link in record.get("links") or []:
-            url = link.get("url") or ""
-            if link.get("kind") == "creator-profile" and ".tumblr.com" in url:
-                blog = host_of(url).split(".")[0]
-                items_by_blog.setdefault(blog, []).append(record)
-                break
     found = {}
-    for blog, items in items_by_blog.items():
-        posts = tumblr_posts.get(blog) or []
-        prepared = [(p, compact(f"{p.get('title', '')} {p.get('slug', '')}")) for p in posts]
-        for record in items:
-            base = base_title(record.get("title"))
-            needle = compact(base)
-            if len(needle) < 5:
-                continue
-            candidates = [p for p, hay in prepared if needle in hay]
-            if not candidates:
-                tokens = [t for t in norm(base).split() if len(t) >= 3]
-                if tokens:
-                    candidates = [p for p, hay in prepared if all(t in hay for t in tokens)]
-            if not candidates:
-                continue
+    for record in records:
+        if record.get("previewUrl"):
+            continue
+        base = words(base_title(record.get("title")))
+        if len(base.replace(" ", "")) < 5:
+            continue  # nom trop court pour être sûr
+        phrase = re.compile(r"\b" + r" ?".join(map(re.escape, base.split())) + r"\b")
+        candidates = [p for blog in tumblr_blogs(record) for p in tumblr_posts.get(blog) or []
+                      if any(phrase.search(words(p.get(k))) for k in ("title", "slug", "tags"))]
+        if candidates:
             candidates.sort(key=lambda p: len(p.get("slug") or ""))
             post = candidates[0]
             found[record["id"]] = {
@@ -350,7 +347,7 @@ def main(argv=None):
         tumblr_posts = data.get("tumblr") or {}
         seoul_pages = data.get("seoul") or {}
     else:
-        tumblr_posts = fetch_tumblr_posts()
+        tumblr_posts = fetch_tumblr_posts(sorted({b for r in records if not r.get("previewUrl") for b in tumblr_blogs(r)}))
         seoul_pages = fetch_seoul_pages()
 
     # 1) remove banned ccsims previews and links
@@ -469,7 +466,8 @@ def main(argv=None):
         out_lines = []
         for line in lines:
             record = json.loads(line)
-            out_lines.append(json.dumps(by_id[record["id"]], ensure_ascii=False, separators=(",", ":")))
+            new = by_id[record["id"]]
+            out_lines.append(line if new == record else json.dumps(new, ensure_ascii=False, separators=(",", ":")))
         path.write_text("\n".join(out_lines) + "\n", encoding="utf-8", newline="\n")
 
     with index_path.open("w", encoding="utf-8", newline="\n") as fh:

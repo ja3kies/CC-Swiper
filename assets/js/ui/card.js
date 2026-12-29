@@ -32,8 +32,8 @@ export function card(it) {
       <span class="card-meta">${it.creator || 'Créateur inconnu'}</span>
       <span class="card-state">${highest(it)}</span>
     </a>
-    <button type="button" class="fav" data-action="favorite" data-id="${it.id}" aria-pressed="${it.favorite}" aria-label="${it.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${it.title}">${icon('heart')}</button>
-    <button type="button" class="cart-btn" data-action="cart" data-id="${it.id}" aria-pressed="${state.cart.has(it.id)}" aria-label="${state.cart.has(it.id) ? 'Retirer du panier' : 'Mettre au panier'} : ${it.title}">${icon('cart')}</button>
+    <button type="button" class="fav" data-action="favorite" data-id="${it.id}" aria-pressed="${String(!!(it.favorite))}" aria-label="${it.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${it.title}">${icon('heart')}</button>
+    <button type="button" class="cart-btn" data-action="cart" data-id="${it.id}" aria-pressed="${String(!!(state.cart.has(it.id)))}" aria-label="${state.cart.has(it.id) ? 'Retirer du panier' : 'Mettre au panier'} : ${it.title}">${icon('cart')}</button>
   </article>`;
 }
 

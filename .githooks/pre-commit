@@ -1,0 +1,5 @@
+#!/bin/sh
+# Activer une fois : git config core.hooksPath .githooks
+python3 -c 1 >/dev/null 2>&1 && PY=python3 || PY=python
+"$PY" scripts/sync.py || exit 1
+git add assets/catalogue-*.ndjson assets/catalogue-manifest.json sw.js catalogue sitemap.xml llms.txt

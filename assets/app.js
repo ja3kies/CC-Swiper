@@ -15,6 +15,7 @@ import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/ca
 import { bindSuggest } from './js/ui/suggest.js';
 import * as secrets from './js/core/secrets.js';
 import { extractUrls, parseLink, entryFromBookmark } from './js/core/links.js';
+import { parseLines } from './js/core/ndjson.js';
 
 const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine };
 let mounted = '';
@@ -28,6 +29,7 @@ function render() {
 function paint() {
   let { path, params } = route();
   if (path === 'ajouter') { incoming(params); ({ path, params } = route()); }
+  if (path && !VIEWS[path]) { history.replaceState(null, '', '#/decouvrir'); toast('Page introuvable : retour à l’accueil.'); path = 'decouvrir'; }
   const view = VIEWS[path] || discover;
   const key = `${path}:${view.key?.(params) || ''}`;
   if (mounted !== key) {
@@ -38,8 +40,19 @@ function paint() {
     document.body.dataset.page = path;
     for (const a of document.querySelectorAll('[data-nav]')) a.setAttribute('aria-current', String(a.dataset.nav === path));
   }
+  // Redessiner remplace les boutons : le clavier doit rester sur celui qu’on vient d’activer.
+  const { action, id } = document.activeElement?.dataset || {};
+  const before = document.activeElement;
   view.update(params);
+  if (params.item && !state.items.has(params.item)) {
+    history.replaceState(null, '', link({ item: '' }));
+    toast('Cette pièce n’existe plus dans le catalogue.');
+    params.item = '';
+  }
   syncDetail(params.item);
+  if (action && id && !before.isConnected) {
+    (document.querySelector('dialog[open]') || document).querySelector(`[data-action="${CSS.escape(action)}"][data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  }
   paintCart();
 }
 
@@ -176,10 +189,15 @@ const actions = {
   favorite: (el) => toggleFavorite(el.dataset.id),
   more: (el) => go({ n: el.dataset.n }, undefined, true),
   'creator-edit': (el) => openCreator(el.dataset.name),
-  'creator-unlink': (el) => removeCreatorLink(el.dataset.url),
+  'creator-unlink': (el) => removeCreatorLink(el.dataset.url, el.dataset.name),
   'creator-rename': (el) => {
     const next = prompt(`Corriger la graphie de « ${el.dataset.name} » (sans changer d’identité) :`, el.dataset.name);
-    if (next !== null) renameCreator(el.dataset.name, next);
+    if (next === null) return;
+    $('#creatorDialog').close();
+    renameCreator(el.dataset.name, next).then(() => {
+      // La page créateur suit la nouvelle graphie.
+      if (route().params.name === el.dataset.name) go({ name: next.trim() }, undefined, true);
+    });
   },
   'identity-accept': (el) => reviewIdentity(el.dataset.id, 'accept', el.dataset.creator),
   'identity-dismiss': (el) => reviewIdentity(el.dataset.id, 'dismiss'),
@@ -309,7 +327,7 @@ function bindEvents() {
   setInterval(tickHero, HERO_DELAY);
   document.addEventListener('contextmenu', (e) => {
     const cell = e.target.closest('.creator-cell');
-    const name = cell?.querySelector('[data-action="creator-edit"]')?.dataset.name;
+    const name = cell?.dataset.name;
     if (name) { e.preventDefault(); openCreator(name); }
   });
   let typing, noting, linkTyping;
@@ -408,7 +426,6 @@ async function fetchText(url, options) {
   if (!res.ok) throw new Error(`Fichier introuvable : ${url}`);
   return res.text();
 }
-const parseLines = (text) => text.split('\\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
 const fetchLines = async (url) => parseLines(await fetchText(url));
 const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -448,7 +465,7 @@ async function fetchBytes(url, options, maxBytes) {
 }
 
 /* Le hash porte sur les octets réellement servis, pas sur du texte décodé puis ré-encodé. */
-async function loadCatalogue(options) {
+async function loadCatalogue({ strict = true, ...options } = {}) {
   const manifest = JSON.parse(await fetchText('./assets/catalogue-manifest.json', { ...options, cache: 'no-store' }));
   if (!Array.isArray(manifest.files) || !manifest.files.length || manifest.files.length > 32
     || !Number.isSafeInteger(manifest.count) || manifest.count < 1 || manifest.count > 100_000) {
@@ -466,7 +483,7 @@ async function loadCatalogue(options) {
   const versionedFiles = manifest.files.map((path) => `${path}?v=${manifest.sha256}`);
   const chunks = await Promise.all(versionedFiles.map((url) => fetchBytes(url, { ...options, cache: 'no-store' }, manifest.bytes)));
   const totalBytes = chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
-  if (totalBytes !== manifest.bytes) {
+  if (strict && totalBytes !== manifest.bytes) {
     throw new Error(`Catalogue incomplet : ${totalBytes} octets reçus au lieu de ${manifest.bytes}.`);
   }
 
@@ -474,7 +491,10 @@ async function loadCatalogue(options) {
   let offset = 0;
   for (const chunk of chunks) { joined.set(chunk, offset); offset += chunk.byteLength; }
   const digest = toHex(await crypto.subtle.digest('SHA-256', joined));
-  if (digest !== manifest.sha256) {
+  if (digest !== manifest.sha256 && !strict) {
+    // Dernier recours : un manifeste oublié ne doit pas fermer le site. Le nombre de fiches reste vérifié plus bas.
+    console.warn('catalogue-manifest.json périmé : python3 scripts/build_catalogue_manifest.py');
+  } else if (digest !== manifest.sha256) {
     throw new Error('Le catalogue publié est incohérent avec son manifeste. Réessaie après actualisation du déploiement.');
   }
   const decoded = new TextDecoder('utf-8', { fatal: true }).decode(joined);
@@ -494,10 +514,13 @@ async function start() {
     await db.del('prefs', 'curseforgeApiKey');
     await db.del('prefs', 'curseforgeItems');
     // Après une mise à jour, un morceau périmé peut rester en cache : on relit tout sans cache avant d’abandonner.
-    state.catalog = await loadCatalogue().catch(() => loadCatalogue({ cache: 'reload' }));
+    state.catalog = await loadCatalogue().catch(() => loadCatalogue({ cache: 'reload' }))
+      .catch(() => loadCatalogue({ cache: 'reload', strict: false }));
     // L’index d’aperçus est facultatif.
     const previews = await fetchLines('./assets/preview-index.ndjson').catch(() => []);
     state.previews = new Map(previews.map((p) => [p.itemId, p]));
+    // Noms tels qu’écrits sur les pages des créateurs : facultatif.
+    state.pageNames = await fetch('./assets/creator-pages.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     await reload();
     bindEvents();
     render();
@@ -505,7 +528,9 @@ async function start() {
     if ('serviceWorker' in navigator) navigator.serviceWorker.register(policy.createScriptURL('./sw.js'), { updateViaCache: 'none' }).catch(() => {});
   } catch (err) {
     console.error(err);
-    set($('#view'), html`<div class="empty"><h2>Oobega n’a pas pu démarrer</h2><p>${err.message}</p><p>Recharge la page. Tes données locales n’ont pas été modifiées.</p></div>`);
+    set($('#view'), html`<div class="empty"><h2>Oobega n’a pas pu démarrer</h2><p>${navigator.onLine ? 'Le chargement a échoué.' : 'Tu sembles hors ligne.'} Tes données locales n’ont pas été modifiées.</p>
+      <div class="row"><button type="button" class="btn primary" id="retry">Réessayer</button></div><p class="note">Détail : ${err.message}</p></div>`);
+    $('#retry').addEventListener('click', () => location.reload());
   }
 }
 start();

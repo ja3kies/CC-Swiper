@@ -5,7 +5,7 @@ Découvrir, ranger, télécharger et installer ses CC. Site statique, sans compt
 ## Créateurs et vitrine
 
 - Onglet Créateurs : « Ajouter un lien » (ou clic droit / appui long) associe une page Patreon, Tumblr… à un créateur. Ses CC sans page héritent de ce lien : recherche du titre sur Tumblr, profil ailleurs. Ce n’est pas présenté comme la page du CC.
-- Accueil : 5 autres CC toutes les 2 minutes ; pause au survol, au focus ou par bouton.
+- Accueil : 5 autres CC toutes les 15 secondes ; pause au survol, au focus ou par bouton.
 
 ## Lecture des pages (relais)
 

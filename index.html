@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141044">
+  <meta name="theme-color" content="#170B42">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; upgrade-insecure-requests; manifest-src 'self'; worker-src 'self'; require-trusted-types-for 'script'; trusted-types oobega; script-src 'self'; style-src 'self'; img-src 'self' https: blob: data:; font-src 'self'; connect-src 'self' https://*.workers.dev https://api.raindrop.io https://api.curseforge.com https://api.nexusmods.com https://api.microlink.io https://api.allorigins.win https://api.codetabs.com; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="description" content="Oobega : découvre, collectionne et gère tes Custom Content Sims 4. Tes fichiers restent sur ton appareil.">
   <link rel="canonical" href="https://ja3kies.github.io/CC-Swiper/">
@@ -13,15 +13,16 @@
   <meta property="og:title" content="Oobega — Custom Content Sims 4">
   <meta property="og:description" content="Découvre, collectionne et gère tes CC Sims 4. Le coffre et tes fichiers restent sur ton appareil.">
   <meta property="og:url" content="https://ja3kies.github.io/CC-Swiper/">
-  <meta property="og:image" content="https://ja3kies.github.io/CC-Swiper/assets/brand/oobega-icon-512.png">
-  <meta property="og:image:width" content="512">
-  <meta property="og:image:height" content="512">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://ja3kies.github.io/CC-Swiper/assets/brand/oobega-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Oobega — Custom Content Sims 4">
   <meta name="twitter:description" content="Découvre, collectionne et gère tes CC Sims 4. Le coffre et tes fichiers restent sur ton appareil.">
-  <meta name="twitter:image" content="https://ja3kies.github.io/CC-Swiper/assets/brand/oobega-icon-512.png">
+  <meta name="twitter:image" content="https://ja3kies.github.io/CC-Swiper/assets/brand/oobega-og.png">
   <title>Oobega</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/brand/oobega-apple-180.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./assets/styles.css">
   <script type="module" src="./assets/app.js"></script>
@@ -29,7 +30,7 @@
 <body>
   <a class="skip-link" href="#view">Aller au contenu</a>
   <header class="masthead">
-    <a class="wordmark" href="#/decouvrir"><img src="./assets/brand/oobega-icon-192.png" alt="" width="40" height="40">Oobega</a>
+    <a class="wordmark" href="#/decouvrir"><img src="./assets/brand/oobega-mark.svg" alt="" width="44" height="44">Oobega</a>
     <nav class="main-nav" aria-label="Navigation principale"><a href="#/decouvrir" data-nav="decouvrir">Découvrir</a><a href="#/boutique" data-nav="boutique">Boutique</a><a href="#/cabine" data-nav="cabine">Cabine</a><a href="#/createurs" data-nav="createurs">Créateurs</a><a href="#/vault" data-nav="vault">Mon coffre</a><a href="#/mods" data-nav="mods">Mes Mods</a></nav>
     <form id="searchForm" class="search" role="search">
       <svg class="icon" aria-hidden="true"><use href="#i-search-01"></use></svg>
@@ -40,9 +41,9 @@
     <a class="connect-link" href="#/connexions" data-nav="connexions">Connexions</a>
   </header>
   <nav class="aisle-bar" aria-label="Rayons"><a href="#/boutique?category=CAS">Créer un Sim</a><a href="#/boutique?category=Build%20%26%20Buy">Construire et acheter</a><a href="#/boutique?category=Gameplay">Gameplay</a><a href="#/boutique?category=Interface">Interface</a></nav>
-  <main id="view" tabindex="-1"><p class="loading">Ouverture du coffre…</p></main>
+  <main id="view" tabindex="-1"><p class="loading">Ouverture du coffre…</p><p class="boot-help">Toujours rien ? Recharge la page. Si tu as ouvert le fichier par double-clic, passe par <a href="https://ja3kies.github.io/CC-Swiper/">le site en ligne</a> : un navigateur ne lance pas l’application depuis un dossier.</p></main>
   <footer class="footer"><p>Les créations appartiennent à leurs créateurs. Oobega est un projet libre, sans lien avec Electronic Arts.</p>
-    <p><a href="./confidentialite.html">Confidentialité</a> · <a href="./signaler.html">Retrait et signalement</a></p></footer>
+    <p><a href="./catalogue/">Tous les créateurs et leurs CC</a> · <a href="./confidentialite.html">Confidentialité</a> · <a href="./signaler.html">Retrait et signalement</a></p></footer>
 
   <dialog id="detailDialog" class="sheet" aria-labelledby="detailTitle">
     <button type="button" class="close" data-close aria-label="Fermer la fiche"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
@@ -80,6 +81,7 @@
     <form id="creatorForm"><label for="creatorUrl">Ajouter sa page (Patreon, Tumblr…)</label>
       <input id="creatorUrl" name="url" type="url" required placeholder="https://…">
       <div class="row"><button class="btn primary">Ajouter</button><button type="button" class="btn" data-close>Fermer</button></div></form>
+    <button type="button" class="btn small" id="creatorRename" data-action="creator-rename">Corriger la graphie du nom</button>
   </dialog>
   <dialog id="collectionDialog" class="small-dialog" aria-labelledby="collectionTitle">
     <form id="collectionForm">
