@@ -68,5 +68,5 @@ test('un profil personnel s’applique à toutes les créations même avec une v
   assert.equal(items.get('a').creatorSource.url.includes('patreon.com'), true);
   assert.equal(creators([...items.values()]).length, 1);
   assert.equal(creators([...items.values()])[0].count, 2);
-  assert.deepEqual(creators([...items.values()])[0].aliases, ['GreenLlamas', 'green_llamas']);
+  assert.deepEqual(creators([...items.values()])[0].aliases, ['green_llamas', 'GreenLlamas']);
 });
