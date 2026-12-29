@@ -516,6 +516,8 @@ async function start() {
     // L’index d’aperçus est facultatif.
     const previews = await fetchLines('./assets/preview-index.ndjson').catch(() => []);
     state.previews = new Map(previews.map((p) => [p.itemId, p]));
+    // Noms tels qu’écrits sur les pages des créateurs : facultatif.
+    state.pageNames = await fetch('./assets/creator-pages.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     await reload();
     bindEvents();
     render();

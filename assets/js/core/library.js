@@ -63,7 +63,7 @@ function blank(id) {
     entry: null, note: '', creatorAvatar: '', creatorSource: null };
 }
 
-export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
+export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), pageNames = {}, thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
   const items = new Map();
   const byName = new Map();
   const byPage = new Map();
@@ -82,12 +82,13 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
   const canonical = (name) => {
     if (!name || name === UNKNOWN) return '';
     const key = creatorKey(name);
-    return creatorNameOverrides.get(key) || canon.get(key) || name;
+    const fromPage = Object.entries(pageNames.creators || {}).find(([n]) => creatorKey(n) === key)?.[1];
+    return creatorNameOverrides.get(key) || fromPage || canon.get(key) || name;
   };
 
   for (const c of catalog) {
     const it = Object.assign(blank(c.id), {
-      title: c.title, creator: c.creator === UNKNOWN ? '' : c.creator,
+      title: pageNames.titles?.[c.id] || c.title, creator: c.creator === UNKNOWN ? '' : c.creator,
       creatorAliases: [...(names.get(creatorKey(c.creator))?.keys() || [])], category: c.category, subcategory: c.subcategory,
       description: c.description, filename: c.filename, status: c.status, links: c.links || [], inCatalogue: true,
       pageUrl: cleanUrl(pageOf(c.links)), creatorAvatar: cleanUrl(c.creatorAvatar) || '',
