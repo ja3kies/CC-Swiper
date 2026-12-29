@@ -16,7 +16,7 @@ const decode = (value) => String(value || '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+
 const clean = (value, max = 600) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const stripTags = (value) => clean(decode(String(value || '').replace(/<[^>]*>/g, ' ')), 400);
 const attrsOf = (tag) => {
-  const out = {};
+  const out = Object.create(null);
   const re = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
   let m;
   while ((m = re.exec(tag))) { const key = m[1].toLowerCase(); if (!(key in out)) out[key] = decode(m[2] ?? m[3] ?? m[4] ?? ''); }
