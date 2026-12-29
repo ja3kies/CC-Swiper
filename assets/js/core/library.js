@@ -50,7 +50,7 @@ function blank(id) {
     entry: null, note: '', creatorAvatar: '', creatorSource: null };
 }
 
-export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map() }) {
+export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
   const items = new Map();
   const byName = new Map();
   const byPage = new Map();
@@ -66,7 +66,11 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
   }
   const canon = new Map();
   for (const [k, variants] of names) canon.set(k, [...variants].sort((a, b) => b[1] - a[1])[0][0]);
-  const canonical = (name) => (!name || name === UNKNOWN ? '' : canon.get(creatorKey(name)) || name);
+  const canonical = (name) => {
+    if (!name || name === UNKNOWN) return '';
+    const key = creatorKey(name);
+    return creatorNameOverrides.get(key) || canon.get(key) || name;
+  };
 
   for (const c of catalog) {
     const it = Object.assign(blank(c.id), {
