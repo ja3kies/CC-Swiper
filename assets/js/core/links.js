@@ -238,6 +238,7 @@ export function mergeEntry(existing, incoming) {
 
 const META_RETRY_BASE_MS = 5 * 60 * 1000;
 const META_RETRY_MAX_MS = 6 * 60 * 60 * 1000;
+const META_REFRESH_MS = 24 * 60 * 60 * 1000;
 export const metadataRetryDelay = (attempt) => Math.min(META_RETRY_MAX_MS,
   META_RETRY_BASE_MS * (2 ** Math.max(0, Math.min(10, Number(attempt || 1) - 1))));
 
@@ -258,7 +259,7 @@ export function applyMeta(entry, meta, now = Date.now()) {
     return { ...entry, metaTried: now, metaAttemptCount: attempts,
       metaNextRetryAt: now + metadataRetryDelay(attempts) };
   }
-  const next = { ...entry, metaTried: now, metaAttemptCount: 0, metaNextRetryAt: 0 };
+  const next = { ...entry, metaTried: now, metaAttemptCount: 0, metaNextRetryAt: now + META_REFRESH_MS };
   for (const field of ['creator', 'category', 'description', 'creatorAvatar', 'creatorPage', 'coverUrl']) {
     const flag = ({ creator: 'userCreator', category: 'userCategory', description: 'userDescription', creatorAvatar: 'userCreatorAvatar', creatorPage: 'userCreatorPage', coverUrl: 'userCover' })[field];
     if (!entry[flag] && !next[field]) next[field] = found[field];
