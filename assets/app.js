@@ -2,7 +2,7 @@
 import { openCreator, addCreatorLink, removeCreatorLink, renameCreator, reviewIdentity } from './js/ui/creator.js';
 import { nextHero, PAGE } from './js/ui/views.js';
 import { html, set, $, toast, policy } from './js/ui/dom.js';
-import { state, reload, rebuild, route, link, go, changed, setNote, flushNotes } from './js/ui/state.js';
+import { state, reload, route, link, go, changed, store } from './js/ui/state.js';
 import { discover, shop, creatorsView, vault } from './js/ui/views.js';
 import { remote, saveRemote, previewRemote } from './js/ui/remote.js';
 import { syncDetail, linkSource, unlinkSource, restoreDetailFocus } from './js/ui/detail.js';
@@ -224,10 +224,7 @@ function startSiteBatch(urls) {
 state.rerender = render;
 
 async function toggleFavorite(id) {
-  state.favorites.has(id) ? state.favorites.delete(id) : state.favorites.add(id);
-  await db.setPref('favorites', [...state.favorites]);
-  rebuild();
-  render();
+  await store.toggleFavorite(id);
 }
 function newCollection(itemId) {
   const dialog = $('#collectionDialog');
@@ -402,13 +399,13 @@ function bindEvents() {
       }, vaultSearch ? 450 : el.type === 'search' ? 150 : 0);
     }
     if (el.matches('[data-note]')) {
-      setNote(el.dataset.note, el.value);
+      store.setNote(el.dataset.note, el.value);
       clearTimeout(noting);
       const status = $('#noteStatus');
       if (status) status.textContent = 'Enregistrement…';
       noting = setTimeout(async () => {
         try {
-          await flushNotes();
+          await store.flushNotes();
           if (status?.isConnected) status.textContent = 'Note enregistrée.';
         } catch {
           if (status?.isConnected) status.textContent = '';
@@ -422,7 +419,7 @@ function bindEvents() {
     clearTimeout(noting);
     const status = $('#noteStatus');
     try {
-      await flushNotes();
+      await store.flushNotes();
       if (status?.isConnected && status.textContent === 'Enregistrement…') status.textContent = 'Note enregistrée.';
     } catch { toast('Note non enregistrée.'); }
   });
