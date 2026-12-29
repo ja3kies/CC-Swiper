@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-labelledby="title desc">
+<title id="title">OObega — Sims CC Hub</title><desc id="desc">OObega, Sims CC Hub</desc>
+<defs>
+ <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7739F2"/><stop offset="1" stop-color="#4B16B8"/></linearGradient>
+ <linearGradient id="lime" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#C4FF48"/><stop offset="1" stop-color="#62D900"/></linearGradient>
+ <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#C9FF65"/><stop offset=".48" stop-color="#70E51B"/><stop offset="1" stop-color="#20A92C"/></linearGradient>
+</defs>
+<g transform="translate(14 18)">
+ <path d="M66 70 157 42q19-6 25 14l22 91q5 21-16 28l-88 27q-22 7-28-15L49 97q-6-20 17-27Z" fill="#170B42" opacity=".16" transform="translate(3 7)"/>
+ <path d="M61 61 151 35q20-6 25 15l23 89q5 21-16 28l-87 26q-22 7-28-15L45 88q-6-20 16-27Z" fill="url(#purple)" stroke="#4213A7" stroke-width="7"/>
+ <path d="m71 73 73-21q13-4 17 10l18 72q4 13-10 17l-72 22q-14 4-18-10L60 90q-4-13 11-17Z" fill="none" stroke="#A987FF" stroke-width="5" opacity=".65"/>
+ <rect x="83" y="91" width="21" height="43" rx="10.5" fill="#F8F9FC" transform="rotate(-16 93 112)"/>
+ <rect x="128" y="78" width="21" height="43" rx="10.5" fill="#F8F9FC" transform="rotate(-16 138 99)"/>
+ <path d="M13 139c-12 30 18 51 60 39 56-16 116-54 125-88 5-18-8-30-25-30 20 9 9 34-18 51-34 22-95 43-128 38-9-1-14-5-14-10Z" fill="url(#lime)" stroke="#5BCB00" stroke-width="4"/>
+ <path d="m179 3 35 42-31 63-35-43Z" fill="url(#gem)" stroke="#399C19" stroke-width="5"/>
+ <path d="m179 3 4 105m-35-43 66-20" stroke="#E8FFB8" stroke-width="3" opacity=".8"/>
+ <path d="m121 9 8 13 14 4-14 6-7 13-5-13-13-5 13-5Z" fill="#96FF00"/>
+ <path d="m222 23 7 12 13 4-13 5-7 12-5-12-12-5 12-4Z" fill="#96FF00"/>
+ <path d="m35 40 9 17m-29 1 17 8" stroke="#96FF00" stroke-width="9" stroke-linecap="round"/>
+</g>
+<g font-family="Poppins,Arial,sans-serif" font-weight="800">
+ <text x="260" y="145" font-size="116" letter-spacing="-7" fill="#170B42">Oobega</text>
+ <text x="270" y="194" font-size="38" letter-spacing="2.5" fill="#4F9F19">SIMS CC HUB</text>
+</g>
+</svg>
