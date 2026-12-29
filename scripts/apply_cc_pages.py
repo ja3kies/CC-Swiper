@@ -1,39 +1,45 @@
 #!/usr/bin/env python3
-"""Ajoute aux fiches les pages de CC vérifiées de scripts/cc-pages.json. Relançable sans doublon.
-
-Une fiche reçoit le lien si le créateur est le même et si son titre est le nom de la pièce,
-suivi au plus d'une variante (« Hair », « V2 », « A », « (No Strands) »). Les accessoires
-et recolorations gardent leur fiche sans lien : la page n'est pas prouvée pour eux.
-"""
+"""Apply verified CC-page mappings to catalogue records; safe to rerun."""
 import json
 import re
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[1]
+OPTIONAL_VARIANT = re.compile(r"(?: Hair)?(?: V\d+)?(?: [AB])?(?: \([^)]*\))*", re.IGNORECASE)
 
 
-def pattern(piece):
-    return re.compile(rf"{re.escape(piece)}( Hair)?( V\d+)?( [AB])?( \([^)]*\))*", re.IGNORECASE)
+def matches_title(title, entry):
+    piece = re.escape(str(entry.get("piece", "")).strip())
+    if not piece:
+        return False
+    value = str(title or "").strip()
+    if entry.get("prefix"):
+        # A set page can cover several catalogue records, but only on a token boundary.
+        return re.match(rf"^{piece}(?=\s|$)", value, re.IGNORECASE) is not None
+    return re.fullmatch(rf"{piece}{OPTIONAL_VARIANT.pattern}", value, re.IGNORECASE) is not None
 
 
 def apply(record, entries):
-    """Ajoute le lien à la fiche ; renvoie True si la fiche a changé."""
-    if any(link["kind"] == "cc-page" for link in record.get("links", [])):
-        return False
+    """Attach the first exact creator/title mapping; return whether data changed."""
+    links = record.setdefault("links", [])
     for entry in entries:
-        if record.get("creator") == entry["creator"] and pattern(entry["piece"]).fullmatch(record.get("title", "")):
-            link = {"label": "Page du CC", "url": entry["url"], "kind": "cc-page"}
-            record["links"] = [link, *record.get("links", [])]
-            return True
+        if record.get("creator") != entry.get("creator") or not matches_title(record.get("title"), entry):
+            continue
+        url = entry.get("url", "")
+        if any(link.get("kind") == "cc-page" and link.get("url") == url for link in links):
+            return False
+        if any(link.get("kind") == "cc-page" for link in links):
+            return False
+        links.insert(0, {"label": "Page du CC", "url": url, "kind": "cc-page"})
+        return True
     return False
 
 
 def main():
     entries = json.loads((ROOT / "scripts" / "cc-pages.json").read_text(encoding="utf-8"))
     total = 0
-    for path in sorted((ROOT / "assets").glob("catalogue-*.ndjson")):
-        lines = path.read_text(encoding="utf-8").split("\n")
+    for path in sorted((ROOT / "assets").glob("catalogue-[0-9][0-9].ndjson")):
+        lines = path.read_text(encoding="utf-8").splitlines()
         changed = 0
         for index, line in enumerate(lines):
             if not line.strip():
@@ -43,10 +49,10 @@ def main():
                 lines[index] = json.dumps(record, ensure_ascii=False, separators=(",", ":"))
                 changed += 1
         if changed:
-            path.write_text("\n".join(lines), encoding="utf-8", newline="")
+            path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="")
             total += changed
     print(f"{total} fiches complétées")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

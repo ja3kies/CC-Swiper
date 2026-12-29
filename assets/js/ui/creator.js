@@ -1,7 +1,7 @@
 // Liens d’une fiche créateur (Patreon, Tumblr…), gardés sur cet appareil.
 import { html, set, $, toast } from './dom.js';
 import { state, changed } from './state.js';
-import { parseLink } from '../core/links.js';
+import { creatorProfileUrl, normalizeCreatorName } from '../core/links.js';
 import { siteOf } from '../core/sites.js';
 import * as db from '../core/db.js';
 
@@ -21,21 +21,63 @@ export function openCreator(name) {
 }
 async function save(name, urls) {
   urls.length ? state.creatorPages.set(name, urls) : state.creatorPages.delete(name);
-  state.avatars.delete(name);
+  // Les nouveaux logos de profil sont affichés à côté de l’avatar existant ; ne pas l’effacer.
   await db.setPref('creatorPages', [...state.creatorPages]);
   await changed();
   paint(name);
 }
 export async function addCreatorLink(form) {
   const name = $('#creatorDialog').dataset.name;
-  const found = parseLink(new FormData(form).get('url'));
-  if (!found || found.platform === 'pinterest') return toast('Colle l’adresse https de la page du créateur (pas une épingle).');
+  const profileUrl = creatorProfileUrl(new FormData(form).get('url'));
+  if (!profileUrl) return toast('Cette adresse ne ressemble pas à une page de profil créateur. Colle sa page publique, pas une page de téléchargement.');
+  const current = state.creatorPages.get(name) || [];
+  if (current.includes(profileUrl)) { form.reset(); return toast('Cette page créateur est déjà liée.'); }
   form.reset();
   // Le dernier ajouté passe devant : c’est lui que ses CC utilisent.
-  await save(name, [found.url, ...(state.creatorPages.get(name) || []).filter((u) => u !== found.url)].slice(0, 4));
+  await save(name, [profileUrl, ...current.filter((u) => u !== profileUrl)].slice(0, 4));
   toast('Lien ajouté à tous ses CC sans page.');
 }
 export const removeCreatorLink = (url) => {
   const name = $('#creatorDialog').dataset.name;
   return save(name, (state.creatorPages.get(name) || []).filter((u) => u !== url));
 };
+
+export async function renameCreator(oldName, newName) {
+  const name = String(newName || '').trim().slice(0, 80);
+  if (!name || !oldName || name === oldName) return toast('Indique un nouveau nom de créateur.');
+  const oldKey = normalizeCreatorName(oldName), newKey = normalizeCreatorName(name);
+  if (!newKey) return toast('Nom de créateur invalide.');
+  if (oldKey !== newKey) return toast('Pour éviter de fusionner deux créateurs différents, cette correction ne peut modifier que la graphie du même nom. Vérifie les alias dans la file de revue.');
+  const rows = await db.getAll('entries');
+  const updates = rows.filter((row) => normalizeCreatorName(row.creator) === oldKey && !row.userCreator)
+    .map((row) => ({ ...row, creator: name, userCreator: true }));
+  if (updates.length) await db.putMany('entries', updates);
+  const oldPages = state.creatorPages.get(oldName) || [];
+  if (oldPages.length) {
+    state.creatorPages.delete(oldName);
+    state.creatorPages.set(name, [...new Set([...(state.creatorPages.get(name) || []), ...oldPages])].slice(0, 4));
+    await db.setPref('creatorPages', [...state.creatorPages]);
+  }
+  const oldAvatar = state.avatars.get(oldName);
+  if (oldAvatar && !state.avatars.has(name)) {
+    state.avatars.set(name, oldAvatar);
+    await db.setPref('avatars', [...state.avatars]);
+  }
+  await changed();
+  toast(`Nom corrigé sur ${updates.length} fiche(s).`);
+}
+export async function reviewIdentity(id, decision, creatorName = '') {
+  const queue = await db.pref('identityReviewQueue', []);
+  const task = queue.find((item) => item.id === id);
+  if (!task) return toast('Cette vérification n’existe plus.');
+  if (decision === 'accept') {
+    const chosen = String(creatorName || task.suggestions?.[0]?.creator || '').trim();
+    if (!chosen) return toast('Aucun créateur proposé à valider.');
+    const row = await db.get('entries', id);
+    if (!row) return toast('La fiche n’existe plus.');
+    await db.put('entries', { ...row, creator: chosen, userCreator: true });
+  }
+  await db.setPref('identityReviewQueue', queue.filter((item) => item.id !== id));
+  await changed();
+  toast(decision === 'accept' ? 'Créateur confirmé.' : 'Suggestion écartée.');
+}

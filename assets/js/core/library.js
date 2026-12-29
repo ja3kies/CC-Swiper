@@ -1,5 +1,5 @@
 // La bibliothèque unifiée : catalogue, liens ajoutés et fichiers locaux → une liste de fiches.
-import { parseLink, safeUrl } from './links.js';
+import { parseLink, safeUrl, normalizeCreatorName } from './links.js';
 import { creatorSearch } from './sites.js';
 import { thumbIdsFor } from './dbpf.js';
 import { kindOf } from './kind.js';
@@ -8,7 +8,7 @@ export const norm = (v) => String(v || '').normalize('NFD').replace(/\p{M}/gu, '
 export const collator = new Intl.Collator('fr-FR', { sensitivity: 'base', numeric: true });
 const UNKNOWN = 'Non identifié';
 const PROFILE_KINDS = ['creator-profile', 'creator-shop', 'creator-downloads'];
-const creatorKey = (v) => norm(v).replace(/[^\p{L}\p{N}]/gu, '');
+const creatorKey = (v) => normalizeCreatorName(v);
 /* Mots courants FR/EN du catalogue : chercher l’un trouve l’autre. */
 const SYNONYMS = [
   ['robe', 'dress'], ['cheveux', 'coiffure', 'hair'], ['chaussures', 'shoes', 'sneakers', 'baskets'],
@@ -163,7 +163,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     const own = it.creator && it.links.find((l) => PROFILE_KINDS.includes(l.kind) && cleanUrl(l.url));
     if (own && !profiles.has(it.creator)) profiles.set(it.creator, cleanUrl(own.url));
   }
-  for (const [name, urls] of creatorPages) if (cleanUrl(urls[0])) profiles.set(canonical(name), cleanUrl(urls[0]));
+  for (const [name, urls] of creatorPages) if (cleanUrl(urls[0])) profiles.set(creatorKey(name), cleanUrl(urls[0]));
   for (const it of items.values()) {
     if (it.installed) it.disabled = false;
     it.favorite = favorites.has(it.id);
@@ -175,8 +175,11 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     it.platform = it.platform || (it.pageUrl ? platformOf(it.pageUrl) : '');
     it.source = !!it.pageUrl;
     // Pas la page du CC : la recherche du titre chez le créateur (Tumblr), sinon son profil.
-    const profile = !it.source && profiles.get(it.creator);
-    const search = profile ? creatorSearch(profile, it.title) : '';
+    const profile = profiles.get(creatorKey(it.creator));
+    if (profile && !it.links.some((item) => PROFILE_KINDS.includes(item.kind) && cleanUrl(item.url) === profile)) {
+      it.links = [...it.links, { kind: 'creator-profile', label: 'Profil du créateur', url: profile }];
+    }
+    const search = !it.source && profile ? creatorSearch(profile, it.title) : '';
     it.creatorSource = profile ? { url: search || profile, search: !!search } : null;
     it.kind = kindOf(it);
     it.search = searchable([it.title, it.filename, it.creator, it.category, it.subcategory, it.description, it.tags.join(' ')].join(' '));
@@ -242,12 +245,16 @@ export function creators(items) {
   const map = new Map();
   for (const it of items) {
     if (!it.creator) continue;
-    const c = map.get(it.creator) || { name: it.creator, count: 0, installed: 0, links: new Map(), avatar: '' };
+    const key = creatorKey(it.creator);
+    if (!key) continue;
+    const c = map.get(key) || { name: it.creator, aliases: new Set(), count: 0, installed: 0, links: new Map(), avatar: '' };
+    c.aliases.add(it.creator);
     c.count++;
     if (it.installed) c.installed++;
     if (!c.avatar && safeUrl(it.creatorAvatar)) c.avatar = safeUrl(it.creatorAvatar);
     for (const l of it.links) if (PROFILE_KINDS.includes(l.kind) && safeUrl(l.url)) c.links.set(safeUrl(l.url), l);
-    map.set(it.creator, c);
+    map.set(key, c);
   }
-  return [...map.values()].sort((a, b) => b.count - a.count || collator.compare(a.name, b.name));
+  return [...map.values()].map((c) => ({ ...c, aliases: [...c.aliases].sort(collator.compare) }))
+    .sort((a, b) => b.count - a.count || collator.compare(a.name, b.name));
 }

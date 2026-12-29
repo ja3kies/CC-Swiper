@@ -3,7 +3,7 @@ import { html, set, $, icon, toast, plural, nf } from './dom.js';
 import { state, changed, link } from './state.js';
 import * as db from '../core/db.js';
 import { readIndex, readResource, alfaMask, imageMime, thumbIdsFor, THUMB_TYPES, hex32, instanceHex } from '../core/dbpf.js';
-import { entryFromBookmark, mergeEntry, parseLink, enrichEntryFromCatalog, sanitizeBatchItems, safeUrl, needsMeta, applyMeta } from '../core/links.js';
+import { entryFromBookmark, mergeEntry, parseLink, enrichEntryFromCatalog, sanitizeBatchItems, safeUrl, needsMeta, applyMeta, findDuplicateCandidates, propagateCreatorMetadata, resolveCreatorIdentity, createIdentityReview } from '../core/links.js';
 import { fetchPageMetadata } from '../core/page-meta.js';
 import * as secrets from '../core/secrets.js';
 import * as raindrop from '../connectors/raindrop.js';
@@ -23,9 +23,14 @@ export async function saveEntries(incoming, { force = false } = {}) {
     existing.set(entry.id, merged);
     rows.push(merged);
   }
-  await db.putMany('entries', rows);
+  const propagated = new Map();
+  for (const entry of rows) {
+    for (const update of propagateCreatorMetadata(entry, [...existing.values()])) propagated.set(update.id, update);
+  }
+  const writes = [...rows, ...propagated.values()];
+  await db.putMany('entries', writes);
   await db.setPref('ignoredLinks', [...ignored]);
-  return { added, updated };
+  return { added, updated, propagated: propagated.size };
 }
 export async function deleteEntry(id) {
   await db.del('entries', id);
@@ -136,16 +141,34 @@ export async function restoreBackup(file) {
 /* Métadonnées d’une page publique, lues par le site lui-même (lecteurs publics). */
 const metaCache = new Map();
 const pendingMeta = new Map();
+const prefillGeneration = new WeakMap();
+const META_SUCCESS_TTL = 24 * 60 * 60 * 1000;
+const META_FAILURE_TTL = 5 * 60 * 1000;
+const META_CACHE_LIMIT = 500;
+function rememberMeta(key, meta, now = Date.now()) {
+  metaCache.delete(key);
+  metaCache.set(key, { at: now, meta });
+  while (metaCache.size > META_CACHE_LIMIT) metaCache.delete(metaCache.keys().next().value);
+}
 async function metadataFor(url) {
   const key = parseLink(url)?.url;
   if (!key) return null;
+  const now = Date.now();
   const hit = metaCache.get(key);
-  if (hit && (hit.meta || Date.now() - hit.at < 30000)) return hit.meta;
+  if (hit) {
+    const ttl = hit.meta ? META_SUCCESS_TTL : META_FAILURE_TTL;
+    if (now - hit.at < ttl) {
+      metaCache.delete(key);
+      metaCache.set(key, hit);
+      return hit.meta;
+    }
+    metaCache.delete(key);
+  }
   if (pendingMeta.has(key)) return pendingMeta.get(key);
   const job = (async () => {
     let meta = null;
     try { meta = await fetchPageMetadata(key); } catch { meta = null; }
-    metaCache.set(key, { at: Date.now(), meta });
+    rememberMeta(key, meta);
     return meta;
   })();
   pendingMeta.set(key, job);
@@ -185,18 +208,31 @@ export async function enrichPending() {
 }
 
 /* Photo de profil des créateurs dont on a la page mais pas l’image. */
-const askedAvatars = new Set();
+const askedAvatars = new Map();
+const AVATAR_RETRY_MS = 6 * 60 * 60 * 1000;
 export async function fetchAvatars(people) {
-  const todo = people.filter((c) => !c.avatar && !state.avatars.has(c.name) && !askedAvatars.has(c.name) && c.links.size).slice(0, 12);
+  const now = Date.now();
+  const todo = people.filter((c) => !c.avatar && !state.avatars.has(c.name)
+    && now - (askedAvatars.get(c.name) || 0) >= AVATAR_RETRY_MS && c.links.size).slice(0, 12);
   if (!todo.length) return;
-  todo.forEach((c) => askedAvatars.add(c.name));
   let news = false;
-  for (const c of todo) {
-    const [url] = c.links.keys();
-    const meta = await metadataFor(url);
-    const image = safeUrl(meta?.creatorAvatar) || safeUrl(meta?.cover);
-    if (image) { state.avatars.set(c.name, image); news = true; }
-  }
+  let cursor = 0;
+  const worker = async () => {
+    while (cursor < todo.length) {
+      const c = todo[cursor++];
+      askedAvatars.set(c.name, now);
+      // Une page peut refuser les lecteurs publics alors qu'une autre expose son avatar.
+      for (const url of c.links.keys()) {
+        const meta = await metadataFor(url);
+        const image = safeUrl(meta?.creatorAvatar) || safeUrl(meta?.cover);
+        if (!image) continue;
+        state.avatars.set(c.name, image);
+        news = true;
+        break;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(3, todo.length) }, worker));
   if (!news) return;
   await db.setPref('avatars', [...state.avatars]);
   state.rerender();
@@ -232,6 +268,8 @@ function fillAuto(form, fields) {
    Un champ déjà rempli par l’utilisateur n’est jamais écrasé. */
 export async function prefillLinkForm(form, { force = false } = {}) {
   const status = $('#linkStatus');
+  const generation = (prefillGeneration.get(form) || 0) + 1;
+  prefillGeneration.set(form, generation);
   const url = String(form.elements.url?.value || '').trim();
   if (!parseLink(url)) { if (status) status.textContent = ''; return null; }
   const previous = form.dataset.fetchedUrl || '';
@@ -246,7 +284,7 @@ export async function prefillLinkForm(form, { force = false } = {}) {
   form.dataset.fetchedUrl = url;
   if (status) status.textContent = 'Lecture de la page…';
   const meta = await metadataFor(url);
-  if (String(form.elements.url?.value || '').trim() !== url) return null;
+  if (prefillGeneration.get(form) !== generation || String(form.elements.url?.value || '').trim() !== url) return null;
   if (!meta) {
     const entry = enrichEntryFromCatalog(entryFromBookmark({ link: url }), state.catalog);
     fillAuto(form, entryFields(entry));
@@ -295,7 +333,22 @@ export async function submitLink(form) {
   });
   if (!entry) return toast('Cette adresse n’est pas valide. Elle doit commencer par https://');
   const auto = autoFields(form);
-  if (String(data.get('title') || '').trim() && auto.title !== String(data.get('title')).trim()) entry.userTitle = true;
+  const fields = { title: 'userTitle', creator: 'userCreator', category: 'userCategory', description: 'userDescription',
+    creatorPage: 'userCreatorPage', creatorAvatar: 'userCreatorAvatar', cover: 'userCover' };
+  for (const [field, flag] of Object.entries(fields)) {
+    const value = String(data.get(field) || '').trim();
+    if (value && auto[field] !== value) entry[flag] = true;
+  }
+  const existingRows = await db.getAll('entries');
+  const duplicates = findDuplicateCandidates(entry, existingRows);
+  const identity = resolveCreatorIdentity(entry, state.catalog);
+  const review = createIdentityReview(entry, identity, duplicates);
+  if (review) {
+    const queue = await db.pref('identityReviewQueue', []);
+    if (!queue.some((item) => item.id === review.id && item.status === 'pending')) {
+      await db.setPref('identityReviewQueue', [...queue.filter((item) => item.id !== review.id), review].slice(-500));
+    }
+  }
   const { added } = await saveEntries([entry], { force: true });
   form.reset();
   delete form.dataset.auto;
@@ -303,8 +356,14 @@ export async function submitLink(form) {
   if ($('#linkStatus')) $('#linkStatus').textContent = '';
   form.closest('dialog').close();
   await changed();
-  toast(added ? (entry.kind === 'cc' ? 'Page de CC ajoutée à ton coffre.' : 'Ajouté dans tes inspirations.') : 'Ce lien était déjà dans ton coffre : mis à jour.',
-    { label: 'Voir', run: () => { location.hash = link({ item: entry.id }); } });
+  if (duplicates.length) {
+    const best = duplicates[0];
+    toast(`Ajout effectué. Possible doublon : ${best.title || best.creator || 'fiche existante'} (${best.score} %).`,
+      { label: 'Comparer', run: () => { location.hash = link({ item: best.id }); } });
+  } else {
+    toast(added ? (entry.kind === 'cc' ? 'Page de CC ajoutée à ton coffre.' : 'Ajouté dans tes inspirations.') : 'Ce lien était déjà dans ton coffre : mis à jour.',
+      { label: 'Voir', run: () => { location.hash = link({ item: entry.id }); } });
+  }
 }
 
 /* Lot envoyé par l’extension : tout est revalidé ici, rien n’est ajouté sans confirmation. */

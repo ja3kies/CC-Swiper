@@ -448,3 +448,25 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 #creatorTitle, #creatorLinksList { padding-inline: var(--s5); }
 #creatorTitle { padding-top: var(--s5); }
 .detail > * { min-width: 0; }
+
+/* Identité multi-plateforme : conserver le portrait du créateur et afficher les logos de ses pages à côté. */
+.creator-brandmarks { display: flex; align-items: center; gap: 5px; flex: none; }
+.creator-brandmarks .initial { width: 48px; height: 48px; }
+.creator-mark { display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid var(--line); border-radius: 50%; overflow: hidden; background: var(--white); flex: none; transition: transform .15s, box-shadow .15s; }
+.creator-mark:hover { transform: translateY(-2px) scale(1.08); box-shadow: 0 3px 10px #14104420; }
+.creator-mark img { width: 17px; height: 17px; object-fit: contain; }
+
+/* Annuaire central et revue des identités : compact, lisible et utilisable au clavier. */
+.creator-directory-summary { margin: 0 0 var(--s4); }
+.creator-stats { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.creator-stats > span { display: flex; flex-direction: column; min-width: 120px; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
+.creator-stats strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.creator-stats small, .creator-review-item small { color: var(--muted); }
+.creator-review { margin: var(--s4) 0; padding: var(--s4); border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.creator-review > header h2 { margin: 0; }
+.creator-review > header p { margin: 4px 0 var(--s3); color: var(--muted); }
+.creator-review-item { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s3); padding: var(--s3) 0; border-top: 1px solid var(--line); }
+.creator-review-item > div:first-child { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.creator-suggestion { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.creator-review-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: none; }
+@media (max-width: 700px) { .creator-review-item { flex-direction: column; } .creator-review-actions { justify-content: flex-start; } }
