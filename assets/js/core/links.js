@@ -200,10 +200,10 @@ export function entryFromBookmark({
     coverUrl: safeUrl(coverUrl || cover),
     creatorPage: safeUrl(profile),
     creatorAvatar: avatar,
-    tags: (Array.isArray(tags) ? tags : []).map(String).slice(0, 20),
-    origin: raindropId ? 'raindrop' : 'manual',
-    raindropId,
-    addedAt: created || new Date().toISOString(),
+    tags: [...new Set((Array.isArray(tags) ? tags : []).map((tag) => text(typeof tag === 'string' ? tag : tag?.name, 60)).filter(Boolean))].slice(0, 20),
+    origin: typeof raindropId === 'string' || typeof raindropId === 'number' ? 'raindrop' : 'manual',
+    raindropId: (typeof raindropId === 'string' || typeof raindropId === 'number') ? String(raindropId).slice(0, 100) : null,
+    addedAt: typeof created === 'string' && created.length <= 40 ? created : new Date().toISOString(),
   };
 }
 
