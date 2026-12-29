@@ -29,13 +29,13 @@ async function save(name, urls) {
 }
 export async function addCreatorLink(form) {
   const name = $('#creatorDialog').dataset.name;
-  const profileUrl = creatorProfileUrl(new FormData(form).get('url'));
+  const profileUrl = creatorProfileUrl(new FormData(form).get('url'), true);
   if (!profileUrl) return toast('Cette adresse ne ressemble pas à une page de profil créateur. Colle sa page publique, pas une page de téléchargement.');
   const current = state.creatorPages.get(name) || [];
   if (current.includes(profileUrl)) { form.reset(); return toast('Cette page créateur est déjà liée.'); }
   form.reset();
   // Le dernier ajouté passe devant : c’est lui que ses CC utilisent.
-  await save(name, [profileUrl, ...current.filter((u) => u !== profileUrl)].slice(0, 4));
+  await save(name, [profileUrl, ...current.filter((u) => u !== profileUrl)].slice(0, 6));
   toast('Lien ajouté à tous ses CC sans page.');
 }
 export const removeCreatorLink = (url) => {
@@ -58,7 +58,7 @@ export async function renameCreator(oldName, newName) {
   const oldPages = state.creatorPages.get(oldName) || [];
   if (oldPages.length) {
     state.creatorPages.delete(oldName);
-    state.creatorPages.set(name, [...new Set([...(state.creatorPages.get(name) || []), ...oldPages])].slice(0, 4));
+    state.creatorPages.set(name, [...new Set([...(state.creatorPages.get(name) || []), ...oldPages])].slice(0, 6));
     await db.setPref('creatorPages', [...state.creatorPages]);
   }
   const oldAvatar = state.avatars.get(oldName);

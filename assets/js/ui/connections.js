@@ -141,7 +141,7 @@ export async function restoreBackup(file) {
   const people = new Map(state.creatorPages);
   for (const [name, urls] of list(data.creatorPages)) {
     const clean = list(urls).map((u) => parseLink(u)?.url).filter(Boolean);
-    if (typeof name === 'string' && clean.length) people.set(name.slice(0, 80), [...new Set([...(people.get(name) || []), ...clean])].slice(0, 4));
+    if (typeof name === 'string' && clean.length) people.set(name.slice(0, 80), [...new Set([...(people.get(name) || []), ...clean])].slice(0, 6));
   }
   await db.setPref('creatorPages', [...people]);
   const pages = new Map(state.pages);
