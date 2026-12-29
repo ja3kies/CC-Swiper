@@ -70,3 +70,11 @@ test('un profil personnel s’applique à toutes les créations même avec une v
   assert.equal(creators([...items.values()])[0].count, 2);
   assert.deepEqual(creators([...items.values()])[0].aliases, ['green_llamas', 'GreenLlamas']);
 });
+
+test('une correction de graphie créateur reste visible après reconstruction du catalogue', () => {
+  const catalog = [{ id: 'a', title: 'Hair A', filename: 'a.package', creator: 'GreenLlamas', links: [] }];
+  const items = buildLibrary({ catalog, creatorNameOverrides: new Map([['greenllamas', 'Green Llamas']]) });
+  assert.equal(items.get('a').creator, 'Green Llamas');
+  assert.equal(creators([...items.values()])[0].name, 'Green Llamas');
+  assert.equal(catalog[0].creator, 'GreenLlamas');
+});
