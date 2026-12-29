@@ -50,7 +50,7 @@ function blank(id) {
     entry: null, note: '', creatorAvatar: '', creatorSource: null };
 }
 
-export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map() }) {
+export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
   const items = new Map();
   const byName = new Map();
   const byPage = new Map();
@@ -66,11 +66,16 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
   }
   const canon = new Map();
   for (const [k, variants] of names) canon.set(k, [...variants].sort((a, b) => b[1] - a[1])[0][0]);
-  const canonical = (name) => (!name || name === UNKNOWN ? '' : canon.get(creatorKey(name)) || name);
+  const canonical = (name) => {
+    if (!name || name === UNKNOWN) return '';
+    const key = creatorKey(name);
+    return creatorNameOverrides.get(key) || canon.get(key) || name;
+  };
 
   for (const c of catalog) {
     const it = Object.assign(blank(c.id), {
-      title: c.title, creator: c.creator === UNKNOWN ? '' : c.creator, category: c.category, subcategory: c.subcategory,
+      title: c.title, creator: c.creator === UNKNOWN ? '' : c.creator,
+      creatorAliases: [...(names.get(creatorKey(c.creator))?.keys() || [])], category: c.category, subcategory: c.subcategory,
       description: c.description, filename: c.filename, status: c.status, links: c.links || [], inCatalogue: true,
       pageUrl: cleanUrl(pageOf(c.links)), creatorAvatar: cleanUrl(c.creatorAvatar) || '',
     });
@@ -248,7 +253,7 @@ export function creators(items) {
     const key = creatorKey(it.creator);
     if (!key) continue;
     const c = map.get(key) || { name: it.creator, aliases: new Set(), count: 0, installed: 0, links: new Map(), avatar: '' };
-    c.aliases.add(it.creator);
+    for (const alias of it.creatorAliases?.length ? it.creatorAliases : [it.creator]) c.aliases.add(alias);
     c.count++;
     if (it.installed) c.installed++;
     if (!c.avatar && safeUrl(it.creatorAvatar)) c.avatar = safeUrl(it.creatorAvatar);

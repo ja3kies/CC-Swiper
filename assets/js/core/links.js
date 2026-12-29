@@ -419,7 +419,7 @@ export function buildCreatorDirectory(catalog, personalPages = []) {
   return [...groups.values()].map((g) => ({
     id: g.id, name: g.name, aliases: [...g.aliases].sort(), itemIds: [...g.itemIds],
     profiles: [...g.profiles], avatars: [...g.avatars], categories: [...g.categories].sort(),
-    needsReview: g.profiles.length > 1 || g.avatars.length > 1,
+    needsReview: g.profiles.size > 1 || g.avatars.size > 1,
   })).sort((a, b) => a.name.localeCompare(b.name));
 }
 export function detectCreationVariants(entry, entries = []) {
@@ -452,14 +452,16 @@ export function propagateCreatorMetadata(entry, entries = []) {
   }
   return updates;
 }
-\nexport function createIdentityReview(entry, resolution, duplicateCandidates = []) {
+
+export function createIdentityReview(entry, resolution, duplicateCandidates = []) {
   if (!entry?.id) return null;
   if (resolution?.status !== 'ambiguous' && resolution?.status !== 'unresolved' && !duplicateCandidates.length) return null;
   return { id: entry.id, title: entry.title || '', creator: entry.creator || '', createdAt: Date.now(),
     status: 'pending', identityStatus: resolution?.status || 'unresolved',
     suggestions: (resolution?.suggestions || []).slice(0, 3), duplicates: duplicateCandidates.slice(0, 5) };
 }
-\n/* Résolution d'identité explicable : les suggestions ne fusionnent jamais les fiches seules. */
+
+/* Résolution d'identité explicable : les suggestions ne fusionnent jamais les fiches seules. */
 export function resolveCreatorIdentity(entry, catalog) {
   if (!entry || !Array.isArray(catalog) || !catalog.length) return { status: 'unresolved', confidence: 0, candidate: null, reasons: [] };
   const page = parseLink(entry.creatorPage || '')?.url || '';
@@ -504,6 +506,17 @@ export function resolveCreatorIdentity(entry, catalog) {
   } : null, suggestions: ranked.slice(0, 3).map(({ creator, creatorPage, score, reasons }) => ({ creator, creatorPage, score: Math.min(100, score), reasons })), reasons: top.reasons };
 }
 
+/* Applique uniquement une identité à forte confiance ; les champs manuels et déjà renseignés restent prioritaires. */
+export function applyCreatorIdentity(entry, resolution) {
+  if (!entry || resolution?.status !== 'matched' || !resolution.candidate?.creator) return entry;
+  const candidate = resolution.candidate;
+  const next = { ...entry };
+  if (!next.userCreator && !next.creator) next.creator = text(candidate.creator, 80);
+  if (!next.userCreatorPage && !next.creatorPage) next.creatorPage = creatorProfileUrl(candidate.creatorPage);
+  if (!next.userCreatorAvatar && !next.creatorAvatar) next.creatorAvatar = safeUrl(candidate.creatorAvatar);
+  return next;
+}
+
 /* Détecte des doublons potentiels sans fusion destructive. */
 export function findDuplicateCandidates(entry, entries = []) {
   if (!entry) return [];
@@ -530,7 +543,8 @@ export function findDuplicateCandidates(entry, entries = []) {
   }
   return results.sort((a, b) => b.score - a.score);
 }
-\n/* Lot reçu de l’extension : on ne fait confiance à aucun champ, on borne tout. */
+
+/* Lot reçu de l’extension : on ne fait confiance à aucun champ, on borne tout. */
 export const MAX_BATCH = 50;
 export function sanitizeBatchItems(items) {
   if (!Array.isArray(items)) return [];
