@@ -234,14 +234,29 @@ export function mergeEntry(existing, incoming) {
   return merged;
 }
 
-export const needsMeta = (e, now = Date.now()) => !!(!e.creator || !e.coverUrl || e.title === 'Sans titre'
-  || (e.creatorPage && !e.creatorAvatar)) && !(e.metaTried > now - 86400000);
+const META_RETRY_BASE_MS = 5 * 60 * 1000;
+const META_RETRY_MAX_MS = 6 * 60 * 60 * 1000;
+export const metadataRetryDelay = (attempt) => Math.min(META_RETRY_MAX_MS,
+  META_RETRY_BASE_MS * (2 ** Math.max(0, Math.min(10, Number(attempt || 1) - 1))));
 
-/* Complète une entrée avec ce qui a été lu sur sa page, sans écraser les choix de la personne. */
+export const needsMeta = (e, now = Date.now()) => {
+  const missing = !!(!e.creator || !e.coverUrl || e.title === 'Sans titre' || (e.creatorPage && !e.creatorAvatar));
+  if (!missing) return false;
+  if (Number.isFinite(e.metaNextRetryAt)) return e.metaNextRetryAt <= now;
+  // Compatibilité avec les fiches enregistrées par les anciennes versions.
+  return !(e.metaTried > now - 86400000);
+};
+
+/* Complète une entrée avec ce qui a été lu sur sa page, sans écraser les choix de la personne.
+   Un échec réseau déclenche un backoff progressif au lieu de bloquer la fiche 24 heures. */
 export function applyMeta(entry, meta, now = Date.now()) {
-  const next = { ...entry, metaTried: now };
   const found = meta && entryFromBookmark({ ...meta, link: entry.url, sourceUrl: meta.sourceUrl || entry.sourceUrl });
-  if (!found) return next;
+  if (!found) {
+    const attempts = Math.min(12, Math.max(0, Number(entry.metaAttemptCount) || 0) + 1);
+    return { ...entry, metaTried: now, metaAttemptCount: attempts,
+      metaNextRetryAt: now + metadataRetryDelay(attempts) };
+  }
+  const next = { ...entry, metaTried: now, metaAttemptCount: 0, metaNextRetryAt: 0 };
   for (const field of ['creator', 'category', 'description', 'creatorAvatar', 'creatorPage', 'coverUrl']) {
     const flag = ({ creator: 'userCreator', category: 'userCategory', description: 'userDescription', creatorAvatar: 'userCreatorAvatar', creatorPage: 'userCreatorPage', coverUrl: 'userCover' })[field];
     if (!entry[flag] && !next[field]) next[field] = found[field];
