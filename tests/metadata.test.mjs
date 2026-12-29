@@ -371,3 +371,17 @@ test('un lien de profil sans rôle auteur n’est pas attribué arbitrairement a
   assert.equal(meta.creatorPage, '');
   assert.equal(meta.creator, '');
 });
+
+test('les tags et identifiants de favoris importés sont bornés et dédupliqués', () => {
+  const entry = entryFromBookmark({
+    link: 'https://example.test/cc',
+    tags: ['CAS', 'CAS', { name: 'Hair' }, { name: 'x'.repeat(100) }, null],
+    raindropId: { unsafe: true },
+    created: { unsafe: true },
+  });
+  assert.deepEqual(entry.tags, ['CAS', 'Hair', 'x'.repeat(60)]);
+  assert.equal(entry.raindropId, null);
+  assert.equal(entry.origin, 'manual');
+  assert.equal(typeof entry.addedAt, 'string');
+  assert.ok(entry.addedAt.length <= 40);
+});
