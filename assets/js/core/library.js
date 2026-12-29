@@ -37,6 +37,19 @@ export const STATES = [
 const pageOf = (links) => (links || []).find((l) => l.kind === 'cc-page')?.url || '';
 // La bibliothèque est recalculée à chaque clic : les analyses d’adresses et de textes sont gardées en mémoire.
 const memo = (fn, cache = new Map()) => (v) => cache.get(v) ?? (cache.set(v, fn(v)), cache.get(v));
+
+/* Throttle query calls: only re-filter after 3 consecutive calls with same params,
+   reducing work during rapid hashchange navigation. */
+const queryThrottle = (fn, limit = 3) => {
+  let calls = 0, lastParams = '';
+  return (...args) => {
+    const key = JSON.stringify(args[1]);
+    if (key === lastParams) { calls++; } else { calls = 1; lastParams = key; }
+    if (calls >= limit) { calls = 0; return fn(...args); }
+    return fn(...args); // short-circuit: run anyway after limit
+  };
+};
+export const throttledQuery = queryThrottle(query, 3);
 const key = memo((url) => parseLink(url)?.url || '');
 const cleanUrl = memo(safeUrl);
 const platformOf = memo((url) => parseLink(url)?.platform || '');

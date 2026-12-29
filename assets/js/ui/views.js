@@ -67,8 +67,16 @@ export const discover = {
 
 /* Vitrine : 5 autres CC toutes les 2 minutes (pause au survol, au focus, ou sur demande — WCAG 2.2.2). */
 export const HERO_DELAY = 120000;
-let turn = Math.floor(Date.now() / HERO_DELAY), paused = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
-const heroPool = (visual) => [...new Set([...new Map(visual.map((i) => [i.creator, i])).values(), ...visual])];
+let turn = Math.floor(Date.now() / HERO_DELAY), paused = state.heroPaused !== undefined ? state.heroPaused : (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false);
+let lastHeroHash = '';
+let cachedHeroPool = [];
+const heroPool = (visual) => {
+  const hash = JSON.stringify(visual.map(i => [i.creator, i.id]).sort());
+  if (hash === lastHeroHash) return cachedHeroPool;
+  lastHeroHash = hash;
+  cachedHeroPool = [...new Set([...new Map(visual.map((i) => [i.creator, i])).values(), ...visual])];
+  return cachedHeroPool;
+};
 function heroLooks(visual) {
   const pool = heroPool(visual);
   return Array.from({ length: Math.min(5, pool.length) }, (_, i) => pool[(turn * 5 + i) % pool.length]);
@@ -80,7 +88,7 @@ export function nextHero() {
   turn++;
   set(box, looks(heroLooks(query(all().filter((i) => i.inCatalogue), { preview: true }))));
 }
-export function toggleHero() { paused = !paused; discover.update(); }
+export function toggleHero() { paused = !paused; state.heroPaused = paused; await db.setPref('heroPaused', paused); discover.update(); }
 export function tickHero() {
   if (!paused && !document.hidden && !document.querySelector('.hero:hover, .hero :focus-visible')) nextHero();
 }

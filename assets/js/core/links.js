@@ -14,8 +14,25 @@ const words = (slug) => {
 };
 const TSR_CATEGORY = [[/hair/i, 'Cheveux'], [/clothing|shoes/i, 'Vêtements'], [/makeup|skin|eyecolor/i, 'Maquillage et peau'],
   [/accessor/i, 'Accessoires'], [/objects|walls|floors|sets/i, 'Build & Buy'], [/mods/i, 'Gameplay']];
-// Le nom du site est souvent collé au titre : on le retire pour garder le vrai nom du CC.
-const SITE_SUFFIX = /\s+(?:[-|–—]\s*)?(?:The Sims 4 Custom Content|The Sims Resource|SimsFinds|Sims 4 Finds|Sims4Mods|Patreon|Tumblr|CurseForge|Nexus Mods)\s*$/i;
+// Liste des noms de site — extraite pour éviter les chaînes codées en dur
+const SITE_NAMES = [
+  'The Sims 4 Custom Content',
+  'The Sims Resource',
+  'SimsFinds',
+  'Sims 4 Finds',
+  'Sims4Mods',
+  'Patreon',
+  'Tumblr',
+  'CurseForge',
+  'Nexus Mods',
+];
+// Construction du suffixe de site depuis la liste SITE_NAMES (pas de chaîne codée en dur dans le regex)
+const SITE_PATTERNS = SITE_NAMES.map((name) =>
+  name.replace(/[.*+?^${}()|[\]\\\\]/g, '\\$&')
+);
+const SITE_SUFFIX = new RegExp(
+  '\\s+(?:[-|–—]\\s*)?(?:' + SITE_PATTERNS.join('|') + ')\\s*$'
+);
 const BY_CREATOR = /\s+(?:by|par)\s+([\p{L}\p{N}][\p{L}\p{N}._\- ]{1,39})$/iu;
 
 export function cleanTitle(value) {
