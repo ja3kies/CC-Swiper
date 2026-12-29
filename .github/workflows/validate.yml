@@ -15,6 +15,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          # Validate the actual PR head; the synthetic merge ref can lag behind rapid sequential commits.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Python tests
         run: cd scripts && python3 -m unittest discover -p 'test_*.py'
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
