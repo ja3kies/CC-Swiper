@@ -426,7 +426,7 @@ async function loadCatalogue(options) {
     throw new Error('Manifeste du catalogue illisible ou hors limites.');
   }
   if (new Set(manifest.files).size !== manifest.files.length
-    || manifest.files.some((path) => typeof path !== 'string' || !/^assets\/catalogue-\d{2}\.ndjson$/.test(path))) {
+    || manifest.files.some((path) => typeof path !== 'string' || !path.startsWith('assets/') || !/^catalogue-[0-9]{2}\.ndjson$/.test(path.slice(7)))) {
     throw new Error('Le manifeste contient une liste de fichiers invalide.');
   }
   if (!/^[a-f0-9]{64}$/i.test(manifest.sha256 || '') || !Number.isSafeInteger(manifest.bytes) || manifest.bytes < 1 || manifest.bytes > 100_000_000) {
