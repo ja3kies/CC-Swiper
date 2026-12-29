@@ -73,6 +73,8 @@ function heroLooks(visual) {
 }
 const looks = (items) => items.map((it) => html`<a class="look" href="${link({ item: it.id })}"><span class="card-media">${media(it)}</span><span>${it.title}</span></a>`);
 let lastPool = '';
+// Petit offset aléatoire toutes les cycles pour éviter la répétition stricte.
+let lastRandom = 0;
 export function nextHero() {
   const box = $('.lookbook');
   if (!box) return;
@@ -82,7 +84,10 @@ export function nextHero() {
   // N'actualise le DOM que si le pool a changé (évite des mises à jour inutiles toutes les 15 s).
   if (pool !== lastPool) {
     lastPool = pool;
-    set(box, looks(pool));
+    // Ajoute un petit offset aléatoire (±2 positions) pour varier l'ordre sans changer la logique.
+    const offset = (lastRandom + 3) % pool.length;
+    lastRandom = offset;
+    set(box, looks(pool.slice(offset).concat(pool.slice(0, offset))));
   }
 }
 export function toggleHero() { paused = !paused; discover.update(); }
