@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, resolveCreatorIdentity, applyCreatorIdentity, applyMeta, needsMeta, metadataRetryDelay, findDuplicateCandidates, normalizeCreatorName, creatorNameAliases, detectCreatorVariants, buildCreatorDirectory, detectCreationVariants, createIdentityReview, propagateCreatorMetadata, sanitizeBatchItems,
+  parseLink, safeUrl, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, resolveCreatorIdentity, applyCreatorIdentity, applyMeta, needsMeta, metadataRetryDelay, findDuplicateCandidates, normalizeCreatorName, creatorNameAliases, detectCreatorVariants, buildCreatorDirectory, detectCreationVariants, createIdentityReview, propagateCreatorMetadata, sanitizeBatchItems,
   cleanTitle, splitCreator, avatarForProfile, MAX_BATCH,
 } from '../assets/js/core/links.js';
 import { parsePageMetadata, readResponseTextLimited } from '../assets/js/core/page-meta.js';
@@ -384,4 +384,10 @@ test('les tags et identifiants de favoris importés sont bornés et dédupliqué
   assert.equal(entry.origin, 'manual');
   assert.equal(typeof entry.addedAt, 'string');
   assert.ok(entry.addedAt.length <= 40);
+});
+
+test('les URL avec identifiants intégrés sont rejetées avant toute requête de métadonnées', () => {
+  assert.equal(parseLink('https://user:secret@example.test/cc'), null);
+  assert.equal(safeUrl('https://user:secret@cdn.example/avatar.jpg'), '');
+  assert.equal(parseLink('https://example.test/cc').url, 'https://example.test/cc');
 });
