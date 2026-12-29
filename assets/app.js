@@ -190,15 +190,6 @@ const actions = {
   more: (el) => go({ n: el.dataset.n }, undefined, true),
   'creator-edit': (el) => openCreator(el.dataset.name),
   'creator-unlink': (el) => removeCreatorLink(el.dataset.url, el.dataset.name),
-  'creator-rename': (el) => {
-    const next = prompt(`Corriger la graphie de « ${el.dataset.name} » (sans changer d’identité) :`, el.dataset.name);
-    if (next === null) return;
-    $('#creatorDialog').close();
-    renameCreator(el.dataset.name, next).then(() => {
-      // La page créateur suit la nouvelle graphie.
-      if (route().params.name === el.dataset.name) go({ name: next.trim() }, undefined, true);
-    });
-  },
   'identity-accept': (el) => reviewIdentity(el.dataset.id, 'accept', el.dataset.creator),
   'identity-dismiss': (el) => reviewIdentity(el.dataset.id, 'dismiss'),
   'hero-next': () => nextHero(),
@@ -369,6 +360,15 @@ function bindEvents() {
     e.preventDefault();
     if (form.id === 'linkForm') return conn.submitLink(form);
     if (form.matches('[data-creator-form]')) return addCreatorLink(form);
+    if (form.matches('[data-rename-form]')) {
+      const old = form.dataset.name, next = new FormData(form).get('name');
+      $('#creatorDialog').close();
+      renameCreator(old, next).then((ok) => {
+        // La page créateur suit la nouvelle graphie.
+        if (ok && route().params.name === old) go({ name: next.trim() }, undefined, true);
+      });
+      return;
+    }
     if (form.id === 'searchForm') { location.hash = `#/boutique?q=${encodeURIComponent(new FormData(form).get('q'))}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();
@@ -407,6 +407,14 @@ function bindEvents() {
       if (type === 'drop' && e.target.closest('[data-drop]')) mods.installFiles([...e.dataTransfer.files]);
     });
   }
+  // Les aperçus de créateurs ne se chargent qu’au premier survol ou focus de la vignette.
+  const loadPreviews = (e) => {
+    const cell = e.target.closest?.('.creator-cell');
+    if (!cell) return;
+    for (const img of cell.querySelectorAll('img[data-src]')) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+  };
+  document.addEventListener('pointerover', loadPreviews);
+  document.addEventListener('focusin', loadPreviews);
   // Une image distante qui ne répond plus laisse voir l’affiche placée dessous.
   document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.card-media, .initial, .maker-preview')) e.target.remove(); }, true);
   $('#cartDialog').addEventListener('click', (e) => { if (e.target.closest('[data-close-cart]')) $('#cartDialog').close(); });
