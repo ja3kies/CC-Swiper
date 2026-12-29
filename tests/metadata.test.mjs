@@ -362,3 +362,11 @@ test('le lecteur de métadonnées borne le flux avant de charger un corps illimi
   const small = new Response('{"ok":true}');
   assert.equal(await readResponseTextLimited(small, 64), '{"ok":true}');
 });
+
+test('un lien de profil sans rôle auteur n’est pas attribué arbitrairement au créateur', () => {
+  const page = `<meta property="og:title" content="Hair collection">
+    <a href="https://unrelated.tumblr.com/">Recommended blog</a>`;
+  const meta = parsePageMetadata(page, 'https://example.test/hair');
+  assert.equal(meta.creatorPage, '');
+  assert.equal(meta.creator, '');
+});
