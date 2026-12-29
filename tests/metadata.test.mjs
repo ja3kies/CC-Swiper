@@ -205,5 +205,5 @@ test('Les doublons de liens normalisés ne créent pas de candidats distincts', 
     { url: 'https://patreon.com/posts/greenllamas-hair-123' },
   ]);
   assert.equal(items.length, 2);
-  assert.equal(items[0].url, 'https://patreon.com/greenllamas');
+  assert.equal(items[0].url, 'https://www.patreon.com/greenllamas');
 });
