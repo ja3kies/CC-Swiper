@@ -95,6 +95,21 @@ export function tickHero() {
   if (!paused && !document.hidden && !document.querySelector('.hero:hover, .hero :focus-visible')) nextHero();
 }
 
+// Navigation clavier pour la vitrine (flèches, Home/End, Espace pour pause).
+let heroKeyHandler = (e) => {
+  const box = $('.lookbook');
+  if (!box) return;
+  const isPaused = paused || document.hidden || document.querySelector('.hero:hover, .hero :focus-visible');
+  switch (e.key) {
+    case 'ArrowRight': if (!isPaused) { e.preventDefault(); nextHero(); } break;
+    case 'ArrowLeft':  if (!isPaused) { e.preventDefault(); turn--; const visual = query(all().filter((i) => i.inCatalogue), { preview: true }); set(box, looks(heroPool(visual))); } break;
+    case 'Home':       if (!isPaused) { e.preventDefault(); turn = 0; const visual = query(all().filter((i) => i.inCatalogue), { preview: true }); set(box, looks(heroPool(visual))); } break;
+    case 'End':        if (!isPaused) { e.preventDefault(); const pool = heroPool(query(all().filter((i) => i.inCatalogue), { preview: true })); turn = Math.ceil(pool.length / 5) || 1; const visual = query(all().filter((i) => i.inCatalogue), { preview: true }); set(box, looks(heroPool(visual))); } break;
+    case ' ':          if (!isPaused) { e.preventDefault(); paused = !paused; discover.update(); } break;
+  }
+};
+document.addEventListener('keydown', heroKeyHandler);
+
 const avatarOf = (c) => c.avatar || state.avatars.get(c.name) || [...c.links.keys()].map(tumblrAvatar).find(Boolean);
 const creatorTile = (c) => html`<a class="creator" href="${`#/boutique?creator=${encodeURIComponent(c.name)}`}">
   <span class="initial t${tint(c.name)}">${[...c.name][0]}${avatarOf(c) ? html`<img src="${avatarOf(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
