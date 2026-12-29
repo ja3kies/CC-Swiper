@@ -63,7 +63,7 @@ function blank(id) {
     entry: null, note: '', creatorAvatar: '', creatorSource: null };
 }
 
-export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), previewCache = new Map(), pageNames = {}, thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
+export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previewCache = new Map(), pageNames = {}, thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
   const items = new Map();
   const byName = new Map();
   const byPage = new Map();
@@ -99,12 +99,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
       pageUrl: cleanUrl(pageOf(c.links)), creatorAvatar: cleanUrl(c.creatorAvatar) || '',
     });
     const own = localImage(c.previewUrl);
-    const found = previews.get(c.id);
-    const foundImage = found && !found.error && found.confidence === 'high' && ['accepted', 'confirmed'].includes(found.review) ? localImage(found.imageUrl) : '';
     if (own) it.images.push({ url: own, credit: c.previewCredit || '' });
-    else if (foundImage) {
-      it.images.push({ url: foundImage, credit: found.credit || found.domain || '' });
-    }
     if (it.pageUrl) { it.platform = platformOf(it.pageUrl); byPage.set(key(it.pageUrl), it); }
     items.set(it.id, it);
     byName.set(norm(c.filename), it);

@@ -27,8 +27,21 @@ class Match(unittest.TestCase):
         self.assertEqual(sorted(h.match_tumblr(records, posts)), ["Starr earrings", "Vanilla Hair"])
 
     def test_tag_match_counts(self):
-        post = {**POST, "title": "Photo du jour", "slug": "photo", "tags": "sims 4, adela hair, cc"}
+        post = {**POST, "title": "Photo du jour", "slug": "photo", "tags": ["sims 4", "adela hair", "cc"]}
         self.assertEqual(list(h.match_tumblr([record("Adela Hair")], {"demo": [post]})), ["Adela Hair"])
+
+    def test_shared_rule_used_by_validation(self):
+        from preview_match import title_matches
+        self.assertTrue(title_matches("Adela Hair", POST))
+        self.assertFalse(title_matches("Lua", {**POST, "title": "Lua Hair", "slug": "lua-hair", "tags": []}))  # nom trop court pour être sûr
+        self.assertFalse(title_matches("Adela Hair 2", POST))   # nombre du nom non trouvé
+        self.assertTrue(title_matches("Adela Hair V2", POST))   # version retirée du titre
+
+    def test_matched_post_keeps_slug_and_tags_for_validation(self):
+        post = {**POST, "slug": "adela-hair", "tags": ["ts4cc", "adela hair"]}
+        got = h.match_tumblr([record("Adela Hair")], {"demo": [post]})["Adela Hair"]
+        self.assertEqual(got["slug"], "adela-hair")
+        self.assertEqual(got["tags"], ["ts4cc", "adela hair"])
 
     def test_number_kept_so_fhair_18_is_not_fhair_026(self):
         post = {**POST, "title": "[Maxis Match] FHair 026 V1", "slug": "maxis-match-fhair-026-v1", "tags": "maxis match hair"}
