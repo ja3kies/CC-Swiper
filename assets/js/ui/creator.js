@@ -1,5 +1,5 @@
 // Liens d’une fiche créateur (Patreon, Tumblr…), gardés sur cet appareil.
-import { html, set, $, toast } from './dom.js';
+import { html, set, $, toast, icon } from './dom.js';
 import { state, changed } from './state.js';
 import { parseLink } from '../core/links.js';
 import { siteOf } from '../core/sites.js';
@@ -8,7 +8,7 @@ import * as db from '../core/db.js';
 function paint(name) {
   const urls = state.creatorPages.get(name) || [];
   set($('#creatorLinksList'), urls.length
-    ? html`<ul class="files">${urls.map((url) => html`<li><a class="path" href="${url}" target="_blank" rel="noopener noreferrer">${siteOf(url).name}</a>
+    ? html`<ul class="files">${urls.map((url) => html`<li><a class="path" href="${url}" target="_blank" rel="noopener noreferrer">${icon(siteOf(url).icon)} ${siteOf(url).name}</a>
       <button type="button" class="btn small" data-action="creator-unlink" data-url="${url}">Retirer</button></li>`)}</ul>`
     : html`<p class="note">Aucun lien ajouté par toi.</p>`);
 }
