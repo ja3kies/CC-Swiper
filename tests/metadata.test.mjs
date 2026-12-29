@@ -4,7 +4,7 @@ import {
   parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, resolveCreatorIdentity, applyCreatorIdentity, applyMeta, needsMeta, metadataRetryDelay, findDuplicateCandidates, normalizeCreatorName, creatorNameAliases, detectCreatorVariants, buildCreatorDirectory, detectCreationVariants, createIdentityReview, propagateCreatorMetadata, sanitizeBatchItems,
   cleanTitle, splitCreator, avatarForProfile, MAX_BATCH,
 } from '../assets/js/core/links.js';
-import { parsePageMetadata } from '../assets/js/core/page-meta.js';
+import { parsePageMetadata, readResponseTextLimited } from '../assets/js/core/page-meta.js';
 
 test('Reconnaît SimsFinds, Sims 4 Finds et les pages de créateur', () => {
   const finds = parseLink('https://simsfinds.com/downloads/412486/vibamp-alya-corset-top-sims4');
@@ -348,4 +348,17 @@ test('un enrichissement réussi remet le compteur de retry à zéro', () => {
   assert.equal(result.metaAttemptCount, 0);
   assert.equal(result.metaNextRetryAt, 0);
   assert.equal(needsMeta(result, now), false);
+});
+
+test('le lecteur de métadonnées borne le flux avant de charger un corps illimité', async () => {
+  const response = new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('1234'));
+      controller.enqueue(new TextEncoder().encode('5678'));
+      controller.close();
+    },
+  }));
+  await assert.rejects(readResponseTextLimited(response, 6), /trop volumineuse/);
+  const small = new Response('{"ok":true}');
+  assert.equal(await readResponseTextLimited(small, 64), '{"ok":true}');
 });
