@@ -48,7 +48,7 @@ function jsonLdNodes(html) {
 
 function findCreatorPage(html, base) {
   let count = 0;
-  for (const m of html.matchAll(/<a\\b[^>]*>/gi)) {
+  for (const m of html.matchAll(/<a\b[^>]*>/gi)) {
     if (++count > 6000) break;
     const a = attrsOf(m[0]);
     if (!/author|creator/i.test(`${a.rel || ''} ${a.class || ''} ${a.id || ''} ${a.itemprop || ''}`)) continue;
@@ -242,17 +242,10 @@ export async function readResponseTextLimited(response, maxBytes) {
 }
 
 async function get(url, outerSignal) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
-  const relay = () => controller.abort();
-  if (outerSignal?.aborted) controller.abort();
-  else outerSignal?.addEventListener('abort', relay, { once: true });
-  try {
-    return await fetch(url, { signal: controller.signal, referrerPolicy: 'no-referrer', headers: { Accept: '*/*' } });
-  } finally {
-    clearTimeout(timer);
-    outerSignal?.removeEventListener('abort', relay);
-  }
+  // Le signal reste actif pendant la lecture du corps, pas seulement jusqu'aux en-têtes.
+  const timeoutSignal = AbortSignal.timeout(8000);
+  const signal = outerSignal ? AbortSignal.any([outerSignal, timeoutSignal]) : timeoutSignal;
+  return fetch(url, { signal, referrerPolicy: 'no-referrer', headers: { Accept: '*/*' } });
 }
 
 /* Adresse d’une page publique → métadonnées (ou null si aucun lecteur ne répond). */

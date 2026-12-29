@@ -37,7 +37,17 @@ def main() -> None:
             current = None
         # Compare les données, pas la mise en forme ou les fins de ligne du fichier JSON.
         if current != manifest:
-            raise SystemExit("catalogue-manifest.json périmé : lance python scripts/build_catalogue_manifest.py")
+            if current is None:
+                raise SystemExit("catalogue-manifest.json absent ou JSON invalide : lance python scripts/build_catalogue_manifest.py")
+            differences = [
+                f"{key}: manifest={current.get(key)!r}, calculé={value!r}"
+                for key, value in manifest.items()
+                if current.get(key) != value
+            ]
+            extra = sorted(set(current) - set(manifest))
+            if extra:
+                differences.append(f"clés inattendues: {extra!r}")
+            raise SystemExit("catalogue-manifest.json incohérent : " + "; ".join(differences))
         print(f"OK: {target.relative_to(ROOT)} à jour ({count} records, sha256 {manifest['sha256'][:12]}…)")
         return
     target.write_text(text, encoding="utf-8", newline="\n")
