@@ -199,7 +199,7 @@ function fromMicrolink(data, raw) {
   };
 }
 
-// Adresse du Worker « oobega » (voir worker.js). Renseignée : plus aucun lecteur tiers.
+// Adresse du Worker « oobega » (voir worker.js et .github/workflows/deploy-worker.yml). Renseignée : plus aucun lecteur tiers.
 export const RELAY = '';
 export const relayBase = () => RELAY || (globalThis.location?.hostname.endsWith('.workers.dev') ? globalThis.location.origin : '');
 
