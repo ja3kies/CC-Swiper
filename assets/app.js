@@ -412,10 +412,39 @@ const parseLines = (text) => text.split('\\n').filter((l) => l.trim()).map((l) =
 const fetchLines = async (url) => parseLines(await fetchText(url));
 const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-async function fetchBytes(url, options) {
+async function fetchBytes(url, options, maxBytes) {
   const res = await fetch(url, options);
   if (!res.ok) throw new Error(`Fichier introuvable : ${url}`);
-  return new Uint8Array(await res.arrayBuffer());
+  const declared = Number(res.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > maxBytes) {
+    throw new Error(`Morceau du catalogue trop volumineux : ${url}`);
+  }
+  if (!res.body) {
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (bytes.byteLength > maxBytes) throw new Error(`Morceau du catalogue trop volumineux : ${url}`);
+    return bytes;
+  }
+  const reader = res.body.getReader();
+  const parts = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error(`Morceau du catalogue trop volumineux : ${url}`);
+      }
+      parts.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const part of parts) { bytes.set(part, offset); offset += part.byteLength; }
+  return bytes;
 }
 
 /* Le hash porte sur les octets réellement servis, pas sur du texte décodé puis ré-encodé. */
@@ -435,7 +464,7 @@ async function loadCatalogue(options) {
 
   // La version dans l’URL empêche de mélanger des morceaux issus de deux déploiements/CDN.
   const versionedFiles = manifest.files.map((path) => `${path}?v=${manifest.sha256}`);
-  const chunks = await Promise.all(versionedFiles.map((url) => fetchBytes(url, { ...options, cache: 'no-store' })));
+  const chunks = await Promise.all(versionedFiles.map((url) => fetchBytes(url, { ...options, cache: 'no-store' }, manifest.bytes)));
   const totalBytes = chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
   if (totalBytes !== manifest.bytes) {
     throw new Error(`Catalogue incomplet : ${totalBytes} octets reçus au lieu de ${manifest.bytes}.`);
