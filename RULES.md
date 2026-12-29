@@ -2,6 +2,18 @@
 
 ## Priorité P0 — Principes fondamentaux de conception
 
+## Règle de travail — prototype et préversion publique
+
+Cette règle s’applique à chaque session de travail sur le dépôt, pour toute modification visible de l’interface et toute question de design (structure, parcours, libellé, CTA, hiérarchie).
+
+1. **Prototyper d’abord.** Construire un prototype jetable avec la démarche `prototype` (branche UI ou LOGIC selon la question). Le prototype est clairement marqué `PROTOTYPE`, reste isolé du code de production, permet de comparer les variantes par URL ou paramètre simple, et ne contient ni dépendance ni refonte lourde. Ne jamais fusionner le code du prototype.
+2. **Publier une préversion publique temporaire.** Pour toute modification visible à valider, déployer sur l’environnement `preview` uniquement (jamais la production), vérifier l’URL publique et le rendu desktop avec Playwright, puis donner l’URL exacte à l’utilisateur.
+3. **Retirer après la revue.** Garder la préversion publique pendant la revue. Dès que l’utilisateur confirme avoir terminé, dépublier l’environnement `preview`, supprimer le dossier temporaire de déploiement et nettoyer les fichiers de prototype et captures temporaires.
+4. **Reporter la décision validée.** Intégrer la variante retenue dans le code de production, retirer les références `PROTOTYPE`, puis mettre à jour le cache/service worker si des assets définitifs changent.
+5. **Garde-fous.** Ne pas inclure de service worker ou de cache obsolète dans le bundle de préversion s’il peut masquer les changements. Ne pas déployer en production, pousser sur `main` ni ouvrir de PR sans accord explicite de l’utilisateur.
+
+## Priorité P0 — Principes fondamentaux de conception
+
 Les principes ci-dessous constituent le cadre de référence de toute conception, refonte ou évolution de CC Swiper. Ils doivent guider l’architecture de l’information, la structure des écrans, la conception des composants, les interactions et les parcours utilisateurs.
 
 Ces principes doivent se traduire par des décisions de conception observables. Ils ne doivent pas être simplement mentionnés dans les comptes rendus. Tout arbitrage significatif doit être justifié, et toute contradiction avec un principe doit être évaluée au regard du contexte fonctionnel. Leur application ne doit jamais introduire de complexité ni d’ornementation sans bénéfice utilisateur démontrable.
