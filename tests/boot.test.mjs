@@ -1,7 +1,8 @@
 // Gardes du démarrage : chaque module est gardé hors ligne par le service worker.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import vm from 'node:vm';
 
 test('sw.js liste tous les modules', () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
@@ -9,6 +10,19 @@ test('sw.js liste tous les modules', () => {
     for (const file of readdirSync(new URL(`../assets/js/${dir}`, import.meta.url))) {
       assert.ok(sw.includes(`'${file.replace('.js', '')}'`), `${dir}/${file} absent de sw.js`);
     }
+  }
+});
+
+test('sw.js précache seulement des fichiers qui existent', () => {
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  const block = sw.match(/const ASSETS = \[([\s\S]*?)\];/);
+  assert.ok(block, 'liste ASSETS introuvable dans sw.js');
+  const assets = vm.runInNewContext(`[${block[1]}]`);
+  assert.ok(assets.length > 40, `trop peu de fichiers précachés (${assets.length})`);
+  for (const entry of assets) {
+    const rel = entry.replace(/^\.\//, '');
+    if (!rel) continue; // './' = la page d’accueil
+    assert.equal(existsSync(new URL(`../${rel}`, import.meta.url)), true, `${entry} absent du dépôt`);
   }
 });
 

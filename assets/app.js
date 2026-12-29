@@ -46,7 +46,15 @@ function paint() {
   // « Voir … de plus » : le bouton reste ou disparaît. On garde le clavier dessus, sinon sur la première nouveauté.
   const more = action === 'more' ? before : null;
   const previous = more ? Math.max(0, (Number(more.dataset.n) || PAGE) - PAGE) : 0;
-  view.update(params);
+  try {
+    const pending = view.update(params);
+    if (pending && typeof pending.catch === 'function') {
+      pending.catch((err) => { console.error(err); toast(err?.message || String(err)); });
+    }
+  } catch (err) {
+    console.error(err);
+    toast(err?.message || String(err));
+  }
   if (params.item && !state.items.has(params.item)) {
     history.replaceState(null, '', link({ item: '' }));
     toast('Cette pièce n’existe plus dans le catalogue.');
@@ -131,11 +139,15 @@ function startBatch() {
   add.onclick = async () => {
     const chosen = [...list.querySelectorAll('[data-batch]:checked')].map((el) => items[Number(el.dataset.batch)]).filter(Boolean);
     if (!chosen.length) return toast('Choisis au moins un lien.');
-    const { added, updated, total } = await conn.submitBatch(chosen);
-    cleanup();
-    dialog.close();
-    toast(total ? `${added} lien${added > 1 ? 's' : ''} ajouté${added > 1 ? 's' : ''}${updated ? `, ${updated} mis à jour` : ''}.` : 'Aucun lien ajouté.');
-    location.hash = '#/vault';
+    try {
+      const { added, updated, total } = await conn.submitBatch(chosen);
+      cleanup();
+      dialog.close();
+      toast(total ? `${added} lien${added > 1 ? 's' : ''} ajouté${added > 1 ? 's' : ''}${updated ? `, ${updated} mis à jour` : ''}.` : 'Aucun lien ajouté.');
+      location.hash = '#/vault';
+    } catch (err) {
+      status.textContent = err?.message || String(err);
+    }
   };
   dialog.addEventListener('close', cleanup, { once: true });
   addEventListener('message', onMessage);
@@ -168,11 +180,15 @@ function startSiteBatch(urls) {
   add.onclick = async () => {
     const chosen = [...checked].sort((a, b) => a - b).map((i) => items[i]).filter(Boolean);
     if (!chosen.length) return toast('Choisis au moins un lien.');
-    const { added, updated, total } = await conn.submitBatch(chosen);
-    cleanup();
-    dialog.close();
-    toast(total ? `${added} lien${added > 1 ? 's' : ''} ajouté${added > 1 ? 's' : ''}${updated ? `, ${updated} mis à jour` : ''}.` : 'Aucun lien ajouté.');
-    location.hash = '#/vault';
+    try {
+      const { added, updated, total } = await conn.submitBatch(chosen);
+      cleanup();
+      dialog.close();
+      toast(total ? `${added} lien${added > 1 ? 's' : ''} ajouté${added > 1 ? 's' : ''}${updated ? `, ${updated} mis à jour` : ''}.` : 'Aucun lien ajouté.');
+      location.hash = '#/vault';
+    } catch (err) {
+      status.textContent = err?.message || String(err);
+    }
   };
   paint();
   status.textContent = targets.length < urls.length
@@ -263,7 +279,8 @@ const actions = {
   },
   async 'toggle-collection'(el) {
     const c = state.collections.find((x) => x.id === el.dataset.collection);
-    const ids = new Set(c.itemIds);
+    if (!c) return toast('Cette collection n’existe plus.');
+    const ids = new Set(c.itemIds || []);
     ids.has(el.dataset.id) ? ids.delete(el.dataset.id) : ids.add(el.dataset.id);
     await db.put('collections', { ...c, itemIds: [...ids] });
     await changed();
@@ -339,7 +356,13 @@ function bindEvents() {
   addEventListener('hashchange', render);
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
-    if (el && actions[el.dataset.action]) { e.preventDefault(); actions[el.dataset.action](el); }
+    if (el && actions[el.dataset.action]) {
+      e.preventDefault();
+      try {
+        const pending = actions[el.dataset.action](el);
+        if (pending && typeof pending.catch === 'function') pending.catch((err) => toast(err?.message || String(err)));
+      } catch (err) { toast(err?.message || String(err)); }
+    }
     if (e.target.closest('[data-close]')) e.target.closest('dialog').close();
     // Clic sur le fond d’une boîte de dialogue : on ferme.
     if (e.target instanceof HTMLDialogElement) e.target.close();
@@ -571,15 +594,26 @@ async function start() {
     state.catalog = await loadCatalogue().catch(() => loadCatalogue({ cache: 'reload' }))
       .catch(() => loadCatalogue({ cache: 'reload', strict: false }));
     // Images d’aperçu en cache local (adresse source → fichier) : facultatif.
-    const cache = await fetch('./assets/preview-cache.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const cache = await fetch('./assets/preview-cache.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     state.previewCache = new Map(cache && typeof cache === 'object' && !Array.isArray(cache) ? Object.entries(cache) : []);
     // Noms tels qu’écrits sur les pages des créateurs : facultatif.
-    state.pageNames = await fetch('./assets/creator-pages.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    state.pageNames = await fetch('./assets/creator-pages.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     await reload();
     bindEvents();
     render();
     conn.enrichPending().catch((e) => console.warn(e));
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register(policy.createScriptURL('./sw.js'), { updateViaCache: 'none' }).catch(() => {});
+    if ('serviceWorker' in navigator) {
+      const sw = navigator.serviceWorker;
+      const hadController = !!sw.controller;
+      // Un nouveau service worker a pris la main : on recharge pour charger les nouveaux scripts.
+      sw.addEventListener('controllerchange', () => { if (hadController) location.reload(); });
+      sw.register(policy.createScriptURL('./sw.js'), { updateViaCache: 'none' }).then((registration) => {
+        // Au retour sur l’onglet, chercher la dernière version sans attendre le prochain chargement.
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) registration.update().catch(() => {});
+        });
+      }).catch(() => {});
+    }
   } catch (err) {
     console.error(err);
     set($('#view'), html`<div class="empty"><picture><source srcset="./assets/brand/emotes/emote-error-spin.svg" media="(prefers-reduced-motion: no-preference)"><img class="state-emote" src="./assets/brand/emotes/emote-error.svg" alt="" width="128" height="128" decoding="async"></picture><h2>Oobega n’a pas pu démarrer</h2><p>${navigator.onLine ? 'Le chargement a échoué.' : 'Tu sembles hors ligne.'} Tes données locales n’ont pas été modifiées.</p>

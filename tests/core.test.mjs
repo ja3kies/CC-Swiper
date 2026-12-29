@@ -168,6 +168,19 @@ test('aperçu : l’image locale du cache remplace l’adresse distante, sinon l
   assert.equal(without.get('a').images[0].url, remote);
 });
 
+test('créateurs : un aperçu du cache local s’affiche au survol', async () => {
+  const { buildLibrary, creators } = await import('../assets/js/core/library.js');
+  const remote = 'https://img.example/robe.jpg';
+  const local = 'assets/previews/0123456789abcdef.webp';
+  const items = buildLibrary({ catalog: [{ id: 'a', title: 'Robe', creator: 'Ada', previewUrl: remote, links: [] }], entries: [], files: [], matches: [], collections: [],
+    favorites: new Set(), notes: new Map(), thumbsByInstance: new Map(), blobs: [], previewCache: new Map([[remote, local]]) });
+  const [creator] = creators([...items.values()]);
+  assert.equal(creator.name, 'Ada');
+  assert.deepEqual(creator.previews, [{ url: local, thumb: '' }]);
+  const remoteOnly = creators([...buildLibrary({ catalog: [{ id: 'b', title: 'Top', creator: 'Bo', previewUrl: remote, links: [] }], entries: [], files: [], matches: [], collections: [], favorites: new Set(), notes: new Map(), thumbsByInstance: new Map(), blobs: [] }).values()]);
+  assert.deepEqual(remoteOnly[0].previews, [{ url: remote, thumb: '' }]);
+});
+
 test('sécurité : décompression bornée et noms maquillés refusés', async () => {
   const { inflate } = await import('../assets/js/core/dbpf.js');
   const { deflateRawSync } = await import('node:zlib');

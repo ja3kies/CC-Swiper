@@ -103,7 +103,7 @@ export function parseLink(input) {
     if (seg[0] === 'posts' && seg[1]) {
       out.isItemPage = true; out.externalId = (seg[1].match(/(\d+)$/) || [])[1] || '';
       out.title = words(seg[1].replace(/-?\d+$/, ''));
-      out.creator = seg[0] === 'posts' && seg[1] ? '' : '';
+      out.creator = ''; // un billet Patreon ne porte pas le nom du créateur dans l’adresse
     } else if (seg[0] === 'cw' || seg[0] === 'c') {
       out.creator = seg[1] || '';
       if (seg[1] && !['posts', 'home', 'about', 'membership', 'collections', 'shop'].includes(seg[2] || '')) out.isCreatorPage = true;

@@ -58,21 +58,26 @@ def _retry_wait(exc, attempt):
 def _get(url, timeout=REQUEST_TIMEOUT, retries=2):
     # Contexte TLS par défaut de urllib (vérification des certificats comprise) :
     # un contexte explicite casse la lecture derrière certains relais réseau locaux.
+    last = None
     for attempt in range(retries + 1):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.status, resp.geturl(), resp.headers.get("Content-Type", ""), resp.read()
         except urllib.error.HTTPError as exc:
+            last = exc
             if exc.code in (404, 410):
                 return exc.code, url, "", b""  # page absente (robots.txt absent = accès permis)
             if exc.code in (429, 503) and attempt < retries:
                 time.sleep(_retry_wait(exc, attempt))  # trop de demandes : attendre avant de réessayer
                 continue
-        except Exception:
-            pass
+        except Exception as exc:
+            last = exc
         if attempt < retries:
             time.sleep(1.0 * (attempt + 1))
+    # Une lecture qui échoue est signalée dans le journal du workflow : on sait pourquoi une page manque.
+    if last is not None:
+        print(f"lecture impossible : {url} ({type(last).__name__}: {last})", flush=True)
     return None, url, "", b""
 
 

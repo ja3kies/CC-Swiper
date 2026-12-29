@@ -151,6 +151,33 @@ test('fumée : la CI lance le test navigateur Playwright', () => {
   assert.ok(smoke.includes('chromium.launch'), 'smoke.mjs ne lance pas Chromium');
 });
 
+test('mise à jour : une nouvelle version prend la main et recharge la page', () => {
+  const app = read('assets/app.js');
+  assert.ok(app.includes("addEventListener('controllerchange'"), 'rechargement sur controllerchange absent');
+  assert.ok(app.includes('registration.update()'), 'recherche de mise à jour au retour sur l’onglet absente');
+  assert.ok(app.includes("fetch('./assets/preview-cache.json', { cache: 'no-store' })"), 'preview-cache.json sans no-store');
+  assert.ok(app.includes("fetch('./assets/creator-pages.json', { cache: 'no-store' })"), 'creator-pages.json sans no-store');
+  const sw = read('sw.js');
+  assert.ok(sw.includes("cache: 'no-cache'"), 'sw.js : réseau sans cache HTTP absent');
+  assert.ok(sw.includes('Promise.allSettled'), 'sw.js : précache non résilient');
+  assert.equal(sw.includes('c.addAll('), false, 'sw.js : précache tout ou rien encore présent');
+});
+
+test('actions : chaque data-action du site a un gestionnaire', () => {
+  const app = read('assets/app.js');
+  const start = app.indexOf('const actions = {');
+  assert.ok(start > 0, 'table des actions introuvable');
+  const block = app.slice(start, app.indexOf('\nasync function runRescan', start));
+  const keys = new Set();
+  for (const m of block.matchAll(/(?:^|[\s{,])(?:async\s+)?['"]?([a-z][a-z0-9-]*)['"]?\s*(?:\(|:)/gm)) keys.add(m[1]);
+  const files = ['index.html', ...readdirSync('assets/js/ui').map((f) => `assets/js/ui/${f}`)];
+  const missing = new Set();
+  for (const file of files) {
+    for (const m of read(file).matchAll(/data-action="([a-z][a-z0-9-]*)"/g)) if (!keys.has(m[1])) missing.add(m[1]);
+  }
+  assert.deepEqual([...missing], [], `data-action sans gestionnaire : ${[...missing].join(', ')}`);
+});
+
 test('aperçus : le site ne charge plus l’index des aperçus au démarrage', () => {
   assert.equal(read('assets/app.js').includes('preview-index.ndjson'), false, 'app.js charge encore preview-index.ndjson');
   assert.equal(read('sw.js').includes('preview-index.ndjson'), false, 'sw.js précache encore preview-index.ndjson');

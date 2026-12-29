@@ -1,6 +1,11 @@
 name: Aperçus depuis Tumblr
 on:
   workflow_dispatch:
+    inputs:
+      only_sites:
+        description: "Lire seulement les sites des créateurs (plus rapide, sans Tumblr)"
+        type: boolean
+        default: false
   schedule:
     - cron: '17 4 * * 1'
 permissions:
@@ -14,7 +19,7 @@ jobs:
       - name: Pillow (redimensionnement WebP)
         run: python3 -m pip install --quiet --break-system-packages pillow
       - name: Lire les pages des créateurs
-        run: python3 scripts/harvest_creator_previews.py
+        run: python3 scripts/harvest_creator_previews.py ${{ inputs.only_sites && '--only-sites' || '' }}
       - run: python3 scripts/refresh_from_pages.py
       # Les nouvelles images sont rangées dans le même passage : une seule PR par semaine.
       - name: Télécharger les images manquantes

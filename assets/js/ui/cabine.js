@@ -19,12 +19,15 @@ const save = () => db.setPref('cabine', { mode, who, locked: [...locked], off: [
   outfit: Object.entries(outfit).filter(([, it]) => it).map(([slot, it]) => [slot, it.id]) }).catch(() => {});
 async function restore() {
   const saved = await db.pref('cabine').catch(() => null);
-  if (saved) {
+  const list = (value) => (Array.isArray(value) ? value : []);
+  if (saved && typeof saved === 'object') {
     mode = saved.mode === 'full' ? 'full' : 'duo';
     who = AUDIENCES[saved.who] ? saved.who : '';
-    for (const slot of saved.locked || []) locked.add(slot);
-    for (const slot of saved.off || []) off.add(slot);
-    outfit = Object.fromEntries((saved.outfit || []).map(([slot, id]) => [slot, state.items.get(id)]).filter(([, it]) => it));
+    for (const slot of list(saved.locked)) if (typeof slot === 'string') locked.add(slot);
+    for (const slot of list(saved.off)) if (typeof slot === 'string') off.add(slot);
+    outfit = Object.fromEntries(list(saved.outfit)
+      .filter((pair) => Array.isArray(pair) && pair.length === 2 && typeof pair[0] === 'string')
+      .map(([slot, id]) => [slot, state.items.get(id)]).filter(([, it]) => it));
   }
   restored = true;
 }
@@ -86,6 +89,7 @@ export const cabine = {
     <div id="outfit" class="outfit deal"></div><p class="note">Le type de chaque pièce est deviné d’après son nom : une erreur reste possible.</p>`,
   update() {
     const show = () => { if (!$('#outfit')) return; if (!Object.keys(outfit).length) fill(); paint(); };
-    restored ? show() : restore().then(show);
+    if (restored) return show();
+    restore().catch((err) => { console.warn('Cabine : réglages illisibles, retour aux valeurs par défaut.', err); restored = true; }).then(show);
   },
 };
