@@ -48,6 +48,8 @@ export async function renameCreator(oldName, newName) {
   const oldKey = normalizeCreatorName(oldName), newKey = normalizeCreatorName(name);
   if (!newKey) return toast('Nom de créateur invalide.');
   if (oldKey !== newKey) return toast('Pour éviter de fusionner deux créateurs différents, cette correction ne peut modifier que la graphie du même nom. Vérifie les alias dans la file de revue.');
+  state.creatorNameOverrides.set(oldKey, name);
+  await db.setPref('creatorNameOverrides', [...state.creatorNameOverrides]);
   const rows = await db.getAll('entries');
   const updates = rows.filter((row) => normalizeCreatorName(row.creator) === oldKey && !row.userCreator)
     .map((row) => ({ ...row, creator: name, userCreator: true }));
