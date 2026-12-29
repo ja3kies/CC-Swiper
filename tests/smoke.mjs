@@ -84,10 +84,13 @@ try {
     await page.waitForSelector('#results .card', { timeout: TIMEOUT });
     await page.fill('#globalSearch', 'Malika');
     await page.press('#globalSearch', 'Enter');
-    await page.waitForFunction(() => location.hash.startsWith('#/boutique') && document.querySelector('#shopCount')?.textContent?.includes('pièce'), null, { timeout: TIMEOUT });
-    await page.waitForSelector('#results .card', { timeout: TIMEOUT });
+    // Attendre la fin du rendu de la recherche : la liste d’avant (tout le rayon) peut encore être à l’écran.
+    await page.waitForFunction(() => {
+      const titles = [...document.querySelectorAll('#results .card-title')].map((el) => el.textContent || '');
+      return location.hash.startsWith('#/boutique?q=Malika') && titles.length > 0 && titles.some((title) => /malika/i.test(title));
+    }, null, { timeout: TIMEOUT });
     const titles = await page.locator('#results .card-title').allTextContents();
-    assert.ok(titles.length > 0 && titles.some((title) => /malika/i.test(title)), `résultats inattendus : ${titles.slice(0, 3).join(', ')}`);
+    assert.ok(titles.length > 0 && titles.every((title) => /malika/i.test(title)), `résultats inattendus : ${titles.slice(0, 3).join(', ')}`);
   });
 
   await step('fiche : ouverture et fermeture', async () => {
