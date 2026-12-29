@@ -18,6 +18,18 @@ class Match(unittest.TestCase):
         records = [record("AdelaHair V2"), record("Adela Hairband"), record("Adela Hair", previewUrl="x")]
         self.assertEqual(list(h.match_tumblr(records, {"demo": [POST]})), ["AdelaHair V2"])
 
+    def test_www_tumblr_profile_link_names_the_blog(self):
+        record = {"id": "x", "title": "Adela Hair", "links": [
+            {"kind": "creator-profile", "url": "https://www.tumblr.com/poyopoyosim"},
+            {"kind": "creator-profile", "url": "https://demo.tumblr.com/"},
+            {"kind": "creator-profile", "url": "https://www.tumblr.com/blog/view/other/794854167509368832"},
+            {"kind": "creator-profile", "url": "https://www.tumblr.com/imvikai/629883538527879168/eleanor"},
+            {"kind": "preview-source", "url": "https://www.tumblr.com/not-a-profile"},
+            {"kind": "cc-page", "url": "https://www.tumblr.com/ignored/123/x"},
+        ]}
+        self.assertEqual(h.tumblr_blogs(record), ["poyopoyosim", "demo", "other"])
+        self.assertEqual(list(h.match_tumblr([record], {"poyopoyosim": [POST]})), ["x"])
+
     def test_name_at_start_or_after_short_prefix(self):
         posts = {"demo": [
             {**POST, "title": "FRZRBUNNY - Vanilla Hair", "slug": "frzrbunny-vanilla-hair"},
@@ -148,6 +160,10 @@ class Match(unittest.TestCase):
         self.assertEqual(h._retry_wait(err(503), 1), 16.0)
         self.assertEqual(h._retry_wait(err(429), 5), 60.0)
 
+    def test_robots_missing_file_allows_access(self):
+        with mock.patch.object(h, "_get", lambda url, **k: (404, url, "", b"")):
+            self.assertTrue(h.robots_allows("https://demo.example/page"))
+
     def test_get_waits_and_retries_after_429(self):
         import urllib.error
         import email.message
@@ -179,3 +195,129 @@ class Match(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(body, b"png")
         self.assertEqual(waits, [7.0])
+
+
+SITE = {"demo.wixsite.com": {"sitemap": "https://demo.wixsite.com/site/blog-posts-sitemap.xml", "path": r"/post/"}}
+
+
+def site_link(url, kind="creator-downloads"):
+    return {"kind": kind, "url": url}
+
+
+def site_record(title, *links, **extra):
+    return {"id": title, "title": title, "links": list(links), **extra}
+
+
+class CreatorSites(unittest.TestCase):
+    XML = ("<urlset>"
+           "<url><loc>https://demo.wixsite.com/site/post/eyebrows-n10-and-n11</loc></url>"
+           "<url><loc>https://demo.wixsite.com/site/post/unrelated-set</loc></url>"
+           "<url><loc>https://demo.wixsite.com/site/other-page</loc></url>"
+           "</urlset>")
+    PAGE = ('<html><head><meta content="https://static.wixstatic.com/media/a.png" property="og:image">'
+            '<meta content="[poyopoyo] Eyebrows N10 and N11" property="og:title">'
+            '</head></html>')
+
+    def fake_site(self, pages, calls):
+        def fake_get_text(url, **k):
+            if url.endswith("robots.txt"):
+                return "User-agent: *\nAllow: /\n"
+            if url.endswith(".xml"):
+                return self.XML
+            calls.append(url)
+            return pages.get(url)
+        return fake_get_text
+
+    def test_reads_only_pages_whose_slug_passes_name_rule(self):
+        records = [site_record("Eyebrows N10", site_link("https://demo.wixsite.com/site/sims-download"))]
+        calls = []
+        page_url = "https://demo.wixsite.com/site/post/eyebrows-n10-and-n11"
+        with mock.patch.dict(h.CREATOR_SITES, SITE, clear=True), \
+             mock.patch.object(h, "_get_text", self.fake_site({page_url: self.PAGE}, calls)), \
+             mock.patch.object(h.time, "sleep"):
+            posts = h.fetch_creator_sites(records)
+            matches = h.match_creator_sites(records, posts)
+        self.assertEqual(calls, [page_url])  # pas de téléchargement des autres pages
+        post = posts["demo.wixsite.com"][0]
+        self.assertEqual(post["title"], "[poyopoyo] Eyebrows N10 and N11")
+        self.assertEqual(post["image"], "https://static.wixstatic.com/media/a.png")
+        match = matches["Eyebrows N10"]
+        self.assertEqual(match["url"], page_url)
+        self.assertEqual(match["slug"], "eyebrows-n10-and-n11")
+        self.assertEqual(match["site"], "demo.wixsite.com")
+
+    def test_name_rule_keeps_numbers_and_whole_words(self):
+        records = [site_record("Eyebrows N1", site_link("https://demo.wixsite.com/site/sims-download"))]
+        calls = []
+        with mock.patch.dict(h.CREATOR_SITES, SITE, clear=True), \
+             mock.patch.object(h, "_get_text", self.fake_site({}, calls)), \
+             mock.patch.object(h.time, "sleep"):
+            posts = h.fetch_creator_sites(records)
+        self.assertEqual(calls, [])
+        self.assertEqual(posts["demo.wixsite.com"], [])
+
+    def test_cards_with_preview_or_another_site_are_not_matched(self):
+        records = [
+            site_record("Eyebrows N10", site_link("https://demo.wixsite.com/site/sims-download"), previewUrl="x"),
+            site_record("Unrelated Set", site_link("https://other.example/sims-download")),
+        ]
+        post = {"url": "https://demo.wixsite.com/site/post/unrelated-set", "slug": "unrelated-set",
+                "title": "Unrelated Set", "tags": [], "image": "https://static.wixstatic.com/media/b.png"}
+        self.assertEqual(h.match_creator_sites(records, {"demo.wixsite.com": [post], "other.example": [post]}), {})
+
+    def test_linked_site_page_is_read_and_matched(self):
+        records = [site_record("Goddess Nose Presets",
+                               site_link("https://dhreamcc.tumblr.com/post/1/goddess-nose-presets", "cc-page"))]
+        url = "https://dhreamcc.tumblr.com/post/1/goddess-nose-presets"
+        page = ('<meta property="og:title" content="Goddess Nose Presets">'
+                '<meta property="og:image" content="https://64.media.tumblr.com/g.png">')
+        calls = []
+
+        def fake_get_text(u, **k):
+            if u.endswith("robots.txt"):
+                return ""  # robots.txt absent (404) : accès permis
+            calls.append(u)
+            return page
+
+        with mock.patch.dict(h.CREATOR_SITES, {"dhreamcc.tumblr.com": {"links": True}}, clear=True), \
+             mock.patch.object(h, "_get_text", fake_get_text), mock.patch.object(h.time, "sleep"):
+            posts = h.fetch_creator_sites(records)
+        self.assertEqual(calls, [url])
+        match = h.match_creator_sites(records, posts)["Goddess Nose Presets"]
+        self.assertEqual(match["image"], "https://64.media.tumblr.com/g.png")
+        self.assertEqual(match["domain"], "64.media.tumblr.com")
+
+    def test_site_refused_by_robots_is_skipped(self):
+        records = [site_record("Goddess Nose Presets",
+                               site_link("https://dhreamcc.tumblr.com/post/1/goddess-nose-presets", "cc-page"))]
+        calls = []
+
+        def fake_get_text(u, **k):
+            if u.endswith("robots.txt"):
+                return "User-agent: *\nDisallow: /\n"
+            calls.append(u)
+            return ""
+
+        with mock.patch.dict(h.CREATOR_SITES, {"dhreamcc.tumblr.com": {"links": True}}, clear=True), \
+             mock.patch.object(h, "_get_text", fake_get_text), mock.patch.object(h.time, "sleep"):
+            posts = h.fetch_creator_sites(records)
+        self.assertEqual(calls, [])
+        self.assertEqual(posts["dhreamcc.tumblr.com"], [])
+
+    def test_page_post_parses_meta_and_title_fallback(self):
+        text = ('<html><head><title> Adela Hair  |  Shop </title>'
+                '<meta name="article:tag" content="adela hair"/>'
+                '<meta content="https://cdn.example/a.png" name="og:image"/>'
+                '</head></html>')
+        post = h.page_post("https://demo.example/product-page/adela-hair", text)
+        self.assertEqual(post["title"], "Adela Hair | Shop")
+        self.assertEqual(post["slug"], "adela-hair")
+        self.assertEqual(post["tags"], ["adela hair"])
+        self.assertEqual(post["image"], "https://cdn.example/a.png")
+        self.assertIsNone(h.page_post("https://demo.example/x", ""))
+
+    def test_meta_handles_both_attribute_orders(self):
+        text = ('<meta property="og:image" content="https://a/1.png">'
+                '<meta content="https://a/2.png" property="og:image">')
+        self.assertEqual(h.meta_all(text, "og:image"), ["https://a/1.png", "https://a/2.png"])
+        self.assertIsNone(h.meta_content(text, "og:title"))

@@ -5,12 +5,15 @@
 - Attaches previews from approved creator pages:
   * SEOULSOUL -> seoul-soul.com CC posts (matched by collection number)
   * Tumblr creators -> their own posts (matched by title, legacy read API)
+  * creator-owned sites already linked in the cards (Andirz, CeceSimsXO, POYOPOYO,
+    Dhream) -> their pages or posts (matched by title or slug, same name rule)
 - Updates assets/catalogue-*.ndjson and assets/preview-index.ndjson.
 - Does not use image generation: images are the creators' own cover images.
 
 Usage:
-  python scripts/harvest_creator_previews.py            # fetch and update
-  python scripts/harvest_creator_previews.py --dry-run  # report only
+  python scripts/harvest_creator_previews.py             # fetch and update
+  python scripts/harvest_creator_previews.py --dry-run   # report only
+  python scripts/harvest_creator_previews.py --only-sites  # creator sites only (no Tumblr/SEOULSOUL)
 """
 from __future__ import annotations
 
@@ -62,7 +65,7 @@ def _get(url, timeout=REQUEST_TIMEOUT, retries=2):
                 return resp.status, resp.geturl(), resp.headers.get("Content-Type", ""), resp.read()
         except urllib.error.HTTPError as exc:
             if exc.code in (404, 410):
-                return None, url, "", b""
+                return exc.code, url, "", b""  # page absente (robots.txt absent = accès permis)
             if exc.code in (429, 503) and attempt < retries:
                 time.sleep(_retry_wait(exc, attempt))  # trop de demandes : attendre avant de réessayer
                 continue
@@ -95,14 +98,64 @@ def is_banned(url):
 def compact(text):
     return norm(text).replace(" ", "")
 
+
+# Sites possédés par les créateurs et déjà liés dans les fiches.
+# sitemap : liste des pages du site ; path : motif d'URL à garder.
+# links : pas de sitemap, on lit les pages déjà liées par les fiches (cc-page).
+CREATOR_SITES = {
+    "andirz.com": {"sitemap": "https://andirz.com/sitemap.xml", "path": r"/mod/"},
+    "cecesimsxo.com": {"sitemap": "https://www.cecesimsxo.com/store-products-sitemap.xml", "path": r"/product-page/"},
+    "ppoyyopoyo.wixsite.com": {
+        "sitemap": "https://ppoyyopoyo.wixsite.com/pyopyosim/blog-posts-sitemap.xml",
+        "path": r"/post/",
+    },
+    "dhreamcc.tumblr.com": {"links": True},
+}
+
+
+def site_key(host):
+    host = (host or "").lower()
+    return host[4:] if host.startswith("www.") else host
+
+
+def record_sites(record):
+    """Clés des sites créateurs liés par la fiche."""
+    return {key for link in record.get("links") or []
+            if (key := site_key(host_of(link.get("url")))) in CREATOR_SITES}
+
+
+def cards_for_site(records, key):
+    return [r for r in records if not r.get("previewUrl") and key in record_sites(r)]
+
+
+def slug_of(url):
+    parts = [part for part in urllib.parse.urlsplit(str(url or "")).path.split("/") if part]
+    return parts[-1] if parts else ""
+
 # --------------------------------------------------------------------------- #
 # Sources
 # --------------------------------------------------------------------------- #
 
 def tumblr_blogs(record):
-    """Blogs Tumblr du créateur de la fiche."""
-    hosts = (host_of(l.get("url")) for l in record.get("links") or [] if l.get("kind") == "creator-profile")
-    return [h.split(".")[0] for h in hosts if h.endswith(".tumblr.com") and h != "www.tumblr.com"]
+    """Blogs Tumblr du créateur de la fiche (sous-domaine ou www.tumblr.com/<nom>)."""
+    blogs = []
+    for link in record.get("links") or []:
+        if link.get("kind") != "creator-profile":
+            continue
+        host = host_of(link.get("url"))
+        blog = ""
+        if host.endswith(".tumblr.com") and host not in ("www.tumblr.com", "tumblr.com"):
+            blog = host.split(".")[0]
+        elif host in ("www.tumblr.com", "tumblr.com"):
+            # Profil ou billet : /<nom> ou /blog/view/<nom>/<id>. Les autres pages sont ignorées.
+            parts = [p for p in urllib.parse.urlsplit(link.get("url")).path.split("/") if p]
+            if len(parts) >= 3 and parts[0] == "blog" and parts[1] == "view":
+                blog = parts[2]
+            elif len(parts) == 1:
+                blog = parts[0]
+        if blog and blog not in blogs:
+            blogs.append(blog)
+    return blogs
 
 
 def robots_allows(url):
@@ -209,6 +262,119 @@ def fetch_tumblr_posts(blogs, max_posts=MAX_POSTS_PER_BLOG):
         print(f"tumblr {blog}: {len(out[blog])} posts{note}", flush=True)
         time.sleep(TUMBLR_PAUSE)
     return out
+
+
+def meta_all(text, key):
+    """Valeurs de content pour les balises meta property/name = key (les deux ordres d'attributs)."""
+    values = []
+    for tag in re.findall(r"<meta\b[^>]*>", text or "", re.I):
+        if not re.search(r"(?:property|name)\s*=\s*[\"']" + re.escape(key) + r"[\"']", tag, re.I):
+            continue
+        found = re.search(r'content\s*=\s*"([^"]*)"', tag) or re.search(r"content\s*=\s*'([^']*)'", tag)
+        if found:
+            value = html.unescape(found.group(1)).strip()
+            if value:
+                values.append(value)
+    return values
+
+
+def meta_content(text, key):
+    values = meta_all(text, key)
+    return values[0] if values else None
+
+
+def html_title(text):
+    found = re.search(r"<title[^>]*>(.*?)</title>", text or "", re.S | re.I)
+    if not found:
+        return ""
+    return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", found.group(1)))).strip()
+
+
+def page_post(url, text):
+    """Billet ou page produit : titre, slug, tags et image de partage (og:image)."""
+    if not text:
+        return None
+    title = meta_content(text, "og:title") or html_title(text)
+    image = meta_content(text, "og:image") or meta_content(text, "twitter:image")
+    return {
+        "url": url,
+        "slug": slug_of(url),
+        "title": title or "",
+        "tags": meta_all(text, "article:tag"),
+        "image": image,
+    }
+
+
+def _host_allowed(url, robots):
+    """robots.txt une fois par hôte ; illisible (limite de débit) = pas de lecture ce passage."""
+    host = host_of(url)
+    if host not in robots:
+        robots[host] = robots_allows(url)
+    allowed = robots[host]
+    if allowed is False:
+        print(f"site {host}: refusé par robots.txt", flush=True)
+    elif allowed is None:
+        print(f"site {host}: robots.txt illisible, à réessayer", flush=True)
+    return bool(allowed)
+
+
+def fetch_creator_sites(records):
+    """Pages des sites des créateurs déjà liés dans les fiches.
+
+    Le nom du CC est d'abord cherché dans le slug de l'adresse (sans réseau) : seule une page
+    qui passe la règle du nom est téléchargée, puis la règle est appliquée au vrai titre lu.
+    """
+    out = {}
+    robots = {}
+    for key in sorted(CREATOR_SITES):
+        cards = cards_for_site(records, key)
+        if not cards:
+            continue
+        site = CREATOR_SITES[key]
+        if site.get("sitemap"):
+            if not _host_allowed(site["sitemap"], robots):
+                out[key] = []
+                continue
+            xml = _get_text(site["sitemap"]) or ""
+            urls = [u for u in re.findall(r"<loc>([^<]+)</loc>", xml) if re.search(site["path"], u)]
+        else:
+            urls = sorted({link.get("url") for record in cards for link in record.get("links") or []
+                           if site_key(host_of(link.get("url"))) == key and link.get("url")})
+        posts = []
+        for url in urls:
+            if not any(title_matches(card.get("title"), {"slug": slug_of(url)}) for card in cards):
+                continue
+            if not _host_allowed(url, robots):
+                continue
+            post = page_post(url, _get_text(url, retries=1))
+            if post and post.get("image"):
+                posts.append(post)
+            time.sleep(0.3)
+        out[key] = posts
+        print(f"site {key}: {len(posts)} pages retenues sur {len(urls)}", flush=True)
+    return out
+
+
+def match_creator_sites(records, site_posts):
+    found = {}
+    for key, posts in site_posts.items():
+        if not posts:
+            continue
+        for record in cards_for_site(records, key):
+            candidates = [p for p in posts if p.get("image") and title_matches(record.get("title"), p)]
+            if candidates:
+                candidates.sort(key=lambda p: len(p.get("slug") or ""))
+                post = candidates[0]
+                found[record["id"]] = {
+                    "site": key,
+                    "url": post.get("url"),
+                    "image": post.get("image"),
+                    "pageTitle": post.get("title") or None,
+                    "slug": post.get("slug") or "",
+                    "tags": list(post.get("tags") or []),
+                    "domain": host_of(post.get("image")),
+                }
+    return found
 
 
 def fetch_seoul_pages():
@@ -345,7 +511,8 @@ def upsert_link(links, url, kind, label):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Harvest creator-owned CC previews")
-    parser.add_argument("--cache", help="JSON file with pre-fetched tumblr/seoul data")
+    parser.add_argument("--cache", help="JSON file with pre-fetched tumblr/seoul/site data")
+    parser.add_argument("--only-sites", action="store_true", help="read creator sites only (no Tumblr, no SEOULSOUL)")
     parser.add_argument("--dry-run", action="store_true", help="report only, do not write files")
     args = parser.parse_args(argv)
 
@@ -366,9 +533,14 @@ def main(argv=None):
         data = json.loads(Path(args.cache).read_text(encoding="utf-8"))
         tumblr_posts = data.get("tumblr") or {}
         seoul_pages = data.get("seoul") or {}
+        site_posts = data.get("sites") or {}
     else:
-        tumblr_posts = fetch_tumblr_posts(sorted({b for r in records if not r.get("previewUrl") for b in tumblr_blogs(r)}))
-        seoul_pages = fetch_seoul_pages()
+        if args.only_sites:
+            tumblr_posts, seoul_pages = {}, {}
+        else:
+            tumblr_posts = fetch_tumblr_posts(sorted({b for r in records if not r.get("previewUrl") for b in tumblr_blogs(r)}))
+            seoul_pages = fetch_seoul_pages()
+        site_posts = fetch_creator_sites(records)
 
     # 1) remove banned ccsims previews and links
     removed_previews = 0
@@ -388,18 +560,19 @@ def main(argv=None):
     # 2) match approved sources
     seoul_matches = match_seoul(records, seoul_pages)
     tumblr_matches = match_tumblr(records, tumblr_posts)
+    site_matches = match_creator_sites(records, site_posts)
     verifier = ImageVerifier()
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     index_entries = {}
-    added_seoul = added_tumblr = 0
+    added_seoul = added_tumblr = added_site = 0
     skipped_verify = 0
     for record in records:
         source = None
-        if record["id"] in seoul_matches:
-            source = ("seoul", seoul_matches[record["id"]])
-        elif record["id"] in tumblr_matches:
-            source = ("tumblr", tumblr_matches[record["id"]])
+        for kind_name, matches in (("seoul", seoul_matches), ("tumblr", tumblr_matches), ("site", site_matches)):
+            if record["id"] in matches:
+                source = (kind_name, matches[record["id"]])
+                break
         if not source or record.get("previewUrl"):
             # existing valid previews (non-ccsims) stay untouched
             continue
@@ -429,12 +602,17 @@ def main(argv=None):
         else:
             upsert_link(links, match["url"], "preview-source", "Source de l’aperçu")
             creator = record.get("creator") or "créateur"
-            credit = f"Tumblr — {creator}"
             alt = f"{record['title']} — aperçu du créateur"
             method = "creator-post-match"
-            domain = match.get("domain") or "tumblr.com"
             page_title = match.get("pageTitle")
-            added_tumblr += 1
+            if kind == "tumblr":
+                credit = f"Tumblr — {creator}"
+                domain = match.get("domain") or "tumblr.com"
+                added_tumblr += 1
+            else:
+                credit = f"Site du créateur — {creator}"
+                domain = match.get("domain") or match.get("site") or ""
+                added_site += 1
         record["previewUrl"] = image
         record["previewAlt"] = alt
         record["previewCredit"] = credit
@@ -448,7 +626,7 @@ def main(argv=None):
             "alt": alt,
             "pageTitle": page_title,
             # Slug et tags du billet : la validation refait la règle du nom sans réseau.
-            **({"postSlug": match.get("slug") or None, "postTags": match.get("tags") or []} if kind == "tumblr" else {}),
+            **({"postSlug": match.get("slug") or None, "postTags": match.get("tags") or []} if kind in ("tumblr", "site") else {}),
             "credit": credit,
             "confidence": "high",
             "review": "confirmed",
@@ -477,7 +655,8 @@ def main(argv=None):
 
     public_previews = sum(bool(r.get("previewUrl")) for r in records)
     print(f"removed ccsims previews: {removed_previews}; removed ccsims links: {removed_links}")
-    print(f"added seoul previews: {added_seoul}; added tumblr previews: {added_tumblr}; verify skipped: {skipped_verify}")
+    print(f"added seoul previews: {added_seoul}; added tumblr previews: {added_tumblr}; "
+          f"added site previews: {added_site}; verify skipped: {skipped_verify}")
     print(f"public previews now: {public_previews}; index entries: {len(old_index)}")
 
     if args.dry_run:
