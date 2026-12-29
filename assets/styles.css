@@ -2,8 +2,8 @@
 @font-face { font-family: 'DM Sans'; src: url('./fonts/dmsans.woff') format('woff'); font-weight: 100 900; font-display: swap; }
 
 :root {
-  --ink: #141044; --ink-soft: #55507a; --paper: #f4f3ff; --white: #fff; --line: #e0ddf5;
-  --cobalt: #4f35d2; --cobalt-dark: #3a24ab; --live: #0b7a5c; --sun: #ffb52e; --orchid: #8b52d1; --pink: #e0338a; --danger: #b3261e; --teal: #14c4bd; --gem: #c6f226;
+  --ink: #170B42; --ink-soft: #55507a; --paper: #F8F9FC; --white: #fff; --line: #e0ddf5;
+  --cobalt: #6324E6; --cobalt-dark: #4b16b8; --live: #0b7a5c; --sun: #ffb52e; --orchid: #8b52d1; --pink: #e0338a; --danger: #b3261e; --teal: #00E5FF; --gem: #96FF00;
   --display: 'Poppins', system-ui, sans-serif; --body: 'DM Sans', system-ui, sans-serif;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px; --s7: 64px;
   --gutter: clamp(16px, 4vw, 48px);
@@ -474,3 +474,4 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .creator-suggestion { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
 .creator-review-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: none; }
 @media (max-width: 700px) { .creator-review-item { flex-direction: column; } .creator-review-actions { justify-content: flex-start; } }
+\n/* OObega brand identity */\n.wordmark{gap:10px}.wordmark img{display:block;width:154px;height:auto;max-height:46px;object-fit:contain}@media(max-width:760px){.wordmark img{width:128px;max-height:40px}}\n
