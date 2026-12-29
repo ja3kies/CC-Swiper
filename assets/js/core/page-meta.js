@@ -47,19 +47,16 @@ function jsonLdNodes(html) {
 }
 
 function findCreatorPage(html, base) {
-  let fallback = '';
   let count = 0;
-  for (const m of html.matchAll(/<a\b[^>]*>/gi)) {
+  for (const m of html.matchAll(/<a\\b[^>]*>/gi)) {
     if (++count > 6000) break;
     const a = attrsOf(m[0]);
+    if (!/author|creator/i.test(`${a.rel || ''} ${a.class || ''} ${a.id || ''} ${a.itemprop || ''}`)) continue;
     const parsed = parseLink(absUrl(a.href, base));
-    if (!parsed?.isCreatorPage) continue;
-    if (/author|creator/i.test(`${a.rel || ''} ${a.class || ''} ${a.id || ''}`)) return parsed.url;
-    if (!fallback) fallback = parsed.url;
+    if (parsed?.isCreatorPage) return parsed.url;
   }
-  return fallback;
+  return '';
 }
-
 function findAvatar(html, base, creatorPage, authorImage) {
   const tumblr = avatarForProfile(creatorPage);
   if (tumblr) return tumblr;
