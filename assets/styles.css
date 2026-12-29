@@ -2,8 +2,8 @@
 @font-face { font-family: 'DM Sans'; src: url('./fonts/dmsans.woff') format('woff'); font-weight: 100 900; font-display: swap; }
 
 :root {
-  --ink: #141044; --ink-soft: #55507a; --paper: #f4f3ff; --white: #fff; --line: #e0ddf5;
-  --cobalt: #4f35d2; --cobalt-dark: #3a24ab; --live: #0b7a5c; --sun: #ffb52e; --orchid: #8b52d1; --pink: #e0338a; --danger: #b3261e; --teal: #14c4bd; --gem: #c6f226;
+  --ink: #170B42; --ink-soft: #55507a; --paper: #F8F9FC; --white: #fff; --line: #e0ddf5;
+  --cobalt: #6324E6; --cobalt-dark: #4a17b8; --live: #0b7a5c; --sun: #ffb52e; --orchid: #8b52d1; --pink: #e0338a; --danger: #b3261e; --teal: #14c4bd; --gem: #96FF00;
   --display: 'Poppins', system-ui, sans-serif; --body: 'DM Sans', system-ui, sans-serif;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px; --s7: 64px;
   --gutter: clamp(16px, 4vw, 48px);
@@ -278,7 +278,7 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 420px) { .main-nav { padding-inline: 0; } .main-nav a { font-size: 11px; padding-inline: 2px; } }
 
 /* ——— Oobega v2 : univers Sims, parcours boutique ——— */
-.wordmark img { border-radius: 12px; background: var(--white); animation: float 4s ease-in-out infinite; }
+.wordmark img { animation: float 4s ease-in-out infinite; }
 .wordmark:hover img { animation: wiggle .5s ease; }
 @keyframes float { 50% { transform: translateY(-3px); } }
 @keyframes wiggle { 25% { transform: rotate(-12deg) scale(1.1); } 75% { transform: rotate(10deg) scale(1.1); } }
@@ -321,7 +321,7 @@ body:is([data-page=mods], [data-page=connexions], [data-page=cabine]) .aisle-bar
 .starts { border: 0; gap: var(--s4); }
 .starts > * { padding: var(--s5); background: var(--white); border-radius: 20px; border-bottom: 4px solid var(--teal); }
 .aisles > div { display: flex; flex-wrap: wrap; gap: var(--s5); }
-.aisle { width: 132px; height: 132px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 50%; padding: var(--s3); border: 4px solid var(--white); box-shadow: 0 6px 18px #1410441f; transition: transform .2s cubic-bezier(.2, .8, .2, 1.5); }
+.aisle { width: 132px; height: 132px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 50%; padding: var(--s3); border: 4px solid var(--white); box-shadow: 0 6px 18px #170B421f; transition: transform .2s cubic-bezier(.2, .8, .2, 1.5); }
 .aisle:hover { transform: scale(1.08) rotate(-3deg); }
 .aisle span { font: 700 15px/1.2 var(--display); }
 
@@ -413,7 +413,7 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 @keyframes spin { to { transform: rotate(360deg); } }
 #results { transition: opacity .2s; } #results.searching { opacity: .4; animation: searchPulse 1.2s ease-in-out infinite; }
 @keyframes searchPulse { 0%, 100% { opacity: .4; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
-.suggest { position: absolute; top: calc(100% + 8px); right: 0; width: min(420px, 92vw); padding: var(--s2); background: var(--white); color: var(--ink); border-radius: 16px; box-shadow: 0 18px 50px #14104440; animation: rise .2s ease-out; }
+.suggest { position: absolute; top: calc(100% + 8px); right: 0; width: min(420px, 92vw); padding: var(--s2); background: var(--white); color: var(--ink); border-radius: 16px; box-shadow: 0 18px 50px #170B4240; animation: rise .2s ease-out; }
 .suggest a { display: flex; gap: var(--s3); align-items: center; padding: var(--s2); border-radius: 10px; color: inherit; text-decoration: none; }
 .suggest a:hover, .suggest a:focus-visible { background: var(--paper); }
 .suggest .card-media { width: 44px; height: 54px; flex: none; border-radius: 8px; }
@@ -457,7 +457,7 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .creator-brandmarks { display: flex; align-items: center; gap: 5px; flex: none; }
 .creator-brandmarks .initial { width: 48px; height: 48px; }
 .creator-mark { display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid var(--line); border-radius: 50%; overflow: hidden; background: var(--white); flex: none; transition: transform .15s, box-shadow .15s; }
-.creator-mark:hover { transform: translateY(-2px) scale(1.08); box-shadow: 0 3px 10px #14104420; }
+.creator-mark:hover { transform: translateY(-2px) scale(1.08); box-shadow: 0 3px 10px #170B4220; }
 .creator-mark img { width: 17px; height: 17px; object-fit: contain; }
 
 /* Annuaire central et revue des identités : compact, lisible et utilisable au clavier. */
@@ -474,3 +474,7 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .creator-suggestion { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
 .creator-review-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: none; }
 @media (max-width: 700px) { .creator-review-item { flex-direction: column; } .creator-review-actions { justify-content: flex-start; } }
+/* Aide affichée seulement si l’application n’a pas démarré au bout de 8 secondes. */
+.boot-help { visibility: hidden; animation: boot-help 0s 8s forwards; }
+@keyframes boot-help { to { visibility: visible; } }
+.slot-tools { flex-wrap: wrap; justify-content: center; }

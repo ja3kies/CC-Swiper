@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img"><title>Oobega</title><g>
+<path d="M50 160C22 176 16 192 28 201" fill="none" stroke="#6FC400" stroke-width="13" stroke-linecap="round"/>
+<path d="M196 122C226 118 240 126 234 141" fill="none" stroke="#6FC400" stroke-width="13" stroke-linecap="round"/>
+<g transform="rotate(-17 118 152)">
+<rect x="56" y="92" width="134" height="138" rx="36" fill="#3D12A8"/>
+<path d="M92 86H140Q146 86 146 92L148 106Q150 116 160 117L175 119Q184 121 184 130V186Q184 222 148 222H92Q56 222 56 186V122Q56 86 92 86Z" fill="#6324E6"/>
+<rect x="88" y="124" width="24" height="50" rx="12" fill="#fff"/><rect x="132" y="124" width="24" height="50" rx="12" fill="#fff"/>
+</g>
+<path d="M28 201C48 224 112 215 166 190S246 160 234 141" fill="none" stroke="#96FF00" stroke-width="17" stroke-linecap="round"/>
+<g transform="rotate(14 190 66)">
+<path d="M190 8L222 66L190 124L158 66Z" fill="#62C400"/>
+<path d="M190 8L158 66L190 78Z" fill="#B6FF4D"/><path d="M190 8L222 66L190 78Z" fill="#96FF00"/><path d="M190 124L158 66L190 78Z" fill="#7ADB00"/>
+</g>
+<g stroke="#96FF00" stroke-width="9" stroke-linecap="round"><path d="M110 58L117 74M141 46L141 66M84 80L97 89"/></g>
+<g fill="#96FF00"><path d="M136 12q3 13 13 16q-10 3-13 16q-3-13-13-16q10-3 13-16Z"/><path d="M237 28q3 13 13 16q-10 3-13 16q-3-13-13-16q10-3 13-16Z"/></g>
+</g></svg>

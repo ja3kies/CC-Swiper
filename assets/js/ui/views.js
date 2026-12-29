@@ -46,7 +46,7 @@ export const discover = {
         </div>
         <div class="lookbook">${looks(hero)}</div>
         <div class="hero-controls"><button type="button" class="btn small" data-action="hero-next">Voir d’autres CC</button>
-          <button type="button" class="btn small" data-action="hero-pause" aria-pressed="${paused}">${paused ? 'Reprendre la rotation' : 'Mettre en pause'}</button></div>
+          <button type="button" class="btn small" data-action="hero-pause" aria-pressed="${String(paused())}">${paused() ? 'Reprendre la rotation' : 'Mettre en pause'}</button></div>
       </section>
       ${mine.length ? '' : html`<section class="starts">
         <a href="#/mods"><strong>Ton dossier Mods</strong><span>Vois ce qui est installé, avec les vignettes du jeu.</span></a>
@@ -67,7 +67,9 @@ export const discover = {
 
 /* Vitrine : 5 autres CC toutes les 2 minutes (pause au survol, au focus, ou sur demande — WCAG 2.2.2). */
 export const HERO_DELAY = 120000;
-let turn = Math.floor(Date.now() / HERO_DELAY), paused = state.heroPaused !== undefined ? state.heroPaused : (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false);
+let turn = Math.floor(Date.now() / HERO_DELAY);
+// Lu à chaque usage : le choix enregistré arrive après le chargement du module.
+const paused = () => state.heroPaused ?? !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 let lastHeroHash = '';
 let cachedHeroPool = [];
 const heroPool = (visual) => {
@@ -88,9 +90,9 @@ export function nextHero() {
   turn++;
   set(box, looks(heroLooks(query(all().filter((i) => i.inCatalogue), { preview: true }))));
 }
-export async function toggleHero() { paused = !paused; state.heroPaused = paused; await db.setPref('heroPaused', paused); discover.update(); }
+export async function toggleHero() { state.heroPaused = !paused(); discover.update(); await db.setPref('heroPaused', state.heroPaused); }
 export function tickHero() {
-  if (!paused && !document.hidden && !document.querySelector('.hero:hover, .hero :focus-visible')) nextHero();
+  if (!paused() && !document.hidden && !document.querySelector('.hero:hover, .hero :focus-visible')) nextHero();
 }
 
 const creatorProfileUrls = (c) => [...new Set([...c.links.keys(), ...(state.creatorPages.get(c.name) || [])])];

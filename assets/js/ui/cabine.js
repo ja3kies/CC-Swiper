@@ -12,13 +12,13 @@ const worn = () => slotsFor(mode).map(([slot]) => !off.has(slot) && outfit[slot]
 
 function paint() {
   set($('#outfitMode'), [['duo', 'Haut et bas'], ['full', 'Robe ou ensemble']].map(([id, label]) =>
-    html`<button type="button" class="chip" data-action="outfit-mode" data-mode="${id}" aria-pressed="${mode === id}">${label}</button>`));
-  set($('#outfitSlots'), slotsFor(mode).map(([slot, label]) => html`<button type="button" class="chip" data-action="outfit-slot" data-slot="${slot}" aria-pressed="${!off.has(slot)}">${label}</button>`));
+    html`<button type="button" class="chip" data-action="outfit-mode" data-mode="${id}" aria-pressed="${String(!!(mode === id))}">${label}</button>`));
+  set($('#outfitSlots'), slotsFor(mode).map(([slot, label]) => html`<button type="button" class="chip" data-action="outfit-slot" data-slot="${slot}" aria-pressed="${String(!!(!off.has(slot)))}">${label}</button>`));
   set($('#outfit'), slotsFor(mode).filter(([slot]) => !off.has(slot)).map(([slot, label]) => {
     const it = outfit[slot] && state.items.get(outfit[slot].id);
     return it ? html`<div class="slot ${locked.has(slot) ? 'locked' : ''}"><h2>${label}</h2>${card(it)}
       <div class="slot-tools"><button type="button" class="site turn" data-action="outfit-step" data-slot="${slot}" data-dir="-1" aria-label="${label} précédent">${icon('chevron-down')}</button>
-      <button type="button" class="chip" data-action="lock" data-slot="${slot}" aria-pressed="${locked.has(slot)}">${locked.has(slot) ? 'Gardée' : 'Garder'}</button>
+      <button type="button" class="chip" data-action="lock" data-slot="${slot}" aria-pressed="${String(!!(locked.has(slot)))}">${locked.has(slot) ? 'Gardée' : 'Garder'}</button>
       <button type="button" class="site turn next" data-action="outfit-step" data-slot="${slot}" data-dir="1" aria-label="${label} suivant">${icon('chevron-down')}</button></div>
       <small class="note">${pool(all(), slot).length} choix</small></div>` : '';
   }));
