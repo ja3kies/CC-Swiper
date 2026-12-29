@@ -88,7 +88,7 @@ export function nextHero() {
   turn++;
   set(box, looks(heroLooks(query(all().filter((i) => i.inCatalogue), { preview: true }))));
 }
-export function toggleHero() { paused = !paused; state.heroPaused = paused; await db.setPref('heroPaused', paused); discover.update(); }
+export async function toggleHero() { paused = !paused; state.heroPaused = paused; await db.setPref('heroPaused', paused); discover.update(); }
 export function tickHero() {
   if (!paused && !document.hidden && !document.querySelector('.hero:hover, .hero :focus-visible')) nextHero();
 }
