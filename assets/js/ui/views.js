@@ -34,7 +34,8 @@ export const discover = {
     const todo = items.filter(VIEWS.todo).slice(0, 12);
     const recent = items.filter((i) => i.entry).sort((a, b) => String(b.addedAt).localeCompare(a.addedAt)).slice(0, 12);
     const hero = heroLooks(visual);
-    const categories = unique(catalogue, 'category');
+    // « À examiner » est un rayon de tri interne : pas une vitrine.
+    const categories = unique(catalogue, 'category').filter((c) => c !== 'À examiner');
     const connected = state.handles.has('mods') || state.files.length || state.matches.length;
     set($('#discover'), html`
       <section class="hero">
@@ -97,18 +98,9 @@ export function tickHero() {
 
 const creatorProfileUrls = (c) => [...new Set([...c.links.keys(), ...(state.creatorPages.get(c.name) || [])])];
 const avatarOf = (c) => c.avatar || state.avatars.get(c.name) || creatorProfileUrls(c).map(tumblrAvatar).find(Boolean);
-const profileMark = (url, name) => {
-  let favicon = '';
-  try { const host = new URL(url).hostname; favicon = `https://icons.duckduckgo.com/ip3/${host}.ico`; } catch { return ''; }
-  return html`<a class="creator-mark" href="${url}" target="_blank" rel="noopener noreferrer" title="${name} — ${siteOf(url).name}" aria-label="${name} — ${siteOf(url).name}"><img src="${favicon}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>`;
-};
-const creatorTile = (c) => {
-  const urls = creatorProfileUrls(c);
-  return html`<a class="creator" href="${`#/boutique?creator=${encodeURIComponent(c.name)}`}">
-    <span class="creator-brandmarks"><span class="initial t${tint(c.name)}">${[...c.name][0]}${avatarOf(c) ? html`<img src="${avatarOf(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
-    ${urls.slice(0, 3).map((url) => profileMark(url, c.name))}</span>
-    <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} installée${c.installed > 1 ? 's' : ''}` : ''}</small></span></a>`;
-};
+const creatorTile = (c) => html`<a class="creator" href="${`#/boutique?creator=${encodeURIComponent(c.name)}`}">
+  <span class="initial t${tint(c.name)}">${[...c.name][0]}${avatarOf(c) ? html`<img src="${avatarOf(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>
+  <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} installée${c.installed > 1 ? 's' : ''}` : ''}</small></span></a>`;
 const iconLink = (url, name, iconName) => html`<a class="site" href="${url}" target="_blank" rel="noopener noreferrer" title="${name}" aria-label="${name}">${icon(iconName)}</a>`;
 function creatorLinks(c) {
   const bySite = new Map(creatorProfileUrls(c).map((url) => [siteOf(url).name, url]));
@@ -128,11 +120,7 @@ export const creatorsView = {
     const shown = Number(p.n) || PAGE;
     const directory = buildCreatorDirectory(state.catalog, [...state.creatorPages]);
     const queue = (await db.pref('identityReviewQueue', [])).filter((task) => task.status === 'pending');
-    set($('#creatorDirectorySummary'), html`<div class="creator-stats">
-      <span><strong>${directory.length}</strong><small>créateurs identifiés</small></span>
-      <span><strong>${directory.reduce((n, item) => n + item.itemIds.length, 0)}</strong><small>fiches catalogue associées</small></span>
-      <span><strong>${queue.length}</strong><small>vérifications en attente</small></span>
-    </div>`);
+    $('#creatorDirectorySummary').textContent = `${plural(directory.length, 'créateur identifié', 'créateurs identifiés')}${queue.length ? ` · ${queue.length} à vérifier` : ''}`;
     set($('#creatorReviewQueue'), queue.length ? html`<section class="creator-review">
       <header><h2>À vérifier</h2><p>Les propositions incertaines attendent ta confirmation.</p></header>
       ${queue.slice(0, 20).map((task) => html`<article class="creator-review-item">
@@ -146,9 +134,8 @@ export const creatorsView = {
         </div></article>`)}
       ${queue.length > 20 ? html`<p class="note">${queue.length - 20} autres vérifications restent en attente.</p>` : ''}</section>` : '');
     set($('#creatorList'), list.length
-      ? html`<div class="creator-grid">${list.slice(0, shown).map((c) => html`<div class="creator-cell">${creatorTile(c)}${creatorLinks(c)}
-          <button type="button" class="btn small" data-action="creator-edit" data-name="${c.name}">Ajouter un lien</button>
-          <button type="button" class="btn small" data-action="creator-rename" data-name="${c.name}">Corriger le nom</button></div>`)}</div>
+      ? html`<div class="creator-grid">${list.slice(0, shown).map((c) => html`<div class="creator-cell">${creatorTile(c)}<div class="creator-foot">${creatorLinks(c)}
+          <button type="button" class="btn small" data-action="creator-edit" data-name="${c.name}" aria-label="Modifier ${c.name}">Modifier</button></div></div>`)}</div>
           ${list.length > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir ${Math.min(PAGE, list.length - shown)} de plus</button></p>` : ''}`
       : empty('Aucun créateur trouvé', 'Vérifie l’orthographe ou efface la recherche.'));
     fetchAvatars(list.slice(shown - PAGE, shown).filter((c) => !avatarOf(c)));

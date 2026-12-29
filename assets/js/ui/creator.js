@@ -16,6 +16,7 @@ export function openCreator(name) {
   const dialog = $('#creatorDialog');
   dialog.dataset.name = name;
   $('#creatorTitle').textContent = name;
+  $('#creatorRename').dataset.name = name;
   paint(name);
   if (!dialog.open) dialog.showModal();
 }

@@ -454,18 +454,9 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .detail > * { min-width: 0; }
 
 /* Identité multi-plateforme : conserver le portrait du créateur et afficher les logos de ses pages à côté. */
-.creator-brandmarks { display: flex; align-items: center; gap: 5px; flex: none; }
-.creator-brandmarks .initial { width: 48px; height: 48px; }
-.creator-mark { display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid var(--line); border-radius: 50%; overflow: hidden; background: var(--white); flex: none; transition: transform .15s, box-shadow .15s; }
-.creator-mark:hover { transform: translateY(-2px) scale(1.08); box-shadow: 0 3px 10px #170B4220; }
-.creator-mark img { width: 17px; height: 17px; object-fit: contain; }
 
 /* Annuaire central et revue des identités : compact, lisible et utilisable au clavier. */
-.creator-directory-summary { margin: 0 0 var(--s4); }
-.creator-stats { display: flex; flex-wrap: wrap; gap: var(--s3); }
-.creator-stats > span { display: flex; flex-direction: column; min-width: 120px; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
-.creator-stats strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
-.creator-stats small, .creator-review-item small { color: var(--muted); }
+.creator-directory-summary { margin: 0 0 var(--s4); color: var(--ink-soft); }
 .creator-review { margin: var(--s4) 0; padding: var(--s4); border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
 .creator-review > header h2 { margin: 0; }
 .creator-review > header p { margin: 4px 0 var(--s3); color: var(--muted); }
@@ -477,4 +468,27 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 /* Aide affichée seulement si l’application n’a pas démarré au bout de 8 secondes. */
 .boot-help { visibility: hidden; animation: boot-help 0s 8s forwards; }
 @keyframes boot-help { to { visibility: visible; } }
-.slot-tools { flex-wrap: wrap; justify-content: center; }
+
+.creator-review-item small { color: var(--ink-soft); }
+/* Créateurs : une carte par personne, liens et action sur la même ligne. */
+.creator-cell { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s3); padding: var(--s3); background: var(--white); border-radius: 16px; min-width: 0; }
+.creator-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); }
+.creator-foot .creator-links { padding-left: 0; margin: 0; gap: var(--s1); }
+.creator-foot .site { background: var(--paper); }
+#creatorRename { margin-top: var(--s3); }
+/* Cabine : puces de pièces légères, la sélection se lit par le contour. */
+#outfitSlots .chip[aria-pressed='true'] { background: #6324E61a; border-color: var(--cobalt); color: var(--ink); }
+.slot-tools { gap: var(--s1); }
+.slot-tools .chip { padding: 0 8px; }
+@media (max-width: 700px) {
+  .outfit { column-gap: var(--s3); }
+  #outfitSlots { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--s1); }
+  #outfitSlots .chip { flex: none; }
+}
+/* Boutique : filtres alignés en colonnes égales. */
+@media (min-width: 860px) {
+  .filters .filter-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); align-items: end; gap: var(--s3) var(--s4); }
+  .filters .filter-row > * { width: 100%; min-width: 0; }
+}
+.cart-dialog h2 { margin-bottom: var(--s3); padding-right: 48px; }
+.poster-by { max-width: calc(100% - 48px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
