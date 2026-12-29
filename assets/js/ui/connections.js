@@ -32,6 +32,28 @@ export async function saveEntries(incoming, { force = false } = {}) {
   await db.setPref('ignoredLinks', [...ignored]);
   return { added, updated, propagated: propagated.size };
 }
+/* Résolution commune aux ajouts manuels, imports et enrichissements différés.
+   Une identité confirmée par des indices forts complète les champs automatiques ; les cas ambigus restent à valider. */
+async function resolveAndQueueIdentity(entry, existingRows = null) {
+  const rows = existingRows || await db.getAll('entries');
+  const resolution = resolveCreatorIdentity(entry, state.catalog);
+  const duplicates = findDuplicateCandidates(entry, rows);
+  if (resolution.status === 'matched' && resolution.candidate) {
+    const candidate = resolution.candidate;
+    if (!entry.userCreator && !entry.creator) entry.creator = candidate.creator;
+    if (!entry.userCreatorPage && !entry.creatorPage && candidate.creatorPage) entry.creatorPage = candidate.creatorPage;
+    if (!entry.userCreatorAvatar && !entry.creatorAvatar && candidate.creatorAvatar) entry.creatorAvatar = candidate.creatorAvatar;
+  }
+  const review = createIdentityReview(entry, resolution, duplicates);
+  if (review) {
+    const queue = await db.pref('identityReviewQueue', []);
+    const previous = queue.find((item) => item.id === review.id && item.status === 'pending');
+    const next = previous ? { ...review, createdAt: previous.createdAt } : review;
+    await db.setPref('identityReviewQueue', [...queue.filter((item) => item.id !== review.id), next].slice(-500));
+  }
+  return { entry, resolution, duplicates };
+}
+
 export async function deleteEntry(id) {
   await db.del('entries', id);
   // Une synchronisation Raindrop ne doit pas ressusciter un lien supprimé ici.
@@ -190,13 +212,14 @@ export async function enrichPending() {
         const meta = await metadataFor(e.sourceUrl || e.url);
         const fresh = await db.get('entries', e.id);
         if (!fresh) return;
-        let next = applyMeta(fresh, meta);
+        let next = enrichEntryFromCatalog(applyMeta(fresh, meta), state.catalog);
         if (next.creatorPage && !next.creatorAvatar && next.creatorPage !== next.url) {
           const profile = await metadataFor(next.creatorPage);
           next.creatorAvatar = safeUrl(profile?.creatorAvatar) || safeUrl(profile?.cover);
         }
-        await db.put('entries', enrichEntryFromCatalog(next, state.catalog));
-        if (next.creator || next.coverUrl) done++;
+        const { entry: resolved } = await resolveAndQueueIdentity(next);
+        await db.put('entries', resolved);
+        if (resolved.creator || resolved.coverUrl) done++;
       }));
       say(`Lecture des pages : ${Math.min(i + 3, todo.length)} sur ${todo.length}`);
       if (i % 15 === 12) await changed();
@@ -340,16 +363,8 @@ export async function submitLink(form) {
     if (value && auto[field] !== value) entry[flag] = true;
   }
   const existingRows = await db.getAll('entries');
-  const duplicates = findDuplicateCandidates(entry, existingRows);
-  const identity = resolveCreatorIdentity(entry, state.catalog);
-  const review = createIdentityReview(entry, identity, duplicates);
-  if (review) {
-    const queue = await db.pref('identityReviewQueue', []);
-    if (!queue.some((item) => item.id === review.id && item.status === 'pending')) {
-      await db.setPref('identityReviewQueue', [...queue.filter((item) => item.id !== review.id), review].slice(-500));
-    }
-  }
-  const { added } = await saveEntries([entry], { force: true });
+  const { entry: resolved, duplicates } = await resolveAndQueueIdentity(entry, existingRows);
+  const { added } = await saveEntries([resolved], { force: true });
   form.reset();
   delete form.dataset.auto;
   delete form.dataset.fetchedUrl;
@@ -374,7 +389,13 @@ export async function submitBatch(items) {
     sourceUrl: it.sourceUrl, note: it.note,
   })).filter(Boolean);
   if (!rows.length) return { added: 0, updated: 0, total: 0 };
-  const { added, updated } = await saveEntries(rows, { force: true });
+  const existingRows = await db.getAll('entries');
+  const resolvedRows = [];
+  for (const row of rows) {
+    const { entry } = await resolveAndQueueIdentity(row, [...existingRows, ...resolvedRows]);
+    resolvedRows.push(entry);
+  }
+  const { added, updated } = await saveEntries(resolvedRows, { force: true });
   await changed();
   return { added, updated, total: rows.length };
 }
