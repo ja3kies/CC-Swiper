@@ -63,10 +63,15 @@ function blank(id) {
     entry: null, note: '', creatorAvatar: '', creatorSource: null };
 }
 
-export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), pageNames = {}, thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
+export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previews = new Map(), previewCache = new Map(), pageNames = {}, thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
   const items = new Map();
   const byName = new Map();
   const byPage = new Map();
+  // Image d’aperçu locale (assets/preview-cache.json) quand elle existe ; sinon l’adresse distante.
+  const localImage = (raw) => {
+    const clean = cleanUrl(raw);
+    return (clean && (previewCache.get(clean) || previewCache.get(raw))) || clean || '';
+  };
 
   // Variantes d’un même créateur (« SIMSTEFANI » / « simstefani ») : un seul nom retenu.
   const names = new Map();
@@ -93,11 +98,12 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
       description: c.description, filename: c.filename, status: c.status, links: c.links || [], inCatalogue: true,
       pageUrl: cleanUrl(pageOf(c.links)), creatorAvatar: cleanUrl(c.creatorAvatar) || '',
     });
-    const own = cleanUrl(c.previewUrl);
+    const own = localImage(c.previewUrl);
     const found = previews.get(c.id);
+    const foundImage = found && !found.error && found.confidence === 'high' && ['accepted', 'confirmed'].includes(found.review) ? localImage(found.imageUrl) : '';
     if (own) it.images.push({ url: own, credit: c.previewCredit || '' });
-    else if (found && !found.error && found.confidence === 'high' && ['accepted', 'confirmed'].includes(found.review) && cleanUrl(found.imageUrl)) {
-      it.images.push({ url: cleanUrl(found.imageUrl), credit: found.credit || found.domain || '' });
+    else if (foundImage) {
+      it.images.push({ url: foundImage, credit: found.credit || found.domain || '' });
     }
     if (it.pageUrl) { it.platform = platformOf(it.pageUrl); byPage.set(key(it.pageUrl), it); }
     items.set(it.id, it);
@@ -166,8 +172,9 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
       it.userPages = (pages.get(it.id) || []).map(cleanUrl).filter(Boolean);
       if (e.sourceUrl) byPage.set(key(e.sourceUrl), it);
     }
-    if (cleanUrl(e.coverUrl) && !it.images.some((i) => i.url === e.coverUrl)) {
-      it.images.push({ url: e.coverUrl, credit: e.pinUrl ? 'Pinterest' : '' });
+    const cover = localImage(e.coverUrl);
+    if (cover && !it.images.some((i) => i.url === cover)) {
+      it.images.push({ url: cover, credit: e.pinUrl ? 'Pinterest' : '' });
     }
     items.set(it.id, it);
   }
@@ -257,6 +264,7 @@ export function query(items, { q = '', category = '', subcategory = '', kind = '
     curated: (a, b) => visual(b) - visual(a) || (b.pageUrl ? 1 : 0) - (a.pageUrl ? 1 : 0) || named(a, b),
     title: named,
     creator: (a, b) => collator.compare(a.creator || '\uffff', b.creator || '\uffff') || named(a, b),
+    installed: (a, b) => (b.installed ? 1 : 0) - (a.installed ? 1 : 0) || visual(b) - visual(a) || named(a, b),
     recent: (a, b) => String(b.addedAt).localeCompare(String(a.addedAt)) || named(a, b),
   };
   return rows.sort(sorts[sort] || sorts.curated);
@@ -268,14 +276,18 @@ export function creators(items) {
     if (!it.creator) continue;
     const key = creatorKey(it.creator);
     if (!key) continue;
-    const c = map.get(key) || { name: it.creator, aliases: new Set(), count: 0, installed: 0, links: new Map(), avatar: '' };
+    const c = map.get(key) || { name: it.creator, aliases: new Set(), count: 0, installed: 0, links: new Map(), avatar: '', previews: [] };
     for (const alias of it.creatorAliases?.length ? it.creatorAliases : [it.creator]) c.aliases.add(alias);
     c.count++;
     if (it.installed) c.installed++;
     if (!c.avatar && safeUrl(it.creatorAvatar)) c.avatar = safeUrl(it.creatorAvatar);
+    // Aperçus de ses CC : image de la page d’abord, sinon vignette du jeu ; installés en priorité à qualité égale.
+    const url = cleanUrl(it.images[0]?.url || ''), thumb = it.thumbIds[0] || '';
+    if (url || thumb) c.previews.push({ url, thumb, rank: (url ? 2 : 0) + (it.installed ? 1 : 0) });
     for (const l of it.links) if (PROFILE_KINDS.includes(l.kind) && safeUrl(l.url)) c.links.set(safeUrl(l.url), l);
     map.set(key, c);
   }
-  return [...map.values()].map((c) => ({ ...c, aliases: [...c.aliases].sort(collator.compare) }))
+  return [...map.values()].map((c) => ({ ...c, aliases: [...c.aliases].sort(collator.compare),
+    previews: c.previews.sort((a, b) => b.rank - a.rank).slice(0, 3).map(({ url, thumb }) => ({ url, thumb })) }))
     .sort((a, b) => b.count - a.count || collator.compare(a.name, b.name));
 }

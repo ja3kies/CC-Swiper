@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 
 const read = (p) => readFileSync(p, 'utf-8');
 
@@ -101,4 +101,89 @@ test('worker.js parseable', () => {
   // syntax test already covers js files; worker is at root
   const w = read('worker.js');
   assert.ok(w.includes('export default'));
+});
+
+// Avant un lancement sur un vrai domaine : une seule adresse, partout la même.
+test('domaine : site.config.json donne l’adresse de tous les fichiers', () => {
+  const { url } = JSON.parse(read('site.config.json'));
+  assert.match(url, /^https:\/\/[^/]+\/.+\/$/);
+  const origin = new URL(url).origin;
+  assert.ok(read('index.html').includes(`<link rel="canonical" href="${url}">`), 'canonical');
+  assert.ok(read('index.html').includes(`<meta property="og:url" content="${url}">`), 'og:url');
+  assert.ok(read('index.html').includes(`<meta property="og:image" content="${url}assets/brand/oobega-og.png">`), 'og:image');
+  assert.ok(read('robots.txt').includes(`Sitemap: ${url}sitemap.xml`), 'robots.txt');
+  assert.ok(read('sitemap.xml').includes(`<loc>${url}</loc>`), 'sitemap.xml');
+  assert.ok(read('worker.js').includes(`const SITE = '${origin}';`), 'worker.js');
+  assert.ok(read('extension/content.js').includes(`const APP = '${url}';`), 'extension');
+});
+
+test('relais : RELAY est vide ou une adresse workers.dev permise par la CSP', () => {
+  const meta = read('assets/js/core/page-meta.js');
+  const match = meta.match(/export const RELAY = '([^']*)';/);
+  assert.ok(match, 'RELAY présent');
+  const relay = match[1];
+  if (!relay) return;
+  assert.match(relay, /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev$/, 'adresse https sans barre finale');
+  const csp = read('index.html').match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  const connect = csp.split(';').map((s) => s.trim()).find((s) => s.startsWith('connect-src'));
+  assert.ok(connect, 'connect-src présent');
+  assert.ok(connect.split(/\s+/).includes('https://*.workers.dev') || connect.includes(new URL(relay).origin), 'CSP connect-src');
+});
+
+test('relais : le workflow déploie worker.js avec les secrets Cloudflare', () => {
+  const wf = read('.github/workflows/deploy-worker.yml');
+  assert.ok(wf.includes('wrangler@4.177.0 deploy'), 'wrangler deploy');
+  assert.ok(wf.includes('secrets.CLOUDFLARE_API_TOKEN'), 'secret API');
+  assert.ok(wf.includes('secrets.CLOUDFLARE_ACCOUNT_ID'), 'secret compte');
+});
+
+test('fumée : la CI lance le test navigateur Playwright', () => {
+  const wf = read('.github/workflows/validate.yml');
+  assert.ok(wf.includes('node tests/smoke.mjs'), 'test de fumée absent de validate.yml');
+  assert.ok(wf.includes('install --with-deps chromium'), 'Chromium non installé');
+  const smoke = read('tests/smoke.mjs');
+  assert.ok(smoke.includes('chromium.launch'), 'smoke.mjs ne lance pas Chromium');
+});
+
+test('aperçus : le cache local est valide, borné et complet', () => {
+  const map = JSON.parse(read('assets/preview-cache.json'));
+  const entries = Object.entries(map);
+  assert.ok(entries.length > 0, 'cache vide');
+  let total = 0;
+  for (const [url, rel] of entries) {
+    assert.match(url, /^https:\/\//, url);
+    assert.match(rel, /^assets\/previews\/[0-9a-f]{16}\.webp$/, rel);
+    assert.equal(existsSync(rel), true, rel);
+    const size = statSync(rel).size;
+    assert.ok(size > 0 && size <= 400_000, `${rel} : ${size} octets`);
+    total += size;
+  }
+  assert.ok(total <= 16_000_000, `cache trop lourd : ${total} octets`);
+  const files = readdirSync('assets/previews').filter((f) => f.endsWith('.webp'));
+  assert.equal(files.length, entries.length, 'fichier sans entrée ou entrée sans fichier');
+});
+
+test('aperçus : les fiches à aperçu pointent vers le cache local', () => {
+  const map = JSON.parse(read('assets/preview-cache.json'));
+  let checked = 0;
+  for (const file of ['01', '02', '03', '04', '05', '06']) {
+    for (const line of read(`assets/catalogue-${file}.ndjson`).split('\n')) {
+      if (!line.trim()) continue;
+      const record = JSON.parse(line);
+      if (!record.previewUrl) continue;
+      assert.ok(map[record.previewUrl] || map[new URL(record.previewUrl).href], `aperçu sans cache : ${record.previewUrl}`);
+      checked++;
+    }
+  }
+  assert.ok(checked > 244, `aperçus attendus : ${checked}`);
+});
+
+test('mascotte : les huit émoticônes existent et sont des SVG sans script', () => {
+  for (const name of ['bookmark', 'error', 'filter', 'refresh', 'searching', 'settings', 'success', 'upload']) {
+    const file = `assets/brand/emotes/emote-${name}.svg`;
+    assert.equal(existsSync(file), true, file);
+    const svg = read(file);
+    assert.ok(svg.includes('<svg xmlns="http://www.w3.org/2000/svg"'), file);
+    assert.equal(/<script/i.test(svg), false, file);
+  }
 });

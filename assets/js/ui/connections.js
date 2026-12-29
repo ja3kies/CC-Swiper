@@ -1,6 +1,7 @@
 // Connexions : Raindrop, CurseForge, cache du jeu, sauvegarde. Et l’ajout manuel de liens.
 import { html, set, $, icon, toast, plural, nf } from './dom.js';
 import { state, changed, link } from './state.js';
+import { skeleton } from './card.js';
 import * as db from '../core/db.js';
 import { readIndex, readResource, alfaMask, imageMime, thumbIdsFor, THUMB_TYPES, hex32, instanceHex } from '../core/dbpf.js';
 import { entryFromBookmark, mergeEntry, parseLink, enrichEntryFromCatalog, sanitizeBatchItems, safeUrl, needsMeta, applyMeta, findDuplicateCandidates, propagateCreatorMetadata, resolveCreatorIdentity, applyCreatorIdentity, createIdentityReview } from '../core/links.js';
@@ -254,7 +255,20 @@ export async function fetchAvatars(people) {
   await Promise.all(Array.from({ length: Math.min(3, todo.length) }, worker));
   if (!news) return;
   await db.setPref('avatars', [...state.avatars]);
-  state.rerender();
+  // Mise à jour sur place : la liste garde son défilement, le clavier et les aperçus déjà chargés.
+  for (const slot of document.querySelectorAll('[data-avatar]')) {
+    const url = state.avatars.get(slot.dataset.avatar);
+    if (!url) continue;
+    let img = slot.querySelector('img');
+    if (!img) {
+      img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      slot.append(img);
+    }
+    if (img.getAttribute('src') !== url) img.src = url;
+  }
 }
 
 const entryFields = (entry) => ({
@@ -435,7 +449,7 @@ export async function clearThumbs() {
 
 export const connections = {
   title: 'Connexions',
-  shell: () => html`<header class="page-head"><h1>Connexions</h1><p>Tout reste dans ce navigateur. Oobega n’a ni compte ni serveur.</p></header><div id="connectionsBody"></div>`,
+  shell: () => html`<header class="page-head"><h1>Connexions</h1><p>Tout reste dans ce navigateur. Oobega n’a ni compte ni serveur.</p></header><div id="connectionsBody">${skeleton('rows', 6, 'Chargement des connexions…')}</div>`,
   async update() {
     const [lockState, chosen, syncedAt] = await Promise.all([secrets.status(), db.pref('raindropCollection', 0), db.pref('raindropSyncedAt', 0)]);
     const { raindropToken: token, curseforgeKey: key } = lockState.has;

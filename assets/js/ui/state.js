@@ -3,7 +3,7 @@ import * as db from '../core/db.js';
 import { buildLibrary } from '../core/library.js';
 
 export const state = {
-  catalog: [], previews: new Map(), entries: [], files: [], matches: [], collections: [], thumbs: new Map(), blobs: [],
+  catalog: [], previews: new Map(), previewCache: new Map(), entries: [], files: [], matches: [], collections: [], thumbs: new Map(), blobs: [],
   favorites: new Set(), notes: new Map(), pages: new Map(), cart: new Set(), avatars: new Map(), creatorPages: new Map(), creatorNameOverrides: new Map(), items: new Map(), handles: new Map(), rerender: () => {},
 };
 

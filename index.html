@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="L7pYw9eKXgClTKYoE-pTLM523BiORtpVZbnBp4pPo0c">
   <meta name="theme-color" content="#170B42">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; upgrade-insecure-requests; manifest-src 'self'; worker-src 'self'; require-trusted-types-for 'script'; trusted-types oobega; script-src 'self'; style-src 'self'; img-src 'self' https: blob: data:; font-src 'self'; connect-src 'self' https://*.workers.dev https://api.raindrop.io https://api.curseforge.com https://api.nexusmods.com https://api.microlink.io https://api.allorigins.win https://api.codetabs.com; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="description" content="Oobega : découvre, collectionne et gère tes Custom Content Sims 4. Tes fichiers restent sur ton appareil.">
@@ -41,7 +42,27 @@
     <a class="connect-link" href="#/connexions" data-nav="connexions">Connexions</a>
   </header>
   <nav class="aisle-bar" aria-label="Rayons"><a href="#/boutique?category=CAS">Créer un Sim</a><a href="#/boutique?category=Build%20%26%20Buy">Construire et acheter</a><a href="#/boutique?category=Gameplay">Gameplay</a><a href="#/boutique?category=Interface">Interface</a></nav>
-  <main id="view" tabindex="-1"><p class="loading">Ouverture du coffre…</p><p class="boot-help">Toujours rien ? Recharge la page. Si tu as ouvert le fichier par double-clic, passe par <a href="https://ja3kies.github.io/CC-Swiper/">le site en ligne</a> : un navigateur ne lance pas l’application depuis un dossier.</p></main>
+  <main id="view" tabindex="-1">
+    <div class="boot-sk" aria-busy="true">
+      <div class="sk sk-title" aria-hidden="true"></div>
+      <div class="sk-chips" aria-hidden="true"><span class="sk sk-chip"></span><span class="sk sk-chip"></span><span class="sk sk-chip"></span></div>
+      <p class="loading-state" role="status"><img class="state-emote refresh" src="./assets/brand/emotes/emote-refresh.svg" alt="" width="96" height="96" decoding="async"><span>Ouverture du coffre…</span></p>
+      <div class="grid" aria-hidden="true">
+        <div class="sk-card"><span class="sk sk-media"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
+        <div class="sk-card"><span class="sk sk-media"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
+        <div class="sk-card"><span class="sk sk-media"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
+        <div class="sk-card"><span class="sk sk-media"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
+        <div class="sk-card"><span class="sk sk-media"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
+        <div class="sk-card"><span class="sk sk-media"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
+        <div class="sk-card"><span class="sk sk-media"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
+        <div class="sk-card"><span class="sk sk-media"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
+        <div class="sk-card"><span class="sk sk-media"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
+        <div class="sk-card"><span class="sk sk-media"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
+        <div class="sk-card"><span class="sk sk-media"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
+        <div class="sk-card"><span class="sk sk-media"></span><span class="sk sk-line"></span><span class="sk sk-line short"></span></div>
+      </div>
+    </div>
+    <p class="boot-help">Toujours rien ? Recharge la page. Si tu as ouvert le fichier par double-clic, passe par <a href="https://ja3kies.github.io/CC-Swiper/">le site en ligne</a> : un navigateur ne lance pas l’application depuis un dossier.</p></main>
   <footer class="footer"><p>Les créations appartiennent à leurs créateurs. Oobega est un projet libre, sans lien avec Electronic Arts.</p>
     <p><a href="./catalogue/">Tous les créateurs et leurs CC</a> · <a href="./confidentialite.html">Confidentialité</a> · <a href="./signaler.html">Retrait et signalement</a></p></footer>
 
@@ -78,10 +99,14 @@
   <dialog id="creatorDialog" class="small-dialog" aria-labelledby="creatorTitle">
     <h2 id="creatorTitle">Créateur</h2>
     <div id="creatorLinksList"></div>
-    <form id="creatorForm"><label for="creatorUrl">Ajouter sa page (Patreon, Tumblr…)</label>
+    <form data-creator-form><label for="creatorUrl">Ajouter sa page (Patreon, Tumblr…)</label>
       <input id="creatorUrl" name="url" type="url" required placeholder="https://…">
       <div class="row"><button class="btn primary">Ajouter</button><button type="button" class="btn" data-close>Fermer</button></div></form>
-    <button type="button" class="btn small" id="creatorRename" data-action="creator-rename">Corriger la graphie du nom</button>
+    <details class="bulk" id="creatorRenameBox"><summary>Corriger la graphie du nom</summary>
+      <form data-rename-form><label for="creatorNewName">Nouvelle graphie du nom</label>
+        <input id="creatorNewName" name="name" required maxlength="80">
+        <p class="note">Même nom seulement : change la casse, les accents ou les espaces.</p>
+        <div class="row"><button class="btn primary small">Corriger le nom</button></div></form></details>
   </dialog>
   <dialog id="collectionDialog" class="small-dialog" aria-labelledby="collectionTitle">
     <form id="collectionForm">

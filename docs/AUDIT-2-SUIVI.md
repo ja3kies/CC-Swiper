@@ -9,9 +9,9 @@
 | N5 faute de frappe annoncée | Fait |
 | N6 retrait | Délai de 7 jours annoncé ; adresse e-mail privée à fournir |
 | N7 tests Python en CI | Fait |
-| 1 aperçus 40 % | À faire (toujours 244) |
+| 1 aperçus 40 % | En progrès : 413 aperçus sur 5 084 fiches (244 au départ ; 169 ajoutés après contrôle des correspondances Tumblr, 54 faux retirés). 202 images en cache local. Reste 4 671 fiches sans image, surtout Patreon et CurseForge (robots bloqués). |
 | 2 créateurs inconnus | À faire (3147) |
-| 7 relais | Déployé ; `RELAY` à renseigner pour GitHub Pages |
+| 7 relais | Déploiement automatique par `.github/workflows/deploy-worker.yml` ; `RELAY` = `https://oobega.ja3kies.workers.dev` (vérifié le 2026-12-29 : Tumblr 200, CORS OK, Patreon bloqué par son antibot) |
 | 8 robots.txt | Lignes retirées ; domaine propre à faire |
 | 12 accueil | Fait |
 | 13 cartes sans image | Fait |

@@ -1,6 +1,6 @@
 // Oobega : démarrage, routage et délégation des événements.
 import { openCreator, addCreatorLink, removeCreatorLink, renameCreator, reviewIdentity } from './js/ui/creator.js';
-import { nextHero, toggleHero, tickHero, HERO_DELAY } from './js/ui/views.js';
+import { nextHero, toggleHero, tickHero, HERO_DELAY, PAGE } from './js/ui/views.js';
 import { html, set, $, toast, policy } from './js/ui/dom.js';
 import { state, reload, rebuild, route, link, go, changed } from './js/ui/state.js';
 import { discover, shop, creatorsView, vault } from './js/ui/views.js';
@@ -41,8 +41,11 @@ function paint() {
     for (const a of document.querySelectorAll('[data-nav]')) a.setAttribute('aria-current', String(a.dataset.nav === path));
   }
   // Redessiner remplace les boutons : le clavier doit rester sur celui qu’on vient d’activer.
-  const { action, id } = document.activeElement?.dataset || {};
   const before = document.activeElement;
+  const { action, id } = before?.dataset || {};
+  // « Voir … de plus » : le bouton reste ou disparaît. On garde le clavier dessus, sinon sur la première nouveauté.
+  const more = action === 'more' ? before : null;
+  const previous = more ? Math.max(0, (Number(more.dataset.n) || PAGE) - PAGE) : 0;
   view.update(params);
   if (params.item && !state.items.has(params.item)) {
     history.replaceState(null, '', link({ item: '' }));
@@ -53,7 +56,32 @@ function paint() {
   if (action && id && !before.isConnected) {
     (document.querySelector('dialog[open]') || document).querySelector(`[data-action="${CSS.escape(action)}"][data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
   }
+  if (more) waitForMore(more, previous);
   paintCart();
+}
+
+/* L’annuaire et Mes Mods lisent leurs données avant de redessiner : on attend que le bouton soit remplacé. */
+function waitForMore(more, previous) {
+  let tries = 0;
+  const check = () => {
+    if (more.isConnected && tries++ < 40) return requestAnimationFrame(check);
+    if (!more.isConnected) revealMore(previous);
+  };
+  requestAnimationFrame(check);
+}
+
+/* Après « Voir … de plus » : la suite arrive sans perdre le clavier ni le défilement. */
+function revealMore(previous) {
+  const root = $('#view');
+  if (!root) return;
+  const fresh = [...root.querySelectorAll('.card, .creator-cell, .shelf-files li')].slice(previous);
+  for (const el of fresh) el.classList.add('fresh');
+  const next = root.querySelector('[data-action="more"]');
+  if (next) return next.focus({ preventScroll: true });
+  const target = fresh[0]?.querySelector('a, button') || fresh[0];
+  if (!target) return;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'start' });
 }
 
 /* Arrivée depuis l’extension : on préremplit, rien n’est ajouté sans validation. */
@@ -190,15 +218,6 @@ const actions = {
   more: (el) => go({ n: el.dataset.n }, undefined, true),
   'creator-edit': (el) => openCreator(el.dataset.name),
   'creator-unlink': (el) => removeCreatorLink(el.dataset.url, el.dataset.name),
-  'creator-rename': (el) => {
-    const next = prompt(`Corriger la graphie de « ${el.dataset.name} » (sans changer d’identité) :`, el.dataset.name);
-    if (next === null) return;
-    $('#creatorDialog').close();
-    renameCreator(el.dataset.name, next).then(() => {
-      // La page créateur suit la nouvelle graphie.
-      if (route().params.name === el.dataset.name) go({ name: next.trim() }, undefined, true);
-    });
-  },
   'identity-accept': (el) => reviewIdentity(el.dataset.id, 'accept', el.dataset.creator),
   'identity-dismiss': (el) => reviewIdentity(el.dataset.id, 'dismiss'),
   'hero-next': () => nextHero(),
@@ -368,7 +387,16 @@ function bindEvents() {
     if (form.method === 'dialog') return;
     e.preventDefault();
     if (form.id === 'linkForm') return conn.submitLink(form);
-    if (form.id === 'creatorForm') return addCreatorLink(form);
+    if (form.matches('[data-creator-form]')) return addCreatorLink(form);
+    if (form.matches('[data-rename-form]')) {
+      const old = form.dataset.name, next = new FormData(form).get('name');
+      $('#creatorDialog').close();
+      renameCreator(old, next).then((ok) => {
+        // La page créateur suit la nouvelle graphie.
+        if (ok && route().params.name === old) go({ name: next.trim() }, undefined, true);
+      });
+      return;
+    }
     if (form.id === 'searchForm') { location.hash = `#/boutique?q=${encodeURIComponent(new FormData(form).get('q'))}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();
@@ -407,8 +435,34 @@ function bindEvents() {
       if (type === 'drop' && e.target.closest('[data-drop]')) mods.installFiles([...e.dataTransfer.files]);
     });
   }
-  // Une image distante qui ne répond plus laisse voir l’affiche placée dessous.
-  document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.card-media, .initial')) e.target.remove(); }, true);
+  // Les aperçus de créateurs ne se chargent qu’au premier survol ou focus de la vignette.
+  const loadPreviews = (e) => {
+    const cell = e.target.closest?.('.creator-cell');
+    if (!cell) return;
+    for (const img of cell.querySelectorAll('img[data-src]')) {
+      const box = img.closest('.maker-preview');
+      const src = img.dataset.src;
+      img.dataset.settled = '';
+      img.removeAttribute('data-src');
+      img.src = src;
+      if (!box) continue;
+      // L’aperçu ne se montre que quand ses images sont prêtes : pas de cadre vide au survol.
+      const done = () => {
+        img.dataset.settled = '1';
+        if ([...box.querySelectorAll('img')].every((i) => i.dataset.settled)) {
+          if (box.querySelector('img')) box.classList.add('ready'); else box.remove();
+        }
+      };
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+    }
+  };
+  document.addEventListener('pointerover', loadPreviews);
+  document.addEventListener('focusin', loadPreviews);
+  // Une image distante qui ne répond plus laisse voir l’affiche ou l’initiale placée dessous.
+  document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.card-media, .initial, .maker-preview, .portrait')) e.target.remove(); }, true);
+  // Un portrait apparaît en fondu quand sa photo est prête.
+  document.addEventListener('load', (e) => { if (e.target instanceof HTMLImageElement && e.target.matches('.portrait img, .initial img')) e.target.classList.add('loaded'); }, true);
   $('#cartDialog').addEventListener('click', (e) => { if (e.target.closest('[data-close-cart]')) $('#cartDialog').close(); });
   bindSuggest();
   $('#detailDialog').addEventListener('close', () => {
@@ -519,6 +573,9 @@ async function start() {
     // L’index d’aperçus est facultatif.
     const previews = await fetchLines('./assets/preview-index.ndjson').catch(() => []);
     state.previews = new Map(previews.map((p) => [p.itemId, p]));
+    // Images d’aperçu en cache local (adresse source → fichier) : facultatif.
+    const cache = await fetch('./assets/preview-cache.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    state.previewCache = new Map(cache && typeof cache === 'object' && !Array.isArray(cache) ? Object.entries(cache) : []);
     // Noms tels qu’écrits sur les pages des créateurs : facultatif.
     state.pageNames = await fetch('./assets/creator-pages.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     await reload();
@@ -528,7 +585,7 @@ async function start() {
     if ('serviceWorker' in navigator) navigator.serviceWorker.register(policy.createScriptURL('./sw.js'), { updateViaCache: 'none' }).catch(() => {});
   } catch (err) {
     console.error(err);
-    set($('#view'), html`<div class="empty"><h2>Oobega n’a pas pu démarrer</h2><p>${navigator.onLine ? 'Le chargement a échoué.' : 'Tu sembles hors ligne.'} Tes données locales n’ont pas été modifiées.</p>
+    set($('#view'), html`<div class="empty"><img class="state-emote" src="./assets/brand/emotes/emote-error.svg" alt="" width="128" height="128" decoding="async"><h2>Oobega n’a pas pu démarrer</h2><p>${navigator.onLine ? 'Le chargement a échoué.' : 'Tu sembles hors ligne.'} Tes données locales n’ont pas été modifiées.</p>
       <div class="row"><button type="button" class="btn primary" id="retry">Réessayer</button></div><p class="note">Détail : ${err.message}</p></div>`);
     $('#retry').addEventListener('click', () => location.reload());
   }

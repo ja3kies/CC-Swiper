@@ -9,11 +9,17 @@ Découvrir, ranger, télécharger et installer ses CC. Site statique, sans compt
 
 ## Lecture des pages (relais)
 
-`worker.js` est un Worker Cloudflare : `GET /api/meta?url=`. Il ne lit que des plateformes connues (et WordPress/Blogspot), limite à 100 demandes par minute et par adresse, et ne renvoie que des métadonnées. Sur `*.workers.dev` le site l’utilise seul. Sur GitHub Pages, écrire son adresse dans `RELAY` (`assets/js/core/page-meta.js`) ; tant que `RELAY` est vide, les lecteurs tiers restent utilisés.
+`worker.js` est un Worker Cloudflare : `GET /api/meta?url=`. Il ne lit que des plateformes connues (et WordPress/Blogspot), limite à 100 demandes par minute et par adresse, et ne renvoie que des métadonnées. Il se déploie seul à chaque changement sur `main` (`.github/workflows/deploy-worker.yml`, secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`). Son adresse est dans `RELAY` (`assets/js/core/page-meta.js`) : `https://oobega.ja3kies.workers.dev`. Le site lit donc les pages par ce relais, sans lecteur tiers. Si `RELAY` est vide, les lecteurs tiers restent utilisés.
+
+## Images d’aperçu (cache local)
+
+`scripts/cache_previews.py` télécharge chaque image d’aperçu affichée par le site (202 images pour 413 fiches aujourd’hui), la réduit à 640 px et l’écrit en WebP dans `assets/previews/` (4 Mo en tout). `assets/preview-cache.json` donne l’adresse source → fichier local. Le site lit le fichier local ; si une image manque, il garde l’adresse distante. Le workflow `Cache des aperçus` (`.github/workflows/cache-previews.yml`) complète le cache chaque lundi et propose une PR. À la main : `python3 -m pip install pillow`, puis `python3 scripts/cache_previews.py` (`--check` vérifie sans réseau, `--force` retélécharge tout).
+
+Le ramassage Tumblr (`scripts/harvest_creator_previews.py`, workflow `Aperçus depuis Tumblr`) lit jusqu’à 4 000 billets par blog : les gros blogs en ont plus de 3 000. Il respecte `robots.txt` et ne garde que les billets du créateur. Une correspondance compte seulement si le nom du CC ouvre le titre ou le slug du billet (après un court préfixe), ou remplit un tag ; les nombres comptent (« FHair 18 » n’est pas « FHair 026 »). Un billet de collection qui cite le CC au milieu de trente autres est écarté : son image ne montre pas ce CC. Contrôle du 29/12 : 169 des 223 nouvelles correspondances gardées, 54 retirées (413 aperçus au lieu de 467). Patreon répond 403 aux robots (contrôle Cloudflare) : ses pages et aperçus restent ajoutés à la main (`scripts/cc-pages.json`, `scripts/creator-profiles.json`). Les pages des créateurs sur leur propre site (WordPress) se lisent par sitemap (`seoul-soul.com`).
 
 ## Ce que ça fait
 
-- **Découvrir / Boutique / Créateurs** : catalogue public de 5 084 fiches (244 avec image), rayons, filtres, liens vers les pages d’origine.
+- **Découvrir / Boutique / Créateurs** : catalogue public de 5 084 fiches (413 avec image), rayons, filtres, liens vers les pages d’origine.
 - **La cabine** : haut, bas, coiffure, bijoux… pièce par pièce ou au hasard ; type deviné d’après le nom.
 - **Panier**, liste de liens à partager, jusqu’à 3 pages par CC, jetons chiffrables par mot de passe.
 - **[Extension](./extension/)** « Garder dans Oobega » (ne télécharge rien).
@@ -44,12 +50,17 @@ Pas de serveur ni de base SQL, donc pas d’injection SQL possible. Contre l’i
 python3 -m http.server 8000
 node --test tests/*.test.mjs
 python3 scripts/validate_catalogue.py
+# Test de fumée navigateur (Playwright + Chromium) : accueil, aperçu local, recherche, fiche, créateurs, service worker.
+npm install --no-save playwright && npx playwright install chromium
+node tests/smoke.mjs
 ```
+
+La CI (`.github/workflows/validate.yml`) lance aussi ce test de fumée dans un job `smoke`. Il crée son propre serveur local et bloque les requêtes externes.
 
 Sans dépendance ni build. Documents : [plan v3](./docs/PLAN-OOBEGA-V3.md), [plan v2](./docs/PLAN-OOBEGA-V2.md), [conception](./docs/superpowers/specs/), [système visuel](./DESIGN-SYSTEM.md).
 
 ## Droits
 
-Code sous licence MIT (`LICENSE`). Elle ne couvre ni les créations, ni les images, ni les marques des créateurs tiers. Polices Poppins et DM Sans sous OFL (`assets/fonts`).
+Code sous licence MIT (`LICENSE`). Elle ne couvre ni les créations, ni les images, ni les marques des créateurs tiers. Les images d’aperçu copiées dans `assets/previews/` restent à leurs créateurs : elles servent seulement d’aperçu, avec le crédit et le lien vers la page d’origine. Polices Poppins et DM Sans sous OFL (`assets/fonts`).
 
 Icônes de sites : Simple Icons (CC0) ; les marques restent à leurs propriétaires.

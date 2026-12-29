@@ -1,6 +1,6 @@
 // Mes Mods : dossier local, installation, désactivation, retrait, journal.
 import { html, set, $, icon, toast, plural, fileSize, nf } from './dom.js';
-import { empty, media, tint } from './card.js';
+import { empty, media, tint, skeleton } from './card.js';
 import { state, link, changed, route } from './state.js';
 import * as db from '../core/db.js';
 import * as fs from '../core/files.js';
@@ -153,7 +153,7 @@ const paths = html`<p class="note">Windows : <code>Documents\\Electronic Arts\\L
 export const mods = {
   title: 'Mes Mods',
   shell: (p) => html`<header class="page-head"><h1>Mes Mods</h1><p id="modsStatus" role="status"></p></header>
-    <div id="modsBody"></div>`,
+    <div id="modsBody">${skeleton('rows', 6, 'Lecture de tes Mods…')}</div>`,
   async update(p) {
     const files = state.files.filter((f) => f.root === 'mods');
     const downloads = state.files.filter((f) => f.root === 'downloads');
@@ -168,7 +168,7 @@ export const mods = {
         : 'Ce navigateur permet seulement de lire le dossier. Pour installer ou désactiver, utilise Chrome ou Edge sur ordinateur.',
         canWrite ? html`<button type="button" class="btn primary" data-action="connect" data-root="mods">Choisir mon dossier Mods</button>`
           : html`<label class="btn primary">Lire mon dossier Mods<input type="file" data-files="readonly" webkitdirectory multiple hidden></label>`)}${paths}
-        ${state.matches.length ? html`<p class="note">Ton ancien scan (${plural(state.matches.length, 'pièce')}) reste visible dans Mon coffre.</p>` : ''}`);
+        ${state.matches.length ? html`<p class="note">Ton ancien scan (${plural(state.matches.length, 'pièce')}) reste visible dans Mon coffre.</p>` : ''}`, 'settings');
     }
     const prefix = p.folder ? p.folder + '/' : '';
     const inside = files.filter((f) => f.path.startsWith(prefix) && (p.folder || !f.removed));
@@ -223,7 +223,7 @@ export const mods = {
             <small>${[fileSize(f.size), f.removed ? 'retiré' : f.disabled ? 'désactivé' : '', fs.tooDeep(f) ? 'trop profond' : '', f.error].filter(Boolean).join(' · ')}</small></span></a></li>`;
       })}</ul>
       ${rows.length > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir la suite</button></p>` : ''}
-      ${!rows.length && !folders.size ? empty('Aucun fichier ici', p.q || p.only ? 'Aucun fichier ne correspond.' : 'Ce dossier ne contient ni .package ni .ts4script.') : ''}
+      ${!rows.length && !folders.size ? empty('Aucun fichier ici', p.q || p.only ? 'Aucun fichier ne correspond.' : 'Ce dossier ne contient ni .package ni .ts4script.', '', 'searching') : ''}
       ${downloads.length ? html`<section class="downloads"><h2>Dans les téléchargements</h2><ul class="files">${downloads.slice(0, 40).map((f) => html`<li><span class="path">${f.path}</span><small>${fileSize(f.size)}</small>
         ${connected ? html`<button type="button" class="btn small" data-action="install-download" data-key="${f.key}">Installer</button>` : ''}</li>`)}</ul></section>` : ''}
       ${journal.length ? html`<section class="journal"><h2>Dernières actions</h2><ul class="files">${journal.map((j) => html`<li><span class="path">${{ install: 'Installé', disable: 'Désactivé', enable: 'Réactivé', remove: 'Retiré' }[j.type]} : ${j.to}</span>
