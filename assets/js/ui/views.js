@@ -6,6 +6,8 @@ import { state, route, link } from './state.js';
 import { query, VIEWS, creators, inVault, collator, norm } from '../core/library.js';
 import { KINDS } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
+import { buildCreatorDirectory } from '../core/links.js';
+import * as db from '../core/db.js';
 
 export const PAGE = 48;
 const all = () => [...state.items.values()];
@@ -108,13 +110,35 @@ export const creatorsView = {
   title: 'Créateurs',
   shell: (p) => html`<header class="page-head"><h1>Créateurs</h1>
     <input type="search" data-param="cq" value="${p.cq || ''}" placeholder="Chercher un créateur" aria-label="Chercher un créateur"></header>
+    <div id="creatorDirectorySummary" class="creator-directory-summary"></div>
+    <div id="creatorReviewQueue"></div>
     <div id="creatorList"></div>`,
-  update(p) {
+  async update(p) {
     const list = creators(all()).filter((c) => norm(c.name).includes(norm(p.cq)));
     const shown = Number(p.n) || PAGE;
+    const directory = buildCreatorDirectory(state.catalog, [...state.creatorPages]);
+    const queue = (await db.pref('identityReviewQueue', [])).filter((task) => task.status === 'pending');
+    set($('#creatorDirectorySummary'), html`<div class="creator-stats">
+      <span><strong>${directory.length}</strong><small>créateurs identifiés</small></span>
+      <span><strong>${directory.reduce((n, item) => n + item.itemIds.length, 0)}</strong><small>fiches catalogue associées</small></span>
+      <span><strong>${queue.length}</strong><small>vérifications en attente</small></span>
+    </div>`);
+    set($('#creatorReviewQueue'), queue.length ? html`<section class="creator-review">
+      <header><h2>À vérifier</h2><p>Les propositions incertaines attendent ta confirmation.</p></header>
+      ${queue.slice(0, 20).map((task) => html`<article class="creator-review-item">
+        <div><strong>${task.title || task.id}</strong><small>${task.creator || 'Créateur inconnu'} · ${task.identityStatus}</small>
+          ${(task.suggestions || []).slice(0, 3).map((suggestion) => html`<span class="creator-suggestion">${suggestion.creator} · ${suggestion.score}% · ${(suggestion.reasons || []).join(', ')}</span>`)}
+          ${(task.duplicates || []).slice(0, 2).map((duplicate) => html`<span class="creator-suggestion">Doublon possible : ${duplicate.title || duplicate.creator} · ${duplicate.score}%</span>`)}
+        </div><div class="creator-review-actions">
+          ${(task.suggestions || []).slice(0, 1).map((suggestion) => html`<button class="btn small primary" data-action="identity-accept" data-id="${task.id}" data-creator="${suggestion.creator}">Confirmer ${suggestion.creator}</button>`)}
+          <button class="btn small" data-action="identity-dismiss" data-id="${task.id}">Écarter</button>
+          <a class="btn small" href="${link({ item: task.id }, 'vault')}">Ouvrir la fiche</a>
+        </div></article>`)}
+      ${queue.length > 20 ? html`<p class="note">${queue.length - 20} autres vérifications restent en attente.</p>` : ''}</section>` : '');
     set($('#creatorList'), list.length
       ? html`<div class="creator-grid">${list.slice(0, shown).map((c) => html`<div class="creator-cell">${creatorTile(c)}${creatorLinks(c)}
-          <button type="button" class="btn small" data-action="creator-edit" data-name="${c.name}">Ajouter un lien</button></div>`)}</div>
+          <button type="button" class="btn small" data-action="creator-edit" data-name="${c.name}">Ajouter un lien</button>
+          <button type="button" class="btn small" data-action="creator-rename" data-name="${c.name}">Corriger le nom</button></div>`)}</div>
           ${list.length > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir ${Math.min(PAGE, list.length - shown)} de plus</button></p>` : ''}`
       : empty('Aucun créateur trouvé', 'Vérifie l’orthographe ou efface la recherche.'));
     fetchAvatars(list.slice(shown - PAGE, shown).filter((c) => !avatarOf(c)));
