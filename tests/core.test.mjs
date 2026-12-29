@@ -151,7 +151,7 @@ test('coffre : types et taille refusés', async () => {
 
 test('un fichier du coffre compte comme téléchargé', async () => {
   const { buildLibrary } = await import('../assets/js/core/library.js');
-  const items = buildLibrary({ catalog: [{ id: 'a', title: 'A', links: [] }], previews: new Map(), entries: [], files: [], matches: [], collections: [],
+  const items = buildLibrary({ catalog: [{ id: 'a', title: 'A', links: [] }], entries: [], files: [], matches: [], collections: [],
     favorites: new Set(), notes: new Map(), thumbsByInstance: new Map(), blobs: [{ itemId: 'a' }] });
   assert.equal(items.get('a').downloaded, true);
 });
@@ -160,12 +160,25 @@ test('aperçu : l’image locale du cache remplace l’adresse distante, sinon l
   const { buildLibrary } = await import('../assets/js/core/library.js');
   const remote = 'https://img.example/robe.jpg';
   const local = 'assets/previews/0123456789abcdef.webp';
-  const base = { catalog: [{ id: 'a', title: 'Robe', previewUrl: remote, previewCredit: 'Créateur', links: [] }], previews: new Map(), entries: [], files: [], matches: [], collections: [], favorites: new Set(), notes: new Map(), thumbsByInstance: new Map(), blobs: [] };
+  const base = { catalog: [{ id: 'a', title: 'Robe', previewUrl: remote, previewCredit: 'Créateur', links: [] }], entries: [], files: [], matches: [], collections: [], favorites: new Set(), notes: new Map(), thumbsByInstance: new Map(), blobs: [] };
   const withCache = buildLibrary({ ...base, previewCache: new Map([[remote, local]]) });
   assert.equal(withCache.get('a').images[0].url, local);
   assert.equal(withCache.get('a').images[0].credit, 'Créateur');
   const without = buildLibrary(base);
   assert.equal(without.get('a').images[0].url, remote);
+});
+
+test('créateurs : un aperçu du cache local s’affiche au survol', async () => {
+  const { buildLibrary, creators } = await import('../assets/js/core/library.js');
+  const remote = 'https://img.example/robe.jpg';
+  const local = 'assets/previews/0123456789abcdef.webp';
+  const items = buildLibrary({ catalog: [{ id: 'a', title: 'Robe', creator: 'Ada', previewUrl: remote, links: [] }], entries: [], files: [], matches: [], collections: [],
+    favorites: new Set(), notes: new Map(), thumbsByInstance: new Map(), blobs: [], previewCache: new Map([[remote, local]]) });
+  const [creator] = creators([...items.values()]);
+  assert.equal(creator.name, 'Ada');
+  assert.deepEqual(creator.previews, [{ url: local, thumb: '' }]);
+  const remoteOnly = creators([...buildLibrary({ catalog: [{ id: 'b', title: 'Top', creator: 'Bo', previewUrl: remote, links: [] }], entries: [], files: [], matches: [], collections: [], favorites: new Set(), notes: new Map(), thumbsByInstance: new Map(), blobs: [] }).values()]);
+  assert.deepEqual(remoteOnly[0].previews, [{ url: remote, thumb: '' }]);
 });
 
 test('sécurité : décompression bornée et noms maquillés refusés', async () => {

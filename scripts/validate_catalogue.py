@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 from urllib.parse import urlparse
 
+from preview_match import title_matches
+
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
 MANIFEST_PATH = ASSETS / "catalogue-manifest.json"
@@ -81,6 +83,49 @@ for row in rows:
         source_links = [link for link in row.get("links", []) if link.get("kind") in {"preview-source", "cc-page"}]
         if not source_links:
             raise SystemExit(f"Preview missing source or item-page link: {row['filename']}")
+
+# Aperçus : l’index et les fiches disent la même chose, et un aperçu Tumblr suit la règle du nom.
+INDEX_PATH = ASSETS / "preview-index.ndjson"
+by_id = {row["id"]: row for row in rows}
+index_rows = []
+if INDEX_PATH.is_file():
+    with INDEX_PATH.open(encoding="utf-8") as handle:
+        for line_no, line in enumerate(handle, 1):
+            if not line.strip():
+                continue
+            try:
+                index_rows.append(json.loads(line))
+            except json.JSONDecodeError as exc:
+                raise SystemExit(f"preview-index.ndjson:{line_no}: {exc}") from exc
+index_by_id = {entry.get("itemId"): entry for entry in index_rows}
+
+
+def url_slug(url):
+    parts = [part for part in urlparse(str(url or "")).path.split("/") if part]
+    return parts[-1] if parts else ""
+
+
+for row in rows:
+    preview = row.get("previewUrl")
+    if not preview:
+        continue
+    entry = index_by_id.get(row["id"])
+    if not entry:
+        raise SystemExit(f"Preview missing from preview-index: {row['filename']}")
+    if entry.get("imageUrl") != preview:
+        raise SystemExit(f"Preview image differs from preview-index: {row['filename']}")
+for entry in index_rows:
+    item_id = entry.get("itemId")
+    row = by_id.get(item_id)
+    if entry.get("confidence") == "high" and entry.get("review") in ("accepted", "confirmed"):
+        if not row or row.get("previewUrl") != entry.get("imageUrl"):
+            raise SystemExit(f"Confirmed preview not in its record: {item_id} ({entry.get('sourcePage')})")
+    # Règle de preview_match.py, pour les entrées qui portent le slug et les tags du billet.
+    if entry.get("method") == "creator-post-match" and "postTags" in entry:
+        post = {"title": entry.get("pageTitle") or "", "slug": entry.get("postSlug") or url_slug(entry.get("sourcePage")),
+                "tags": entry.get("postTags") or []}
+        if not row or not title_matches(row.get("title"), post):
+            raise SystemExit(f"Preview match breaks the name rule: {item_id} ({entry.get('sourcePage')})")
 
 for required in (ROOT / "index.html", ASSETS / "app.js", ASSETS / "styles.css", ROOT / "sw.js", ROOT / "manifest.webmanifest", ASSETS / "icon.svg", MANIFEST_PATH, ROOT / "robots.txt", ROOT / "sitemap.xml", ROOT / "signaler.html", ROOT / "confidentialite.html"):
     if not required.is_file() or required.stat().st_size == 0:

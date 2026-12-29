@@ -34,6 +34,16 @@ TIMEOUT = 20
 WORKERS = 6
 USER_AGENT = "Mozilla/5.0 (compatible; OobegaPreviewCache/1.0; +https://ja3kies.github.io/CC-Swiper/)"
 LOCAL_PATH_RE = re.compile(r"^assets/previews/[0-9a-f]{16}\.webp$")
+# Wix refuse les téléchargements depuis les centres de données (403) : ces images restent distantes.
+UNCACHED_HOSTS = {"static.wixstatic.com"}
+
+
+def is_remote_only(url) -> bool:
+    try:
+        host = (urllib.parse.urlparse(url).hostname or "").lower()
+    except (TypeError, ValueError):
+        return False
+    return any(host == h or host.endswith("." + h) for h in UNCACHED_HOSTS)
 
 
 def is_https(url) -> bool:
@@ -64,7 +74,7 @@ def wanted_urls(assets: Path = ASSETS):
                 url = row.get("finalImage") or row.get("imageUrl")
                 if url:
                     urls.add(url)
-    return sorted(u for u in urls if is_https(u))
+    return sorted(u for u in urls if is_https(u) and not is_remote_only(u))
 
 
 def local_path(url: str) -> str:

@@ -4,7 +4,7 @@ import { state, changed, link } from './state.js';
 import { skeleton } from './card.js';
 import * as db from '../core/db.js';
 import { readIndex, readResource, alfaMask, imageMime, thumbIdsFor, THUMB_TYPES, hex32, instanceHex } from '../core/dbpf.js';
-import { entryFromBookmark, mergeEntry, parseLink, enrichEntryFromCatalog, sanitizeBatchItems, safeUrl, needsMeta, applyMeta, findDuplicateCandidates, propagateCreatorMetadata, resolveCreatorIdentity, applyCreatorIdentity, createIdentityReview } from '../core/links.js';
+import { entryFromBookmark, mergeEntry, parseLink, withScheme, enrichEntryFromCatalog, sanitizeBatchItems, safeUrl, needsMeta, applyMeta, findDuplicateCandidates, propagateCreatorMetadata, resolveCreatorIdentity, applyCreatorIdentity, createIdentityReview } from '../core/links.js';
 import { fetchPageMetadata } from '../core/page-meta.js';
 import * as secrets from '../core/secrets.js';
 import * as raindrop from '../connectors/raindrop.js';
@@ -299,6 +299,12 @@ function fillAuto(form, fields) {
 
 /* Remplit le formulaire « Ajouter un lien » avec ce que le site lit sur la page.
    Un champ déjà rempli par l’utilisateur n’est jamais écrasé. */
+export function tidyLinkForm(form) {
+  for (const name of ['url', 'creatorPage']) {
+    const el = form.elements[name];
+    if (el) el.value = withScheme(el.value);
+  }
+}
 export async function prefillLinkForm(form, { force = false } = {}) {
   const status = $('#linkStatus');
   const generation = (prefillGeneration.get(form) || 0) + 1;
@@ -355,6 +361,7 @@ export async function siteItem(url) {
 }
 
 export async function submitLink(form) {
+  tidyLinkForm(form);
   const first = new FormData(form);
   const rawUrl = String(first.get('url') || '').trim();
   if (parseLink(rawUrl) && form.dataset.fetchedUrl !== rawUrl) await prefillLinkForm(form);

@@ -4,9 +4,13 @@ import { state, changed } from './state.js';
 import { creatorProfileUrl, normalizeCreatorName } from '../core/links.js';
 import { siteOf } from '../core/sites.js';
 import * as db from '../core/db.js';
+import { pagesOf } from '../core/library.js';
+
+// Toutes les graphies d’un même nom désignent la même entrée.
+const forget = (name) => { for (const n of [...state.creatorPages.keys()]) if (normalizeCreatorName(n) === normalizeCreatorName(name)) state.creatorPages.delete(n); };
 
 function paint(name) {
-  const urls = state.creatorPages.get(name) || [];
+  const urls = pagesOf(state.creatorPages, name);
   set($('#creatorLinksList'), urls.length
     ? html`<ul class="files">${urls.map((url) => html`<li><a class="path" href="${url}" target="_blank" rel="noopener noreferrer">${siteOf(url).name}</a>
       <button type="button" class="btn small" data-action="creator-unlink" data-url="${url}" aria-label="Retirer la page ${siteOf(url).name} de ce créateur">Retirer la page</button></li>`)}</ul>`
@@ -23,7 +27,8 @@ export function openCreator(name) {
   if (!dialog.open) dialog.showModal();
 }
 async function save(name, urls) {
-  urls.length ? state.creatorPages.set(name, urls) : state.creatorPages.delete(name);
+  forget(name);
+  if (urls.length) state.creatorPages.set(name, urls);
   // Les nouveaux logos de profil sont affichés à côté de l’avatar existant ; ne pas l’effacer.
   await db.setPref('creatorPages', [...state.creatorPages]);
   await changed();
@@ -34,7 +39,7 @@ export async function addCreatorLink(form) {
   const name = form.dataset.name || $('#creatorDialog').dataset.name;
   const profileUrl = creatorProfileUrl(new FormData(form).get('url'), true);
   if (!profileUrl) return toast('Cette adresse ne ressemble pas à une page de profil créateur. Colle sa page publique, pas une page de téléchargement.');
-  const current = state.creatorPages.get(name) || [];
+  const current = pagesOf(state.creatorPages, name);
   if (current.includes(profileUrl)) { form.reset(); return toast('Cette page créateur est déjà liée.'); }
   form.reset();
   // Le dernier ajouté passe devant : c’est lui que ses CC utilisent.
@@ -43,7 +48,7 @@ export async function addCreatorLink(form) {
 }
 export async function removeCreatorLink(url, from) {
   const name = from || $('#creatorDialog').dataset.name;
-  await save(name, (state.creatorPages.get(name) || []).filter((u) => u !== url));
+  await save(name, pagesOf(state.creatorPages, name).filter((u) => u !== url));
   toast('Page retirée de ce créateur.');
 }
 
@@ -59,10 +64,10 @@ export async function renameCreator(oldName, newName) {
   const updates = rows.filter((row) => normalizeCreatorName(row.creator) === oldKey && !row.userCreator)
     .map((row) => ({ ...row, creator: name, userCreator: true }));
   if (updates.length) await db.putMany('entries', updates);
-  const oldPages = state.creatorPages.get(oldName) || [];
-  if (oldPages.length) {
-    state.creatorPages.delete(oldName);
-    state.creatorPages.set(name, [...new Set([...(state.creatorPages.get(name) || []), ...oldPages])].slice(0, 6));
+  const pages = pagesOf(state.creatorPages, oldName);
+  if (pages.length) {
+    forget(oldName);
+    state.creatorPages.set(name, pages.slice(0, 6));
     await db.setPref('creatorPages', [...state.creatorPages]);
   }
   const oldAvatar = state.avatars.get(oldName);
