@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, resolveCreatorIdentity, findDuplicateCandidates, normalizeCreatorName, creatorNameAliases, detectCreatorVariants, buildCreatorDirectory, detectCreationVariants, createIdentityReview, sanitizeBatchItems,
+  parseLink, creatorProfileUrl, entryFromBookmark, mergeEntry, enrichEntryFromCatalog, findCatalogMatch, resolveCreatorIdentity, findDuplicateCandidates, normalizeCreatorName, creatorNameAliases, detectCreatorVariants, buildCreatorDirectory, detectCreationVariants, createIdentityReview, propagateCreatorMetadata, sanitizeBatchItems,
   cleanTitle, splitCreator, avatarForProfile, MAX_BATCH,
 } from '../assets/js/core/links.js';
 import { parsePageMetadata } from '../assets/js/core/page-meta.js';
@@ -289,4 +289,18 @@ test('Les cas incertains produisent une tâche de vérification explicable', () 
   assert.equal(task.identityStatus, 'ambiguous');
   assert.equal(task.suggestions[0].creator, 'Ada');
   assert.equal(createIdentityReview(row, { status: 'matched' }, []), null);
+});
+
+test('Les liens et avatars créateur se propagent aux fiches liées sans écraser les champs manuels', () => {
+  const source = { id: 'source', creator: 'Ada', creatorPage: 'https://ada.tumblr.com/', creatorAvatar: 'https://img.example/ada.jpg' };
+  const rows = [
+    { id: 'target', creator: 'ada', title: 'Hair' },
+    { id: 'manual', creator: 'Ada', userCreatorPage: true, creatorPage: 'https://custom.example/profile' },
+    { id: 'other', creator: 'Bea' },
+  ];
+  const updated = propagateCreatorMetadata(source, rows);
+  assert.deepEqual(updated.map((row) => row.id), ['target']);
+  assert.equal(updated[0].creatorPage, 'https://ada.tumblr.com/');
+  assert.equal(updated[0].creatorAvatar, 'https://img.example/ada.jpg');
+  assert.equal(rows[0].creatorPage, undefined);
 });
