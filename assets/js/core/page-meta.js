@@ -19,7 +19,7 @@ const attrsOf = (tag) => {
   const out = {};
   const re = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
   let m;
-  while ((m = re.exec(tag))) out[m[1].toLowerCase()] = decode(m[2] ?? m[3] ?? m[4] ?? '');
+  while ((m = re.exec(tag))) { const key = m[1].toLowerCase(); if (!(key in out)) out[key] = decode(m[2] ?? m[3] ?? m[4] ?? ''); }
   return out;
 };
 const absUrl = (value, base) => {
