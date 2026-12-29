@@ -353,7 +353,7 @@ export function findCatalogMatch(entry, catalog) {
 
 
 
-const CREATOR_SUFFIX = /(?:[_ .-]?(?:sims?4?|cc|official|creates?|designs?))+$/i;
+const CREATOR_SUFFIX = /(?:[_ .-]?(?:sims ?4|cc|official|creates?|designs?))+$/i;
 export function normalizeCreatorName(value) {
   return String(value || '').normalize('NFKC').normalize('NFD').replace(/\p{M}/gu, '')
     .toLowerCase().replace(/^@/, '').replace(CREATOR_SUFFIX, '').replace(/[^\p{L}\p{N}]+/gu, '').trim();
