@@ -352,7 +352,96 @@ export function findCatalogMatch(entry, catalog) {
 }
 
 
-/* Résolution d'identité explicable : les suggestions ne fusionnent jamais les fiches seules. */
+
+const CREATOR_SUFFIX = /(?:[_ .-]?(?:sims?4?|cc|official|creates?|designs?))+$/i;
+export function normalizeCreatorName(value) {
+  return String(value || '').normalize('NFKC').normalize('NFD').replace(/\p{M}/gu, '')
+    .toLowerCase().replace(/^@/, '').replace(CREATOR_SUFFIX, '').replace(/[^\p{L}\p{N}]+/gu, '').trim();
+}
+export function creatorNameAliases(value) {
+  const raw = String(value || '').trim();
+  const normalized = normalizeCreatorName(raw);
+  if (!normalized) return [];
+  const aliases = new Set([normalized]);
+  const noDigits = normalized.replace(/\d+$/g, '');
+  if (noDigits.length >= 3) aliases.add(noDigits);
+  const wordsOnly = raw.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/\b(?:the sims? ?4?|official|cc)\b/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  if (wordsOnly) aliases.add(wordsOnly.replace(/\s+/g, ''));
+  return [...aliases].filter((x) => x.length >= 3);
+}
+export function detectCreatorVariants(catalog) {
+  const groups = new Map();
+  for (const row of catalog || []) {
+    const name = String(row.creator || '').trim();
+    const key = normalizeCreatorName(name);
+    if (!key) continue;
+    if (!groups.has(key)) groups.set(key, { canonical: name, variants: new Set(), itemIds: [], profiles: new Set(), avatars: new Set() });
+    const group = groups.get(key);
+    group.variants.add(name);
+    if (row.id) group.itemIds.push(row.id);
+    if (safeUrl(row.creatorAvatar)) group.avatars.add(safeUrl(row.creatorAvatar));
+    for (const item of row.links || []) {
+      if (!['creator-profile', 'creator-shop', 'creator-downloads'].includes(item.kind)) continue;
+      const parsed = parseLink(item.url);
+      if (parsed?.isCreatorPage) group.profiles.add(parsed.url);
+    }
+    if (group.canonical.length > name.length) group.canonical = name;
+  }
+  return [...groups.values()].map((g) => ({ canonical: g.canonical, variants: [...g.variants].sort(),
+    itemIds: [...new Set(g.itemIds)], profiles: [...g.profiles], avatars: [...g.avatars],
+    needsReview: g.variants.size > 1 || g.profiles.size > 1 || g.avatars.size > 1 }))
+    .filter((g) => g.itemIds.length);
+}
+export function buildCreatorDirectory(catalog, personalPages = []) {
+  const groups = new Map();
+  for (const row of catalog || []) {
+    const name = String(row.creator || '').trim();
+    const key = normalizeCreatorName(name);
+    if (!key) continue;
+    const g = groups.get(key) || { id: key, name, aliases: new Set(), itemIds: new Set(), profiles: new Set(), avatars: new Set(), categories: new Set() };
+    if (name.length < g.name.length) g.name = name;
+    g.aliases.add(name);
+    if (row.id) g.itemIds.add(row.id);
+    if (row.category) g.categories.add(row.category);
+    if (safeUrl(row.creatorAvatar)) g.avatars.add(safeUrl(row.creatorAvatar));
+    if (row.creatorPage && creatorProfileUrl(row.creatorPage)) g.profiles.add(creatorProfileUrl(row.creatorPage));
+    for (const item of row.links || []) if (['creator-profile', 'creator-shop', 'creator-downloads'].includes(item.kind)) {
+      const url = creatorProfileUrl(item.url); if (url) g.profiles.add(url);
+    }
+    groups.set(key, g);
+  }
+  for (const [name, urls] of personalPages || []) {
+    const key = normalizeCreatorName(name);
+    const g = groups.get(key);
+    if (!g) continue;
+    for (const url of urls || []) { const valid = creatorProfileUrl(url); if (valid) g.profiles.add(valid); }
+  }
+  return [...groups.values()].map((g) => ({
+    id: g.id, name: g.name, aliases: [...g.aliases].sort(), itemIds: [...g.itemIds],
+    profiles: [...g.profiles], avatars: [...g.avatars], categories: [...g.categories].sort(),
+    needsReview: g.profiles.length > 1 || g.avatars.length > 1,
+  })).sort((a, b) => a.name.localeCompare(b.name));
+}
+export function detectCreationVariants(entry, entries = []) {
+  if (!entry?.title) return [];
+  const normalize = (value) => normText(value)
+    .replace(/\b(?:recolor|recolour|retexture|override|default|non default|default replacement|conversion|updated|update|v\d+)\b/g, ' ')
+    .replace(/\b(?:set|collection)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const base = normalize(entry.title);
+  if (base.length < 5) return [];
+  const creator = normalizeCreatorName(entry.creator);
+  return entries.filter((other) => other?.id !== entry.id && other?.title && normalize(other.title) === base
+    && (!creator || !other.creator || normalizeCreatorName(other.creator) === creator))
+    .map((other) => ({ id: other.id, title: other.title, creator: other.creator || '', relation: /recolou?r|retexture/i.test(other.title) || /recolou?r|retexture/i.test(entry.title) ? 'recolor-or-retexture' : 'title-variant' }));
+}
+export function createIdentityReview(entry, resolution, duplicateCandidates = []) {
+  if (!entry?.id) return null;
+  if (resolution?.status !== 'ambiguous' && resolution?.status !== 'unresolved' && !duplicateCandidates.length) return null;
+  return { id: entry.id, title: entry.title || '', creator: entry.creator || '', createdAt: Date.now(),
+    status: 'pending', identityStatus: resolution?.status || 'unresolved',
+    suggestions: (resolution?.suggestions || []).slice(0, 3), duplicates: duplicateCandidates.slice(0, 5) };
+}
+\n/* Résolution d'identité explicable : les suggestions ne fusionnent jamais les fiches seules. */
 export function resolveCreatorIdentity(entry, catalog) {
   if (!entry || !Array.isArray(catalog) || !catalog.length) return { status: 'unresolved', confidence: 0, candidate: null, reasons: [] };
   const page = parseLink(entry.creatorPage || '')?.url || '';
