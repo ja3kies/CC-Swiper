@@ -257,6 +257,7 @@ export function query(items, { q = '', category = '', subcategory = '', kind = '
     curated: (a, b) => visual(b) - visual(a) || (b.pageUrl ? 1 : 0) - (a.pageUrl ? 1 : 0) || named(a, b),
     title: named,
     creator: (a, b) => collator.compare(a.creator || '\uffff', b.creator || '\uffff') || named(a, b),
+    installed: (a, b) => (b.installed ? 1 : 0) - (a.installed ? 1 : 0) || visual(b) - visual(a) || named(a, b),
     recent: (a, b) => String(b.addedAt).localeCompare(String(a.addedAt)) || named(a, b),
   };
   return rows.sort(sorts[sort] || sorts.curated);

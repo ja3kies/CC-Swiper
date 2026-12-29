@@ -16,7 +16,9 @@ export function openCreator(name) {
   const dialog = $('#creatorDialog');
   dialog.dataset.name = name;
   $('#creatorTitle').textContent = name;
-  $('#creatorRename').dataset.name = name;
+  $('[data-rename-form]', dialog).dataset.name = name;
+  $('#creatorNewName').value = name;
+  $('#creatorRenameBox').open = false;
   paint(name);
   if (!dialog.open) dialog.showModal();
 }
@@ -46,10 +48,10 @@ export const removeCreatorLink = (url, from) => {
 
 export async function renameCreator(oldName, newName) {
   const name = String(newName || '').trim().slice(0, 80);
-  if (!name || !oldName || name === oldName) return toast('Indique un nouveau nom de créateur.');
+  if (!name || !oldName || name === oldName) { toast('Indique un nouveau nom de créateur.'); return false; }
   const oldKey = normalizeCreatorName(oldName), newKey = normalizeCreatorName(name);
-  if (!oldKey || !newKey) return toast('Nom de créateur invalide.');
-  if (oldKey !== newKey) return toast('Pour éviter de fusionner deux créateurs différents, cette correction ne peut modifier que la graphie du même nom. Vérifie les alias dans la file de revue.');
+  if (!oldKey || !newKey) { toast('Nom de créateur invalide.'); return false; }
+  if (oldKey !== newKey) { toast('Pour éviter de fusionner deux créateurs différents, cette correction ne peut modifier que la graphie du même nom.'); return false; }
   state.creatorNameOverrides.set(oldKey, name);
   await db.setPref('creatorNameOverrides', [...state.creatorNameOverrides]);
   const rows = await db.getAll('entries');
@@ -69,6 +71,7 @@ export async function renameCreator(oldName, newName) {
   }
   await changed();
   toast(`Nom corrigé sur ${updates.length} fiche(s).`);
+  return true;
 }
 export async function reviewIdentity(id, decision, creatorName = '') {
   const queue = await db.pref('identityReviewQueue', []);

@@ -468,7 +468,8 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 @keyframes boot-help { to { visibility: visible; } }
 
 .creator-review-item small { color: var(--ink-soft); }
-#creatorRename { margin-top: var(--s3); }
+#creatorRenameBox { padding: 0 var(--s5) var(--s5); }
+#creatorRenameBox form { padding: 0; gap: var(--s2); }
 /* Cabine : puces de pièces légères, la sélection se lit par le contour. */
 #outfitSlots .chip[aria-pressed='true'] { background: #6324E61a; border-color: var(--cobalt); color: var(--ink); }
 .slot-tools { gap: var(--s1); }
@@ -521,7 +522,10 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .portrait.big { width: 144px; height: 144px; border-radius: 40px; font-size: 56px; margin: 0; }
 .maker-tools { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .maker-tools input { flex: 2 1 220px; width: auto; } .maker-tools select { flex: 1 1 150px; width: auto; }
+.maker-tools .chip { flex: none; }
+#creatorMine { font-weight: 400; font-variant-numeric: tabular-nums; }
 .maker-tools + .note { margin: var(--s2) 0 var(--s4); }
+#makerSearch { margin-bottom: var(--s4); }
 .back { margin-bottom: var(--s3); }
 .back a { display: inline-flex; align-items: center; min-height: 44px; }
 .maker-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s5); margin-bottom: var(--s4); }
