@@ -46,7 +46,7 @@ Aucune mesure d’audience n’est en place dans le code. Les cibles ci-dessous 
 - Fiches avec aperçu : 9,6 % aujourd’hui (488 / 5 084) ; cible 20 % **(hypothèse)**.
 - Fiches avec page de CC : 9,8 % aujourd’hui (499 / 5 084) ; cible 20 % **(hypothèse)**.
 - Fiches sans créateur : 61,9 % aujourd’hui (3 147 / 5 084) ; cible 50 % **(hypothèse)**.
-- Contrôles verts à chaque poussée : 271 tests Node, 94 tests Python, test de fumée, contrôle du site en ligne.
+- Contrôles verts à chaque poussée : 278 tests Node, 94 tests Python, test de fumée, contrôle du site en ligne.
 
 ## État actuel par fonction (30 décembre 2026)
 
@@ -58,6 +58,7 @@ Aucune mesure d’audience n’est en place dans le code. Les cibles ci-dessous 
 | Pages créateur | En place | 138 créateurs, annuaire et page par créateur. Limite : 54 profils vérifiés sur 139 (chiffre de `What has been done.md`) ; les aperçus au survol ne servent pas sur écran tactile. |
 | Vue détail | En place | Image, galerie, états, liens, même créateur, notes, collections, signalement. Limite : la galerie n’apparaît que si la fiche a plusieurs images (souvent des vignettes du jeu). |
 | Boutique | En place | Catalogue + CurseForge (clé personnelle), Nexus (recherche seule), TSR (liens). Limite : appels réels CurseForge, Nexus et Raindrop non testés. |
+| Thème | En place | Thème clair et sombre : bouton dans l’en-tête, choix gardé dans le navigateur, réglage du système par défaut, thème posé avant le premier rendu (pas de flash). |
 | Langues | En place | Français et anglais ; la langue suit celle du navigateur, choix manuel dans l’en-tête, `?lang=en`. Limite : les pages `confidentialite.html` et `signaler.html` restent en français ; les textes traduits viennent d’un dictionnaire français → anglais (`assets/js/core/i18n.js`). |
 | Domaine personnalisé | En pause | `site.config.json` pointe sur GitHub Pages ; `scripts/set_domain.py` existe mais n’est pas utilisé. |
 

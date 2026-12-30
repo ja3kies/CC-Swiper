@@ -2,9 +2,9 @@
 // jamais les réponses des plateformes (CurseForge l’interdit, et elles sont personnelles).
 // Exception : une adresse d’asset avec ?v=empreinte (morceaux du catalogue) ou une image d’aperçu
 // au nom empreinté ne change jamais de contenu → cache d’abord (à la demande, sans préchargement en bloc).
-const CACHE = 'oobega-v83026006667023';
+const CACHE = 'oobega-v29333307981772';
 const ASSETS_DIR = new URL('./assets/', self.registration.scope).pathname;
-const ASSETS = ['./', './index.html', './confidentialite.html', './signaler.html', './manifest.webmanifest', './assets/styles.css', './assets/app.js', './assets/icon.svg', './assets/signaler.js', './assets/catalogue-manifest.json',
+const ASSETS = ['./', './index.html', './confidentialite.html', './signaler.html', './manifest.webmanifest', './assets/styles.css', './assets/theme.js', './assets/app.js', './assets/icon.svg', './assets/signaler.js', './assets/catalogue-manifest.json',
    './assets/fonts/dmsans.woff', './assets/fonts/poppins.woff', './assets/brand/oobega-icon-192.png', './assets/brand/oobega-mark.svg', './assets/preview-cache.json', './assets/creator-pages.json',
   ...['bookmark', 'error', 'filter', 'refresh', 'searching', 'settings', 'success', 'upload'].map((n) => `./assets/brand/emotes/emote-${n}.svg`),
   './assets/brand/emotes/emote-error-spin.svg', './assets/brand/emotes/emote-refresh-spin.svg',
