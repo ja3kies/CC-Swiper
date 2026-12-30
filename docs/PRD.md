@@ -46,7 +46,7 @@ Aucune mesure d’audience n’est en place dans le code. Les cibles ci-dessous 
 - Fiches avec aperçu : 9,6 % aujourd’hui (488 / 5 084) ; cible 20 % **(hypothèse)**.
 - Fiches avec page de CC : 9,8 % aujourd’hui (499 / 5 084) ; cible 20 % **(hypothèse)**.
 - Fiches sans créateur : 61,9 % aujourd’hui (3 147 / 5 084) ; cible 50 % **(hypothèse)**.
-- Contrôles verts à chaque poussée : 256 tests Node, 86 tests Python, test de fumée, contrôle du site en ligne.
+- Contrôles verts à chaque poussée : 264 tests Node, 94 tests Python, test de fumée, contrôle du site en ligne.
 
 ## État actuel par fonction (30 décembre 2026)
 

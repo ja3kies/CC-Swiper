@@ -7,6 +7,7 @@ import { parseLink, safeUrl } from '../core/links.js';
 import { siteOf, webSearch, creatorSearch, tumblrAvatar } from '../core/sites.js';
 import { norm } from '../core/library.js';
 import * as db from '../core/db.js';
+import { track } from '../core/analytics.js';
 
 const LINK_LABEL = { 'cc-page': 'Page du CC', 'creator-profile': 'Profil du créateur', 'creator-shop': 'Boutique du créateur',
   'creator-downloads': 'Téléchargements du créateur', 'preview-source': 'Source de l’image', collection: 'Collection d’origine' };
@@ -110,7 +111,7 @@ export function syncDetail(id, returnTo = null) {
     openerHref = returnTo.getAttribute('href') || '';
   }
   set($('#detailBody'), detail(it));
-  if (!dialog.open) dialog.showModal();
+  if (!dialog.open) { dialog.showModal(); track('detail_open', 'item'); }
   $('#detailBody').scrollTop = scroll;
   shownId = id;
   if (wasFile) $('#detailBody input[data-files="coffre"]')?.focus({ preventScroll: true });

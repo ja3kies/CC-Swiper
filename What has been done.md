@@ -52,7 +52,7 @@ python3 scripts/check_live.py
 python3 -m http.server 8000
 ```
 
-Au 30/12/2026 : 256 tests Node, 86 tests Python.
+Au 30/12/2026 : 264 tests Node, 94 tests Python.
 
 ## Site seul : lecture des pages et lots (28/12)
 
@@ -179,3 +179,11 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 - Données : les libellés internes « À examiner », « Catégorie à confirmer » et « Collection — type à préciser » ne s’affichent plus comme filtres, sur les affiches ni sur la fiche.
 - Boutique : la recherche du haut suit la recherche active de la page ; sur mobile, le résumé du panneau de filtres compte les réglages actifs.
 - Tests : 256 tests Node (1 ajouté), étape de fumée en plus.
+
+## V18 — Backend, pipeline et audience (30/12/2026)
+- Relais `worker.js` : un seul délai de 9 s pour toutes les lectures (redirections et seconde page d’une épingle comprises), lecture HTML bornée en octets sans dépassement, adresse limitée à 2 000 caractères, méthode stricte (405), statuts honnêtes (400 adresse, 429 avec `Retry-After`, 502 page illisible), en-tête `Server-Timing`, journal JSON sans adresse complète (hôte et durée seulement).
+- Compteurs d’audience sans cookie : `POST /api/event` dans le Worker (liste fermée d’événements et de pages, corps borné à 2 Ko, origine vérifiée, liaison `ANALYTICS` / `oobega_events` dans `wrangler.jsonc`) ; module `assets/js/core/analytics.js` (vue de page, recherche, fiche ouverte, favori, erreur ; rien si « Ne pas me pister » ou GPC) ; page Confidentialité mise à jour.
+- Lecture des compteurs : `scripts/analytics_report.py` (API SQL Cloudflare, mode Markdown) et workflow `Audience agrégée` (à la main) ; jeton avec la permission « Account Analytics: Read » requis.
+- Pipeline : `validate_catalogue.py` vérifie types, longueurs, caractères de contrôle, identifiants, libellés, adresses sans identifiants, doublons d’index ; `build_seo.py --check` dans la CI ; `enrich_creator_profiles.py` et `apply_cc_pages.py` refusent les entrées invalides au lieu de les ignorer ; `cache_previews.py` vérifie l’en-tête WebP et sort en erreur au-delà d’un budget d’échecs (`--allow-failures` pour passer outre) ; `check_live.py` compte un hébergeur injoignable comme un échec.
+- Workflows : `timeout-minutes` partout, concurrence sur `Validate`, `Cache des aperçus` et `Aperçus depuis Tumblr`, étape de contrôle des pages générées.
+- Tests : 264 tests Node (8 ajoutés), 94 tests Python (8 ajoutés).

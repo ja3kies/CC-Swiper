@@ -49,10 +49,12 @@ def check_once(root: Path = ROOT, hosts=HOSTS, get=fetch) -> int:
     print(f"local : manifeste {local_sha[:12]}… ({len(local_manifest.get('files', []))} morceaux), cache {local_sw}")
     behind = 0
     checked = 0
+    unreachable = 0
     for name, base in hosts:
         print(f"{name} : {base}")
         raw = get(base.rstrip("/") + "/assets/catalogue-manifest.json")
         if raw is None:
+            unreachable += 1
             continue
         checked += 1
         try:
@@ -74,8 +76,13 @@ def check_once(root: Path = ROOT, hosts=HOSTS, get=fetch) -> int:
     if checked == 0:
         print("Aucun hébergeur joignable : vérifier la connexion réseau.")
         return 2
-    if behind:
-        print(f"{behind} hébergeur(s) en retard. Attendre la fin du déploiement puis relancer.")
+    if behind or unreachable:
+        reasons = []
+        if behind:
+            reasons.append(f"{behind} hébergeur(s) en retard")
+        if unreachable:
+            reasons.append(f"{unreachable} hébergeur(s) injoignable(s)")
+        print(" ; ".join(reasons) + ". Attendre la fin du déploiement puis relancer.")
         return 1
     print(f"OK : {checked} hébergeur(s) servent la version locale.")
     return 0
