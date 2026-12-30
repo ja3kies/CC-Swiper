@@ -52,7 +52,7 @@ python3 scripts/check_live.py
 python3 -m http.server 8000
 ```
 
-Au 30/12/2026 : 252 tests Node, 85 tests Python.
+Au 30/12/2026 : 255 tests Node, 86 tests Python.
 
 ## Site seul : lecture des pages et lots (28/12)
 
@@ -164,3 +164,10 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 - Adresse Cloudflare corrigée : `https://oobega.ja3kies.workers.dev` (Workers Builds, projet `oobega`) ; `oobega.pages.dev` disparaît des documents.
 - Consignes corrigées : secrets du relais en place, en-têtes de sécurité vérifiés sur Cloudflare, HTTPS forcé sur GitHub Pages, PR `previews/auto` (Tumblr) et `previews/cache` (images), réglage des PR automatiques encore à confirmer, commandes en `python3`.
 - Détail : `docs/PLAN-OOBEGA-V15.md`.
+
+## V16 — Petits défauts (30/12/2026)
+- Données : 60 liens de profil Patreon d’AH00B nettoyés du paramètre de langue (`?l=en-GB`) ; le catalogue, le manifeste et la version du cache suivent.
+- Textes : la page Retrait et signalement ne dit plus qu’aucune image n’est stockée (230 aperçus sont rangés dans `assets/previews`) ; Confidentialité cite ces images et la copie Cloudflare ; la note de Connexions cite le relais Cloudflare avant les lecteurs publics.
+- Pages générées : les milliers prennent une espace (« 5 084 pièces »), apostrophe courbe dans `llms.txt`.
+- Workflow `Aperçus depuis Tumblr` : la PR range aussi `docs/NOMS-A-VERIFIER.md`.
+- Quatre gardes ajoutés (`tests/site_audit.test.mjs`, `scripts/test_build_seo.py`). Détail : `docs/PLAN-OOBEGA-V16.md`.
