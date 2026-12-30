@@ -94,17 +94,14 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
   }
   const canon = new Map();
   for (const [k, variants] of names) canon.set(k, [...variants].sort((a, b) => b[1] - a[1])[0][0]);
-  const pageCanon = new Map();
-  for (const [n, value] of Object.entries(pageNames.creators || {})) {
-    const k = creatorKey(n);
-    if (!pageCanon.has(k)) pageCanon.set(k, value);
-  }
+  // Écriture du créateur : celle du catalogue (la variante la plus fréquente), sauf correction personnelle.
+  // Les noms lus sur les pages publiques ne remplacent plus l’écriture du catalogue (choix du 30/12/2026).
   const canonicalCache = new Map();
   const canonical = (name) => {
     if (!name || name === UNKNOWN) return '';
     if (canonicalCache.has(name)) return canonicalCache.get(name);
     const key = creatorKey(name);
-    const result = creatorNameOverrides.get(key) || pageCanon.get(key) || canon.get(key) || name;
+    const result = creatorNameOverrides.get(key) || canon.get(key) || name;
     canonicalCache.set(name, result);
     return result;
   };
