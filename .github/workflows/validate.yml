@@ -75,3 +75,7 @@ jobs:
         env:
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw
         run: node tests/smoke.mjs
+      - name: Contraste du thème sombre (WCAG AA)
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw
+        run: node tests/contrast.mjs
