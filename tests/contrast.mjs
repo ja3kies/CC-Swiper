@@ -94,6 +94,11 @@ const audit = () => {
     const parentBg = bgOf(el.parentElement || el).bg; const fg = bc.a < 1 ? blend(bc, parentBg) : bc; const r = ratio(fg, parentBg);
     if (r + 0.001 < 3) add('bordure', { text: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40), el: el.tagName.toLowerCase() + '.' + String(el.className).split(' ').filter(Boolean).slice(0, 2).join('.'), fg: hex(fg), bg: hex(parentBg), ratio: Math.round(r * 100) / 100, need: 3 });
   }
+  for (const el of document.querySelectorAll('input:not([type=checkbox]):not([type=file]):not([type=hidden]), select, textarea')) {
+    if (!vis(el)) continue; const fg0 = parse(getComputedStyle(el).color); if (!fg0 || fg0.a === 0) continue;
+    const { bg, grad, op } = bgOf(el); if (grad) continue; const fg = blend({ ...fg0, a: fg0.a * op }, bg); const r = ratio(fg, bg);
+    if (r + 0.001 < 4.5) add('champ', { text: (el.value || el.getAttribute('aria-label') || '').slice(0, 40), el: el.tagName.toLowerCase() + '.' + String(el.className).split(' ').slice(0, 2).join('.'), fg: hex(fg), bg: hex(bg), ratio: Math.round(r * 100) / 100, need: 4.5 });
+  }
   for (const el of document.querySelectorAll('input[placeholder], textarea[placeholder]')) {
     if (!vis(el)) continue; const c = parse(getComputedStyle(el, '::placeholder').color); if (!c || c.a === 0) continue;
     const { bg, grad } = bgOf(el); if (grad) continue; const fg = blend(c, bg); const r = ratio(fg, bg);
@@ -121,26 +126,28 @@ const checks = () => {
     need(`${name} sur --white`, c, white, 4.5);
   }
   need('--line sur --paper', line, paper, 3); need('--line sur --white', line, white, 3);
-  const header = [parse('rgb(13, 9, 36)'), parse('rgb(42, 26, 120)')];
+  // Pire cas de la capsule en verre sombre : dégradé posé sur un contenu blanc au défilement.
+  const header = [parse('rgb(28, 24, 49)'), parse('rgb(56, 42, 129)')];
   const footer = [parse('rgb(11, 7, 32)'), parse('rgb(26, 16, 72)')];
   const gradChecks = [
-    ['.main-nav a:not([aria-current="true"])', header], ['.connect-link', header],
-    ['.footer h2', footer], ['.footer p', footer], ['.footer-nav a', footer], ['.footer-bottom p', footer],
+    ['.wordmark', header, 4.5], ['.main-nav a:not([aria-current="true"])', header, 4.5], ['.connect-link', header, 4.5],
+    ['.aisles a:not([aria-current="true"])', header, 4.5], ['.cart-open', header, 4.5], ['.search > .icon', header, 3],
+    ['.footer h2', footer, 4.5], ['.footer p', footer, 4.5], ['.footer-nav a', footer, 4.5], ['.footer-bottom p', footer, 4.5],
   ];
-  for (const [sel, bgs] of gradChecks) {
+  for (const [sel, bgs, min] of gradChecks) {
     const el = document.querySelector(sel); if (!el) continue;
-    const fg = parse(getComputedStyle(el).color); for (const bg of bgs) need(`${sel} sur dégradé`, fg, bg, 4.5);
+    const fg = parse(getComputedStyle(el).color); for (const bg of bgs) need(`${sel} sur dégradé`, fg, bg, min);
   }
   // Composants isolés (mêmes règles CSS que sur les pages).
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;left:-9999px;top:-9999px;display:flex;flex-direction:column;';
   box.innerHTML = '<span class="warn">Alerte</span><span class="selection">Sélection</span><span class="pill on">Connecté</span><span class="maker-mine">Dans ton jeu</span>'
     + '<span class="t0">t0</span><span class="t1">t1</span><span class="t2">t2</span><span class="t3">t3</span><span class="t4">t4</span><span class="t5">t5</span>'
-    + '<span class="toast show">Message<button type="button">Annuler</button></span><span class="sk" style="display:block;width:20px;height:8px"></span>'
+    + '<nav class="aisles"><a aria-current="true" href="#">Créer</a></nav><span class="toast show">Message<button type="button">Annuler</button></span><span class="sk" style="display:block;width:20px;height:8px"></span>'
     + '<button type="button" class="btn" disabled>Désactivé</button><button type="button" class="btn primary">Principal</button>'
     + '<ul class="shelf-files"><li class="off"><a href="#"><span><strong>Fichier</strong><small>Créateur</small></span></a></li></ul>';
   document.body.append(box);
-  const pairs = [['.warn', '.warn'], ['.selection', '.selection'], ['.pill.on', '.pill.on'], ['.maker-mine', '.maker-mine'], ['.toast', '.toast'], ['.toast button', '.toast'], ['.btn.primary', '.btn.primary']];
+  const pairs = [['.warn', '.warn'], ['.selection', '.selection'], ['.pill.on', '.pill.on'], ['.maker-mine', '.maker-mine'], ['.aisles a[aria-current]', '.aisles a[aria-current]'], ['.toast', '.toast'], ['.toast button', '.toast'], ['.btn.primary', '.btn.primary']];
   for (const [fgSel, bgSel] of pairs) {
     const a = box.querySelector(fgSel), b = box.querySelector(bgSel);
     const fg = parse(getComputedStyle(a).color), bg = parse(getComputedStyle(b).backgroundColor);
@@ -171,9 +178,10 @@ const hoverCheck = ({ sel, bgs }) => {
   const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
   const ratio = (a, b) => { const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); };
   const bgOf = (start) => { let bg = parse(getComputedStyle(document.documentElement).backgroundColor); const layers = []; for (let n = start; n; n = n.parentElement) { const c = parse(getComputedStyle(n).backgroundColor); if (c && c.a > 0) layers.push(c); } layers.reverse(); for (const c of layers) bg = blend(c, bg); return bg; };
-  const bg = bgs ? bgs.map(parse) : [bgOf(el)];
+  const s = getComputedStyle(el); const own = parse(s.backgroundColor);
   const outer = bgs ? bgs.map(parse) : [bgOf(el.parentElement)];
-  const s = getComputedStyle(el); const fg0 = parse(s.color); const fg = fg0 && fg0.a < 1 ? blend(fg0, bg[0]) : fg0;
+  const bg = bgs ? bgs.map((b) => { const base = parse(b); return own && own.a > 0 ? blend(own, base) : base; }) : [bgOf(el)];
+  const fg0 = parse(s.color); const fg = fg0 && fg0.a < 1 ? blend(fg0, bg[0]) : fg0;
   const r = Math.min(...bg.map((b) => ratio(fg, b)));
   const icon = el.querySelector('svg'); const ir = icon ? Math.min(...bg.map((b) => ratio(parse(getComputedStyle(icon).color), b))) : null;
   const bc = parse(s.borderTopColor); const bw = parseFloat(s.borderTopWidth) || 0; const br = bw > 0 && bc && bc.a > 0 ? Math.min(...outer.map((b) => ratio(bc, b))) : null;
@@ -230,13 +238,15 @@ for (const [name, hash] of [['Découvrir', '#/decouvrir'], ['Boutique', '#/bouti
 }
 for (const f of await page.evaluate(checks)) fail('Palette et composants', `${f.label} ${f.ratio}:1 (min ${f.need})`);
 
-const header = ['rgb(13, 9, 36)', 'rgb(42, 26, 120)']; const footer = ['rgb(11, 7, 32)', 'rgb(26, 16, 72)'];
+const header = ['rgb(28, 24, 49)', 'rgb(56, 42, 129)']; const footer = ['rgb(11, 7, 32)', 'rgb(26, 16, 72)'];
 await go(page, '#/decouvrir');
-for (const sel of ['.connect-link', '.main-nav a:not([aria-current="true"])']) await hover(page, 'Découvrir (survol)', sel, header);
-for (const sel of ['.main-nav a[aria-current="true"]', '.btn.go', '.quickstart > a', '.rayon', '.casting-card', '.discover-quick .chip', '.chip', '.fav', '.cart-btn', '.theme-toggle']) await hover(page, 'Découvrir (survol)', sel);
+for (const sel of ['.connect-link', '.main-nav a:not([aria-current="true"])', '.aisles a:not([aria-current="true"])', '.theme-toggle', '.lang-switch select', '.cart-open']) await hover(page, 'Découvrir (survol)', sel, header);
+for (const sel of ['.main-nav a[aria-current="true"]', '.btn.go', '.quickstart > a', '.rayon', '.casting-card', '.discover-quick .chip', '.chip', '.fav', '.cart-btn']) await hover(page, 'Découvrir (survol)', sel);
 await hover(page, 'Découvrir (survol)', '.footer-nav a', footer);
 await go(page, '#/boutique');
 for (const sel of ['.main-nav a[aria-current="true"]', '.tabs a:not([aria-current="true"])', '.chip', '.card-link', '.fav', '.cart-btn']) await hover(page, 'Boutique (survol)', sel);
+await go(page, '#/boutique?category=CAS');
+for (const sel of ['.aisles a[aria-current="true"]']) await hover(page, 'Boutique (survol)', sel, header);
 await go(page, '#/boutique?q=robe'); await page.fill('#globalSearch', 'robe'); await page.waitForTimeout(600); await scan(page, 'Boutique (recherche)');
 await page.locator('#results .card-link').first().click(); await page.waitForSelector('#detailDialog[open]'); await page.waitForTimeout(400); await scan(page, 'Fiche');
 const collection = page.locator('#detailDialog [data-action="new-collection"]').first();

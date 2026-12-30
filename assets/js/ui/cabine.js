@@ -1,6 +1,6 @@
 import { html, set, $, icon, toast } from './dom.js';
 import { card } from './card.js';
-import { state, changed } from './state.js';
+import { state, changed, store } from './state.js';
 import { draw, step, slotsFor, pool, forWho } from '../core/outfit.js';
 import { AUDIENCES } from '../core/kind.js';
 import * as db from '../core/db.js';
@@ -15,7 +15,7 @@ const wearable = () => forWho(all(), who);
 const worn = () => slotsFor(mode).map(([slot]) => !off.has(slot) && outfit[slot]).filter(Boolean);
 
 /* La tenue reste d’une visite à l’autre : seuls les identifiants sont gardés. */
-const save = () => db.setPref('cabine', { mode, who, locked: [...locked], off: [...off],
+const save = () => store.save('cabine', { mode, who, locked: [...locked], off: [...off],
   outfit: Object.entries(outfit).filter(([, it]) => it).map(([slot, it]) => [slot, it.id]) }).catch(() => {});
 async function restore() {
   const saved = await db.pref('cabine').catch(() => null);
@@ -71,9 +71,7 @@ export function setWho(next) {
 }
 export function toggleSlot(slot) { off.has(slot) ? off.delete(slot) : off.add(slot); paint(); }
 export async function toCart() {
-  for (const it of worn()) state.cart.add(it.id);
-  await db.setPref('cart', [...state.cart]);
-  state.rerender();
+  await store.addToCart(worn().map((it) => it.id));
   toast('Tenue mise au panier.');
 }
 export async function keep() {

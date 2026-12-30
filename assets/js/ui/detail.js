@@ -1,12 +1,11 @@
 // Fiche produit, ouverte par ?item=…
 import { html, set, $, icon, toast, fileSize } from './dom.js';
 import { card, media, tint } from './card.js';
-import { state, link, thumbUrl, changed } from './state.js';
+import { state, link, thumbUrl, changed, store } from './state.js';
 import { STATES, displayCategory, displaySubcategory } from '../core/library.js';
 import { parseLink, safeUrl } from '../core/links.js';
 import { siteOf, webSearch, creatorSearch, tumblrAvatar } from '../core/sites.js';
 import { norm } from '../core/library.js';
-import * as db from '../core/db.js';
 import { track } from '../core/analytics.js';
 
 const LINK_LABEL = { 'cc-page': 'Page du CC', 'creator-profile': 'Profil du créateur', 'creator-shop': 'Boutique du créateur',
@@ -44,7 +43,7 @@ export function detail(it) {
   return html`<div class="detail">
     <div class="detail-gallery">
       <div class="card-media big" id="bigImage">${media(it)}</div>
-      ${images.length > 1 ? html`<div class="thumbs">${images.map((im, i) => html`<button type="button" data-action="gallery" data-url="${im.url}"${im.remoteUrl ? html` data-fallback="${im.remoteUrl}"` : ''} data-credit="${im.credit || ''}" aria-label="Afficher l’image ${i + 1}" title="Afficher l’image ${i + 1}" aria-pressed="${String(!!(i === 0))}"><img src="${im.url}" alt="" width="64" height="80" referrerpolicy="no-referrer"></button>`)}</div>` : ''}
+      ${images.length > 1 ? html`<div class="thumbs">${images.map((im, i) => html`<button type="button" data-action="gallery" data-url="${im.url}"${im.remoteUrl ? html` data-fallback="${im.remoteUrl}"` : ''} data-credit="${im.credit || ''}" aria-label="Afficher l’image ${i + 1}" title="Afficher l’image ${i + 1}" aria-pressed="${String(!!(i === 0))}"><img src="${im.url}" alt="" width="64" height="80" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>`)}</div>` : ''}
       <p class="note" id="imageCredit">${images.length ? images[0].credit ? `Image : ${images[0].credit}` : '' : 'Pas d’image disponible pour cette pièce.'}</p>
     </div>
     <div class="detail-info">
@@ -123,16 +122,11 @@ export async function linkSource(id, value) {
   const it = state.items.get(id);
   if (it.pages.includes(found.url)) return toast('Cette page est déjà liée.');
   if (it.pages.length >= 3) return toast('3 pages au maximum.');
-  state.pages.set(id, [...(state.pages.get(id) || []), found.url]);
-  await db.setPref('pages', [...state.pages]);
   document.activeElement?.blur();
-  await changed();
+  if (!(await store.linkPage(id, found.url))) return;
   toast(`Page ${siteOf(found.url).name} liée à ce CC.`);
 }
 export async function unlinkSource(id, url) {
-  const rest = (state.pages.get(id) || []).filter((u) => (parseLink(u)?.url || u) !== url);
-  rest.length ? state.pages.set(id, rest) : state.pages.delete(id);
-  await db.setPref('pages', [...state.pages]);
-  await changed();
+  await store.unlinkPage(id, url);
   toast('Page retirée de ce CC.');
 }

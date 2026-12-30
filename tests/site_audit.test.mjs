@@ -66,7 +66,7 @@ for (const selector of [
   '.sheet',
   '.toast',
   '.discover-hero',
-  '.aisle-bar',
+  '.aisles',
   '.search',
   '.loge-item',
   '.cart-open',
@@ -325,12 +325,23 @@ test('ramassage : la PR range aussi la liste des noms à vérifier', () => {
   assert.ok(wf.includes('docs/NOMS-A-VERIFIER.md'), 'docs/NOMS-A-VERIFIER.md absent du commit');
 });
 
-test('boutique : filtres actifs visibles et panneau gardé ouvert', () => {
+test('boutique : variante Rayons, repères de filtres et de cartes', () => {
   const v = read('assets/js/ui/views.js');
+  const c = read('assets/js/ui/card.js');
+  const css = read('assets/styles.css');
   assert.ok(v.includes('shopActive'), 'views.js : rangée des filtres actifs absente');
   assert.ok(v.includes('activeChips'), 'views.js : pastilles des filtres actifs absentes');
-  assert.ok(v.includes('shopPanelOpen'), 'views.js : état du panneau de filtres non gardé');
-  assert.ok(read('assets/styles.css').includes('.active-filters'), 'styles.css : style des filtres actifs absent');
+  assert.ok(v.includes('shop-filters'), 'views.js : colonne de filtres absente');
+  assert.ok(v.includes('shopContext'), 'views.js : bandeau de résultats absent');
+  assert.ok(v.includes('state-legend'), 'views.js : légende des losanges absente');
+  assert.ok(c.includes('cue-img') && c.includes('cue-dot'), 'card.js : repères de carte absents');
+  assert.ok(c.includes('imageCue') && c.includes('stateKey'), 'card.js : repères de carte absents');
+  for (const cls of ['.active-filters', '.shop-filters', '.state-legend', '.cue-img', '.cue-dot']) {
+    assert.ok(css.includes(cls), `styles.css : style ${cls} absent`);
+  }
+  for (const file of ['assets/js/ui/views.js', 'assets/js/ui/card.js', 'assets/styles.css', 'index.html']) {
+    assert.equal(read(file).includes('PROTOTYPE'), false, `${file} : référence PROTOTYPE restante`);
+  }
 });
 
 test('textes : pages de retrait et de confidentialité alignées sur le site réel', () => {
