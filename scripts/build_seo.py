@@ -192,7 +192,7 @@ def build(records):
             body = (
                 f'<nav class="catalog-crumbs" aria-label="{escape(t["crumbs"])}"><a href="{home}">Oobega</a>'
                 f'<span aria-hidden="true">/</span><a href="index.html">{escape(t["all_creators"])}</a></nav>\n'
-                f'<header class="catalog-head"><div><h1>{escape(name)}</h1><p class="catalog-count">{count}</p></div>'
+                f'<header class="catalog-head"><div><h1 class="catalog-name">{escape(name)}</h1><p class="catalog-count">{count}</p></div>'
                 f'<a class="btn catalog-app" href="{home}#/createurs?name={quote(name)}">{escape(t["app_link"])}</a></header>\n'
                 '<ul class="catalog-list">\n' + "\n".join(lines) + "\n</ul>"
             )
