@@ -8,7 +8,7 @@
 5. Workflow `Cache des aperçus` : si GitHub refuse de créer la PR, le travail devenait rouge. `Aperçus depuis Tumblr` avait déjà le repli.
 
 ## Sans défaut (vérifié)
-- Tests (248 Node + 78 Python), manifeste, catalogue, cache des aperçus, `check_live.py`.
+- Tests (252 Node + 85 Python au 30/12/2026 ; 248 + 78 le 30/12 avant les tests ajoutés en V14), manifeste, catalogue, cache des aperçus, `check_live.py`.
 - Onglets Découvrir, Boutique, Créateurs, fiche créateur, Coffre, Mes Mods, Connexions, Cabine : aucune erreur de page ni de console dans Chromium, sur la version en ligne.
 - Favori, panier, fiche, création de collection, suggestions clavier, « Afficher d’autres pièces ».
 - Liens locaux des 694 références des pages `catalogue/` et des 142 adresses du plan de site : aucun mort.

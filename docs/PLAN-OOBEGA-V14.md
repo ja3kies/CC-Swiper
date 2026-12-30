@@ -13,7 +13,7 @@ Attraper vite une régression qui arrive en ligne : mauvaise version servie, fic
 4. **Tests** : `scripts/test_check_live.py` (contrôle et attente), gardes dans `tests/site_audit.test.mjs` (préchargements lus par le site, workflow complet).
 
 ## Vérifié
-- Le passage réel sur le site public se voit dans l’onglet Actions → `Site en ligne`.
+- Passage réel du 30/12/2026 : travail 52646027154 réussi en 1 minute environ (essai 1 : GitHub Pages et Cloudflare à jour ; `tests/live.mjs` : 8 étapes OK). Le détail reste dans l’onglet Actions → `Site en ligne`.
 
 ## Non traité
 Surveillance en continu (cron) : le workflow part après une poussée et à la main seulement.
