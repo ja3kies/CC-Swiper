@@ -285,7 +285,7 @@ const creatorPageShell = (p) => html`<p class="back"><a href="#/createurs">Tous 
   <section class="maker-links"><h2>Ses pages</h2><div id="makerLinks"></div>
     <details class="maker-add"><summary>Ajouter une page ${icon('chevron-down')}</summary>
       <form data-creator-form><label for="makerUrl">Adresse de la page (Patreon, Tumblr…)</label>
-        <div class="row"><input id="makerUrl" name="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" required placeholder="https://…"><button class="btn primary">Ajouter la page</button></div></form></details></section>`;
+        <div class="row"><input id="makerUrl" name="url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" required placeholder="https://…" pattern="https?://.+"><button class="btn primary">Ajouter la page</button></div></form></details></section>`;
 
 function creatorPage(p) {
   const c = creators(all()).find((x) => x.name === p.name || x.aliases.includes(p.name));
