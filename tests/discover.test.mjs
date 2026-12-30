@@ -16,6 +16,7 @@ test('Découvrir : la loge change de pièces par tour', () => {
   const visual = items().filter((it) => it.category === 'CAS');
   assert.deepEqual(heroPicks(visual, 0).map((it) => it.id), ['a1', 'b1', 'c1']);
   assert.deepEqual(heroPicks(visual, 1).map((it) => it.id), ['a2', 'a1', 'b1']);
+  assert.deepEqual(heroPicks(visual, -1).map((it) => it.id), ['b1', 'c1', 'a2']);
 });
 
 test('Découvrir : Tendance prend une pièce par créateur, les plus présents d’abord', () => {

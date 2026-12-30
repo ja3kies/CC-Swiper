@@ -19,7 +19,7 @@ function heroPool(visual) {
 export function heroPicks(visual, turn = 0) {
   const pool = heroPool(visual);
   if (!pool.length) return [];
-  const start = (turn * 3) % pool.length;
+  const start = (((turn * 3) % pool.length) + pool.length) % pool.length;
   const picks = [0, 1, 2].map((i) => pool[(start + i) % pool.length]).filter(Boolean);
   return picks.filter((it, i) => picks.indexOf(it) === i);
 }
