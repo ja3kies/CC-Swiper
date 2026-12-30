@@ -52,7 +52,7 @@ python3 scripts/check_live.py
 python3 -m http.server 8000
 ```
 
-Au 30/12/2026 : 252 tests Node, 85 tests Python.
+Au 30/12/2026 : 253 tests Node, 85 tests Python.
 
 ## Site seul : lecture des pages et lots (28/12)
 
@@ -164,3 +164,11 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 - Adresse Cloudflare corrigée : `https://oobega.ja3kies.workers.dev` (Workers Builds, projet `oobega`) ; `oobega.pages.dev` disparaît des documents.
 - Consignes corrigées : secrets du relais en place, en-têtes de sécurité vérifiés sur Cloudflare, HTTPS forcé sur GitHub Pages, PR `previews/auto` (Tumblr) et `previews/cache` (images), réglage des PR automatiques encore à confirmer, commandes en `python3`.
 - Détail : `docs/PLAN-OOBEGA-V15.md`.
+
+## V16 — PRD et finitions du cœur (30/12/2026)
+- `docs/PRD.md` : problème, public, objectifs, MVP (parcours, recherche et filtres, aperçus, créateurs, fiche, Boutique), hors périmètre (domaine personnalisé en pause), indicateurs (hypothèses marquées) et état actuel chiffré.
+- Fiche : la galerie remplace maintenant l’aperçu principal (et non la vignette du jeu) et met à jour le crédit de l’image.
+- Aperçus : si une image locale du cache manque, l’adresse distante sert de secours avant de retirer l’image (cartes et fiche).
+- Données : les libellés internes « À examiner », « Catégorie à confirmer » et « Collection — type à préciser » ne s’affichent plus comme filtres, sur les affiches ni sur la fiche.
+- Boutique : la recherche du haut suit la recherche active de la page ; sur mobile, le résumé du panneau de filtres compte les réglages actifs.
+- Tests : 253 tests Node (1 ajouté), étape de fumée en plus.
