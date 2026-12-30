@@ -24,18 +24,9 @@ function shelf(title, items, href, more = 'Tout voir', sub = '') {
   return html`<section class="shelf reveal" aria-labelledby="${id}"><header><div><h2 id="${id}">${title}</h2>${sub ? html`<p class="shelf-sub">${sub}</p>` : ''}</div><a href="${href}">${more}</a></header><div class="rail-wrap"><div class="rail" role="region" aria-label="${title}" tabindex="0">${items.map(card)}</div></div></section>`;
 }
 
-/* La loge : trois pièces, rotation toutes les 4 s, chevrons pour avancer ou reculer. */
-const HERO_DELAY = 6000;
-const HERO_RESUME = 10000;
+/* La loge : trois pièces, chevrons pour avancer ou reculer. */
 let turn = 0;
 let heroMounted = false;
-let heroTimer = null;
-let heroPausedUntil = 0;
-let heroHover = false;
-let heroFocus = false;
-let heroVisible = true;
-let heroStage = null;
-let heroObserver = null;
 
 const noMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const heroConnected = () => state.handles.has('mods') || state.files.length || state.matches.length;
@@ -66,18 +57,24 @@ function countUp(root) {
   }
 }
 
-function stopHero() { clearTimeout(heroTimer); heroTimer = null; }
-function heroBlocked() { return heroHover || heroFocus || document.hidden || !heroVisible || noMotion(); }
-
-function scheduleHero() {
-  stopHero();
-  const stage = $('#discover .discover-stage');
-  if (!stage || !stage.querySelector('.loge-slide') || heroBlocked()) return;
-  const wait = Math.max(HERO_DELAY, heroPausedUntil - performance.now());
-  heroTimer = setTimeout(() => { heroTimer = null; if (heroBlocked()) return; stepHero(1); scheduleHero(); }, wait);
-}
 
 /* Les cartes sortantes glissent à gauche et s'effacent dans le blanc ; les entrantes viennent de la droite. */
+const HERO_OUT = 1000;
+const HERO_SHRINK = 0.45;
+/* Chaque carte rétrécit et s’efface en finissant au bord de la vitrine : jamais sur le texte. */
+function aspire(ghost, edge) {
+  for (const card of ghost.querySelectorAll('.loge-item')) {
+    const box = card.getBoundingClientRect();
+    const x = Math.min(0, edge - box.left - (box.width * (1 - HERO_SHRINK)) / 2);
+    card.style.animation = 'none';
+    card.animate?.([
+      { translate: '0 0', scale: 1, opacity: 1, filter: 'blur(0px)' },
+      { opacity: 0, offset: 0.9 },
+      { translate: `${x}px 30px`, scale: HERO_SHRINK, opacity: 0, filter: 'blur(8px)' },
+    ], { duration: HERO_OUT, easing: 'cubic-bezier(.45, .05, .5, 1)', fill: 'both' });
+  }
+}
+
 function swapHero(picked, dir) {
   const collage = $('#discover .discover-collage');
   const current = collage?.querySelector('.loge-slide');
@@ -90,21 +87,20 @@ function swapHero(picked, dir) {
   if (noMotion()) { current.replaceWith(next); return; }
   const ghost = current.cloneNode(true);
   ghost.classList.remove('enter-next', 'enter-prev');
-  ghost.classList.add('loge-ghost', dir > 0 ? 'leave-next' : 'leave-prev');
+  ghost.classList.add('loge-ghost', ...(dir > 0 ? [] : ['leave-prev']));
   ghost.setAttribute('aria-hidden', 'true');
   for (const el of ghost.querySelectorAll('a, button')) el.tabIndex = -1;
   next.classList.add(dir > 0 ? 'enter-next' : 'enter-prev');
   const settle = () => next.classList.remove('enter-next', 'enter-prev');
-  next.addEventListener('animationend', settle, { once: true });
-  setTimeout(settle, 700);
+  next.addEventListener('animationend', (e) => { if (e.target === next) settle(); });
+  setTimeout(settle, 1100);
   current.replaceWith(next);
   collage.append(ghost);
-  const done = () => ghost.remove();
-  ghost.addEventListener('animationend', done, { once: true });
-  setTimeout(done, 700);
+  if (dir > 0) aspire(ghost, collage.getBoundingClientRect().left);
+  setTimeout(() => ghost.remove(), HERO_OUT);
 }
 
-function stepHero(dir, manual = false) {
+function stepHero(dir) {
   if (!$('#discover .discover-collage')) return;
   const before = heroPicked(turn).map((it) => it.id).join();
   const nextTurn = turn + dir;
@@ -112,35 +108,10 @@ function stepHero(dir, manual = false) {
   if (!picked.length || picked.map((it) => it.id).join() === before) return;
   turn = nextTurn;
   swapHero(picked, dir);
-  if (manual) heroPausedUntil = performance.now() + HERO_RESUME;
-  scheduleHero();
 }
-export function nextHero() { stepHero(1, true); }
-export function prevHero() { stepHero(-1, true); }
+export function nextHero() { stepHero(1); }
+export function prevHero() { stepHero(-1); }
 
-function bindHero() {
-  const stage = $('#discover .discover-stage');
-  if (stage !== heroStage) {
-    heroObserver?.disconnect();
-    heroObserver = null;
-    heroStage = stage;
-    heroVisible = true;
-    if (stage) {
-      stage.addEventListener('mouseenter', () => { heroHover = true; stopHero(); });
-      stage.addEventListener('mouseleave', () => { heroHover = false; scheduleHero(); });
-      stage.addEventListener('focusin', (e) => { if (e.target.matches?.(':focus-visible')) { heroFocus = true; stopHero(); } });
-      stage.addEventListener('focusout', (e) => { if (heroFocus && !stage.contains(e.relatedTarget)) { heroFocus = false; scheduleHero(); } });
-      if (typeof IntersectionObserver === 'function') {
-        heroObserver = new IntersectionObserver(([entry]) => {
-          heroVisible = entry.isIntersecting;
-          if (heroVisible) scheduleHero(); else stopHero();
-        });
-        heroObserver.observe(stage);
-      }
-    }
-  }
-  scheduleHero();
-}
 /* Les sections apparaissent une fois au défilement ; celles déjà visibles s'affichent tout de suite. */
 let revealObserver = null;
 function bindReveal() {
@@ -190,10 +161,6 @@ function bindRails() {
   }
 }
 if (typeof document !== 'undefined') {
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopHero();
-    else if (heroStage?.isConnected) scheduleHero();
-  });
   addEventListener('resize', () => {
     for (const rail of document.querySelectorAll('#discover .shelf .rail')) railEdges(rail);
   }, { passive: true });
@@ -205,7 +172,8 @@ export const discover = {
   update() {
     const items = all();
     const connected = state.handles.has('mods') || state.files.length || state.matches.length;
-    const { picked, mine, todoAll, recent, quick, rays, trend, topCreators, secondary } = discoverModel({ items, turn, connected });
+    const { picked, mine, todoAll, recent, quick, rays, trend: trendAll, topCreators, secondary } = discoverModel({ items, turn, connected });
+    const trend = trendAll.filter((i) => i.source || i.creatorSource);
     const todo = todoAll.slice(0, 12);
     const catalogue = items.filter((it) => it.inCatalogue);
     const creatorTotal = unique(catalogue, 'creator').length;
@@ -221,9 +189,8 @@ export const discover = {
     set($('#discover'), html`
       <section class="discover-hero hero-cascade">
         <div class="discover-intro">
-          <p class="discover-eyebrow"><span class="discover-eyebrow-gem" aria-hidden="true"></span>CC Sims 4 · La loge Oobega</p>
-          <h1>Trouve tes CC.<br>Range-les. Installe-les.</h1>
-          <p class="discover-lead">Parcours le catalogue, ouvre la page du créateur et télécharge ce qui te plaît. Oobega retient tes liens et installe tes fichiers dans le dossier Mods. Tout reste sur ton appareil.</p>
+          <h1><span>Moins de</span> <span>fouille,</span> <span>plus de style.</span></h1>
+          <p class="discover-lead">Tes liens et tes fichiers restent sur ton appareil.</p>
           <div class="row discover-actions"><a class="btn go" href="#/boutique">Trouver un CC</a>
             <a class="btn" href="${secondary[1]}">${secondary[0]}</a></div>
           <div class="discover-intro-foot">
@@ -235,7 +202,6 @@ export const discover = {
         ${picked.length ? html`<div class="discover-stage">
           <div class="discover-collage">${heroSlide(picked)}</div>
           <div class="discover-stage-foot">
-            <p class="hero-note">Nouvelle sélection toutes les 6 s</p>
             <div class="hero-arrows">
               <button type="button" class="hero-arrow" data-action="hero-prev" aria-label="Pièces précédentes" title="Pièces précédentes">${icon('chevron-left')}</button>
               <button type="button" class="hero-arrow" data-action="hero-next" aria-label="Pièces suivantes" title="Pièces suivantes">${icon('chevron-right')}</button>
@@ -245,7 +211,7 @@ export const discover = {
       </section>
       ${mine.length ? '' : html`<section class="quickstart reveal" aria-label="Raccourcis">
         ${secondary[1] === '#/mods' ? '' : html`<a href="#/mods"><strong>Ouvrir Mes Mods</strong><span>Vois ce qui est vraiment installé, avec les vignettes du jeu.</span></a>`}
-        <a href="#/connexions"><strong>Importer tes favoris Raindrop</strong><span>Transforme tes épingles Pinterest en liste à retrouver.</span></a>
+        <a href="#/connexions"><strong>Importer tes pins Pinterest via Raindrop</strong><span>Tes pins Pinterest, unies dans Raindrop.</span></a>
         <button type="button" data-action="add-link"><strong>Ajouter un lien repéré</strong><span>Colle l’adresse d’une page de CC ou d’une épingle.</span></button>
       </section>`}
       ${shelf('À télécharger', todo, '#/vault?view=todo', 'Voir tout à télécharger')}
@@ -272,7 +238,6 @@ export const discover = {
       setTimeout(() => { if (hero.isConnected) hero.classList.add('hero-settled'); }, 1100);
     }
     heroMounted = true;
-    bindHero();
     bindReveal();
     bindRails();
   },
@@ -320,7 +285,7 @@ const creatorPageShell = (p) => html`<p class="back"><a href="#/createurs">Tous 
   <section class="maker-links"><h2>Ses pages</h2><div id="makerLinks"></div>
     <details class="maker-add"><summary>Ajouter une page ${icon('chevron-down')}</summary>
       <form data-creator-form><label for="makerUrl">Adresse de la page (Patreon, Tumblr…)</label>
-        <div class="row"><input id="makerUrl" name="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" required placeholder="https://…"><button class="btn primary">Ajouter la page</button></div></form></details></section>`;
+        <div class="row"><input id="makerUrl" name="url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" required placeholder="https://…" pattern="https?://.+"><button class="btn primary">Ajouter la page</button></div></form></details></section>`;
 
 function creatorPage(p) {
   const c = creators(all()).find((x) => x.name === p.name || x.aliases.includes(p.name));
@@ -492,7 +457,8 @@ export const shop = (remote) => ({
     set($('#shopActive'), activeChips(p));
     const items = catalogueItems();
     const params = { ...p };
-    if (params.subcategory && params.category) {
+    // « Poses » est un sous-rayon CAS : il est valide même sans liste de catégorie.
+    if (params.subcategory && params.category && !params.subcategory.startsWith('Poses')) {
       const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory').filter(isUserSubcategory);
       if (!allowed.includes(params.subcategory)) params.subcategory = '';
     }

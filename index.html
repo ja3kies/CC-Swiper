@@ -79,6 +79,12 @@
     <form id="searchForm" class="search" role="search">
       <svg class="icon" aria-hidden="true"><use href="#i-search-01"></use></svg>
       <input id="globalSearch" name="q" type="search" placeholder="Chercher un CC…" aria-label="Chercher dans le catalogue" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest">
+      <select id="searchScope" name="scope" aria-label="Portée de la recherche" title="Portée de la recherche : tous les CC, Build &amp; Buy, CAS et poses, ou poses seules">
+        <option value="all">All CC</option>
+        <option value="buildbuy">Build &amp; Buy</option>
+        <option value="cascat">CAS &amp; Poses</option>
+        <option value="poses">Poses</option>
+      </select>
       <kbd class="search-hint" aria-hidden="true">Ctrl K</kbd>
       <button type="submit" class="search-go" aria-label="Chercher" title="Chercher"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
       <div id="suggest" class="suggest" role="listbox" aria-label="Suggestions" hidden></div>
@@ -135,11 +141,11 @@
     <form id="linkForm">
       <h2 id="linkTitle">Ajouter un lien</h2>
       <p class="warn" id="linkFromOutside" hidden>Ce formulaire a été rempli de l’extérieur. Vérifie l’adresse avant d’ajouter.</p>
-      <label>Adresse <small>Patreon, Boosty, CurseForge, Tumblr…</small><input name="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" required maxlength="2000" placeholder="https://…" autocomplete="off"></label>
+      <label>Adresse <small>Patreon, Boosty, CurseForge, Tumblr…</small><input name="url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" required maxlength="2000" placeholder="https://…" autocomplete="off" pattern="https?://.+"></label>
       <p class="note" id="linkStatus" role="status"></p>
       <label>Nom <small>facultatif</small><input name="title" maxlength="200" autocomplete="off"></label>
       <label>Créateur <small>facultatif</small><input name="creator" maxlength="80" autocomplete="off"></label>
-      <label>Page du créateur <small>facultative</small><input name="creatorPage" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="https://…"></label>
+      <label>Page du créateur <small>facultative</small><input name="creatorPage" type="url" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="https://…" pattern="https?://.+"></label>
       <label>Image <small>facultative</small><input name="cover" type="url" maxlength="2000" placeholder="https://…"></label>
       <label>Description <small>facultative</small><textarea name="description" rows="2" maxlength="600" autocomplete="off"></textarea></label>
       <label>Note <small>pour une épingle, colle ici la page du CC si tu la connais</small><textarea name="note" rows="2" maxlength="2000"></textarea></label>
@@ -161,7 +167,7 @@
     <h2 id="creatorTitle">Créateur</h2>
     <div id="creatorLinksList"></div>
     <form data-creator-form><label for="creatorUrl">Ajouter sa page (Patreon, Tumblr…)</label>
-      <input id="creatorUrl" name="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" required placeholder="https://…">
+      <input id="creatorUrl" name="url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" required placeholder="https://…" pattern="https?://.+">
       <div class="row end"><button type="button" class="btn" data-close>Fermer</button><button class="btn primary">Ajouter la page</button></div></form>
     <details class="bulk" id="creatorRenameBox"><summary>Corriger la graphie du nom</summary>
       <form data-rename-form><label for="creatorNewName">Nouvelle graphie du nom</label>

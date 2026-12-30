@@ -1,5 +1,28 @@
 # CC Swiper — référentiel de conception de l’interface
 
+## Priorité P0 — Règle de nommage technique (valable en permanence)
+
+**Toute feature, interaction, mouvement, animation ou comportement doit être nommé dans le code par son nom technique reconnu en développement, en ingénierie, en UI et en UX.**
+
+Cette règle s’applique à tout le temps, à tout nouveau code et à toute modification de code existant. Elle couvre notamment :
+
+- Les animations CSS (ex. `fade-through`, `crossfade`, `slide-in`, `spring-ease`, `skeleton-reveal`, `shake`, `pop`, `cascade`)
+- Les transitions (ex. `view-transition`, `fade-out`, `fade-in`, `opacity-transition`)
+- Les interactions (ex. `hover-trigger`, `focus-visible`, `keyboard-navigation`, `drag-and-drop`, `long-press`, `swipe-gesture`)
+- Les mouvements (ex. `entrance-animation`, `exit-animation`, `micro-interaction`, `parallax-scroll`)
+- Les composants (ex. `modal-dialog`, `toast-notification`, `dropdown-menu`, `accordion-panel`, `tab-navigation`)
+- Les états (ex. `loading-state`, `empty-state`, `error-state`, `success-state`, `disabled-state`)
+- Les patterns (ex. `progressive-disclosure`, `lazy-loading`, `infinite-scroll`, `virtual-list`)
+
+**Application :**
+1. Utiliser le terme technique exact dans les noms de classes CSS, variables, fonctions, commentaires et identifiants.
+2. Ne pas utiliser de termes vagues ou génériques (ex. `anim`, `move`, `thing`, `action`) à la place du nom technique.
+3. Lorsqu’un nom technique existe dans la littérature UI/UX ou l’ingénierie, l’utiliser tel quel (ex. `fade-through`, pas `fade-through-animation` ni `transition-fade`).
+4. Documenter le nom technique dans le commentaire à côté du code si le nom seul n’est pas suffisamment explicite.
+5. Conserver la cohérence des noms techniques dans tout le dépôt : un même concept porte toujours le même nom.
+
+**Principe directeur :** un développeur qui lit le code doit pouvoir identifier immédiatement, par le nom, la nature technique de chaque feature, interaction, mouvement et animation.
+
 ## Priorité P0 — Principes fondamentaux de conception
 
 ## Règle de travail — prototype et préversion publique
