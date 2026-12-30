@@ -37,7 +37,7 @@ Tous les textes courts de l’interface prennent une majuscule au début de chaq
 
 ## Références d’interface validées (à consulter avant tout nouveau design)
 
-Jan a validé ces bibliothèques comme références de mouvement et de style. Le site reste en JavaScript simple : on reprend les idées, les rythmes et les styles, jamais le code React.
+Jan a validé ces bibliothèques comme références de mouvement et de style. Le site reste en JavaScript simple, mais si une idée de mouvement ou de style est plus utile en Code React ou mieux comprise en Code React, on peut la prendre en Code React.
 
 - **Transitions.dev — https://transitions.dev/library.html** : transitions prêtes à copier (menu qui s’ouvre depuis son déclencheur, pastille d’onglet qui glisse, squelette qui se fond dans le contenu, nombre qui roule, secousse d’erreur).
 - **beui.dev — https://beui.dev/** : composants animés gratuits, règles de mouvement, respect de « réduire les animations ».
@@ -46,4 +46,23 @@ Jan a validé ces bibliothèques comme références de mouvement et de style. Le
 - **HorizonX — https://horizonx.so/explore** : catalogues de kits animés.
 - **Motion Sites — https://www.motionsites.ai/templates/all** : catalogues de templates animés.
 
-Règles communes à garder : une seule idée de mouvement par élément, entrée en 2 ou 3 propriétés ensemble, sortie plus rapide que l’entrée, échelonnement court (30 à 60 ms), courbes non linéaires, et arrêt complet avec `prefers-reduced-motion: reduce`. Les menus s’ouvrent depuis leur déclencheur (origine en haut, près du bouton).
+Règles communes à garder : une seule idée de mouvement par élément, entrée en 2 ou 3 propriétés ensemble, sortie plus rapide que l’entrée, échelonnement court (30 à 60 ms), courbes non linéaires, et arrêt complet avec `prefers-reduced-motion: reduce`. Les menus s’ouvrent depuis leur déclencheur (origine en haut, près du bouton). Ces règles s’appliquent quel que soit le code utilisé pour une idée (CSS/JS simple ou Code React).
+
+## Idées issues des bibliothèques (Découvrir et Boutique)
+
+Recherche faite dans les six bibliothèques. Idées retenues pour les deux pages.
+
+Page Découvrir :
+- Compteur des chiffres (pièces, créateurs, rayons) : Transitions.dev « Animate Number » (pop-in, échange des chiffres, compteur à la volée), Bencho « Sliding counter », beUI « Number Animation ». Idée : les chiffres descendent ou se remplacent une à une.
+- Cartes du hero (carte principale + mini-cartes) : Transitions.dev « Card stack hover » (empilement qui s'ouvre au survol), « 3D tilt » ; Bencho « Tilt card ». Idée : au survol, le stack de cartes s'élargit légèrement.
+- Grille des rayons : beUI « Hover » / « Press », Transitions.dev « stagger » (entrées échelonnées). Idée : les cartes des rayons se lèvent au survol et entrent en cascade.
+- Pastilles de recherche rapide : Affect UI « segmented-control ». Idée : un indicateur qui glisse entre les pastilles.
+- Étagère Tendance : Bencho « Carousel » ; MotionSites « Landing pages ». Idée : le contenu glisse horizontalement.
+
+Page Boutique :
+- Onglets de sources : Transitions.dev « Tabs » (indicateur qui glisse), beUI « Tabs », Affect UI « segmented-control ». Idée : un trait qui glisse sous l'onglet actif.
+- Menu Boutique (rayons) : Transitions.dev « Dropdown menu » / « Toggle menu » (origine du menu), « Gooey menu ». Idée : le menu sort depuis le déclencheur avec une transition douce.
+- Grille de cartes : Transitions.dev « Animate Card resize » ; stagger. Idée : les cartes entrent en cascade et s'adaptent à la taille.
+- Badge du panier : Transitions.dev « Notification badge » (pop-in, glisse avec ressort). Idée : le badge du panier pulse à l'ouverture.
+- Toast : Transitions.dev « Toast » (apparaît avec fondu, flou et scale) ; Bencho « Hover Toast stack ». Idée : le toast monte et s'efface vite.
+- États vides / erreurs : Transitions.dev « Animate Error state » (secousse). Idée : un message vide secoue légèrement.
