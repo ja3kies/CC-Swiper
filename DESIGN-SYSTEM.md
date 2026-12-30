@@ -28,6 +28,8 @@ Mouvement emprunté aux références validées (`transitions.dev`, `beui.dev`, `
 
 Comparaison avec les composants de `transitions.dev` quand l’idée existe déjà chez nous : la boîte de la fiche se referme maintenant en 150 ms, échelle 0.96 (croix, fond, Échap), au lieu de disparaître net. La galerie garde sa pastille-pilule (largeur fixe, pas besoin de mesure JS) et reprend le « squelette qui s’efface et floute, contenu qui arrive net » (0,34 s). La secousse d’erreur reprend les quatre segments à courbe propre (6 px / 4 px) et ajoute la bordure rouge qui revient en 280 ms. Le toast reprend les deux horloges (ouverture 350 ms, fermeture 250 ms) avec flou et léger zoom. Le cœur des favoris reprend le petit rebond. Les ids de catalogue restent en entrée seule (pages statiques) ; le tiroir de chips ne s’applique pas aux collections (mêmes boutons, pas d’ajout ni de retrait de nœud).
 
+Comparaison avec GradientDeck UI (V31) : le bouton « Voir … de plus » reprend le fondu de fin de grille de The Pudding (la dernière rangée s’efface dans le fond de la page, le bouton se pose sur le fondu). En thème sombre, un filet clair de 1 px borde les images des cartes et des étagères (OpenSea, Letterboxd). La recherche de l’en-tête reprend le bouton d’envoi rond et accentué de Shop dès qu’un texte est saisi, à la place du rappel « Ctrl K ». Gardés tels quels : capsule de verre (Feeld, Agentcard), pastilles de filtres à 44 px (OpenSea en fait 28 px), onglets soulignés, modales, bascule de thème à icônes, cœur des favoris.
+
 ## Typographie des textes courts (règle unique, FR et EN)
 
 Tous les textes courts de l’interface prennent une majuscule au début de chaque mot, petits mots compris : titres, onglets, boutons, en-têtes de tableau, filtres, badges, menus, titres des étagères et de la table de Découvrir, libellés de champs. Exemples : « Mode Sombre », « Filtres Et Tri », « Ajouter Au Panier ».
@@ -49,6 +51,7 @@ Jan a validé ces bibliothèques comme références de mouvement et de style. Le
 - **Affect UI — https://www.affectui.com/components** : dropdown-menu, segmented-control, hover-card, badge, skeleton, kbd.
 - **HorizonX — https://horizonx.so/explore** : catalogues de kits animés.
 - **Motion Sites — https://www.motionsites.ai/templates/all** : catalogues de templates animés.
+- **GradientDeck UI — https://ui.gradientdeck.com/** : 1 295 fichiers `DESIGN.md` de vrais sites (couleurs, typographie, espacements, composants, règles). Pas de code d’animation : on y lit des façons de faire, comme le bouton « voir plus » posé sur un fondu de fin de grille (The Pudding), le filet clair de 1 px autour des images sur fond sombre (OpenSea, Letterboxd) ou le bouton d’envoi rond et accentué d’un champ de recherche (Shop).
 
 Règles communes à garder : une seule idée de mouvement par élément, entrée en 2 ou 3 propriétés ensemble, sortie plus rapide que l’entrée, échelonnement court (30 à 60 ms), courbes non linéaires, et arrêt complet avec `prefers-reduced-motion: reduce`. Les menus s’ouvrent depuis leur déclencheur (origine en haut, près du bouton). Ces règles s’appliquent quel que soit le code utilisé pour une idée (CSS/JS simple ou Code React).
 

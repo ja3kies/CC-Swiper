@@ -46,6 +46,7 @@ const EN = {
   'Navigation principale': 'Main navigation',
   'Chercher un CC…': 'Search for CC…',
   'Chercher dans le catalogue': 'Search the catalogue',
+  'Chercher': 'Search',
   'Suggestions': 'Suggestions',
   'Ouvrir le panier': 'Open cart',
   'Connexions et réglages': 'Connections and settings',
