@@ -394,6 +394,25 @@ async function onFiles(input) {
   input.value = '';
 }
 
+/* La fiche se referme en 150 ms, échelle 0.96 (transitions.dev). Les autres boîtes se ferment tout de suite. */
+function closeDialog(dialog) {
+  if (dialog.id !== 'detailDialog' || !dialog.open || dialog.classList.contains('is-closing')) {
+    if (dialog.id !== 'detailDialog') dialog.close();
+    return;
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { dialog.close(); return; }
+  dialog.classList.add('is-closing');
+  let closed = false;
+  const done = () => {
+    if (closed) return;
+    closed = true;
+    dialog.classList.remove('is-closing');
+    dialog.close();
+  };
+  dialog.addEventListener('animationend', done, { once: true });
+  setTimeout(done, 220);
+}
+
 function bindEvents() {
   addEventListener('hashchange', render);
   document.addEventListener('click', (e) => {
@@ -405,10 +424,17 @@ function bindEvents() {
         if (pending && typeof pending.catch === 'function') pending.catch((err) => toast(err?.message || String(err)));
       } catch (err) { toast(err?.message || String(err)); }
     }
-    if (e.target.closest('[data-close]')) e.target.closest('dialog').close();
+    const closer = e.target.closest('[data-close]')?.closest('dialog');
+    if (closer) closeDialog(closer);
     // Clic sur le fond d’une boîte de dialogue : on ferme.
-    if (e.target instanceof HTMLDialogElement) e.target.close();
+    if (e.target instanceof HTMLDialogElement) closeDialog(e.target);
   });
+  // Échap : même fermeture animée que la croix.
+  document.addEventListener('cancel', (e) => {
+    if (!(e.target instanceof HTMLDialogElement)) return;
+    e.preventDefault();
+    closeDialog(e.target);
+  }, true);
   document.addEventListener('contextmenu', (e) => {
     const cell = e.target.closest('.creator-cell');
     const name = cell?.dataset.name;
