@@ -77,7 +77,7 @@ def build(records):
         n = f"{num(len(items))} CC Sims 4"
         files[path] = page(f"{name} — CC Sims 4 | Oobega", f"{n} de {name} : titres, types et pages de téléchargement.", path,
                            f"<h1>{escape(name)}</h1>\n<p>{n}</p>\n<ul>\n" + "\n".join(lines) + "\n</ul>")
-        rows.append(f'<li><a href="{path.split("/")[1]}">{escape(name)}</a> <small>{len(items)}</small></li>')
+        rows.append(f'<li><a href="{path.split("/")[1]}">{escape(name)}</a> <small>{num(len(items))}</small></li>')
     files["catalogue/index.html"] = page(
         "Créateurs de CC Sims 4 | Oobega", f"{num(len(records))} CC Sims 4 classés par créateur.", "catalogue/",
         f"<h1>Créateurs de CC Sims 4</h1>\n<p>{num(len(records))} pièces, {len(rows)} créateurs.</p>\n<ul>\n" + "\n".join(rows) + "\n</ul>")

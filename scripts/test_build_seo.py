@@ -22,7 +22,7 @@ class Seo(unittest.TestCase):
         creator_page = next(text for path, text in files.items()
                             if path.startswith("catalogue/") and not path.endswith("index.html"))
         self.assertIn("1 234 CC Sims 4", creator_page)
-        self.assertIn("pages d’origine", files["llms.txt"])
+        self.assertIn("<small>1 234</small>", files["catalogue/index.html"])
 
 
 if __name__ == "__main__":
