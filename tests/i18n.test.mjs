@@ -39,3 +39,10 @@ test('langue : un texte inconnu ou déjà traduit n’est pas retouché', () => 
 });
 
 
+
+test('langue : la phrase de la page créateur est traduite dans les cinq langues', () => {
+  for (const lang of ['en', 'es', 'ko', 'ru', 'zh']) {
+    const out = translate('147 pièces, dont 141 avec une page de téléchargement', lang);
+    assert.ok(out && !/pièces/.test(out) && out.includes('141'), `${lang}: ${out}`);
+  }
+});
