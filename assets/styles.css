@@ -975,7 +975,7 @@ h1, h2, h3, h4, th, legend, summary, select, option, .btn, button, label, .chip,
 .shop-filter-group h3 { text-transform: capitalize; letter-spacing: 0; }
 /* Exceptions : titres de CC, noms de créateurs, contenus saisis et phrases gardent leur casse. */
 .card-title, .poster-name, .poster-by, .card-meta, #detailTitle, #remoteTitle, .byline-creator, #makerHead h1,
-.catalog h1, .catalog-title, .catalog-tile strong,
+.catalog-name, .catalog-title, .catalog-tile strong,
 .discover-intro h1, .suggest, .batch-list label, .batch-list strong, .batch-list small, .creator-cell, .casting-card,
 .source-form label, label small, label p, .legal p, .quickstart span, .loge-item, input, textarea,
 select[data-param="creator"], select[data-param="creator"] option, [data-keep-case] { text-transform: none; }
@@ -1082,7 +1082,7 @@ select[data-param="creator"], select[data-param="creator"] option, [data-keep-ca
 a.catalog-title { text-decoration: none; }
 a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 .catalog-kind { flex: none; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); font-size: 12px; color: var(--ink-soft); }
-.catalog-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 216px), 1fr)); gap: var(--s3); }
+.catalog-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr)); gap: var(--s3); }
 .catalog-tile { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); min-height: 58px; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: 14px; background: var(--white); color: var(--ink); text-decoration: none; font-weight: 600; overflow-wrap: anywhere; transition: border-color .16s, box-shadow .16s, transform .16s; }
 .catalog-tile:hover { border-color: var(--cobalt); box-shadow: 0 8px 20px rgba(23, 11, 66, .08); transform: translateY(-2px); }
 .catalog-tile:active { transform: scale(.98); }
