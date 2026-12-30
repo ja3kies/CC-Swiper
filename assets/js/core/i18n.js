@@ -167,6 +167,8 @@ const EN = {
   'Tous les rayons': 'All sections',
   'Sous-rayon': 'Subsection',
   'Tous les sous-rayons': 'All subsections',
+  'Tous les CC': 'All CC',
+  'CAS et poses': 'CAS & Poses',
   'Type de pièce': 'Item type',
   'Tous les types': 'All types',
   'Tous les créateurs': 'All creators',

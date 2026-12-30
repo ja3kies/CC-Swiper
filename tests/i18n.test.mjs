@@ -32,6 +32,14 @@ test('langue : nombres, pluriels et attributs traduits par règle', () => {
   assert.equal(translate('SEOULSOUL — aperçu officiel', 'en'), 'SEOULSOUL — official preview');
 });
 
+test('libellé de la portée : français puis anglais', () => {
+  assert.equal(translate('Tous les CC', 'en'), 'All CC');
+  assert.equal(translate('Construire et acheter', 'en'), 'Build & Buy');
+  assert.equal(translate('CAS et poses', 'en'), 'CAS & Poses');
+  assert.equal(translate('Poses', 'en'), null); // pas de traduction : le mot est le même
+  assert.equal(translate('Poses', 'fr'), null);
+});
+
 test('langue : un texte inconnu ou déjà traduit n’est pas retouché', () => {
   assert.equal(translate('Un titre de CC quelconque', 'en'), null);
   assert.equal(translate('Add to cart: Robe rouge', 'en'), null);
