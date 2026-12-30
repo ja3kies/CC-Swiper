@@ -203,3 +203,10 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 - PRD : l’hypothèse « surtout francophones » est remplacée par la langue du navigateur ; décision du 30/12/2026 : les aperçus sont hébergés localement, les archives CC des créateurs ne sont pas réhébergées.
 - Assistant : `scripts/wizard_audience.sh` (`bash scripts/wizard_audience.sh`) guide le lancement du workflow « Audience agrégée » et la lecture du tableau.
 - Tests : 270 tests Node (6 ajoutés), 94 tests Python.
+
+## V21 — Thème clair et sombre (30/12/2026)
+- Bouton lune/soleil dans l’en-tête (`#themeToggle`, `aria-pressed`, libellé traduit FR/EN) ; le choix est gardé dans `localStorage` (`oobega.theme`), sinon le site suit `prefers-color-scheme` et ses changements.
+- `assets/theme.js`, script bloquant placé dans `<head>` avant `assets/styles.css` sur `index.html`, `confidentialite.html` et `signaler.html` : thème posé avant le premier rendu, sans flash ; `meta color-scheme` et `theme-color` mis à jour.
+- Palette sombre dans `:root[data-theme='dark']` : fond, surfaces, texte, liens, boutons, dialogues, filtres, cartes, messagerie, squelettes, émoticônes, pied de page ; cartes colorées `t0` à `t5` et boutons ronds adaptés ; `color-scheme: dark` pour les contrôles natifs.
+- Vérifié en navigateur sans tête (fr et en, bureau et mobile) : Découvrir, Boutique et filtres, fiche, panier, Créateurs, Mes Mods, Connexions, Cabine, ajout de lien, Confidentialité, Signalement ; aucune erreur de console.
+- Tests : 278 tests Node (7 ajoutés), 94 tests Python.

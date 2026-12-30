@@ -24,6 +24,9 @@ export const getLang = () => lang;
 const EN = {
   // En-tête, navigation, pied de page
   'Aller au contenu': 'Skip to content',
+  'Langue': 'Language',
+  'Passer au thème sombre': 'Switch to dark theme',
+  'Passer au thème clair': 'Switch to light theme',
   'Découvrir': 'Discover',
   'Boutique': 'Shop',
   'Cabine': 'Fitting room',
