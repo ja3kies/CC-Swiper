@@ -1138,7 +1138,7 @@ a.catalog-title:hover, a.catalog-title:focus-visible { background-size: 100% 1.5
 @keyframes state-pop { from { opacity: 0; transform: rotate(45deg) scale(.2); } }
 /* Secousse par segments, chaque jambe avec sa courbe, et bordure rouge qui revient en douceur (transitions.dev : error state shake). */
 #sourceUrl { transition: border-color .28s ease-out; }
-.shake { border-color: var(--danger) !important; animation: shake .28s linear; }
+.shake { border-color: var(--danger) !important; animation: shake .28s linear; transition: border-color .15s ease-out; }
 @keyframes shake {
   0% { translate: 0; animation-timing-function: var(--ease-spring); }
   25% { translate: 6px 0; animation-timing-function: var(--ease-spring); }
