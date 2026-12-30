@@ -190,6 +190,8 @@ export const discover = {
     const connected = state.handles.has('mods') || state.files.length || state.matches.length;
     const { picked, mine, todoAll, recent, quick, rays, trend, topCreators, secondary } = discoverModel({ items, turn, connected });
     const todo = todoAll.slice(0, 12);
+    const catalogue = items.filter((it) => it.inCatalogue);
+    const totals = [[nf.format(catalogue.length), 'pièces'], [nf.format(unique(catalogue, 'creator').length), 'créateurs'], [nf.format(rays.length), 'rayons']];
     // Un favori ou un panier ne doit pas remettre les étagères au début.
     const rails = new Map();
     for (const section of document.querySelectorAll('#discover .shelf')) {
@@ -200,23 +202,30 @@ export const discover = {
     set($('#discover'), html`
       <section class="discover-hero hero-cascade">
         <div class="discover-intro">
-          <h1>Habille tes Sims.<br>On range le reste.</h1>
-          <p class="discover-lead">Retrouve les pièces que tu as repérées, celles que tu as téléchargées et celles qui sont vraiment dans ton jeu.</p>
-          <div class="row discover-actions"><a class="btn go" href="#/boutique">Parcourir la boutique</a>
+          <p class="discover-eyebrow"><span class="discover-eyebrow-gem" aria-hidden="true"></span>CC Sims 4 · La loge Oobega</p>
+          <h1>Trouve tes CC.<br>Range-les. Installe-les.</h1>
+          <p class="discover-lead">Parcours le catalogue, ouvre la page du créateur et télécharge ce qui te plaît. Oobega retient tes liens et installe tes fichiers dans le dossier Mods. Tout reste sur ton appareil.</p>
+          <div class="row discover-actions"><a class="btn go" href="#/boutique">Trouver un CC</a>
             <a class="btn" href="${secondary[1]}">${secondary[0]}</a></div>
-          ${quick.length ? html`<nav class="discover-quick" aria-label="Recherches courantes">${quick.map(([label, sub]) => html`<a class="chip" href="${`#/boutique?category=CAS&subcategory=${encodeURIComponent(sub)}`}">${label}</a>`)}</nav>` : ''}
-          ${mine.length ? html`<p class="discover-mine"><a href="#/vault">${plural(mine.length, 'pièce')} dans ton coffre</a>${todoAll.length ? `, ${plural(todoAll.length, 'pièce')} à télécharger.` : '.'}</p>` : ''}
+          <div class="discover-intro-foot">
+            ${quick.length ? html`<nav class="discover-quick" aria-label="Recherches courantes">${quick.map(([label, sub]) => html`<a class="chip" href="${`#/boutique?category=CAS&subcategory=${encodeURIComponent(sub)}`}">${label}</a>`)}</nav>` : ''}
+            ${mine.length ? html`<p class="discover-mine"><a href="#/vault">${plural(mine.length, 'pièce')} dans ton coffre</a>${todoAll.length ? `, ${plural(todoAll.length, 'pièce')} à télécharger.` : '.'}</p>` : ''}
+            ${catalogue.length ? html`<ul class="discover-stats" aria-label="Le catalogue en chiffres">${totals.map(([n, label]) => html`<li><strong>${n}</strong><span>${label}</span></li>`)}</ul>` : ''}
+          </div>
         </div>
         ${picked.length ? html`<div class="discover-stage">
           <div class="discover-collage">${heroSlide(picked)}</div>
           <div class="discover-stage-foot">
-            <button type="button" class="hero-arrow" data-action="hero-prev" aria-label="Pièces précédentes" title="Pièces précédentes">${icon('chevron-left')}</button>
-            <button type="button" class="hero-arrow" data-action="hero-next" aria-label="Pièces suivantes" title="Pièces suivantes">${icon('chevron-right')}</button>
+            <p class="hero-note">Nouvelle sélection toutes les 6 s</p>
+            <div class="hero-arrows">
+              <button type="button" class="hero-arrow" data-action="hero-prev" aria-label="Pièces précédentes" title="Pièces précédentes">${icon('chevron-left')}</button>
+              <button type="button" class="hero-arrow" data-action="hero-next" aria-label="Pièces suivantes" title="Pièces suivantes">${icon('chevron-right')}</button>
+            </div>
           </div>
         </div>` : html`<div class="discover-stage discover-stage-empty"><p>Pas encore d’aperçu à montrer.</p><a class="btn" href="#/boutique">Voir le catalogue</a></div>`}
       </section>
       ${mine.length ? '' : html`<section class="quickstart reveal" aria-label="Raccourcis">
-        ${secondary[1] === '#/mods' ? '' : html`<a href="#/mods"><strong>Ouvrir Mes Mods</strong><span>Vois ce qui est installé, avec les vignettes du jeu.</span></a>`}
+        ${secondary[1] === '#/mods' ? '' : html`<a href="#/mods"><strong>Ouvrir Mes Mods</strong><span>Vois ce qui est vraiment installé, avec les vignettes du jeu.</span></a>`}
         <a href="#/connexions"><strong>Importer tes favoris Raindrop</strong><span>Transforme tes épingles Pinterest en liste à retrouver.</span></a>
         <button type="button" data-action="add-link"><strong>Ajouter un lien repéré</strong><span>Colle l’adresse d’une page de CC ou d’une épingle.</span></button>
       </section>`}
@@ -377,7 +386,7 @@ async function directory(p) {
 export const creatorsView = {
   title: 'Créateurs',
   key: (p) => p.name || '',
-  shell: (p) => p.name ? creatorPageShell(p) : html`<header class="page-head"><h1>Créateurs</h1><p id="creatorCount" role="status"></p></header>
+  shell: (p) => p.name ? creatorPageShell(p) : html`<header class="page-head"><h1>Créateurs</h1><p>Chaque créateur du catalogue, ses CC et ses pages.</p><p id="creatorCount" role="status"></p></header>
     <div class="maker-tools"><input type="search" data-param="cq" value="${p.cq || ''}" placeholder="Chercher un créateur" aria-label="Chercher un créateur">
       <a class="chip" id="creatorMineChip" href="${link({ mine: p.mine ? '' : '1', n: '' })}" aria-current="${String(!!p.mine)}">Dans ton jeu <span id="creatorMine"></span></a>
       <select data-param="site" aria-label="Filtrer par site">${options(SITE_FILTERS, p.site, 'Tous les sites')}</select>
@@ -417,10 +426,10 @@ export const shop = (remote) => ({
   shell(p) {
     const items = catalogueItems();
     const tabs = html`<nav class="tabs" aria-label="Sources">${SOURCES.map(([id, label]) => html`<a href="${`#/boutique${id ? '?source=' + id : ''}`}" aria-current="${(p.source || '') === id}">${label}${id === '' ? html` <span>${nf.format(items.length)}</span>` : ''}</a>`)}</nav>`;
-    if (p.source) return html`<header class="page-head"><h1>Boutique</h1></header>${tabs}${remote.shell(p)}`;
+    if (p.source) return html`<header class="page-head"><h1>Boutique</h1><p>Le catalogue public : aperçus, créateurs et liens vers les pages d’origine.</p></header>${tabs}${remote.shell(p)}`;
     const scoped = p.category ? items.filter((i) => i.category === p.category) : items;
     const isSet = (key) => (p[key] ? 'is-set' : '');
-    return html`<header class="page-head"><h1>Boutique</h1></header>${tabs}
+    return html`<header class="page-head"><h1>Boutique</h1><p>Le catalogue public : aperçus, créateurs et liens vers les pages d’origine.</p></header>${tabs}
       <div class="shop">
         <aside class="shop-filters" aria-label="Filtres et tri">
           <h2 class="shop-filters-title">Filtres</h2>
@@ -502,7 +511,7 @@ const emptyFace = { all: 'upload', inspirations: 'bookmark', todo: 'success', do
 
 export const vault = {
   title: 'Mon coffre',
-  shell: (p) => html`<header class="page-head"><h1>Mon coffre</h1>
+  shell: (p) => html`<header class="page-head"><h1>Mon coffre</h1><p>Tes liens, tes favoris et tes fichiers, gardés au même endroit.</p>
       <div class="row vault-actions"><button type="button" class="btn primary" data-action="add-link">Ajouter un lien</button><a class="btn" href="#/connexions">Importer depuis Raindrop</a></div></header>
     <nav class="tabs" id="vaultTabs" aria-label="Vues"></nav>
     <div class="vault-tools"><input type="search" data-param="q" value="${p.q || ''}" placeholder="Chercher dans mon coffre" aria-label="Chercher dans mon coffre">
@@ -530,7 +539,7 @@ export const vault = {
     $('#searchStatus').textContent = p.q ? `${plural(rows.length, 'résultat')} ${rows.fuzzy ? 'proches de' : 'pour'} « ${p.q} »` : '';
     set($('#results'), rows.length
       ? html`${grid(rows.slice(0, shown))}${rows.length > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir la suite</button></p>` : ''}`
-      : collection ? empty('Collection vide', 'Ouvre une pièce et ajoute-la à cette collection.', html`<a class="btn primary" href="#/boutique">Parcourir la boutique</a>`, 'bookmark')
+      : collection ? empty('Collection vide', 'Ouvre une pièce et ajoute-la à cette collection.', html`<a class="btn primary" href="#/boutique">Trouver un CC</a>`, 'bookmark')
         : p.q ? empty('Aucun résultat', 'Rien dans cette vue ne correspond à ta recherche.', html`<a class="btn" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`, 'searching')
           : empty(...emptyVault[view], view === 'installed' || view === 'downloaded' ? html`<a class="btn primary" href="#/mods">Ouvrir Mes Mods</a>` : html`<button type="button" class="btn primary" data-action="add-link">Ajouter un lien</button>`, emptyFace[view]));
   },

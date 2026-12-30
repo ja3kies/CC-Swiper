@@ -81,7 +81,7 @@ export async function keep() {
 }
 export const cabine = {
   title: 'La cabine',
-  shell: () => html`<header class="page-head"><div><h1>La cabine</h1><p>Compose un look pièce par pièce, ou laisse le hasard choisir.</p></div>
+  shell: () => html`<header class="page-head"><div><h1>La cabine</h1><p>Tire un look complet en un clic, ou compose-le pièce par pièce.</p></div>
     <div class="row"><button type="button" class="btn go" data-action="spin">Tirer une autre tenue</button><button type="button" class="btn" data-action="outfit-cart">Mettre la tenue au panier</button><button type="button" class="btn" data-action="keep-outfit">Garder cette tenue en collection</button></div></header>
     <p class="group-label" id="outfitWhoLabel">Public</p><div class="chips" id="outfitWho" role="group" aria-labelledby="outfitWhoLabel"></div>
     <p class="group-label" id="outfitModeLabel">Type de tenue</p><div class="chips" id="outfitMode" role="group" aria-labelledby="outfitModeLabel"></div>

@@ -131,7 +131,7 @@ const checks = () => {
   const footer = [parse('rgb(11, 7, 32)'), parse('rgb(26, 16, 72)')];
   const gradChecks = [
     ['.wordmark', header, 4.5], ['.main-nav a:not([aria-current="true"])', header, 4.5], ['.connect-link', header, 4.5],
-    ['.cart-open', header, 4.5], ['.search > .icon', header, 3],
+    ['.cart-open', header, 4.5], ['.search > .icon', header, 3], ['.catalog-lang', header, 4.5],
     ['.footer h2', footer, 4.5], ['.footer p', footer, 4.5], ['.footer-nav a', footer, 4.5], ['.footer-bottom p', footer, 4.5],
   ];
   for (const [sel, bgs, min] of gradChecks) {
@@ -253,7 +253,7 @@ async function hover(page, label, sel, bgs) {
 // Bureau : pages et états.
 const ctx = await contextFor({ width: 1440, height: 900 });
 const page = await ctx.newPage();
-for (const [name, hash] of [['Découvrir', '#/decouvrir'], ['Boutique', '#/boutique'], ['Créateurs', '#/createurs'], ['Mon coffre', '#/vault'], ['Mes Mods', '#/mods'], ['Connexions', '#/connexions'], ['Cabine', '#/cabine'], ['Confidentialité', 'confidentialite.html'], ['Signalement', 'signaler.html']]) {
+for (const [name, hash] of [['Découvrir', '#/decouvrir'], ['Boutique', '#/boutique'], ['Créateurs', '#/createurs'], ['Mon coffre', '#/vault'], ['Mes Mods', '#/mods'], ['Connexions', '#/connexions'], ['Cabine', '#/cabine'], ['Confidentialité', 'confidentialite.html'], ['Signalement', 'signaler.html'], ['Catalogue', 'catalogue/index.html'], ['Catalogue créateur', 'catalogue/148dazed-7369f7.html'], ['Catalogue EN', 'catalogue/en/148dazed-7369f7.html']]) {
   await go(page, hash); await scan(page, name);
 }
 for (const f of await page.evaluate(checks)) fail('Palette et composants', `${f.label} ${f.ratio}:1 (min ${f.need})`);
@@ -312,7 +312,7 @@ await ctx.close();
 // Mobile : pages principales.
 const mctx = await contextFor({ width: 390, height: 844 }, true);
 const mobile = await mctx.newPage();
-for (const [name, hash] of [['Découvrir mobile', '#/decouvrir'], ['Boutique mobile', '#/boutique'], ['Connexions mobile', '#/connexions'], ['Cabine mobile', '#/cabine']]) {
+for (const [name, hash] of [['Découvrir mobile', '#/decouvrir'], ['Boutique mobile', '#/boutique'], ['Connexions mobile', '#/connexions'], ['Cabine mobile', '#/cabine'], ['Catalogue mobile', 'catalogue/index.html'], ['Catalogue créateur mobile', 'catalogue/148dazed-7369f7.html']]) {
   await go(mobile, hash); await scan(mobile, name);
 }
 await mctx.close();
