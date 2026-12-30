@@ -59,6 +59,13 @@ function countUp(root) {
 
 
 /* Les cartes sortantes glissent à gauche et s'effacent dans le blanc ; les entrantes viennent de la droite. */
+/* Sous cette largeur, les filtres de la boutique sont repliés ; au-delà, toujours ouverts. */
+const NARROW = '(max-width: 859px)';
+// Un choix de filtre redessine la page : on garde le volet tel que la personne l’a laissé.
+let filtersOpen = false;
+globalThis.document?.addEventListener?.('toggle', (e) => { if (e.target.parentElement?.classList.contains('shop-filters') && globalThis.matchMedia?.(NARROW).matches) filtersOpen = e.target.open; }, true);
+globalThis.matchMedia?.(NARROW).addEventListener?.('change', (e) => { const d = document.querySelector('.shop-filters details'); if (d) d.open = !e.matches; });
+
 const HERO_OUT = 1000;
 const HERO_SHRINK = 0.45;
 /* Chaque carte rétrécit et s’efface en finissant au bord de la vitrine : jamais sur le texte. */
@@ -189,7 +196,7 @@ export const discover = {
     set($('#discover'), html`
       <section class="discover-hero hero-cascade">
         <div class="discover-intro">
-          <h1><span>Moins de</span> <span>fouille,</span> <span>plus de style.</span></h1>
+          <h1><span>Moins de fouille,</span> <span>plus de style.</span></h1>
           <p class="discover-lead">Tes liens et tes fichiers restent sur ton appareil.</p>
           <div class="row discover-actions"><a class="btn go" href="#/boutique">Trouver un CC</a>
             <a class="btn" href="${secondary[1]}">${secondary[0]}</a></div>
@@ -285,7 +292,7 @@ const creatorPageShell = (p) => html`<p class="back"><a href="#/createurs">Tous 
   <section class="maker-links"><h2>Ses pages</h2><div id="makerLinks"></div>
     <details class="maker-add"><summary>Ajouter une page ${icon('chevron-down')}</summary>
       <form data-creator-form><label for="makerUrl">Adresse de la page (Patreon, Tumblr…)</label>
-        <div class="row"><input id="makerUrl" name="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" required placeholder="https://…"><button class="btn primary">Ajouter la page</button></div></form></details></section>`;
+        <div class="row"><input id="makerUrl" name="url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" required placeholder="https://…" pattern="https?://.+"><button class="btn primary">Ajouter la page</button></div></form></details></section>`;
 
 function creatorPage(p) {
   const c = creators(all()).find((x) => x.name === p.name || x.aliases.includes(p.name));
@@ -380,7 +387,7 @@ export const creatorsView = {
       <a class="chip" id="creatorMineChip" href="${link({ mine: p.mine ? '' : '1', n: '' })}" aria-current="${String(!!p.mine)}">Dans ton jeu <span id="creatorMine"></span></a>
       <select data-param="site" aria-label="Filtrer par site">${options(SITE_FILTERS, p.site, 'Tous les sites')}</select>
       <select data-param="sort" aria-label="Trier">${options([['name', 'Nom (A → Z)']], p.sort, 'Plus de pièces')}</select></div>
-    <p class="note">Touche un créateur pour voir ses CC et ajouter ses pages. Sur ordinateur, le clic droit ouvre l’ajout rapide d’un lien.</p>
+    <p class="note">${globalThis.matchMedia?.('(hover: none)').matches ? 'Touche un créateur pour voir ses CC et ajouter ses pages.' : 'Touche un créateur pour voir ses CC et ajouter ses pages. Sur ordinateur, le clic droit ouvre l’ajout rapide d’un lien.'}</p>
     <div id="creatorReviewQueue"></div>
     <div id="creatorList"></div>`,
   update: (p) => p.name ? creatorPage(p) : directory(p),
@@ -421,7 +428,7 @@ export const shop = (remote) => ({
     return html`<header class="page-head"><h1>Boutique</h1><p>Le catalogue public : aperçus, créateurs et liens vers les pages d’origine.</p></header>${tabs}
       <div class="shop">
         <aside class="shop-filters" aria-label="Filtres et tri">
-          <h2 class="shop-filters-title">Filtres</h2>
+          <details ${filtersOpen || !globalThis.matchMedia?.(NARROW).matches ? 'open' : ''}><summary><h2 class="shop-filters-title">Filtres</h2>${icon('chevron-down')}</summary>
           <div class="shop-filter-group"><label class="${isSet('q')}">Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label></div>
           <div class="shop-filter-group"><h3>Rayon</h3>
             <label class="${isSet('category')}">Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category').filter(isUserCategory), p.category, 'Tous les rayons')}</select></label>
@@ -436,6 +443,7 @@ export const shop = (remote) => ({
             <label class="check ${isSet('trend')}" title="Les créateurs les plus présents d’abord, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''}> Tendance</label></div>
           <a class="btn small shop-reset" href="#/boutique">Tout effacer</a>
           ${legend()}
+          </details>
         </aside>
         <div class="shop-main">
           <div class="shop-result-head"><strong id="shopCount" role="status"></strong><span class="note" id="shopContext"></span></div>
