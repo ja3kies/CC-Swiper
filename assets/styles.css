@@ -913,8 +913,8 @@ html { background: var(--paper); }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --ink: #F1EFF8; --ink-soft: #ADA8C3; --paper: #100E1A; --white: #1A1726; --black: #100E1A; --line: #322E47;
-  --raised: #242036; --field-line: #6E6990;
+  --ink: #F1EFF8; --ink-soft: #ADA8C3; --paper: #100E1A; --white: #1A1726; --black: #100E1A; --line: #6E6990;
+  --raised: #242036; --field-line: #6E6990; --hair: #322E47; /* --hair : séparateurs décoratifs ; --line : contours à 3:1 */
   --radius-xs: 2px; --radius-sm: 4px; --radius-md: 8px; --radius-lg: 16px; --radius-xl: 24px; --radius-full: 999px;
   --cobalt: #A98BFF; --cobalt-dark: #7A55F5; --live: #35C79F; --sun: #FFC65C;
   --orchid: #B58CFF; --pink: #FF74B4; --danger: #FF8F86; --teal: #2DD4CF; --gem: #B7FF2E;
@@ -1550,6 +1550,10 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 @media (min-width: 860px) { :root[data-theme='dark'] .masthead .main-nav a[data-nav][aria-current='true'] { color: #170B42; } }
 :root[data-theme='dark'] :is(input:not([type=checkbox]):not([type=file]), select, textarea) { border-color: var(--field-line); background-color: var(--paper); }
 :root[data-theme='dark'] .chip[aria-current='true'], :root[data-theme='dark'] .chip[aria-pressed='true'] { background: #3D2A86; border-color: var(--cobalt); color: #fff; }
-:root[data-theme='dark'] :is(.shop-filters, .creator-cell, .maker-links, dialog, .suggest) { background-color: var(--white); border-color: var(--line); }
-:root[data-theme='dark'] .creator-cell .site, :root[data-theme='dark'] .discover-quick .chip { background: var(--raised); border-color: var(--line); }
+:root[data-theme='dark'] :is(.shop-filters, .creator-cell, .maker-links, dialog, .suggest) { background-color: var(--white); border-color: var(--hair); }
+:root[data-theme='dark'] .creator-cell .site:not(:hover), :root[data-theme='dark'] .discover-quick .chip:not(:hover) { background: var(--raised); border-color: var(--line); }
 :root[data-theme='dark'] :is(.card-media, .loge-frame) img:not(.from-game) { filter: brightness(.9); }
+/* Survol de l'onglet actif : même citron que la pastille derrière, le texte foncé reste lisible. */
+@media (min-width: 860px) { :root[data-theme='dark'] .masthead .main-nav a[data-nav][aria-current='true']:hover { background: var(--gem); } }
+:root[data-theme='dark'] .masthead .settings-menu :is(select, .theme-toggle) { border-color: var(--ink-soft); }
+:root[data-theme='dark'] :is(.shop-filters-title, .shop-filter-group, .tabs, .catalog-head, .detail-group, .detail-foot, .detail-more) { border-color: var(--hair); }
