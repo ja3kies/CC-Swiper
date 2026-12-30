@@ -865,6 +865,8 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
   .loge-main .loge-info strong { font-size: 14px; }
   .loge-mini .loge-info small { display: none; }
   .loge-mini .loge-info strong { font-size: 12px; }
+  .discover-quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding: 2px var(--gutter) 6px; }
+  .discover-quick .chip { flex: none; }
   .rayon { min-height: 124px; padding: var(--s4); }
   .casting-grid { grid-template-columns: 1fr; }
   .casting-card { padding: var(--s3); gap: var(--s2); }
@@ -1552,3 +1554,19 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 .discover-intro h1 { text-transform: uppercase; font-size: clamp(40px, 4.9vw, 82px); line-height: 1; letter-spacing: -.035em; }
 @media (max-width: 859px) { .discover-intro h1 { font-size: clamp(32px, 10vw, 54px); } }
 .masthead .nav-item.settings .settings-menu { left: auto; right: 0; }
+
+/* V29 mobile : une colonne, la vitrine sur toute la largeur sous le texte. Aussi en tête : le panier reste centré. */
+.cart-open span:empty { display: none; }
+@media (max-width: 859px) {
+  .discover-hero { grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding-top: 0; }
+  .discover-lead { font-size: 15px; margin-bottom: var(--s4); }
+  .discover-actions { flex-wrap: wrap; gap: var(--s4); }
+  .discover-intro-foot { padding-top: var(--s4); }
+  .discover-stats { display: none; }
+  .discover-collage, .discover-stage-foot { width: 100%; max-width: 420px; margin-inline: auto; }
+  .discover-hero.hero-cascade .discover-collage { min-height: 380px; }
+  .hero-cascade .loge-main { width: 60%; top: 24px; }
+  .hero-cascade .loge-main .loge-info strong { font-size: 14px; }
+  .hero-cascade .loge-minis { right: -2px; width: 40%; gap: 10px; }
+  .hero-cascade .loge-mini .loge-info small { display: none; }
+}
