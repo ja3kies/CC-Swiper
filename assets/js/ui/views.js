@@ -21,7 +21,7 @@ export const unique = (items, field) => [...new Set(items.map((i) => i[field]).f
 function shelf(title, items, href, more = 'Tout voir', sub = '') {
   if (!items.length) return '';
   const id = `shelf-${norm(title).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
-  return html`<section class="shelf" aria-labelledby="${id}"><header><div><h2 id="${id}">${title}</h2>${sub ? html`<p class="shelf-sub">${sub}</p>` : ''}</div><a href="${href}">${more}</a></header><div class="rail" role="region" aria-label="${title}" tabindex="0">${items.map(card)}</div></section>`;
+  return html`<section class="shelf reveal" aria-labelledby="${id}"><header><div><h2 id="${id}">${title}</h2>${sub ? html`<p class="shelf-sub">${sub}</p>` : ''}</div><a href="${href}">${more}</a></header><div class="rail-wrap"><div class="rail" role="region" aria-label="${title}" tabindex="0">${items.map(card)}</div></div></section>`;
 }
 
 /* La loge : trois pièces, rotation toutes les 4 s, chevrons pour avancer ou reculer. */
@@ -124,11 +124,62 @@ function bindHero() {
   }
   scheduleHero();
 }
+/* Les sections apparaissent une fois au défilement ; celles déjà visibles s'affichent tout de suite. */
+let revealObserver = null;
+function bindReveal() {
+  const nodes = [...document.querySelectorAll('#discover .reveal:not(.in)')];
+  if (!nodes.length) return;
+  revealObserver?.disconnect();
+  revealObserver = null;
+  if (noMotion() || typeof IntersectionObserver !== 'function') {
+    for (const n of nodes) n.classList.add('in');
+    return;
+  }
+  revealObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('in');
+      revealObserver?.unobserve(entry.target);
+    }
+  }, { rootMargin: '0px 0px -48px 0px' });
+  for (const n of nodes) {
+    if (n.getBoundingClientRect().top < innerHeight * 0.94) n.classList.add('in');
+    else revealObserver.observe(n);
+  }
+}
+
+/* Un fondu sur le bord d'une étagère indique qu'il reste des cartes à voir. */
+function railEdges(rail) {
+  const wrap = rail.parentElement;
+  if (!wrap) return;
+  const max = rail.scrollWidth - rail.clientWidth;
+  wrap.classList.toggle('rail-left', rail.scrollLeft > 2);
+  wrap.classList.toggle('rail-right', rail.scrollLeft < max - 2);
+}
+function bindRails() {
+  for (const rail of document.querySelectorAll('#discover .shelf .rail')) {
+    railEdges(rail);
+    rail.addEventListener('scroll', () => railEdges(rail), { passive: true });
+    rail.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      const max = rail.scrollWidth - rail.clientWidth;
+      if (max <= 0) return;
+      const step = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+      const next = Math.min(max, Math.max(0, rail.scrollLeft + step));
+      if (next === rail.scrollLeft) return;
+      e.preventDefault();
+      rail.scrollLeft = next;
+    }, { passive: false });
+  }
+}
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopHero();
     else if (heroStage?.isConnected) scheduleHero();
   });
+  addEventListener('resize', () => {
+    for (const rail of document.querySelectorAll('#discover .shelf .rail')) railEdges(rail);
+  }, { passive: true });
 }
 
 export const discover = {
@@ -164,7 +215,7 @@ export const discover = {
           </div>
         </div>` : html`<div class="discover-stage discover-stage-empty"><p>Pas encore d’aperçu à montrer.</p><a class="btn" href="#/boutique">Voir le catalogue</a></div>`}
       </section>
-      ${mine.length ? '' : html`<section class="quickstart" aria-label="Raccourcis">
+      ${mine.length ? '' : html`<section class="quickstart reveal" aria-label="Raccourcis">
         ${secondary[1] === '#/mods' ? '' : html`<a href="#/mods"><strong>Ouvrir Mes Mods</strong><span>Vois ce qui est installé, avec les vignettes du jeu.</span></a>`}
         <a href="#/connexions"><strong>Importer tes favoris Raindrop</strong><span>Transforme tes épingles Pinterest en liste à retrouver.</span></a>
         <button type="button" data-action="add-link"><strong>Ajouter un lien repéré</strong><span>Colle l’adresse d’une page de CC ou d’une épingle.</span></button>
@@ -172,11 +223,11 @@ export const discover = {
       ${shelf('À télécharger', todo, '#/vault?view=todo', 'Voir tout à télécharger')}
       ${shelf('Ajoutés récemment', recent, '#/vault?sort=recent', 'Voir tout le coffre')}
       ${shelf('Tendance', trend, '#/boutique?trend=1', 'Voir la sélection Tendance', 'Une pièce par créateur parmi les plus présents, avec aperçu.')}
-      ${rays.length ? html`<section class="rayons" aria-labelledby="rayonsTitle">
+      ${rays.length ? html`<section class="rayons reveal" aria-labelledby="rayonsTitle">
         <header><h2 id="rayonsTitle">Les rayons</h2><a class="quiet" href="#/boutique">Tout le catalogue</a></header>
         <div class="rayon-grid">${rays.map(([c, count]) => html`<a class="rayon t${tint(c)}" href="${`#/boutique?category=${encodeURIComponent(c)}`}">
           <span class="rayon-name">${RAYON_LABELS[c] || c}</span><small>${plural(count, 'pièce')}</small></a>`)}</div></section>` : ''}
-      ${topCreators.length ? html`<section class="casting" aria-labelledby="castingTitle">
+      ${topCreators.length ? html`<section class="casting reveal" aria-labelledby="castingTitle">
         <header><h2 id="castingTitle">Créateurs à découvrir</h2><a class="quiet" href="#/createurs">Tous les créateurs</a></header>
         <div class="casting-grid">${topCreators.map((c) => html`<a class="casting-card" href="${creatorHref(c.name)}">${portrait(c)}
           <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} dans ton jeu` : ''}</small></span></a>`)}</div></section>` : ''}`);
@@ -189,6 +240,8 @@ export const discover = {
     if (hero && heroMounted) hero.classList.add('hero-settled');
     heroMounted = true;
     bindHero();
+    bindReveal();
+    bindRails();
   },
 };
 
