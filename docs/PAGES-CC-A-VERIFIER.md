@@ -1,6 +1,6 @@
-# Pages de CC probables, non ajoutées
+# Pages de CC probables, vérifiées le 30/12/2026
 
-- Northern Siberia Winds, « 3D EYELASHES FAST FIX » : https://www.simfileshare.net/folder/248024/ (propriétaire du dossier non confirmé)
-- MB, « AFM teeth braces high poly » : https://simfileshare.net/folder/235484/ (nom de fichier différent)
-- POYOPOYO, « ELDERLY FEMALE FACE MASK » : https://www.patreon.com/poyopoyosim/posts/elderly-skin-161511365
-- Jius, « AnkleBoots04 », « BuckleMules01 » : https://jius-sims.tumblr.com/
+- **Northern Siberia Winds, « 3D EYELASHES FAST FIX »** : https://www.simfileshare.net/folder/248024/ — vérifié. Le dossier contient le fichier exact `[NORTHERN SIBERIA WINDS] 3D EYELASHES FAST FIX (ORIGINAL FILE).package`. Il est partagé par Fearthecookie (repartage, pas le créateur). Ajouté comme Page du CC (`scripts/cc-pages.json`). La page n'a pas d'image d'aperçu.
+- **MB, « AFM teeth braces high poly »** : https://simfileshare.net/folder/235484/ — non retenu. Le dossier est bien partagé par MAGIC-BOT (MB) et s'appelle « Additional alpha teeth », mais il ne contient pas de fichier « AFM teeth braces high poly » (seulement `[MB] Additional alpha teeth.zip`, `[MB] Additional color braces high poly.package`, `[MB] Overlay inserts alpha teeth.package`).
+- **POYOPOYO, « ELDERLY FEMALE FACE MASK »** : https://www.patreon.com/poyopoyosim/posts/elderly-skin-161511365 — non vérifié. Patreon répond 403 au serveur (contrôle Cloudflare).
+- **Jius, « AnkleBoots04 », « BuckleMules01 »** : https://jius-sims.tumblr.com/ — non retenu. Le blog se lit en entier (415 billets par `api/read/json`), mais aucun billet ne porte ces noms : les chaussures y ont d'autres noms de billet (« Studded Leather Mules 01… », « Mens Shoes Collection 04 — Jius Suede Ankle Boots »). La règle du nom ne permet pas de les relier.

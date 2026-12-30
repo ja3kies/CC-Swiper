@@ -29,7 +29,7 @@ Recalcul de la bibliothèque : environ 55 ms → 10 ms (Node) grâce à la mise 
 
 ## Les 20 points de sécurité — 28/12/2026 (mis à jour le 30/12/2026)
 
-Mise à jour du 30/12/2026 : lignes 4, 18 et 20.
+Mise à jour du 30/12/2026 : lignes 4, 17, 18 et 20.
 
 Oobega est un site **statique** : pas de serveur, pas de compte, pas de base SQL, pas de cookie, pas de paiement.
 
@@ -51,8 +51,8 @@ Oobega est un site **statique** : pas de serveur, pas de compte, pas de base SQL
 | 14 | Prix | Aucun | Rien | — |
 | 15 | Mode debug | Pas de mode debug ni source maps | Rien | — |
 | 16 | Paquets à risque | Zéro paquet sur `main` | Actions GitHub épinglées par empreinte | — |
-| 17 | Paquets inutiles | Aucun sur `main` | Rien | Vieilles branches (`package.json`, Cargo, Gradle) : proposition de suppression faite le 30/12/2026, en attente de ta réponse |
-| 18 | Clés dans Git | 235 commits au 28/12, 524 au 30/12 (toutes branches) : aucune clé trouvée par motifs (pas un outil spécialisé) | — | Activer Secret scanning sur GitHub |
+| 17 | Paquets inutiles | Aucun sur `main` | Rien | Fait le 30/12/2026 : 7 vieilles branches supprimées (`master`, `feat/*`, `feature/*`, `fix/*`, `rebuild/*`, `refonte-decouvrir-desktop`) ; il reste `main` et `previews/auto` (workflow d'aperçus) |
+| 18 | Clés dans Git | 235 commits au 28/12, 524 au 30/12 (toutes branches) : aucune clé trouvée par motifs (pas un outil spécialisé) | — | Fait : scan des secrets actif sur le dépôt public (liste des alertes interrogée le 30/12/2026 : aucune alerte) |
 | 19 | Clés à remplacer | **Aucune** | — | — |
 | 20 | En-têtes | CSP en balise ; GitHub Pages refuse les en-têtes | `_headers` + `wrangler.jsonc` pour Cloudflare | Vérifiés le 30/12/2026 sur `oobega.ja3kies.workers.dev` : CSP (`frame-ancestors 'none'`), HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`. GitHub Pages : HSTS seul. |
 
