@@ -1515,3 +1515,15 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
   .hero-cascade .loge-minis { right: -2px; width: 40%; gap: 10px; }
   .hero-cascade .loge-mini .loge-info small { display: none; }
 }
+.shop-filters summary { display: flex; align-items: center; justify-content: space-between; list-style: none; }
+.shop-filters summary::-webkit-details-marker { display: none; }
+@media (min-width: 860px) { .shop-filters summary { pointer-events: none; } .shop-filters summary .icon { display: none; } }
+@media (max-width: 859px) {
+  .shop-filters { padding: var(--s2) var(--s4); overflow: visible; }
+  .shop-filters summary { min-height: 44px; cursor: pointer; }
+  .shop-filters-title { margin: 0; font-size: 17px; }
+  .shop-filters details[open] summary { margin-bottom: var(--s3); }
+  .shop-filters details[open] summary .icon { rotate: 180deg; }
+  .shop-filters details[open] { padding-bottom: var(--s3); }
+}
+@media (max-width: 859px) { #who .chips, #who.chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #who .chip { flex: none; } }
