@@ -228,6 +228,7 @@ const EN = {
   'Plus de pièces': 'Most items',
   'Nom (A → Z)': 'Name (A → Z)',
   'Installés d’abord': 'Installed first',
+  'Touche un créateur pour voir ses CC et ajouter ses pages.': 'Tap a creator to see their CC and add their pages.',
   'Touche un créateur pour voir ses CC et ajouter ses pages. Sur ordinateur, le clic droit ouvre l’ajout rapide d’un lien.': 'Tap a creator to see their CC and add their pages. On a computer, right-click opens quick link adding.',
   'Chargement des créateurs…': 'Loading creators…',
   'À vérifier': 'To review',
