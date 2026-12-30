@@ -1,0 +1,49 @@
+name: Site en ligne
+
+# Après chaque poussée sur main : attend que GitHub Pages et Cloudflare servent la nouvelle version,
+# puis ouvre le site public dans Chromium (versions, préchargements, console, parcours de base).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      # La synchronisation automatique peut pousser un commit juste après : on suit le dernier main.
+      - name: Attendre le déploiement et comparer les versions
+        run: |
+          for essai in 1 2 3; do
+            git fetch --quiet --depth=1 origin main
+            git restore --source=FETCH_HEAD --worktree -- .
+            if python3 scripts/check_live.py --wait 180; then exit 0; fi
+          done
+          echo "::error::Le site en ligne ne sert toujours pas la version de main."
+          exit 1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+      # Le cache garde Chromium entre deux passages (clé liée à la version de Playwright).
+      - name: Cache Chromium (Playwright)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-shell-1.66.1-v1
+      - name: Playwright et Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-audit --no-fund playwright@1.66.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+      - name: Test navigateur du site en ligne
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw
+        run: node tests/live.mjs

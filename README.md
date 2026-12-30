@@ -57,6 +57,8 @@ node tests/smoke.mjs
 
 La CI (`.github/workflows/validate.yml`) lance aussi ce test de fumée dans un job `smoke`. Il crée son propre serveur local et bloque les requêtes externes. Chromium sans tête (`--only-shell`, 303 Mo au lieu de 739 Mo) est gardé en cache entre deux passages (`actions/cache` v4.3.0, clé liée à la version de Playwright) ; sur un cache trouvé, seul `--with-deps` réinstalle les bibliothèques système. Le dépôt est public : les minutes Actions sont gratuites. Le job reste sur chaque poussée et chaque PR, car les changements arrivent surtout par poussée directe sur `main`.
 
+Après chaque poussée sur `main`, le workflow `Site en ligne` (`.github/workflows/live-check.yml`) attend le déploiement de GitHub Pages et de Cloudflare (`python3 scripts/check_live.py --wait 180`, trois essais en suivant le dernier `main`), puis lance `node tests/live.mjs` sur le site public : versions, cache du service worker, catalogue complet, préchargements inutiles, erreurs de console, fiche et créateurs. En local : `node tests/live.mjs` (Playwright + Chromium requis, `LIVE_URL` pour viser une autre adresse).
+
 Sans dépendance ni build. Documents : [déploiement et mise à jour](./docs/DEPLOIEMENT.md), [plan v3](./docs/PLAN-OOBEGA-V3.md), [plan v2](./docs/PLAN-OOBEGA-V2.md), [conception](./docs/superpowers/specs/), [système visuel](./DESIGN-SYSTEM.md).
 
 ## Droits
