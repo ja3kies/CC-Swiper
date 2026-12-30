@@ -465,7 +465,7 @@ export const shop = (remote) => ({
     const params = { ...p };
     const items = catalogueItems();
     // Un sous-rayon qui n'existe pas dans le rayon choisi est retiré : l'adresse et l'affichage doivent dire la même chose.
-    // « Poses & animations » est légitime dans CAS : il figure dans la liste du rayon.
+    // « Poses & animations » est un sous-rayon comme les autres : il figure dans la liste de CAS.
     if (params.subcategory && params.category) {
       const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory').filter(isUserSubcategory);
       if (!allowed.includes(params.subcategory)) params.subcategory = '';
