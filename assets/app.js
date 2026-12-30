@@ -12,7 +12,7 @@ import * as db from './js/core/db.js';
 import * as coffre from './js/ui/coffre.js';
 import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart } from './js/ui/cabine.js';
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
-import { bindSuggest } from './js/ui/suggest.js';
+import { bindSuggest, scopeFilters } from './js/ui/suggest.js';
 import { bindHeader } from './js/ui/header.js';
 import { track, routeName } from './js/core/analytics.js';
 import { startI18n } from './js/core/i18n.js';
@@ -540,8 +540,7 @@ function bindEvents() {
       });
       return;
     }
-    if (form.id === 'searchForm') { track('search', 'boutique'); const fd = new FormData(form); const scope = fd.get('scope') || $('#searchScope')?.value || 'all'; const params = new URLSearchParams({ q: fd.get('q') || '' }); if (scope === 'buildbuy') params.set('category', 'Build & Buy'); if (scope === 'cascat') params.set('category', 'CAS');
-      if (scope === 'poses') { params.set('category', 'CAS'); params.set('subcategory', 'Poses & animations'); }
+    if (form.id === 'searchForm') { track('search', 'boutique'); const fd = new FormData(form); const scope = fd.get('scope') || $('#searchScope')?.value || 'all'; const params = new URLSearchParams({ q: fd.get('q') || '', ...scopeFilters(scope) });
       location.hash = `#/boutique?${params}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();

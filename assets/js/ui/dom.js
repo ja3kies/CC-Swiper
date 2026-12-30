@@ -12,7 +12,13 @@ export const policy = globalThis.trustedTypes?.createPolicy('oobega', { createHT
   ?? { createHTML: (s) => s, createScriptURL: (s) => s };
 export const set = (el, content) => { el.innerHTML = policy.createHTML(render(content)); };
 export const icon = (name) => html`<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
-export const nf = new Intl.NumberFormat();
+/* Nombres au format de la langue choisie (<html lang>, posé par i18n), pas celui du navigateur. */
+const formatters = new Map();
+export const nf = { format(n) {
+  const lang = globalThis.document?.documentElement?.lang || undefined;
+  if (!formatters.has(lang)) formatters.set(lang, new Intl.NumberFormat(lang));
+  return formatters.get(lang).format(n);
+} }
 // En français, zéro reste au singulier (« 0 pièce ») ; en anglais, au pluriel (« 0 items »).
 export const plural = (n, one, many = one + 's') => {
   const zeroSingular = getLang() === 'fr';

@@ -93,8 +93,8 @@ form .row > * { flex: 1 1 auto; }
 .masthead :is(.main-nav a, .connect-link, .cart-open):active { scale: .96; }
 .connect-link { padding: 8px 10px; background: none; border: 0; cursor: pointer; font-family: inherit; }.search { margin-left: auto; position: relative; flex: 0 0 190px; }
 .search > .icon { position: absolute; left: 13px; top: 11px; z-index: 2; color: var(--ink-soft); pointer-events: none; }
-.search select#searchScope { position: absolute; left: 36px; top: 50%; translate: 0 -50%; min-height: 28px; padding: 2px 6px; border: 0; border-radius: 999px; background: rgba(255,255,255,.12); color: var(--white); font-size: 12px; font-weight: 600; cursor: pointer; z-index: 2; width: auto; }
-.search select#searchScope option { color: var(--ink); background: var(--white); }
+.search select#searchScope { position: absolute; right: 40px; top: 50%; translate: 0 -50%; width: auto; max-width: 104px; min-height: 30px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; z-index: 2; }
+.search:not(:focus-within) select#searchScope { display: none; }
 .search input[type=search] { min-height: 40px; border-radius: 999px; padding: 0 58px 0 38px; border-color: transparent; color: var(--ink); font-size: 14px; }
 .search input::placeholder { color: var(--ink-soft); opacity: 1; }
 .search-hint { position: absolute; right: 10px; top: 50%; translate: 0 -50%; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-soft); font: 600 11px/1.4 var(--body); letter-spacing: .02em; pointer-events: none; opacity: 1; transition: opacity .18s; }
@@ -814,10 +814,10 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
 }
 @media (max-width: 960px) {
   /* Version mobile : héro réduit, intro et collage sur la même ligne. */
-  .discover-hero { grid-template-columns: minmax(0, 1fr) minmax(0, .72fr); gap: var(--s3); padding-top: 0; padding-bottom: var(--s5); align-items: center; }
+  .discover-hero { grid-template-columns: minmax(0, 1fr) minmax(0, .6fr); gap: var(--s3); padding-top: 0; padding-bottom: var(--s5); align-items: center; overflow-x: clip; }
   .discover-intro h1 { max-width: none; font-size: clamp(22px, 5.6vw, 34px); margin-bottom: var(--s3); }
   .discover-lead { font-size: 14px; margin-bottom: var(--s3); }
-  .discover-collage, .discover-stage-foot { max-width: 260px; margin-inline: auto; }
+  .discover-collage, .discover-stage-foot { max-width: 240px; margin-inline: auto; }
   .discover-collage { width: 100%; }
   .discover-hero.hero-cascade .discover-collage { min-height: 300px; }
   /* Vitrine (cascade) réduite : coordonnées proportionnelles au conteneur mobile. */
@@ -859,7 +859,8 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
   .discover-hero.hero-cascade .loge-mini .loge-info small { font-size: 9px; }
   .discover-hero.hero-cascade .loge-mini .loge-frame.card-media { border-radius: 4px; }
   .discover-collage, .discover-stage-foot { max-width: 200px; }
-  .discover-quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding: 2px var(--gutter) 6px; }
+  .discover-quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin-inline: calc(var(--gutter) * -1); padding: 2px var(--gutter) 6px; }
+  .discover-quick::-webkit-scrollbar { display: none; }
   .discover-quick .chip { flex: none; }
   .discover-collage { padding: 14px; gap: 10px; border-radius: 24px; }
   .discover-hero.hero-cascade .loge-minis { gap: 10px; }
@@ -1630,3 +1631,32 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
   .discover-hero .discover-actions { margin-bottom: var(--s6); }
   .discover-hero .discover-quick { margin-bottom: 0; }
 }
+
+/* V32 : recherche (portée au focus, historique, voir tout) et onglets plus aérés. */
+.masthead .search:focus-within input[type=search] { padding-right: 150px; }
+.suggest-head { display: flex; justify-content: space-between; align-items: center; margin: 0; padding: 0 var(--s2); font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.suggest-head button { min-height: 44px; border: 0; background: none; color: var(--cobalt); font: inherit; cursor: pointer; }
+.suggest a[data-q] { min-height: 44px; }
+.suggest a.suggest-all { justify-content: space-between; color: var(--cobalt); font-weight: 700; }
+.suggest a.suggest-all > span:last-child, .suggest a.suggest-all small { flex: none; }
+@media (min-width: 1200px) { .masthead .search { flex-basis: 236px; } }
+/* Sous 1560 px le champ ouvert passe au-dessus du header : les onglets ne sont jamais poussés hors cadre. */
+@media (min-width: 860px) and (max-width: 1559px) {
+  .masthead .search:focus-within { position: absolute; right: var(--s3); top: 50%; translate: 0 -50%; width: 380px; z-index: 12; }
+}
+@media (min-width: 1560px) { .masthead .search:focus-within { flex-basis: 380px; } }
+@media (min-width: 860px) {
+  .masthead .main-nav { gap: clamp(0px, calc((100vw - 1100px) * .06), 20px); }
+  .masthead .main-nav a[data-nav] { padding-inline: clamp(8px, calc((100vw - 1000px) * .05), 18px); }
+}
+@media (min-width: 860px) and (max-width: 1279px) { .masthead .wordmark { font-size: 0; gap: 0; } }
+/* Icônes Tabler : tracées au trait (les symboles n'ont pas d'attributs de style). */
+.icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.suggest { max-height: min(70vh, 520px); }
+.suggest .suggest-all { position: sticky; bottom: calc(var(--s2) * -1); background: var(--white); }
+/* Libellés longs (russe) : onglets resserrés pour tenir dans le header. */
+@media (min-width: 860px) and (max-width: 1559px) { :lang(ru) .masthead .main-nav { gap: 2px; } :lang(ru) .masthead .main-nav a[data-nav] { padding-inline: 8px; } }
+/* Cabine : cœur et panier au-dessus de l'image, jamais posés dessus. */
+.slot .card { position: relative; padding-top: 48px; }
+.slot .card .fav { top: 0; right: 48px; }
+.slot .card .cart-btn { top: 0; right: 0; }
