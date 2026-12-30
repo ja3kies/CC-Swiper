@@ -242,11 +242,11 @@ Constats et corrections : `docs/PLAN-OOBEGA-V6.md`. Pour tester l'interface, rem
 ### Limites connues
 
 - 4 596 CC sans aperçu (488 aperçus au 30/12/2026, 527 entrées d’index ; 230 images en cache local, 4,5 Mo ; avant : 244).
-- `static.wixstatic.com` (images de Wix, donc de POYOPOYO) répond 403 aux serveurs : ses images ne sont ni vérifiées ni rangées en cache. Un relais d’image public reçoit aussi 403.
+- `static.wixstatic.com` (images de Wix, donc de POYOPOYO) répond 403 aux serveurs comme aux relais d’image publics testés (`wsrv.nl`, `images.weserv.nl`) : ses images restent distantes (`REMOTE_ONLY_HOSTS`), 2 aperçus POYOPOYO sans cache local.
 - CurseForge, Raindrop et Nexus : appels réels non testés.
 - Images distantes (non rangées en cache) non vérifiées à l'écran : sites bloqués dans l'environnement de test. Les 230 images en cache local sont servies par le site.
 - Safari et Firefox non testés.
-- 10 PR ouvertes et 20 branches distantes (dont `main`) au 30/12/2026 : propositions de fermeture et de suppression dans le dernier message, en attente de ta réponse.
+- Branches distantes : `main` et `previews/auto` seulement (30/12/2026 : 7 vieilles branches supprimées ; les 5 PR ouvertes qu'elles portaient, #1, #7, #8, #9 et #10, sont fermées avec elles).
 
 ### Pour reprendre
 
@@ -401,3 +401,10 @@ Répondre en français simple. Lire ce document et `README.md`.
 - Règle des textes courts : majuscule au début de chaque mot, sauf les prépositions et les conjonctions de coordination (FR et EN) ; le premier mot garde sa majuscule. Exemples : « Télécharger sur Seoul-Soul.Com » (avant : « Télécharger Sur Seoul-Soul.Com »), « Filtres et Tri », « Ajouter au Panier ». Les articles gardent leur majuscule.
 - La règle s’applique en JavaScript (`titleCase` dans `assets/js/core/i18n.js`, même guetteur DOM que la traduction anglaise ; sélecteurs `TITLE_SEL` et `KEEP_SEL`). L’ancienne règle CSS `text-transform: capitalize` est retirée. Pages `catalogue/` recasées à la génération (`title_case` dans `scripts/build_seo.py`) ; `confidentialite.html` et `signaler.html` mises à jour à la main.
 - Tests ajoutés (Node et Python). Détail : `DESIGN-SYSTEM.md` (Typographie des textes courts).
+
+### V33 — Aperçus : sites qui bloquent, hygiène GitHub (30/12/2026)
+- Sites qui bloquent, essais du 30/12 : Wix répond 403 même avec une empreinte TLS de navigateur (`curl_cffi` : Chrome, Safari, Firefox) ; les relais d'image `wsrv.nl` et `images.weserv.nl` reçoivent aussi 403 de Wix ; les relais CORS publics (`allorigins.win`, `codetabs.com`, `corsproxy.io`) échouent ou demandent une clé payante. Patreon : `robots.txt` lisible, pages permises, mais les pages répondent 403 (contrôle Cloudflare) au serveur, à `curl_cffi` et à `r.jina.ai` (« Just a moment… »). Wayback Machine garde des instantanés de pages de créateur, mais archive.org n'était pas joignable depuis l'environnement de test, et l'instantané d'une page de créateur ne montre pas le CC. Conclusion : ces deux sites restent hors de portée d'un client HTTP ; il faudrait un vrai navigateur (Playwright, FlareSolverr, Camoufox), dépendance que le projet n'a pas, et Patreon garderait son contrôle anti-robot. Aucune règle de code changée : Wix garde ses images distantes, Patreon reste à la main. Détail : `README.md` (Sites qui bloquent).
+- Pages candidates de `docs/PAGES-CC-A-VERIFIER.md` vérifiées : le dossier SimFileShare de Northern Siberia Winds (`/folder/248024/`) contient le fichier exact ; ajouté comme Page du CC dans `scripts/cc-pages.json` (dossier partagé par Fearthecookie). MB : dossier de MAGIC-BOT, mais aucun fichier « AFM teeth braces high poly » dedans. Jius : blog lu en entier (415 billets), aucun billet nommé « AnkleBoots04 » ni « BuckleMules01 ». POYOPOYO : page Patreon inaccessible (403).
+- Hygiène GitHub : 7 vieilles branches supprimées (`feat/cc-vault-app-shell`, `feat/cc-vault-product-foundation`, `feature/tsr-clipboard-integration`, `fix/rust-tauri-design-system`, `master`, `rebuild/android-compose-foundation`, `refonte-decouvrir-desktop` déjà fusionnée) ; restent `main` et `previews/auto`. Les 5 PR ouvertes portées par ces branches (#1, #7, #8, #9, #10) sont fermées avec elles. Aucune PR ouverte.
+- Secret scanning : la liste des alertes répond sans erreur (liste vide) → le scan des secrets est actif sur le dépôt public, aucune alerte. Création de PR par GitHub Actions activée par Jan : le workflow « Aperçus depuis Tumblr » est relancé ; son passage du 29/12 avait échoué à la seule étape « Proposer en PR ».
+- CurseForge, Nexus, Raindrop : toujours non testés (clés personnelles absentes de l'environnement).

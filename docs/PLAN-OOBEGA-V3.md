@@ -7,7 +7,7 @@ Ordre : bugs d'abord, puis confort, puis nouveautés. Aucune fonction simulée.
 |---|---|---|
 | 2 | Extension TSR (Firefox, Chrome) | Extension « Garder dans Oobega » : envoie adresse, titre, image, créateur. **Ne saute ni l'attente ni les publicités de TSR et ne télécharge rien** : cela priverait les créateurs de revenus et enfreint les règles de TSR. |
 | 3 | Profil Nexus dans Oobega | Fiche en fenêtre, puis bouton vers Nexus. Même chose pour CurseForge. |
-| 4 | Animations recherche et navigation | Pastille qui glisse, champ qui s'ouvre, suggestions en direct. Idées reprises de VinUI (MIT), réécrites en CSS/JS simple. |
+| 4 | Animations recherche et navigation | Pastille qui glisse, champ qui s'ouvre, suggestions en direct. Idées reprises de VinUI (MIT), réécrites en CSS/JS simple, ou en Code React si c'est plus utile. |
 | 5 | Cabine précise | Type de pièce deviné par les mots du titre (haut, bas, chapeau, bijou…). Sourcils, barbe et tatouages écartés. Pièce précédente/suivante, comme un « look » à composer (cf. LookBuilder). |
 | 6 | Images coupées ; boutons de sites | Image entière. Un bouton par site, nommé, sous le bouton du coffre. |
 | 7 | Créateurs et liens | Avatar Tumblr (adresse publique), icônes de sites, recherche web si aucun lien. 3 pages par CC, ajout et retrait. Bug de la vignette perdue corrigé. |
