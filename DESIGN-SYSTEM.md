@@ -1,5 +1,31 @@
 # Oobega — système visuel
 
+## Psychologie des couleurs (appliquée à l'ensemble de l'interface)
+
+Chaque couleur de la palette porte une signification psychologique précise. Cette signification guide l'usage de chaque couleur dans toute l'interface. Les jetons sémantiques (`--color-trust`, `--color-success`, etc.) expriment cette intention.
+
+| Couleur | Jeton | Psychologie | Usage dans l'interface |
+|---|---|---|---|
+| Bleu-violet (cobalt) | `--color-trust` / `--color-info` | Confiance, stabilité, professionnalisme, information | Liens, actions principales, focus, champs actifs, information neutre |
+| Vert (live) | `--color-success` | Réussite, complétion, croissance, « go » | État installé, confirmation, succès, validation |
+| Jaune-ambre (sun) | `--color-warning` | Attention, prudence, énergie, mise en garde | Avertissements, sélection active, mise en avant |
+| Rouge (danger) | `--color-danger` | Urgence, erreur, danger, arrêt | Actions destructives, erreurs, états critiques |
+| Rose (pink) | `--color-affection` | Amour, affection, chaleur, lien social | Favoris, état pressé, engagement émotionnel |
+| Violet (orchid) | `--color-creativity` | Créativité, premium, spécial, inspiration | État sauvegardé, contenu spécial, créatif |
+| Vert vif (gem) | `--color-energy` | Énergie, motivation, action primaire, « go » | Bouton principal (CTA), navigation active, gemme |
+| Sarcelle (teal) | `--color-calm` | Calme, équilibre, fraîcheur, sérénité | Accents doux, soulignements, dégradés calmes |
+
+**Règles d'application :**
+1. Une couleur n'est jamais utilisée pour un sens opposé à sa psychologie (pas de rouge pour un succès, pas de vert pour une erreur).
+2. Les états d'un CC suivent une progression psychologique : sauvegardé (créativité) → source (confiance) → téléchargé (attention) → installé (succès).
+3. Les toasts portent la couleur de leur type : succès (vert), avertissement (jaune), erreur (rouge), information (bleu).
+4. Les actions destructives sont toujours rouges, jamais une autre couleur.
+5. Le bouton principal (CTA) est toujours vert vif (énergie), jamais une autre couleur.
+6. Les favoris sont toujours roses (affection), jamais une autre couleur.
+7. En thème sombre, les couleurs s'adaptent mais gardent leur signification psychologique.
+
+**Principe directeur :** la couleur communique le sens avant le texte. Chaque couleur a un rôle psychologique fixe et cohérent dans toute l'interface.
+
 Source de vérité : les jetons en tête de `assets/styles.css`. Références : univers Sims 4 (losange, pastilles rondes, sans élément officiel EA), parcours façon Zalando, mascotte Oobega, DESIGN.md « Discord » de getdesign.md.
 
 | Jeton | Valeur | Usage |

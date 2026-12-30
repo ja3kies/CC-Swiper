@@ -1,6 +1,11 @@
-// Interface multilingue : la langue suit celle du navigateur (fr ou en), sauf choix manuel.
-// Le français est la langue source. En anglais, les textes affichés sont traduits au rendu.
-const SUPPORTED = ['fr', 'en'];
+import KO from './i18n-ko.js';
+import RU from './i18n-ru.js';
+import ZH from './i18n-zh.js';
+import ES from './i18n-es.js';
+
+// Interface multilingue : la langue suit celle du navigateur, sauf choix manuel.
+// Le français est la langue source. Les textes affichés sont traduits au rendu.
+const SUPPORTED = ['fr', 'en', 'ko', 'ru', 'zh', 'es'];
 const FALLBACK = 'en';
 const STORAGE_KEY = 'oobega.lang';
 const SKIP = 'script, style, noscript, textarea, code, .card-title, .poster-name, .path, .byline-creator, #detailTitle, [data-i18n-skip]';
@@ -577,11 +582,20 @@ const EN = {
   'Cette pièce n’existe plus dans le catalogue.': 'This item is no longer in the catalogue.',
 };
 
+const DICTS = { en: EN, ko: KO, ru: RU, zh: ZH, es: ES };
+
 const num = (raw) => Number(String(raw).replace(/[\u00a0\u202f\s,]/g, ''));
 const plural = (raw, one, other) => `${raw.trim()} ${num(raw) > 1 ? other : one}`;
+const ruPlural3 = (raw, one, few, many) => {
+  const nn = num(raw);
+  if (nn % 10 === 1 && nn % 100 !== 11) return one;
+  if (nn % 10 >= 2 && nn % 10 <= 4 && (nn % 100 < 12 || nn % 100 > 14)) return few;
+  return many;
+};
+const ruPlural = (n) => ruPlural3(n, 'предмет', 'предмета', 'предметов');
 
 /* Règles pour les textes qui contiennent un nombre, un nom ou une variable. */
-const RULES = [
+const RULES_EN = [
   [/^([\d\u00a0\u202f ,]+) pièces?$/, (m, n) => plural(n, 'item', 'items')],
   [/^([\d\u00a0\u202f ,]+) créateurs?$/, (m, n) => plural(n, 'creator', 'creators')],
   [/^([\d\u00a0\u202f ,]+) fichiers?$/, (m, n) => plural(n, 'file', 'files')],
@@ -637,17 +651,258 @@ const RULES = [
   [/^(.+) suivant$/, (m, label) => `Next ${translate(label, 'en') || label}`],
   [/^(.+?) : (.+)$/, null], // garde-fou : jamais traduit par cette règle
 ];
-RULES.pop();
+RULES_EN.pop();
+
+/* Règles espagnol. */
+const RULES_ES = [
+  [/^([\d\u00a0\u202f ,]+) pièces?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'piezas' : 'pieza'}`],
+  [/^([\d\u00a0\u202f ,]+) créateurs?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'creadores' : 'creador'}`],
+  [/^([\d\u00a0\u202f ,]+) fichiers?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'archivos' : 'archivo'}`],
+  [/^([\d\u00a0\u202f ,]+) résultats?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'resultados' : 'resultado'}`],
+  [/^([\d\u00a0\u202f ,]+) téléchargements?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'descargas' : 'descarga'}`],
+  [/^([\d\u00a0\u202f ,]+) choix$/, (m, n) => `${n.trim()} opciones`],
+  [/^([\d\u00a0\u202f ,]+) dans ton jeu$/, (m, n) => `${n.trim()} en tu juego`],
+  [/^([\d\u00a0\u202f ,]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'piezas' : 'pieza'} en tu baúl`],
+  [/^, ([\d\u00a0\u202f ,]+) pièces? à télécharger\.$/, (m, n) => `, ${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'piezas' : 'pieza'} para descargar.`],
+  [/^Voir ([\d\u00a0\u202f ,]+) de plus$/, (m, n) => `Ver ${n.trim()} más`],
+  [/^Filtrer et trier \((\d+)\)$/, (m, n) => `Filtrar y ordenar (${n})`],
+  [/^(.+?) résultats? pour « (.+) »$/, (m, n, q) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'resultados' : 'resultado'} para “${q}”`],
+  [/^Résultats proches de « (.+) » : (.+)$/, (m, q, rest) => `Resultados cercanos a “${q}”: ${rest}`],
+  [/^dans (.+)$/, (m, where) => `en ${where}`],
+  [/^Image : (.+)$/, (m, credit) => `Imagen: ${credit}`],
+  [/^(.+?) — aperçu officiel$/, (m, who) => `${who} — vista previa oficial`],
+  [/^Ouvrir le panier \(.+\)$/, () => 'Abrir carrito'],
+  [/^Ajouter aux favoris : (.+)$/, (m, t) => `Añadir a favoritos: ${t}`],
+  [/^Retirer des favoris : (.+)$/, (m, t) => `Quitar de favoritos: ${t}`],
+  [/^Ajouter au panier : (.+)$/, (m, t) => `Añadir al carrito: ${t}`],
+  [/^Retirer du panier : (.+)$/, (m, t) => `Quitar del carrito: ${t}`],
+  [/^Ouvrir la fiche de (.+)$/, (m, t) => `Abrir la ficha de ${t}`],
+  [/^Télécharger sur (.+)$/, (m, s) => `Descargar en ${s}`],
+  [/^Chercher sur (.+)$/, (m, s) => `Buscar en ${s}`],
+  [/^Chercher dans le catalogue(.+)?$/, () => 'Buscar en el catálogo'],
+  [/^Chercher ce CC chez (.+)$/, (m, c) => `Buscar este CC en ${c}`],
+  [/^Voir la page de (.+)$/, (m, c) => `Ver la página de ${c}`],
+  [/^Télécharger (.+)$/, (m, t) => `Descargar ${t}`],
+  [/^Retirer la page (.+) de ce CC$/, (m, s) => `Quitar la página ${s} de este CC`],
+  [/^Retirer la page (.+) de ce créateur$/, (m, s) => `Quitar la página ${s} de este creador`],
+  [/^Retirer (.+) de Mods$/, (m, t) => `Quitar ${t} de Mods`],
+  [/^Retirer (.+) du coffre$/, (m, t) => `Quitar ${t} del baúl`],
+  [/^Retirer les liens sélectionnés de la collection$/, () => 'Quitar los enlaces seleccionados de la colección'],
+  [/^Réactiver (.+)$/, (m, t) => `Reactivar ${t}`],
+  [/^Désactiver (.+)$/, (m, t) => `Desactivar ${t}`],
+  [/^Annuler : (.+)$/, (m, t) => `Cancelar: ${t}`],
+  [/^Confirmer (.+)$/, (m, t) => `Confirmar ${t}`],
+  [/^Sélectionner (.+)$/, (m, t) => `Seleccionar ${t}`],
+  [/^Lier : (.+)$/, (m, t) => `Enlazar: ${t}`],
+  [/^Retirer de la collection : (.+)$/, (m, t) => `Quitar de la colección: ${t}`],
+  [/^Ajouter à la collection : (.+)$/, (m, t) => `Añadir a la colección: ${t}`],
+  [/^Page (.+) liée à ce CC\.$/, (m, s) => `Página ${s} vinculada a este CC.`],
+  [/^Pièce ajoutée à « (.+) »\.$/, (m, t) => `Pieza añadida a “${t}”.`],
+  [/^Pièce retirée de « (.+) »\.$/, (m, t) => `Pieza quitada de “${t}”.`],
+  [/^Collection « (.+) » créée\.$/, (m, t) => `Colección “${t}” creada.`],
+  [/^Pièce ajoutée au panier : « (.+) »\.$/, (m, t) => `Pieza añadida al carrito: “${t}”.`],
+  [/^Pièce retirée du panier : « (.+) »\.$/, (m, t) => `Pieza quitada del carrito: “${t}”.`],
+  [/^Nom corrigé sur (\d+) fiche\(s\)\.$/, (m, n) => `Nombre corregido en ${n} ficha(s).`],
+  [/^(Profil du créateur|Page du CC|Boutique du créateur|Téléchargements du créateur|Source de l’image|Collection d’origine|Source) : (.+)$/, (m, kind, site) => `${translate(kind, 'es') || kind}: ${site}`],
+  [/^Nouveau mot de passe \((\d+) caractères minimum\)$/, (m, n) => `Nueva contraseña (${n} caracteres mínimo)`],
+  [/^(.+) · Oobega$/, (m, title) => `${translate(title, 'es') || title} · Oobega`],
+  [/^(.+) précédent$/, (m, label) => `Anterior ${translate(label, 'es') || label}`],
+  [/^(.+) suivant$/, (m, label) => `Siguiente ${translate(label, 'es') || label}`],
+  [/^(.+?) : (.+)$/, null],
+];
+RULES_ES.pop();
+
+/* Règles coréen. */
+const RULES_KO = [
+  [/^([\d\u00a0\u202f ,]+) pièces?$/, (m, n) => `${n.trim()} 아이템`],
+  [/^([\d\u00a0\u202f ,]+) créateurs?$/, (m, n) => `${n.trim()} 제작자`],
+  [/^([\d\u00a0\u202f ,]+) fichiers?$/, (m, n) => `${n.trim()} 파일`],
+  [/^([\d\u00a0\u202f ,]+) résultats?$/, (m, n) => `${n.trim()} 결과`],
+  [/^([\d\u00a0\u202f ,]+) téléchargements?$/, (m, n) => `${n.trim()} 다운로드`],
+  [/^([\d\u00a0\u202f ,]+) choix$/, (m, n) => `${n.trim()} 선택`],
+  [/^([\d\u00a0\u202f ,]+) dans ton jeu$/, (m, n) => `${n.trim()} 게임에`],
+  [/^([\d\u00a0\u202f ,]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} 아이템 보관함에`],
+  [/^, ([\d\u00a0\u202f ,]+) pièces? à télécharger\.$/, (m, n) => `, ${n.trim()} 아이템 다운로드.`],
+  [/^Voir ([\d\u00a0\u202f ,]+) de plus$/, (m, n) => `${n.trim()}개 더 보기`],
+  [/^Filtrer et trier \((\d+)\)$/, (m, n) => `필터 및 정렬 (${n})`],
+  [/^(.+?) résultats? pour « (.+) »$/, (m, n, q) => `${n.trim()} “${q}” 결과`],
+  [/^Résultats proches de « (.+) » : (.+)$/, (m, q, rest) => `“${q}”에 가까운 결과: ${rest}`],
+  [/^dans (.+)$/, (m, where) => `${where}에`],
+  [/^Image : (.+)$/, (m, credit) => `이미지: ${credit}`],
+  [/^(.+?) — aperçu officiel$/, (m, who) => `${who} — 공식 미리보기`],
+  [/^Ouvrir le panier \(.+\)$/, () => '장바구니 열기'],
+  [/^Ajouter aux favoris : (.+)$/, (m, t) => `즐겨찾기 추가: ${t}`],
+  [/^Retirer des favoris : (.+)$/, (m, t) => `즐겨찾기 제거: ${t}`],
+  [/^Ajouter au panier : (.+)$/, (m, t) => `장바구니에 추가: ${t}`],
+  [/^Retirer du panier : (.+)$/, (m, t) => `장바구니에서 제거: ${t}`],
+  [/^Ouvrir la fiche de (.+)$/, (m, t) => `${t} 상세 열기`],
+  [/^Télécharger sur (.+)$/, (m, s) => `${s}에서 다운로드`],
+  [/^Chercher sur (.+)$/, (m, s) => `${s}에서 검색`],
+  [/^Chercher dans le catalogue(.+)?$/, () => '카탈로그에서 검색'],
+  [/^Chercher ce CC chez (.+)$/, (m, c) => `${c}에서 이 CC 검색`],
+  [/^Voir la page de (.+)$/, (m, c) => `${c} 페이지 보기`],
+  [/^Télécharger (.+)$/, (m, t) => `${t} 다운로드`],
+  [/^Retirer la page (.+) de ce CC$/, (m, s) => `이 CC에서 ${s} 페이지 제거`],
+  [/^Retirer la page (.+) de ce créateur$/, (m, s) => `이 제작자에서 ${s} 페이지 제거`],
+  [/^Retirer (.+) de Mods$/, (m, t) => `Mods에서 ${t} 제거`],
+  [/^Retirer (.+) du coffre$/, (m, t) => `보관함에서 ${t} 제거`],
+  [/^Retirer les liens sélectionnés de la collection$/, () => '컬렉션에서 선택한 링크 제거'],
+  [/^Réactiver (.+)$/, (m, t) => `${t} 다시 활성화`],
+  [/^Désactiver (.+)$/, (m, t) => `${t} 비활성화`],
+  [/^Annuler : (.+)$/, (m, t) => `취소: ${t}`],
+  [/^Confirmer (.+)$/, (m, t) => `확인: ${t}`],
+  [/^Sélectionner (.+)$/, (m, t) => `${t} 선택`],
+  [/^Lier : (.+)$/, (m, t) => `연결: ${t}`],
+  [/^Retirer de la collection : (.+)$/, (m, t) => `컬렉션에서 제거: ${t}`],
+  [/^Ajouter à la collection : (.+)$/, (m, t) => `컬렉션에 추가: ${t}`],
+  [/^Page (.+) liée à ce CC\.$/, (m, s) => `${s} 페이지가 이 CC에 연결됨.`],
+  [/^Pièce ajoutée à « (.+) »\.$/, (m, t) => `“${t}”에 아이템 추가됨.`],
+  [/^Pièce retirée de « (.+) »\.$/, (m, t) => `“${t}”에서 아이템 제거됨.`],
+  [/^Collection « (.+) » créée\.$/, (m, t) => `“${t}” 컬렉션 생성됨.`],
+  [/^Pièce ajoutée au panier : « (.+) »\.$/, (m, t) => `장바구니에 아이템 추가: “${t}”.`],
+  [/^Pièce retirée du panier : « (.+) »\.$/, (m, t) => `장바구니에서 아이템 제거: “${t}”.`],
+  [/^Nom corrigé sur (\d+) fiche\(s\)\.$/, (m, n) => `${n}개 항목에서 이름 수정됨.`],
+  [/^(Profil du créateur|Page du CC|Boutique du créateur|Téléchargements du créateur|Source de l’image|Collection d’origine|Source) : (.+)$/, (m, kind, site) => `${translate(kind, 'ko') || kind}: ${site}`],
+  [/^Nouveau mot de passe \((\d+) caractères minimum\)$/, (m, n) => `새 비밀번호 (${n}자 이상)`],
+  [/^(.+) · Oobega$/, (m, title) => `${translate(title, 'ko') || title} · Oobega`],
+  [/^(.+) précédent$/, (m, label) => `이전 ${translate(label, 'ko') || label}`],
+  [/^(.+) suivant$/, (m, label) => `다음 ${translate(label, 'ko') || label}`],
+  [/^(.+?) : (.+)$/, null],
+];
+RULES_KO.pop();
+
+/* Règles russe. */
+const RULES_RU = [
+  [/^([\d\u00a0\u202f ,]+) pièces?$/, (m, n) => `${n.trim()} ${ruPlural(n)}`],
+  [/^([\d\u00a0\u202f ,]+) créateurs?$/, (m, n) => `${n.trim()} ${ruPlural3(n, 'создатель', 'создателя', 'создателей')}`],
+  [/^([\d\u00a0\u202f ,]+) fichiers?$/, (m, n) => `${n.trim()} ${ruPlural3(n, 'файл', 'файла', 'файлов')}`],
+  [/^([\d\u00a0\u202f ,]+) résultats?$/, (m, n) => `${n.trim()} ${ruPlural3(n, 'результат', 'результата', 'результатов')}`],
+  [/^([\d\u00a0\u202f ,]+) téléchargements?$/, (m, n) => `${n.trim()} ${ruPlural3(n, 'загрузка', 'загрузки', 'загрузок')}`],
+  [/^([\d\u00a0\u202f ,]+) choix$/, (m, n) => `${n.trim()} вариантов`],
+  [/^([\d\u00a0\u202f ,]+) dans ton jeu$/, (m, n) => `${n.trim()} в игре`],
+  [/^([\d\u00a0\u202f ,]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} ${ruPlural(n)} в сундуке`],
+  [/^, ([\d\u00a0\u202f ,]+) pièces? à télécharger\.$/, (m, n) => `, ${n.trim()} ${ruPlural(n)} для скачивания.`],
+  [/^Voir ([\d\u00a0\u202f ,]+) de plus$/, (m, n) => `Показать ещё ${n.trim()}`],
+  [/^Filtrer et trier \((\d+)\)$/, (m, n) => `Фильтр и сортировка (${n})`],
+  [/^(.+?) résultats? pour « (.+) »$/, (m, n, q) => `${n.trim()} результатов для “${q}”`],
+  [/^Résultats proches de « (.+) » : (.+)$/, (m, q, rest) => `Результаты, близкие к “${q}”: ${rest}`],
+  [/^dans (.+)$/, (m, where) => `в ${where}`],
+  [/^Image : (.+)$/, (m, credit) => `Изображение: ${credit}`],
+  [/^(.+?) — aperçu officiel$/, (m, who) => `${who} — официальное превью`],
+  [/^Ouvrir le panier \(.+\)$/, () => 'Открыть корзину'],
+  [/^Ajouter aux favoris : (.+)$/, (m, t) => `Добавить в избранное: ${t}`],
+  [/^Retirer des favoris : (.+)$/, (m, t) => `Удалить из избранного: ${t}`],
+  [/^Ajouter au panier : (.+)$/, (m, t) => `Добавить в корзину: ${t}`],
+  [/^Retirer du panier : (.+)$/, (m, t) => `Удалить из корзины: ${t}`],
+  [/^Ouvrir la fiche de (.+)$/, (m, t) => `Открыть карточку ${t}`],
+  [/^Télécharger sur (.+)$/, (m, s) => `Скачать на ${s}`],
+  [/^Chercher sur (.+)$/, (m, s) => `Искать на ${s}`],
+  [/^Chercher dans le catalogue(.+)?$/, () => 'Искать в каталоге'],
+  [/^Chercher ce CC chez (.+)$/, (m, c) => `Искать этот CC на ${c}`],
+  [/^Voir la page de (.+)$/, (m, c) => `Посмотреть страницу ${c}`],
+  [/^Télécharger (.+)$/, (m, t) => `Скачать ${t}`],
+  [/^Retirer la page (.+) de ce CC$/, (m, s) => `Удалить страницу ${s} из этого CC`],
+  [/^Retirer la page (.+) de ce créateur$/, (m, s) => `Удалить страницу ${s} у этого создателя`],
+  [/^Retirer (.+) de Mods$/, (m, t) => `Удалить ${t} из Mods`],
+  [/^Retirer (.+) du coffre$/, (m, t) => `Удалить ${t} из сундука`],
+  [/^Retirer les liens sélectionnés de la collection$/, () => 'Удалить выбранные ссылки из коллекции'],
+  [/^Réactiver (.+)$/, (m, t) => `Активировать ${t}`],
+  [/^Désactiver (.+)$/, (m, t) => `Отключить ${t}`],
+  [/^Annuler : (.+)$/, (m, t) => `Отменить: ${t}`],
+  [/^Confirmer (.+)$/, (m, t) => `Подтвердить ${t}`],
+  [/^Sélectionner (.+)$/, (m, t) => `Выбрать ${t}`],
+  [/^Lier : (.+)$/, (m, t) => `Привязать: ${t}`],
+  [/^Retirer de la collection : (.+)$/, (m, t) => `Удалить из коллекции: ${t}`],
+  [/^Ajouter à la collection : (.+)$/, (m, t) => `Добавить в коллекцию: ${t}`],
+  [/^Page (.+) liée à ce CC\.$/, (m, s) => `Страница ${s} привязана к этому CC.`],
+  [/^Pièce ajoutée à « (.+) »\.$/, (m, t) => `Предмет добавлен в “${t}”.`],
+  [/^Pièce retirée de « (.+) »\.$/, (m, t) => `Предмет удалён из “${t}”.`],
+  [/^Collection « (.+) » créée\.$/, (m, t) => `Коллекция “${t}” создана.`],
+  [/^Pièce ajoutée au panier : « (.+) »\.$/, (m, t) => `Предмет добавлен в корзину: “${t}”.`],
+  [/^Pièce retirée du panier : « (.+) »\.$/, (m, t) => `Предмет удалён из корзины: “${t}”.`],
+  [/^Nom corrigé sur (\d+) fiche\(s\)\.$/, (m, n) => `Имя исправлено в ${n} карточке(ах).`],
+  [/^(Profil du créateur|Page du CC|Boutique du créateur|Téléchargements du créateur|Source de l’image|Collection d’origine|Source) : (.+)$/, (m, kind, site) => `${translate(kind, 'ru') || kind}: ${site}`],
+  [/^Nouveau mot de passe \((\d+) caractères minimum\)$/, (m, n) => `Новый пароль (${n} символов минимум)`],
+  [/^(.+) · Oobega$/, (m, title) => `${translate(title, 'ru') || title} · Oobega`],
+  [/^(.+) précédent$/, (m, label) => `Предыдущий ${translate(label, 'ru') || label}`],
+  [/^(.+) suivant$/, (m, label) => `Следующий ${translate(label, 'ru') || label}`],
+  [/^(.+?) : (.+)$/, null],
+];
+RULES_RU.pop();
+
+/* Règles chinois. */
+const RULES_ZH = [
+  [/^([\d\u00a0\u202f ,]+) pièces?$/, (m, n) => `${n.trim()} 个物品`],
+  [/^([\d\u00a0\u202f ,]+) créateurs?$/, (m, n) => `${n.trim()} 位创作者`],
+  [/^([\d\u00a0\u202f ,]+) fichiers?$/, (m, n) => `${n.trim()} 个文件`],
+  [/^([\d\u00a0\u202f ,]+) résultats?$/, (m, n) => `${n.trim()} 个结果`],
+  [/^([\d\u00a0\u202f ,]+) téléchargements?$/, (m, n) => `${n.trim()} 次下载`],
+  [/^([\d\u00a0\u202f ,]+) choix$/, (m, n) => `${n.trim()} 个选项`],
+  [/^([\d\u00a0\u202f ,]+) dans ton jeu$/, (m, n) => `${n.trim()} 在游戏中`],
+  [/^([\d\u00a0\u202f ,]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} 个物品在宝库中`],
+  [/^, ([\d\u00a0\u202f ,]+) pièces? à télécharger\.$/, (m, n) => `, ${n.trim()} 个物品待下载。`],
+  [/^Voir ([\d\u00a0\u202f ,]+) de plus$/, (m, n) => `查看更多 ${n.trim()} 个`],
+  [/^Filtrer et trier \((\d+)\)$/, (m, n) => `筛选与排序 (${n})`],
+  [/^(.+?) résultats? pour « (.+) »$/, (m, n, q) => `${n.trim()} 个“${q}”结果`],
+  [/^Résultats proches de « (.+) » : (.+)$/, (m, q, rest) => `接近“${q}”的结果：${rest}`],
+  [/^dans (.+)$/, (m, where) => `在${where}`],
+  [/^Image : (.+)$/, (m, credit) => `图片：${credit}`],
+  [/^(.+?) — aperçu officiel$/, (m, who) => `${who} — 官方预览`],
+  [/^Ouvrir le panier \(.+\)$/, () => '打开购物车'],
+  [/^Ajouter aux favoris : (.+)$/, (m, t) => `添加到收藏：${t}`],
+  [/^Retirer des favoris : (.+)$/, (m, t) => `移除收藏：${t}`],
+  [/^Ajouter au panier : (.+)$/, (m, t) => `加入购物车：${t}`],
+  [/^Retirer du panier : (.+)$/, (m, t) => `移出购物车：${t}`],
+  [/^Ouvrir la fiche de (.+)$/, (m, t) => `打开 ${t} 的详情`],
+  [/^Télécharger sur (.+)$/, (m, s) => `在 ${s} 下载`],
+  [/^Chercher sur (.+)$/, (m, s) => `在 ${s} 搜索`],
+  [/^Chercher dans le catalogue(.+)?$/, () => '在目录中搜索'],
+  [/^Chercher ce CC chez (.+)$/, (m, c) => `在 ${c} 搜索此 CC`],
+  [/^Voir la page de (.+)$/, (m, c) => `查看 ${c} 的页面`],
+  [/^Télécharger (.+)$/, (m, t) => `下载 ${t}`],
+  [/^Retirer la page (.+) de ce CC$/, (m, s) => `从此 CC 移除 ${s} 页面`],
+  [/^Retirer la page (.+) de ce créateur$/, (m, s) => `从此创作者移除 ${s} 页面`],
+  [/^Retirer (.+) de Mods$/, (m, t) => `从 Mods 移除 ${t}`],
+  [/^Retirer (.+) du coffre$/, (m, t) => `从宝库移除 ${t}`],
+  [/^Retirer les liens sélectionnés de la collection$/, () => '从收藏中移除所选链接'],
+  [/^Réactiver (.+)$/, (m, t) => `重新启用 ${t}`],
+  [/^Désactiver (.+)$/, (m, t) => `禁用 ${t}`],
+  [/^Annuler : (.+)$/, (m, t) => `取消：${t}`],
+  [/^Confirmer (.+)$/, (m, t) => `确认 ${t}`],
+  [/^Sélectionner (.+)$/, (m, t) => `选择 ${t}`],
+  [/^Lier : (.+)$/, (m, t) => `链接：${t}`],
+  [/^Retirer de la collection : (.+)$/, (m, t) => `从收藏移除：${t}`],
+  [/^Ajouter à la collection : (.+)$/, (m, t) => `添加到收藏：${t}`],
+  [/^Page (.+) liée à ce CC\.$/, (m, s) => `${s} 页面已链接到此 CC。`],
+  [/^Pièce ajoutée à « (.+) »\.$/, (m, t) => `物品已添加到 “${t}”。`],
+  [/^Pièce retirée de « (.+) »\.$/, (m, t) => `物品已从 “${t}” 移除。`],
+  [/^Collection « (.+) » créée\.$/, (m, t) => `收藏 “${t}” 已创建。`],
+  [/^Pièce ajoutée au panier : « (.+) »\.$/, (m, t) => `物品已加入购物车：“${t}”。`],
+  [/^Pièce retirée du panier : « (.+) »\.$/, (m, t) => `物品已移出购物车：“${t}”。`],
+  [/^Nom corrigé sur (\d+) fiche\(s\)\.$/, (m, n) => `已在 ${n} 个条目上修正名称。`],
+  [/^(Profil du créateur|Page du CC|Boutique du créateur|Téléchargements du créateur|Source de l’image|Collection d’origine|Source) : (.+)$/, (m, kind, site) => `${translate(kind, 'zh') || kind}: ${site}`],
+  [/^Nouveau mot de passe \((\d+) caractères minimum\)$/, (m, n) => `新密码 (${n} 个字符最少)`],
+  [/^(.+) · Oobega$/, (m, title) => `${translate(title, 'zh') || title} · Oobega`],
+  [/^(.+) précédent$/, (m, label) => `上一个 ${translate(label, 'zh') || label}`],
+  [/^(.+) suivant$/, (m, label) => `下一个 ${translate(label, 'zh') || label}`],
+  [/^(.+?) : (.+)$/, null],
+];
+RULES_ZH.pop();
+
+const RULES_BY_LANG = { en: RULES_EN, es: RULES_ES, ko: RULES_KO, ru: RULES_RU, zh: RULES_ZH };
 
 const normalize = (text) => String(text).replace(/\s+/g, ' ').trim();
 
 /* Renvoie la traduction anglaise, ou null si le texte n’est pas connu. */
 export function translate(text, target = lang) {
-  if (target !== 'en') return null;
+  const t = String(target || '').toLowerCase();
+  if (t === 'fr' || !DICTS[t]) return null;
+  const dict = DICTS[t];
+  const rules = (typeof RULES_BY_LANG !== 'undefined' && RULES_BY_LANG[t]) || [];
   const core = normalize(text);
   if (!core) return null;
-  if (Object.prototype.hasOwnProperty.call(EN, core)) return EN[core];
-  for (const [re, out] of RULES) {
+  if (Object.prototype.hasOwnProperty.call(dict, core)) return dict[core];
+  for (const [re, out] of rules) {
     if (!re.test(core)) continue;
     const res = core.replace(re, out);
     if (typeof res === 'string' && res !== core) return res;
@@ -687,7 +942,7 @@ function localizeNode(node) {
 }
 
 export function localize(root = document) {
-  if (!root) return;
+  if (lang === 'fr' || !root) return;
   if (root.nodeType === 3) { localizeNode(root); return; }
   if (root.nodeType !== 1 && root.nodeType !== 9) return;
   if (root.nodeType === 1) {
@@ -707,7 +962,14 @@ export function localize(root = document) {
 function languageUi(win) {
   const doc = win.document;
   doc.documentElement.lang = lang;
-  const options = [['fr', 'Français'], ['en', 'English']];
+  const options = [
+    ['fr', 'Français'],
+    ['en', 'English'],
+    ['ko', '한국어'],
+    ['ru', 'Русский'],
+    ['zh', '中文'],
+    ['es', 'Español'],
+  ];
   const fill = (select) => {
     if (select.options.length !== options.length) {
       select.replaceChildren(...options.map(([value, label]) => {
@@ -742,6 +1004,7 @@ export function startI18n(win = globalThis) {
   if (!win.document) return lang;
   languageUi(win);
   // Le guetteur sert dans les deux langues : traduction en anglais, règle typographique toujours.
+  if (lang === 'fr') return lang;
   localize(win.document);
   const observer = new win.MutationObserver((records) => {
     for (const record of records) {
