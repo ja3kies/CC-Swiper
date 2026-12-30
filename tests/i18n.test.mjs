@@ -46,13 +46,31 @@ test('typographie : majuscule à chaque mot, sauf prépositions et conjonctions 
   assert.equal(titleCase('Passer au thème sombre'), 'Passer au Thème Sombre');
   assert.equal(titleCase('Voir dans l’application'), 'Voir dans L’application');
   assert.equal(titleCase('peut-être prêt'), 'Peut-Être Prêt');
-  // Le premier mot garde sa majuscule, même si c’est un petit mot.
   assert.equal(titleCase('Sur la page'), 'Sur La Page');
-  // Anglais : mêmes petits mots (prépositions, conjonctions de coordination).
   assert.equal(titleCase('View in the app'), 'View in The App');
   assert.equal(titleCase('Show 48 more'), 'Show 48 More');
   assert.equal(titleCase('Download on Seoul-Soul.com'), 'Download on Seoul-Soul.Com');
-  // La règle ne touche jamais les autres lettres et reste stable si on la rejoue.
   assert.equal(titleCase('CC Sims 4 · La loge Oobega'), 'CC Sims 4 · La Loge Oobega');
   assert.equal(titleCase(titleCase('Télécharger sur seoul-soul.com')), 'Télécharger sur Seoul-Soul.Com');
+});
+
+test('langue : les nouvelles langues traduisent les textes statiques', () => {
+  for (const [lang, expected] of [['ko', '둘러보기'], ['ru', 'Обзор'], ['zh', '发现'], ['es', 'Descubrir']]) {
+    assert.equal(translate('Découvrir', lang), expected);
+  }
+  assert.equal(translate('Boutique', 'ko'), '상점');
+  assert.equal(translate('Boutique', 'ru'), 'Магазин');
+  assert.equal(translate('Boutique', 'zh'), '商店');
+  assert.equal(translate('Boutique', 'es'), 'Tienda');
+});
+
+test('langue : les nouvelles langues traduisent les phrases à compteur', () => {
+  assert.equal(translate('1 pièce', 'ko'), '1 아이템');
+  assert.equal(translate('5 084 pièces', 'ru'), '5 084 предмета');
+  assert.equal(translate('3 pièces dans ton coffre', 'zh'), '3 个物品在宝库中');
+  assert.equal(translate('Voir 48 de plus', 'es'), 'Ver 48 más');
+  assert.equal(translate('Filtrer et trier (2)', 'ko'), '필터 및 정렬 (2)');
+  assert.equal(translate('Haut précédent', 'ru'), 'Предыдущий Верх');
+  assert.equal(translate('Profil du créateur : Patreon', 'zh'), '创作者资料: Patreon');
+  assert.equal(translate('Boutique · Oobega', 'es'), 'Tienda · Oobega');
 });

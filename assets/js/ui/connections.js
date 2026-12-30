@@ -456,7 +456,7 @@ export const connections = {
     set(body, html`
       <section class="conn"><div><h2>Langue</h2></div><div>
         <p>Choisis la langue de l’interface. Les titres et noms des CC ne sont pas traduits.</p>
-        <select data-lang-select aria-label="Langue"><option value="fr" ${getLang() === 'fr' ? 'selected' : ''}>Français</option><option value="en" ${getLang() === 'en' ? 'selected' : ''}>English</option></select></div></section>
+        <select data-lang-select aria-label="Langue"><option value="fr" ${getLang() === 'fr' ? 'selected' : ''}>Français</option><option value="en" ${getLang() === 'en' ? 'selected' : ''}>English</option><option value="ko" ${getLang() === 'ko' ? 'selected' : ''}>한국어</option><option value="ru" ${getLang() === 'ru' ? 'selected' : ''}>Русский</option><option value="zh" ${getLang() === 'zh' ? 'selected' : ''}>中文</option><option value="es" ${getLang() === 'es' ? 'selected' : ''}>Español</option></select></div></section>
 
       <section class="conn"><div><h2>Raindrop.io</h2>${pill(token)}</div><div>
         <p>Enregistre tes épingles Pinterest dans une collection Raindrop, puis importe-les. Une épingle reste une inspiration tant que la page du CC n’est pas connue. Pour qu’elle soit reliée automatiquement, colle l’adresse de la page dans la note du favori.</p>
