@@ -1,5 +1,5 @@
 import { html, icon } from './dom.js';
-import { STATES } from '../core/library.js';
+import { STATES, displayCategory } from '../core/library.js';
 import { state, thumbUrl, link } from './state.js';
 
 export const tint = (text) => { let h = 0; for (const c of String(text)) h = (h * 31 + c.codePointAt(0)) >>> 0; return h % 6; };
@@ -8,14 +8,17 @@ export const tint = (text) => { let h = 0; for (const c of String(text)) h = (h 
 export function poster(it) {
   const words = it.title.replace(/[_\[\]【】]+/g, ' ').trim();
   return html`<span class="poster t${tint(it.creator || it.title)}${words.length > 34 ? ' long' : ''}" aria-hidden="true">
-    <span class="poster-by">${it.creator || it.category || 'CC'}</span><span class="poster-name">${words}</span></span>`;
+    <span class="poster-by">${it.creator || displayCategory(it.category) || 'CC'}</span><span class="poster-name">${words}</span></span>`;
 }
 /* Image de la page du créateur d’abord ; la vignette du jeu reste dessous, au cas où l’adresse meurt. */
-export function media(it) {
+export function media(it, { eager = false } = {}) {
   const local = it.thumbIds.map(thumbUrl).find(Boolean);
-  const remote = it.images[0]?.url;
-  return html`${poster(it)}${local ? html`<img class="from-game" src="${local}" alt="">` : ''}${remote
-    ? html`<img src="${remote}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}`;
+  const first = it.images[0];
+  const remote = first?.url;
+  // Image locale du cache : l’adresse distante reste en secours si le fichier local manque.
+  const fallback = first?.remoteUrl && first.remoteUrl !== remote ? first.remoteUrl : '';
+  return html`${poster(it)}${local ? html`<img class="from-game" src="${local}" alt="" width="64" height="64" loading="lazy" decoding="async">` : ''}${remote
+    ? html`<img src="${remote}" alt="" width="640" height="640" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? 'high' : 'auto'}" decoding="async" referrerpolicy="no-referrer"${fallback ? html` data-fallback="${fallback}"` : ''}>` : ''}`;
 }
 
 export const highest = (it) => it.installed ? 'Installé' : it.disabled ? 'Désactivé' : it.downloaded ? 'Téléchargé'
@@ -25,15 +28,15 @@ export const hem = (it) => html`<span class="hem" aria-hidden="true">${STATES.ma
 
 export function card(it) {
   return html`<article class="card">
-    <a class="card-link" href="${link({ item: it.id })}">
+    <a class="card-link" href="${link({ item: it.id })}" title="${it.title}">
       <span class="card-media">${media(it)}</span>
       ${hem(it)}
-      <span class="card-title">${it.title}</span>
+      <h3 class="card-title">${it.title}</h3>
       <span class="card-meta">${it.creator || 'Créateur inconnu'}</span>
       <span class="card-state">${highest(it)}</span>
     </a>
-    <button type="button" class="fav" data-action="favorite" data-id="${it.id}" aria-pressed="${String(!!(it.favorite))}" aria-label="${it.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${it.title}">${icon('heart')}</button>
-    <button type="button" class="cart-btn" data-action="cart" data-id="${it.id}" aria-pressed="${String(!!(state.cart.has(it.id)))}" aria-label="${state.cart.has(it.id) ? 'Retirer du panier' : 'Mettre au panier'} : ${it.title}">${icon('cart')}</button>
+    <button type="button" class="fav" data-action="favorite" data-id="${it.id}" aria-pressed="${String(!!(it.favorite))}" aria-label="${it.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${it.title}" title="${it.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${icon('heart')}</button>
+    <button type="button" class="cart-btn" data-action="cart" data-id="${it.id}" aria-pressed="${String(!!(state.cart.has(it.id)))}" aria-label="${state.cart.has(it.id) ? 'Retirer du panier' : 'Ajouter au panier'} : ${it.title}" title="${state.cart.has(it.id) ? 'Retirer du panier' : 'Ajouter au panier'}">${icon('cart')}</button>
   </article>`;
 }
 

@@ -1,18 +1,20 @@
 // Réseau d’abord, cache en secours hors ligne. Seuls les fichiers du site sont mis en cache :
 // jamais les réponses des plateformes (CurseForge l’interdit, et elles sont personnelles).
-// Exception : une adresse d’asset avec ?v=empreinte (morceaux du catalogue) ne change jamais de contenu → cache d’abord.
-const CACHE = 'oobega-v28935679441622';
+// Exception : une adresse d’asset avec ?v=empreinte (morceaux du catalogue) ou une image d’aperçu
+// au nom empreinté ne change jamais de contenu → cache d’abord (à la demande, sans préchargement en bloc).
+const CACHE = 'oobega-v25546984308240';
 const ASSETS_DIR = new URL('./assets/', self.registration.scope).pathname;
 const ASSETS = ['./', './index.html', './confidentialite.html', './signaler.html', './manifest.webmanifest', './assets/styles.css', './assets/app.js', './assets/icon.svg', './assets/signaler.js', './assets/catalogue-manifest.json',
    './assets/fonts/dmsans.woff', './assets/fonts/poppins.woff', './assets/brand/oobega-icon-192.png', './assets/brand/oobega-mark.svg', './assets/preview-cache.json', './assets/creator-pages.json',
   ...['bookmark', 'error', 'filter', 'refresh', 'searching', 'settings', 'success', 'upload'].map((n) => `./assets/brand/emotes/emote-${n}.svg`),
   './assets/brand/emotes/emote-error-spin.svg', './assets/brand/emotes/emote-refresh-spin.svg',
-  ...['coffre', 'kind', 'sites', 'secrets', 'outfit', 'dbpf', 'db', 'files', 'library', 'links', 'ndjson', 'page-meta', 'zip'].map((n) => `./assets/js/core/${n}.js`),
+  ...['analytics', 'coffre', 'discover', 'kind', 'sites', 'secrets', 'outfit', 'dbpf', 'db', 'files', 'library', 'links', 'ndjson', 'page-meta', 'zip'].map((n) => `./assets/js/core/${n}.js`),
   ...['curseforge', 'http', 'nexus', 'raindrop'].map((n) => `./assets/js/connectors/${n}.js`),
   ...['cabine', 'cart', 'suggest', 'coffre', 'card', 'connections', 'detail', 'creator', 'dom', 'mods', 'remote', 'state', 'views'].map((n) => `./assets/js/ui/${n}.js`)];
 
-// Adresse versionnée : un fichier sous ./assets/ avec ?v=… (même adresse = même contenu).
+// Adresse versionnée : un fichier sous ./assets/ avec ?v=…, ou une image d’aperçu (nom = empreinte).
 const versioned = (url) => url.pathname.startsWith(ASSETS_DIR) && url.searchParams.has('v');
+const previewAsset = (url) => url.pathname.startsWith(`${ASSETS_DIR}previews/`);
 
 // Chaque fichier est mis en cache séparément : un fichier absent ou un accroc réseau
 // ne bloque plus l’installation du nouveau service worker (l’ancien restait alors en place).
@@ -38,7 +40,7 @@ self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) =
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   const url = new URL(e.request.url);
-  const cacheFirst = versioned(url);
+  const cacheFirst = versioned(url) || previewAsset(url);
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     if (cacheFirst) {

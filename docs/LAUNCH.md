@@ -29,8 +29,8 @@ Le script met à jour :
 Ensuite :
 
 1. Lancer `node --test tests/*.test.mjs` : un test vérifie que tous les fichiers portent la même adresse.
-2. Redéployer le site (GitHub Pages ou Cloudflare). Le Worker Cloudflare (`worker.js`) se déploie seul à chaque changement sur `main` : `.github/workflows/deploy-worker.yml` a besoin des secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` dans les réglages GitHub (Secrets and variables → Actions). Sans eux, il saute le déploiement sans échouer.
-3. Si le Worker change d’adresse, la mettre à jour dans `RELAY` (`assets/js/core/page-meta.js`, aujourd’hui `https://oobega.ja3kies.workers.dev`) et dans `SITE` (`worker.js`) si le domaine du site change. Un test vérifie que `RELAY` est en https, sur `*.workers.dev`, et permise par la CSP.
+2. Redéployer le site (GitHub Pages ou Cloudflare). Le Worker Cloudflare (`worker.js`) se déploie seul à chaque changement sur `main` : les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` sont déjà dans les réglages GitHub (Secrets and variables → Actions). Sans eux, `.github/workflows/deploy-worker.yml` saute le déploiement sans échouer.
+3. Si le Worker change d’adresse, la mettre à jour dans `RELAY` (`assets/js/core/page-meta.js`, aujourd’hui `https://oobega.ja3kies.workers.dev`) et dans `SITE` (`worker.js`) si le domaine du site change. Un test vérifie que `RELAY` est en https, sur `*.workers.dev`, et que la CSP l’autorise.
 4. Recharger l’extension « Garder dans Oobega » dans le navigateur.
 5. Déclarer le sitemap dans Search Console et Bing.
 
@@ -38,5 +38,5 @@ Ensuite :
 
 - **CurseForge** : la clé est personnelle et leurs conditions demandent un accord avant un produit public.
 - **Images distantes** : les aperçus viennent des sites des créateurs. Une demande de retrait passe par `signaler.html`.
-- **Hébergement** : GitHub Pages ne pose pas les en-têtes de `_headers` (sécurité renforcée) ; Cloudflare les applique.
+- **Hébergement** : GitHub Pages ne pose pas les en-têtes de `_headers` (sécurité renforcée, sauf HSTS) ; Cloudflare les applique (vérifié le 30/12/2026 sur `oobega.ja3kies.workers.dev`).
 - **Sauvegarde des données** : le domaine change d’origine, donc les données locales de l’ancienne adresse (coffre, Mods) ne suivent pas automatiquement dans le navigateur. Prévenir les premiers testeurs.

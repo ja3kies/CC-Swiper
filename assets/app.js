@@ -1,11 +1,11 @@
 // Oobega : démarrage, routage et délégation des événements.
 import { openCreator, addCreatorLink, removeCreatorLink, renameCreator, reviewIdentity } from './js/ui/creator.js';
-import { nextHero, toggleHero, tickHero, HERO_DELAY, PAGE } from './js/ui/views.js';
+import { nextHero, PAGE } from './js/ui/views.js';
 import { html, set, $, toast, policy } from './js/ui/dom.js';
-import { state, reload, rebuild, route, link, go, changed } from './js/ui/state.js';
+import { state, reload, rebuild, route, link, go, changed, setNote, flushNotes } from './js/ui/state.js';
 import { discover, shop, creatorsView, vault } from './js/ui/views.js';
 import { remote, saveRemote, previewRemote } from './js/ui/remote.js';
-import { syncDetail, linkSource, unlinkSource } from './js/ui/detail.js';
+import { syncDetail, linkSource, unlinkSource, restoreDetailFocus } from './js/ui/detail.js';
 import * as mods from './js/ui/mods.js';
 import * as conn from './js/ui/connections.js';
 import * as db from './js/core/db.js';
@@ -13,6 +13,7 @@ import * as coffre from './js/ui/coffre.js';
 import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart } from './js/ui/cabine.js';
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
 import { bindSuggest } from './js/ui/suggest.js';
+import { track, routeName } from './js/core/analytics.js';
 import * as secrets from './js/core/secrets.js';
 import { extractUrls, parseLink, withScheme, entryFromBookmark } from './js/core/links.js';
 import { parseLines } from './js/core/ndjson.js';
@@ -24,7 +25,9 @@ let mounted = '';
 function render() {
   const { path } = route();
   const moving = mounted && !mounted.startsWith(`${path}:`) && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  moving ? document.startViewTransition(paint) : paint();
+  if (!moving) return paint();
+  // La transition peut être annulée (fenêtre redimensionnée) : la page est quand même peinte.
+  document.startViewTransition(paint).ready.catch(() => {});
 }
 function paint() {
   let { path, params } = route();
@@ -36,13 +39,15 @@ function paint() {
     set($('#view'), view.shell(params));
     if (mounted) window.scrollTo(0, 0);
     mounted = key;
+    track('page_view', routeName(path, params));
     document.title = `${view.title} · Oobega`;
     document.body.dataset.page = path;
     for (const a of document.querySelectorAll('[data-nav]')) a.setAttribute('aria-current', String(a.dataset.nav === path));
   }
   // Redessiner remplace les boutons : le clavier doit rester sur celui qu’on vient d’activer.
   const before = document.activeElement;
-  const { action, id } = before?.dataset || {};
+  const fromDialog = before?.closest?.('dialog[open]') || null;
+  const { action, id, key: btnKey } = before?.dataset || {};
   // « Voir … de plus » : le bouton reste ou disparaît. On garde le clavier dessus, sinon sur la première nouveauté.
   const more = action === 'more' ? before : null;
   const previous = more ? Math.max(0, (Number(more.dataset.n) || PAGE) - PAGE) : 0;
@@ -53,6 +58,7 @@ function paint() {
     }
   } catch (err) {
     console.error(err);
+    track('error', 'autre');
     toast(err?.message || String(err));
   }
   if (params.item && !state.items.has(params.item)) {
@@ -60,12 +66,23 @@ function paint() {
     toast('Cette pièce n’existe plus dans le catalogue.');
     params.item = '';
   }
-  syncDetail(params.item);
-  if (action && id && !before.isConnected) {
-    (document.querySelector('dialog[open]') || document).querySelector(`[data-action="${CSS.escape(action)}"][data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  syncDetail(params.item, before);
+  paintCart();
+  // La recherche du haut reflète la recherche active de la Boutique, sans gêner la saisie.
+  const globalSearch = $('#globalSearch');
+  if (globalSearch && document.activeElement !== globalSearch) {
+    const want = path === 'boutique' && !params.source ? (params.q || '') : '';
+    if (globalSearch.value !== want) globalSearch.value = want;
+  }
+  if (action && !before.isConnected) {
+    const match = id ? `[data-id="${CSS.escape(id)}"]` : btnKey ? `[data-key="${CSS.escape(btnKey)}"]` : '';
+    const same = (document.querySelector('dialog[open]') || document).querySelector(`[data-action="${CSS.escape(action)}"]${match}`);
+    if (same) same.focus({ preventScroll: true });
+  }
+  if (fromDialog?.open && (!document.activeElement || document.activeElement === document.body || !fromDialog.contains(document.activeElement))) {
+    fromDialog.querySelector('[data-close], button:not(:disabled), a[href], input:not([type=file]):not(:disabled), select, textarea')?.focus({ preventScroll: true });
   }
   if (more) waitForMore(more, previous);
-  paintCart();
 }
 
 /* L’annuaire et Mes Mods lisent leurs données avant de redessiner : on attend que le bouton soit remplacé. */
@@ -223,6 +240,10 @@ async function toggleFavorite(id) {
   rebuild();
   render();
 }
+function trackFavorite() {
+  const { path, params } = route();
+  track('favorite', routeName(path, params));
+}
 function newCollection(itemId) {
   const dialog = $('#collectionDialog');
   dialog.dataset.item = itemId || '';
@@ -230,14 +251,13 @@ function newCollection(itemId) {
 }
 
 const actions = {
-  favorite: (el) => toggleFavorite(el.dataset.id),
+  favorite: (el) => { trackFavorite(); return toggleFavorite(el.dataset.id); },
   more: (el) => go({ n: el.dataset.n }, undefined, true),
   'creator-edit': (el) => openCreator(el.dataset.name),
   'creator-unlink': (el) => removeCreatorLink(el.dataset.url, el.dataset.name),
   'identity-accept': (el) => reviewIdentity(el.dataset.id, 'accept', el.dataset.creator),
   'identity-dismiss': (el) => reviewIdentity(el.dataset.id, 'dismiss'),
   'hero-next': () => nextHero(),
-  'hero-pause': () => toggleHero(),
   'add-link': () => {
     const form = $('#linkForm');
     form.reset(); $('#linkFromOutside').hidden = true;
@@ -276,24 +296,35 @@ const actions = {
     await db.del('collections', el.dataset.id);
     history.replaceState(null, '', '#/vault');
     await changed();
+    toast('Collection supprimée.');
   },
   async 'toggle-collection'(el) {
     const c = state.collections.find((x) => x.id === el.dataset.collection);
     if (!c) return toast('Cette collection n’existe plus.');
     const ids = new Set(c.itemIds || []);
-    ids.has(el.dataset.id) ? ids.delete(el.dataset.id) : ids.add(el.dataset.id);
+    const added = !ids.has(el.dataset.id);
+    added ? ids.add(el.dataset.id) : ids.delete(el.dataset.id);
     await db.put('collections', { ...c, itemIds: [...ids] });
     await changed();
+    toast(added ? `Pièce ajoutée à « ${c.name} ».` : `Pièce retirée de « ${c.name} ».`);
   },
   async 'delete-entry'(el) {
     if (!confirm('Supprimer ce lien de ton coffre ? Aucun fichier n’est touché.')) return;
     await conn.deleteEntry(el.dataset.id);
     history.replaceState(null, '', link({ item: '' }));
     await changed();
+    toast('Lien supprimé du coffre.');
   },
   gallery(el) {
-    const img = $('#bigImage img');
-    if (img) img.src = el.dataset.url;
+    // L’aperçu est l’image sans classe .from-game ; la vignette du jeu reste en dessous.
+    const img = $('#bigImage img:not(.from-game)') || $('#bigImage img');
+    if (img) {
+      img.removeAttribute('data-fallback-used');
+      if (el.dataset.fallback) img.dataset.fallback = el.dataset.fallback; else img.removeAttribute('data-fallback');
+      img.src = el.dataset.url;
+    }
+    const credit = $('#imageCredit');
+    if (credit) credit.textContent = el.dataset.credit ? `Image : ${el.dataset.credit}` : '';
     for (const b of el.parentElement.children) b.setAttribute('aria-pressed', String(b === el));
   },
   'save-remote': (el) => saveRemote(el.dataset.id),
@@ -307,7 +338,7 @@ const actions = {
   'install-download': (el) => mods.installDownload(el.dataset.key),
   sync: () => conn.syncRaindrop(),
   async 'load-collections'() {
-    try { await conn.loadRaindropCollections(await secrets.get('raindropToken')); render(); }
+    try { await conn.loadRaindropCollections(await secrets.get('raindropToken')); render(); toast('Collections Raindrop chargées : choisis-en une.'); }
     catch (err) { toast(err.message); }
   },
   disconnect: (el) => conn.disconnect(el.dataset.key),
@@ -367,7 +398,6 @@ function bindEvents() {
     // Clic sur le fond d’une boîte de dialogue : on ferme.
     if (e.target instanceof HTMLDialogElement) e.target.close();
   });
-  setInterval(tickHero, HERO_DELAY);
   document.addEventListener('contextmenu', (e) => {
     const cell = e.target.closest('.creator-cell');
     const name = cell?.dataset.name;
@@ -394,10 +424,29 @@ function bindEvents() {
       }, vaultSearch ? 450 : el.type === 'search' ? 150 : 0);
     }
     if (el.matches('[data-note]')) {
-      el.value ? state.notes.set(el.dataset.note, el.value) : state.notes.delete(el.dataset.note);
+      setNote(el.dataset.note, el.value);
       clearTimeout(noting);
-      noting = setTimeout(() => db.setPref('notes', [...state.notes]).catch(() => toast('Note non enregistrée.')), 400);
+      const status = $('#noteStatus');
+      if (status) status.textContent = 'Enregistrement…';
+      noting = setTimeout(async () => {
+        try {
+          await flushNotes();
+          if (status?.isConnected) status.textContent = 'Note enregistrée.';
+        } catch {
+          if (status?.isConnected) status.textContent = '';
+          toast('Note non enregistrée.');
+        }
+      }, 400);
     }
+  });
+  document.addEventListener('focusout', async (e) => {
+    if (!e.target.matches?.('[data-note]')) return;
+    clearTimeout(noting);
+    const status = $('#noteStatus');
+    try {
+      await flushNotes();
+      if (status?.isConnected && status.textContent === 'Enregistrement…') status.textContent = 'Note enregistrée.';
+    } catch { toast('Note non enregistrée.'); }
   });
   document.addEventListener('change', async (e) => {
     const el = e.target;
@@ -422,7 +471,7 @@ function bindEvents() {
       });
       return;
     }
-    if (form.id === 'searchForm') { location.hash = `#/boutique?q=${encodeURIComponent(new FormData(form).get('q'))}`; return; }
+    if (form.id === 'searchForm') { track('search', 'boutique'); location.hash = `#/boutique?q=${encodeURIComponent(new FormData(form).get('q'))}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();
       if (!name) return;
@@ -430,7 +479,9 @@ function bindEvents() {
       await db.put('collections', { id: crypto.randomUUID(), name, itemIds: item ? [item] : [] });
       form.reset();
       $('#collectionDialog').close();
-      return changed();
+      await changed();
+      toast(`Collection « ${name} » créée.`);
+      return;
     }
     if (form.matches('[data-remote]')) return go({ ...Object.fromEntries(new FormData(form)), page: '' });
     if (form.matches('[data-source]')) return linkSource(form.dataset.source, new FormData(form).get('url'));
@@ -484,8 +535,17 @@ function bindEvents() {
   };
   document.addEventListener('pointerover', loadPreviews);
   document.addEventListener('focusin', loadPreviews);
-  // Une image distante qui ne répond plus laisse voir l’affiche ou l’initiale placée dessous.
-  document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.card-media, .initial, .maker-preview, .portrait')) e.target.remove(); }, true);
+  // Image distante qui ne répond plus : on essaie d’abord l’adresse distante de secours d’un aperçu local, sinon on retire l’image et l’affiche ou l’initiale reste.
+  document.addEventListener('error', (e) => {
+    if (!(e.target instanceof HTMLImageElement)) return;
+    const img = e.target;
+    if (img.dataset.fallback && !img.dataset.fallbackUsed && img.closest('.card-media, #bigImage')) {
+      img.dataset.fallbackUsed = '1';
+      img.src = img.dataset.fallback;
+      return;
+    }
+    if (img.closest('.card-media, .initial, .maker-preview, .portrait')) img.remove();
+  }, true);
   // Un portrait apparaît en fondu quand sa photo est prête.
   document.addEventListener('load', (e) => { if (e.target instanceof HTMLImageElement && e.target.matches('.portrait img, .initial img')) e.target.classList.add('loaded'); }, true);
   $('#cartDialog').addEventListener('click', (e) => { if (e.target.closest('[data-close-cart]')) $('#cartDialog').close(); });
@@ -493,6 +553,7 @@ function bindEvents() {
   $('#detailDialog').addEventListener('close', () => {
     if (route().params.item) history.replaceState(null, '', link({ item: '' }));
     render();
+    restoreDetailFocus();
   });
   $('.skip-link').addEventListener('click', (e) => { e.preventDefault(); $('#view').focus(); });
   document.addEventListener('keydown', (e) => {
@@ -585,20 +646,26 @@ async function start() {
   // GitHub Pages ne permet pas l’en-tête frame-ancestors : on refuse nous-mêmes l’affichage encadré.
   if (window.top !== window.self) return set($('#view'), html`<p>Ouvre Oobega directement dans un onglet.</p>`);
   try {
-    await db.openDB();
-    // Ancienne version : clé CurseForge sous un autre nom, résultats mis en cache (interdit par CurseForge).
-    const oldKey = await db.pref('curseforgeApiKey', '');
-    if (oldKey) await db.setPref('curseforgeKey', oldKey);
-    await db.del('prefs', 'curseforgeApiKey');
-    await db.del('prefs', 'curseforgeItems');
-    // Après une mise à jour, un morceau périmé peut rester en cache : on relit tout sans cache avant d’abandonner.
-    state.catalog = await loadCatalogue().catch(() => loadCatalogue({ cache: 'reload' }))
+    // Le catalogue et les index d’aperçus partent tout de suite, pendant que le coffre s’ouvre.
+    // L’index d’aperçus, les images locales et les noms de créateurs sont facultatifs.
+    const catalogLoad = loadCatalogue().catch(() => loadCatalogue({ cache: 'reload' }))
       .catch(() => loadCatalogue({ cache: 'reload', strict: false }));
-    // Images d’aperçu en cache local (adresse source → fichier) : facultatif.
-    const cache = await fetch('./assets/preview-cache.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const cacheLoad = fetch('./assets/preview-cache.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const pageNamesLoad = fetch('./assets/creator-pages.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    const [, catalog, cache, pageNames] = await Promise.all([
+      (async () => {
+        await db.openDB();
+        // Ancienne version : clé CurseForge sous un autre nom, résultats mis en cache (interdit par CurseForge).
+        const oldKey = await db.pref('curseforgeApiKey', '');
+        if (oldKey) await db.setPref('curseforgeKey', oldKey);
+        await db.del('prefs', 'curseforgeApiKey');
+        await db.del('prefs', 'curseforgeItems');
+      })(),
+      catalogLoad, cacheLoad, pageNamesLoad,
+    ]);
+    state.catalog = catalog;
     state.previewCache = new Map(cache && typeof cache === 'object' && !Array.isArray(cache) ? Object.entries(cache) : []);
-    // Noms tels qu’écrits sur les pages des créateurs : facultatif.
-    state.pageNames = await fetch('./assets/creator-pages.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    state.pageNames = pageNames;
     await reload();
     bindEvents();
     render();
@@ -617,6 +684,7 @@ async function start() {
     }
   } catch (err) {
     console.error(err);
+    track('error', 'autre');
     set($('#view'), html`<div class="empty"><picture><source srcset="./assets/brand/emotes/emote-error-spin.svg" media="(prefers-reduced-motion: no-preference)"><img class="state-emote" src="./assets/brand/emotes/emote-error.svg" alt="" width="128" height="128" decoding="async"></picture><h2>Oobega n’a pas pu démarrer</h2><p>${navigator.onLine ? 'Le chargement a échoué.' : 'Tu sembles hors ligne.'} Tes données locales n’ont pas été modifiées.</p>
       <div class="row"><button type="button" class="btn primary" id="retry">Réessayer</button></div><p class="note">Détail : ${err.message}</p></div>`);
     $('#retry').addEventListener('click', () => location.reload());

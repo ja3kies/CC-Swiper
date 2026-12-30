@@ -1,13 +1,15 @@
 # What has been done
 
 Note de reprise pour Oobega (CC Swiper), site statique de CC Sims 4.
-Dernière mise à jour : 28 décembre 2026.
+Dernière mise à jour : 30 décembre 2026.
 
 ## Site
 
 - GitHub Pages : https://ja3kies.github.io/CC-Swiper/
-- Cloudflare Pages : https://oobega.pages.dev (mise en place à vérifier)
+- Copie Cloudflare (Workers Builds, projet `oobega`) : https://oobega.ja3kies.workers.dev
+- Relais des pages : https://oobega.ja3kies.workers.dev/api/meta (worker `oobega`)
 - Dépôt : https://github.com/ja3kies/CC-Swiper (branche `main`)
+- `https://oobega.pages.dev` n’existe pas : l’adresse Cloudflare est celle en `workers.dev`.
 
 ## État actuel
 
@@ -42,10 +44,15 @@ Inspiration visuelle : VinUI (idées seulement, aucun code copié). Icônes de s
 
 ```bash
 node --test tests/*.test.mjs
-python scripts/validate_catalogue.py
-python scripts/test_extract_previews.py
-python -m http.server 8000
+python3 -m unittest discover -s scripts -p 'test_*.py'
+python3 scripts/validate_catalogue.py
+python3 scripts/build_catalogue_manifest.py --check
+python3 scripts/test_extract_previews.py
+python3 scripts/check_live.py
+python3 -m http.server 8000
 ```
+
+Au 30/12/2026 : 264 tests Node, 94 tests Python.
 
 ## Site seul : lecture des pages et lots (28/12)
 
@@ -62,7 +69,7 @@ python -m http.server 8000
 - `scripts/enrich_creator_profiles.py` : 10 fiches de plus avec un profil vérifié (1 608 fiches sur 1 937 avec créateur).
 - Recherche : synonymes FR/EN en mots entiers, pluriels simples, et rattrapage d’une faute de frappe quand rien ne sort.
 - Boutique : le sous-rayon suit le rayon choisi. Manifeste : PNG 192/512 dans le manifeste PWA, contrôle en CI (`build_catalogue_manifest.py --check`).
-- Aperçus : toujours 244. Les 26 pages CurseForge sans aperçu restent sans image (CurseForge répond 403 aux robots, Microlink est en quota).
+- Aperçus : 244 le 28/12 (488 au 30/12/2026, 230 images en cache local). Les 26 pages CurseForge sans aperçu restent sans image (CurseForge répond 403 aux robots, Microlink est en quota).
 
 ## Relais, import Raindrop, images (28/12)
 
@@ -81,7 +88,7 @@ python -m http.server 8000
 
 ## Pages de CC, fiches, créateurs (29/12)
 
-- 72 liens « Page du CC » ajoutés (GegeSims, posts Patreon lus sur son plan de site). 4835 fiches restent sans page.
+- 72 liens « Page du CC » ajoutés (GegeSims, posts Patreon lus sur son plan de site). 4 835 fiches restaient sans page ce jour-là ; au 30/12/2026 : 499 fiches avec page, 4 585 sans.
 - Source : `scripts/cc-pages.json`. Ajouter une entrée puis `python3 scripts/apply_cc_pages.py` et `python3 scripts/build_catalogue_manifest.py`.
 - Piste : `patreon.com/<créateur>/sitemap` donne l'adresse exacte de chaque post. À faire pour Northern Siberia Winds et sims3melancholic.
 - Fiche : « Du même créateur ». Créateurs : 48 par page. Cibles tactiles 44 px. Catalogue relu sans cache si l'empreinte diffère.
@@ -97,11 +104,12 @@ Constats et corrections : `docs/PLAN-OOBEGA-V6.md`. Pour tester l'interface, rem
 
 ## Limites connues
 
-- 4 598 CC sans aperçu (486 aperçus au 29/12/2026 ; avant 244).
+- 4 596 CC sans aperçu (488 aperçus au 30/12/2026, 527 entrées d’index ; 230 images en cache local, 4,5 Mo ; avant : 244).
 - `static.wixstatic.com` (images de Wix, donc de POYOPOYO) répond 403 aux serveurs : ses images ne sont ni vérifiées ni rangées en cache. Un relais d’image public reçoit aussi 403.
 - CurseForge, Raindrop et Nexus : appels réels non testés.
-- Images des 244 aperçus non vérifiées à l'écran (sites bloqués dans l'environnement de test).
+- Images distantes (non rangées en cache) non vérifiées à l'écran : sites bloqués dans l'environnement de test. Les 230 images en cache local sont servies par le site.
 - Safari et Firefox non testés.
+- 10 PR ouvertes et 20 branches distantes (dont `main`) au 30/12/2026 : propositions de fermeture et de suppression dans le dernier message, en attente de ta réponse.
 
 ## Pour reprendre
 
@@ -115,8 +123,8 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 - Pages statiques `catalogue/`, `sitemap.xml`, `llms.txt`, régénérés à chaque push.
 
 ## Technique (29/12/2026)
-- Relais : `RELAY` = `https://oobega.ja3kies.workers.dev` ; `.github/workflows/deploy-worker.yml` déploie `worker.js` sur `main` (secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` à ajouter dans GitHub).
-- Cache des aperçus : `scripts/cache_previews.py` range 74 images d’aperçu en WebP 640 px dans `assets/previews/` (1,7 Mo) et écrit `assets/preview-cache.json`. Le site lit l’image locale, sinon l’adresse distante. Workflow `Cache des aperçus` (lundi + PR).
+- Relais : `RELAY` = `https://oobega.ja3kies.workers.dev` ; `.github/workflows/deploy-worker.yml` déploie `worker.js` sur `main` (secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` dans GitHub : ajoutés et vérifiés le 30/12/2026, passage manuel réussi, version `3ab2c3da`).
+- Cache des aperçus : `scripts/cache_previews.py` range 74 images d’aperçu en WebP 640 px dans `assets/previews/` (1,7 Mo) et écrit `assets/preview-cache.json` (au 30/12/2026 : 230 images, 4,5 Mo, pour 488 fiches avec aperçu). Le site lit l’image locale, sinon l’adresse distante. Workflow `Cache des aperçus` (lundi + PR).
 - Service worker : cache d’abord pour les adresses d’asset avec `?v=` (morceaux du catalogue, empreinte SHA-256) ; réseau d’abord pour le reste. Hors ligne, pas de repli sans `?v=` pour une adresse versionnée.
 - Données (29/12/2026) : le ramassage Tumblr lit maintenant jusqu’à 4 000 billets par blog (avant 500) → 223 aperçus ajoutés, puis contrôle : 54 écartés (nombres confondus, billets de collection), 169 gardés → 413 aperçus et 202 images en cache local (4 Mo). Le tri exige le nom du CC au début du titre ou du slug du billet (ou dans un tag) et garde les nombres. `_get` de `harvest_creator_previews.py` utilise le contexte TLS par défaut de urllib. Patreon répond 403 aux robots (Cloudflare) : ses pages restent ajoutées à la main dans `scripts/cc-pages.json`.
 - Pipeline d’aperçus (29/12/2026) : règle du nom partagée dans `scripts/preview_match.py` (ramassage + validation) ; les entrées d’index Tumblr gardent le slug et les tags du billet pour refaire le contrôle sans réseau ; `validate_catalogue.py` refuse un aperçu absent de l’index, une entrée confirmée sans fiche, ou une correspondance qui casse la règle ; le ramassage range le cache WebP dans la même PR `previews/auto` (une seule PR par semaine) et attend plus longtemps après un 429 ou un 503 ; le site ne charge plus `preview-index.ndjson` au démarrage (51 Ko gzip en moins, le repli de `library.js` n’était pas utilisé).
@@ -133,3 +141,49 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 
 ## V11 — Liens du coffre (30/12/2026)
 - Adresses sans https:// acceptées, titres de secours lisibles, faux doublons « Sans titre » supprimés.
+
+## V12 — Session réparation (30/12/2026)
+- Liens de créateur sans https://, pied de page mobile, transition annulée, champ de recherche et cibles de navigation.
+
+## V13 — Session réparation (30/12/2026)
+- Préchargement inutile de `preview-index.ndjson` retiré de `index.html` : 489 Ko (62 Ko gzip) et un avertissement de console en moins à chaque ouverture.
+- Catalogue : titre et nom de fichier RIMINGS décodés (`&amp;amp;` → `&`).
+- Page Confidentialité : le bouton s’appelle « Effacer mes données » (comme dans Connexions).
+- Aide du filtre « Tendance » alignée sur son effet réel.
+- Workflow `Cache des aperçus` : une PR impossible à ouvrir ne fait plus échouer le travail (même repli que `Aperçus depuis Tumblr`).
+- Trois tests gardent ces règles. Détail : `docs/PLAN-OOBEGA-V13.md`.
+
+## V14 — Contrôle du site en ligne (30/12/2026)
+- Workflow `Site en ligne` (`.github/workflows/live-check.yml`) après chaque poussée sur `main` : suit le dernier `main`, attend que GitHub Pages et Cloudflare servent la nouvelle version (`scripts/check_live.py --wait 180`, trois essais), puis lance `tests/live.mjs` dans Chromium sur le site public.
+- `tests/live.mjs` : manifeste et cache en ligne égaux au dépôt, catalogue complet, service worker installé, aucun téléchargement de `preview-index.ndjson`, aucun avertissement de préchargement, aucune erreur de page ou de console, fiche et annuaire des créateurs.
+- `scripts/check_live.py` accepte `--wait SECONDES` (réessaie toutes les 10 s) ; tests dans `scripts/test_check_live.py`.
+- Gardes ajoutés dans `tests/site_audit.test.mjs` : chaque préchargement de `index.html` est lu par le site, le workflow en ligne existe et surveille les préchargements. Détail : `docs/PLAN-OOBEGA-V14.md`.
+
+## V15 — Documentation à jour (30/12/2026)
+- Chiffres alignés sur l’état réel : 5 084 fiches, 488 aperçus, 527 entrées d’index, 230 images en cache (4,5 Mo), 139 pages `catalogue/`, 142 adresses du plan de site, 499 fiches avec page de CC, 252 tests Node, 85 tests Python, 6 workflows sur `main`.
+- Adresse Cloudflare corrigée : `https://oobega.ja3kies.workers.dev` (Workers Builds, projet `oobega`) ; `oobega.pages.dev` disparaît des documents.
+- Consignes corrigées : secrets du relais en place, en-têtes de sécurité vérifiés sur Cloudflare, HTTPS forcé sur GitHub Pages, PR `previews/auto` (Tumblr) et `previews/cache` (images), réglage des PR automatiques encore à confirmer, commandes en `python3`.
+- Détail : `docs/PLAN-OOBEGA-V15.md`.
+
+## V16 — Petits défauts (30/12/2026)
+- Données : 60 liens de profil Patreon d’AH00B nettoyés du paramètre de langue (`?l=en-GB`) ; le catalogue, le manifeste et la version du cache suivent.
+- Textes : la page Retrait et signalement ne dit plus qu’aucune image n’est stockée (230 aperçus sont rangés dans `assets/previews`) ; Confidentialité cite ces images et la copie Cloudflare ; la note de Connexions cite le relais Cloudflare avant les lecteurs publics.
+- Pages générées : les milliers prennent une espace (« 5 084 pièces »), apostrophe courbe dans `llms.txt`.
+- Workflow `Aperçus depuis Tumblr` : la PR range aussi `docs/NOMS-A-VERIFIER.md`.
+- Quatre gardes ajoutés (`tests/site_audit.test.mjs`, `scripts/test_build_seo.py`). Détail : `docs/PLAN-OOBEGA-V16.md`.
+
+## V17 — PRD et finitions du cœur (30/12/2026)
+- `docs/PRD.md` : problème, public, objectifs, MVP (parcours, recherche et filtres, aperçus, créateurs, fiche, Boutique), hors périmètre (domaine personnalisé en pause), indicateurs (hypothèses marquées) et état actuel chiffré.
+- Fiche : la galerie remplace maintenant l’aperçu principal (et non la vignette du jeu) et met à jour le crédit de l’image.
+- Aperçus : si une image locale du cache manque, l’adresse distante sert de secours avant de retirer l’image (cartes et fiche).
+- Données : les libellés internes « À examiner », « Catégorie à confirmer » et « Collection — type à préciser » ne s’affichent plus comme filtres, sur les affiches ni sur la fiche.
+- Boutique : la recherche du haut suit la recherche active de la page ; sur mobile, le résumé du panneau de filtres compte les réglages actifs.
+- Tests : 256 tests Node (1 ajouté), étape de fumée en plus.
+
+## V18 — Backend, pipeline et audience (30/12/2026)
+- Relais `worker.js` : un seul délai de 9 s pour toutes les lectures (redirections et seconde page d’une épingle comprises), lecture HTML bornée en octets sans dépassement, adresse limitée à 2 000 caractères, méthode stricte (405), statuts honnêtes (400 adresse, 429 avec `Retry-After`, 502 page illisible), en-tête `Server-Timing`, journal JSON sans adresse complète (hôte et durée seulement).
+- Compteurs d’audience sans cookie : `POST /api/event` dans le Worker (liste fermée d’événements et de pages, corps borné à 2 Ko, origine vérifiée, liaison `ANALYTICS` / `oobega_events` dans `wrangler.jsonc`) ; module `assets/js/core/analytics.js` (vue de page, recherche, fiche ouverte, favori, erreur ; rien si « Ne pas me pister » ou GPC) ; page Confidentialité mise à jour.
+- Lecture des compteurs : `scripts/analytics_report.py` (API SQL Cloudflare, mode Markdown) et workflow `Audience agrégée` (à la main) ; jeton avec la permission « Account Analytics: Read » requis.
+- Pipeline : `validate_catalogue.py` vérifie types, longueurs, caractères de contrôle, identifiants, libellés, adresses sans identifiants, doublons d’index ; `build_seo.py --check` dans la CI ; `enrich_creator_profiles.py` et `apply_cc_pages.py` refusent les entrées invalides au lieu de les ignorer ; `cache_previews.py` vérifie l’en-tête WebP et sort en erreur au-delà d’un budget d’échecs (`--allow-failures` pour passer outre) ; `check_live.py` compte un hébergeur injoignable comme un échec.
+- Workflows : `timeout-minutes` partout, concurrence sur `Validate`, `Cache des aperçus` et `Aperçus depuis Tumblr`, étape de contrôle des pages générées.
+- Tests : 264 tests Node (8 ajoutés), 94 tests Python (8 ajoutés).

@@ -34,7 +34,7 @@ export async function allowed(handle) {
 }
 async function folder(root) {
   const handle = state.handles.get(root);
-  if (!handle) throw new Error('Connecte d’abord le dossier.');
+  if (!handle) throw new Error(root === 'downloads' ? 'Connecte d’abord ton dossier de téléchargements dans Mes Mods.' : 'Connecte d’abord ton dossier Mods.');
   if (!(await allowed(handle))) throw new Error('Accès au dossier refusé par le navigateur.');
   return handle;
 }
@@ -141,10 +141,22 @@ export const checkDuplicates = () => guard(async () => {
   if (!duplicates.exact.length && !duplicates.sameName.length) toast('Aucun doublon trouvé.');
 });
 
+/* La barre de sélection ne montre que les actions utiles aux fichiers cochés. */
+function paintSelection() {
+  const bar = $('#selection');
+  if (!bar) return;
+  bar.hidden = !selected.size;
+  $('strong', bar).textContent = plural(selected.size, 'fichier sélectionné', 'fichiers sélectionnés');
+  const files = state.files.filter((f) => selected.has(f.key) && !f.removed);
+  for (const button of bar.querySelectorAll('[data-op]')) {
+    const op = button.dataset.op;
+    button.disabled = op === 'disable' ? !files.some((f) => !f.disabled)
+      : op === 'enable' ? !files.some((f) => f.disabled) : !files.length;
+  }
+}
 export function toggleSelect(key, on) {
   on ? selected.add(key) : selected.delete(key);
-  const bar = $('#selection');
-  if (bar) { bar.hidden = !selected.size; $('strong', bar).textContent = plural(selected.size, 'fichier sélectionné', 'fichiers sélectionnés'); }
+  paintSelection();
 }
 export const selection = () => [...selected];
 
@@ -167,7 +179,7 @@ export const mods = {
         ? 'Oobega lit tes fichiers sur cet ordinateur et n’envoie rien. Il ne modifie un fichier que si tu le demandes.'
         : 'Ce navigateur permet seulement de lire le dossier. Pour installer ou désactiver, utilise Chrome ou Edge sur ordinateur.',
         canWrite ? html`<button type="button" class="btn primary" data-action="connect" data-root="mods">Choisir mon dossier Mods</button>`
-          : html`<label class="btn primary">Lire mon dossier Mods<input type="file" data-files="readonly" webkitdirectory multiple hidden></label>`)}${paths}
+          : html`<label class="btn primary">Lire mon dossier Mods<input type="file" data-files="readonly" webkitdirectory multiple class="visually-hidden"></label>`)}${paths}
         ${state.matches.length ? html`<p class="note">Ton ancien scan (${plural(state.matches.length, 'pièce')}) reste visible dans Mon coffre.</p>` : ''}`, 'settings');
     }
     const prefix = p.folder ? p.folder + '/' : '';
@@ -213,20 +225,22 @@ export const mods = {
       <div class="folders">${[...folders].sort().map(([name, n]) => html`<a href="${link({ folder: prefix + name, n: '' })}">${icon('folder-01')}<span>${name}</span><small>${n}</small></a>`)}</div>
       <div id="selection" class="selection" ${selected.size ? '' : 'hidden'}><strong>${plural(selected.size, 'fichier sélectionné', 'fichiers sélectionnés')}</strong>
         <button type="button" class="btn small" data-action="bulk" data-op="disable">Désactiver</button><button type="button" class="btn small" data-action="bulk" data-op="enable">Réactiver</button>
-        <button type="button" class="btn small danger" data-action="bulk" data-op="remove">Retirer</button></div>
+        <button type="button" class="btn small danger" data-action="bulk" data-op="remove">Retirer de Mods</button></div>
       <ul class="shelf-files">${rows.slice(0, shown).map((f) => {
         const it = itemByKey.get(f.key);
+        const content = html`<span class="card-media">${it ? media(it) : html`<span class="initial t${tint(f.name)}">${f.type === 'script' ? 'py' : 'cc'}</span>`}</span>
+            <span><strong>${it?.title || f.name}</strong><small class="path">${f.path}</small>
+            <small>${[fileSize(f.size), f.removed ? 'retiré' : f.disabled ? 'désactivé' : '', fs.tooDeep(f) ? 'trop profond' : '', f.error].filter(Boolean).join(' · ')}</small></span>`;
         return html`<li class="${f.disabled ? 'off' : ''}">
           ${connected && !f.removed ? html`<input type="checkbox" data-select="${f.key}" ${selected.has(f.key) ? 'checked' : ''} aria-label="Sélectionner ${f.name}">` : ''}
-          <a href="${it ? link({ item: it.id }) : '#/mods'}"><span class="card-media">${it ? media(it) : html`<span class="initial t${tint(f.name)}">${f.type === 'script' ? 'py' : 'cc'}</span>`}</span>
-            <span><strong>${it?.title || f.name}</strong><small class="path">${f.path}</small>
-            <small>${[fileSize(f.size), f.removed ? 'retiré' : f.disabled ? 'désactivé' : '', fs.tooDeep(f) ? 'trop profond' : '', f.error].filter(Boolean).join(' · ')}</small></span></a></li>`;
+          ${it ? html`<a href="${link({ item: it.id })}">${content}</a>` : html`<span class="file-row">${content}</span>`}</li>`;
       })}</ul>
       ${rows.length > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir la suite</button></p>` : ''}
       ${!rows.length && !folders.size ? empty('Aucun fichier ici', p.q || p.only ? 'Aucun fichier ne correspond.' : 'Ce dossier ne contient ni .package ni .ts4script.', '', 'searching') : ''}
       ${downloads.length ? html`<section class="downloads"><h2>Dans les téléchargements</h2><ul class="files">${downloads.slice(0, 40).map((f) => html`<li><span class="path">${f.path}</span><small>${fileSize(f.size)}</small>
-        ${connected ? html`<button type="button" class="btn small" data-action="install-download" data-key="${f.key}">Installer</button>` : ''}</li>`)}</ul></section>` : ''}
-      ${journal.length ? html`<section class="journal"><h2>Dernières actions</h2><ul class="files">${journal.map((j) => html`<li><span class="path">${{ install: 'Installé', disable: 'Désactivé', enable: 'Réactivé', remove: 'Retiré' }[j.type]} : ${j.to}</span>
-        <small>${new Date(j.at).toLocaleString('fr-FR')}</small>${j.undone ? html`<small>annulé</small>` : connected ? html`<button type="button" class="btn small" data-action="undo" data-id="${j.id}">Annuler</button>` : ''}</li>`)}</ul></section>` : ''}`);
+        ${connected ? html`<button type="button" class="btn small" data-action="install-download" data-key="${f.key}">Installer dans Mods</button>` : ''}</li>`)}</ul></section>` : ''}
+      ${journal.length ? html`<section class="journal"><h2>Dernières actions</h2><ul class="files">${journal.map((j) => { const label = { install: 'Installé', disable: 'Désactivé', enable: 'Réactivé', remove: 'Retiré' }[j.type] || j.type; return html`<li><span class="path">${label} : ${j.to}</span>
+        <small>${new Date(j.at).toLocaleString('fr-FR')}</small>${j.undone ? html`<small>annulé</small>` : connected ? html`<button type="button" class="btn small" data-action="undo" data-id="${j.id}" aria-label="Annuler : ${label} ${j.to}" title="Annuler cette action">Annuler</button>` : ''}</li>`; })}</ul></section>` : ''}`);
+    if (selected.size) paintSelection();
   },
 };

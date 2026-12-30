@@ -7,8 +7,20 @@ import { kindOf, audienceOf } from './kind.js';
 export const norm = (v) => String(v || '').normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
 export const collator = new Intl.Collator('fr-FR', { sensitivity: 'base', numeric: true });
 const UNKNOWN = 'Non identifié';
+/* Libellés internes de tri : jamais proposés comme filtre ni affichés sur une fiche. */
+export const HIDDEN_CATEGORIES = new Set(['À examiner']);
+export const HIDDEN_SUBCATEGORIES = new Set(['Catégorie à confirmer', 'Collection — type à préciser']);
+export const isUserCategory = (c) => !!c && !HIDDEN_CATEGORIES.has(c);
+export const isUserSubcategory = (s) => !!s && !HIDDEN_SUBCATEGORIES.has(s);
+export const displayCategory = (c) => (isUserCategory(c) ? c : '');
+export const displaySubcategory = (s) => (isUserSubcategory(s) ? s : '');
 const PROFILE_KINDS = ['creator-profile', 'creator-shop', 'creator-downloads'];
-const creatorKey = (v) => normalizeCreatorName(v);
+const creatorKeys = new Map();
+const creatorKey = (v) => {
+  const name = String(v ?? '');
+  if (!creatorKeys.has(name)) creatorKeys.set(name, normalizeCreatorName(v));
+  return creatorKeys.get(name);
+};
 /* Mots courants FR/EN du catalogue : chercher l’un trouve l’autre. */
 const SYNONYMS = [
   ['robe', 'dress'], ['cheveux', 'coiffure', 'hair'], ['chaussures', 'shoes', 'sneakers', 'baskets'],
@@ -38,7 +50,8 @@ const pageOf = (links) => (links || []).find((l) => l.kind === 'cc-page')?.url |
 // La bibliothèque est recalculée à chaque clic : les analyses d’adresses et de textes sont gardées en mémoire.
 const memo = (fn, cache = new Map()) => (v) => cache.get(v) ?? (cache.set(v, fn(v)), cache.get(v));
 
-const key = memo((url) => parseLink(url)?.url || '');
+const parsedUrl = memo((url) => parseLink(url));
+const key = memo((url) => parsedUrl(url)?.url || '');
 const cleanUrl = memo(safeUrl);
 // Aperçu : chemin local du cache (relatif) ou adresse distante sûre.
 const LOCAL_PREVIEW = /^assets\/previews\/[0-9a-f]{16}\.webp$/;
@@ -46,7 +59,7 @@ const previewImage = (raw) => {
   const value = String(raw || '');
   return LOCAL_PREVIEW.test(value) ? value : cleanUrl(value);
 };
-const platformOf = memo((url) => parseLink(url)?.platform || '');
+const platformOf = memo((url) => parsedUrl(url)?.platform || '');
 /* « ElviraDress2 » se cherche aussi comme « elvira dress 2 ». */
 const searchable = memo((v) => `${norm(v)} ${norm(String(v).replace(/(\p{Ll})(\p{Lu})|(\p{L})(?=\d)|(\d)(?=\p{L})/gu, '$1$3$4 $2'))}`);
 
@@ -81,11 +94,19 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
   }
   const canon = new Map();
   for (const [k, variants] of names) canon.set(k, [...variants].sort((a, b) => b[1] - a[1])[0][0]);
+  const pageCanon = new Map();
+  for (const [n, value] of Object.entries(pageNames.creators || {})) {
+    const k = creatorKey(n);
+    if (!pageCanon.has(k)) pageCanon.set(k, value);
+  }
+  const canonicalCache = new Map();
   const canonical = (name) => {
     if (!name || name === UNKNOWN) return '';
+    if (canonicalCache.has(name)) return canonicalCache.get(name);
     const key = creatorKey(name);
-    const fromPage = Object.entries(pageNames.creators || {}).find(([n]) => creatorKey(n) === key)?.[1];
-    return creatorNameOverrides.get(key) || fromPage || canon.get(key) || name;
+    const result = creatorNameOverrides.get(key) || pageCanon.get(key) || canon.get(key) || name;
+    canonicalCache.set(name, result);
+    return result;
   };
 
   for (const c of catalog) {
@@ -96,7 +117,10 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
       pageUrl: cleanUrl(pageOf(c.links)), creatorAvatar: cleanUrl(c.creatorAvatar) || '',
     });
     const own = localImage(c.previewUrl);
-    if (own) it.images.push({ url: own, credit: c.previewCredit || '' });
+    if (own) {
+      const remote = cleanUrl(c.previewUrl);
+      it.images.push({ url: own, credit: c.previewCredit || '', ...(remote && remote !== own ? { remoteUrl: remote } : {}) });
+    }
     if (it.pageUrl) { it.platform = platformOf(it.pageUrl); byPage.set(key(it.pageUrl), it); }
     items.set(it.id, it);
     byName.set(norm(c.filename), it);
@@ -166,7 +190,8 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     }
     const cover = localImage(e.coverUrl);
     if (cover && !it.images.some((i) => i.url === cover)) {
-      it.images.push({ url: cover, credit: e.pinUrl ? 'Pinterest' : '' });
+      const remoteCover = cleanUrl(e.coverUrl);
+      it.images.push({ url: cover, credit: e.pinUrl ? 'Pinterest' : '', ...(remoteCover && remoteCover !== cover ? { remoteUrl: remoteCover } : {}) });
     }
     items.set(it.id, it);
   }
@@ -197,11 +222,18 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     if (profile && !it.links.some((item) => PROFILE_KINDS.includes(item.kind) && cleanUrl(item.url) === profile)) {
       it.links = [...it.links, { kind: 'creator-profile', label: 'Profil du créateur', url: profile }];
     }
-    const search = !it.source && profile ? creatorSearch(profile, it.title) : '';
-    it.creatorSource = profile ? { url: search || profile, search: !!search } : null;
-    it.kind = kindOf(it);
-    it.audience = audienceOf(it);
-    it.search = searchable([it.title, it.filename, it.creator, it.category, it.subcategory, it.description, it.tags.join(' ')].join(' '));
+    // Ces champs coûtent cher à calculer : sur Découvrir, seules les fiches affichées en ont besoin.
+    const later = (name, make) => Object.defineProperty(it, name, {
+      configurable: true, enumerable: true,
+      get() { const value = make(); Object.defineProperty(it, name, { value, writable: true, enumerable: true, configurable: true }); return value; },
+    });
+    later('creatorSource', () => {
+      const search = !it.source && profile ? creatorSearch(profile, it.title) : '';
+      return profile ? { url: search || profile, search: !!search } : null;
+    });
+    later('kind', () => kindOf(it));
+    later('audience', () => audienceOf(it));
+    later('search', () => searchable([it.title, it.filename, it.creator, it.category, it.subcategory, it.description, it.tags.join(' ')].join(' ')));
   }
   return items;
 }
@@ -279,11 +311,11 @@ export function creators(items) {
     for (const alias of it.creatorAliases?.length ? it.creatorAliases : [it.creator]) c.aliases.add(alias);
     c.count++;
     if (it.installed) c.installed++;
-    if (!c.avatar && safeUrl(it.creatorAvatar)) c.avatar = safeUrl(it.creatorAvatar);
+    if (!c.avatar && cleanUrl(it.creatorAvatar)) c.avatar = cleanUrl(it.creatorAvatar);
     // Aperçus de ses CC : image de la page d’abord, sinon vignette du jeu ; installés en priorité à qualité égale.
     const url = previewImage(it.images[0]?.url), thumb = it.thumbIds[0] || '';
     if (url || thumb) c.previews.push({ url, thumb, rank: (url ? 2 : 0) + (it.installed ? 1 : 0) });
-    for (const l of it.links) if (PROFILE_KINDS.includes(l.kind) && safeUrl(l.url)) c.links.set(safeUrl(l.url), l);
+    for (const l of it.links) if (PROFILE_KINDS.includes(l.kind) && cleanUrl(l.url)) c.links.set(cleanUrl(l.url), l);
     map.set(key, c);
   }
   return [...map.values()].map((c) => ({ ...c, aliases: [...c.aliases].sort(collator.compare),

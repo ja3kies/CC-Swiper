@@ -42,9 +42,9 @@ function paint() {
     const it = outfit[slot] && state.items.get(outfit[slot].id);
     if (!it) return who ? html`<div class="slot"><h2>${label}</h2><p class="note">Aucune pièce marquée ${AUDIENCES[who]} ici.</p></div>` : '';
     return html`<div class="slot ${locked.has(slot) ? 'locked' : ''}"><h2>${label}</h2>${card(it)}
-      <div class="slot-tools"><button type="button" class="site turn" data-action="outfit-step" data-slot="${slot}" data-dir="-1" aria-label="${label} précédent">${icon('chevron-down')}</button>
-      <button type="button" class="chip" data-action="lock" data-slot="${slot}" aria-pressed="${String(!!(locked.has(slot)))}">${locked.has(slot) ? 'Gardée' : 'Garder'}</button>
-      <button type="button" class="site turn next" data-action="outfit-step" data-slot="${slot}" data-dir="1" aria-label="${label} suivant">${icon('chevron-down')}</button></div>
+      <div class="slot-tools"><button type="button" class="site turn" data-action="outfit-step" data-slot="${slot}" data-dir="-1" aria-label="${label} précédent" title="${label} précédent">${icon('chevron-down')}</button>
+      <button type="button" class="chip" data-action="lock" data-slot="${slot}" aria-pressed="${String(!!(locked.has(slot)))}" title="${locked.has(slot) ? 'Ne plus garder cette pièce au prochain tirage' : 'Garder cette pièce au prochain tirage'}">${locked.has(slot) ? 'Gardée' : 'Garder'}</button>
+      <button type="button" class="site turn next" data-action="outfit-step" data-slot="${slot}" data-dir="1" aria-label="${label} suivant" title="${label} suivant">${icon('chevron-down')}</button></div>
       <small class="note">${pool(wearable(), slot).length} choix</small></div>`;
   }));
   save();
@@ -84,8 +84,10 @@ export async function keep() {
 export const cabine = {
   title: 'La cabine',
   shell: () => html`<header class="page-head"><div><h1>La cabine</h1><p>Compose un look pièce par pièce, ou laisse le hasard choisir.</p></div>
-    <div class="row"><button type="button" class="btn go" data-action="spin">Relancer la tenue</button><button type="button" class="btn" data-action="outfit-cart">Tout au panier</button><button type="button" class="btn" data-action="keep-outfit">Garder en collection</button></div></header>
-    <div class="chips" id="outfitWho" role="group" aria-label="Public"></div><div class="chips" id="outfitMode"></div><div class="chips" id="outfitSlots"></div>
+    <div class="row"><button type="button" class="btn go" data-action="spin">Tirer une autre tenue</button><button type="button" class="btn" data-action="outfit-cart">Mettre la tenue au panier</button><button type="button" class="btn" data-action="keep-outfit">Garder cette tenue en collection</button></div></header>
+    <p class="group-label" id="outfitWhoLabel">Public</p><div class="chips" id="outfitWho" role="group" aria-labelledby="outfitWhoLabel"></div>
+    <p class="group-label" id="outfitModeLabel">Type de tenue</p><div class="chips" id="outfitMode" role="group" aria-labelledby="outfitModeLabel"></div>
+    <p class="group-label" id="outfitSlotsLabel">Pièces affichées</p><div class="chips" id="outfitSlots" role="group" aria-labelledby="outfitSlotsLabel"></div>
     <div id="outfit" class="outfit deal"></div><p class="note">Le type de chaque pièce est deviné d’après son nom : une erreur reste possible.</p>`,
   update() {
     const show = () => { if (!$('#outfit')) return; if (!Object.keys(outfit).length) fill(); paint(); };

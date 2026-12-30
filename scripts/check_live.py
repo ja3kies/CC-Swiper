@@ -5,14 +5,16 @@ Compare le manifeste du catalogue (empreinte sha256) et la version du service
 worker (CACHE dans sw.js) sur chaque hébergeur joignable avec les fichiers locaux.
 Sort en erreur si un hébergeur joignable sert une version plus ancienne.
 
-Usage : python3 scripts/check_live.py
+Usage :
+  python3 scripts/check_live.py              un seul passage
+  python3 scripts/check_live.py --wait 300   réessaie pendant 300 s après un déploiement
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -22,6 +24,7 @@ HOSTS = (
     ("Cloudflare", "https://oobega.ja3kies.workers.dev/"),
 )
 TIMEOUT = 20
+WAIT_INTERVAL = 10
 
 
 def fetch(url: str) -> bytes | None:
@@ -39,17 +42,19 @@ def sw_cache(text: str) -> str:
     return match.group(1) if match else ""
 
 
-def main() -> int:
-    local_manifest = json.loads((ROOT / "assets" / "catalogue-manifest.json").read_text(encoding="utf-8"))
+def check_once(root: Path = ROOT, hosts=HOSTS, get=fetch) -> int:
+    local_manifest = json.loads((root / "assets" / "catalogue-manifest.json").read_text(encoding="utf-8"))
     local_sha = local_manifest["sha256"]
-    local_sw = sw_cache((ROOT / "sw.js").read_text(encoding="utf-8"))
+    local_sw = sw_cache((root / "sw.js").read_text(encoding="utf-8"))
     print(f"local : manifeste {local_sha[:12]}… ({len(local_manifest.get('files', []))} morceaux), cache {local_sw}")
     behind = 0
     checked = 0
-    for name, base in HOSTS:
+    unreachable = 0
+    for name, base in hosts:
         print(f"{name} : {base}")
-        raw = fetch(base.rstrip("/") + "/assets/catalogue-manifest.json")
+        raw = get(base.rstrip("/") + "/assets/catalogue-manifest.json")
         if raw is None:
+            unreachable += 1
             continue
         checked += 1
         try:
@@ -60,7 +65,7 @@ def main() -> int:
             print("  manifeste illisible")
             behind += 1
             continue
-        sw_raw = fetch(base.rstrip("/") + "/sw.js")
+        sw_raw = get(base.rstrip("/") + "/sw.js")
         remote_sw = sw_cache(sw_raw.decode("utf-8", "replace")) if sw_raw else "?"
         ok_manifest = remote_sha == local_sha
         ok_sw = remote_sw == local_sw
@@ -71,11 +76,46 @@ def main() -> int:
     if checked == 0:
         print("Aucun hébergeur joignable : vérifier la connexion réseau.")
         return 2
-    if behind:
-        print(f"{behind} hébergeur(s) en retard. Attendre la fin du déploiement puis relancer.")
+    if behind or unreachable:
+        reasons = []
+        if behind:
+            reasons.append(f"{behind} hébergeur(s) en retard")
+        if unreachable:
+            reasons.append(f"{unreachable} hébergeur(s) injoignable(s)")
+        print(" ; ".join(reasons) + ". Attendre la fin du déploiement puis relancer.")
         return 1
     print(f"OK : {checked} hébergeur(s) servent la version locale.")
     return 0
+
+
+def wait_until(check=check_once, seconds: int = 300, interval: int = WAIT_INTERVAL, sleep=time.sleep, now=time.monotonic, log=print) -> int:
+    """Réessaie le contrôle jusqu’à la version attendue ou la fin du délai."""
+    deadline = now() + seconds
+    attempts = 0
+    while True:
+        attempts += 1
+        print(f"Essai {attempts} :")
+        code = check()
+        if code == 0:
+            return 0
+        if now() >= deadline:
+            log(f"Toujours pas à jour après {attempts} essai(s) et {seconds} s.")
+            return code
+        log(f"Prochain essai dans {interval} s…")
+        sleep(interval)
+
+
+def main(argv=None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    wait = 0
+    if args:
+        if len(args) != 2 or args[0] != "--wait" or not args[1].isdigit():
+            print("Usage : python3 scripts/check_live.py [--wait SECONDES]")
+            return 2
+        wait = int(args[1])
+    if wait > 0:
+        return wait_until(seconds=wait)
+    return check_once()
 
 
 if __name__ == "__main__":

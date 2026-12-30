@@ -1,7 +1,7 @@
 // Liens d’une fiche créateur (Patreon, Tumblr…), gardés sur cet appareil.
 import { html, set, $, toast } from './dom.js';
 import { state, changed } from './state.js';
-import { creatorProfileUrl, normalizeCreatorName } from '../core/links.js';
+import { creatorProfileUrl, normalizeCreatorName, withScheme } from '../core/links.js';
 import { siteOf } from '../core/sites.js';
 import * as db from '../core/db.js';
 import { pagesOf } from '../core/library.js';
@@ -13,7 +13,7 @@ function paint(name) {
   const urls = pagesOf(state.creatorPages, name);
   set($('#creatorLinksList'), urls.length
     ? html`<ul class="files">${urls.map((url) => html`<li><a class="path" href="${url}" target="_blank" rel="noopener noreferrer">${siteOf(url).name}</a>
-      <button type="button" class="btn small" data-action="creator-unlink" data-url="${url}" aria-label="Retirer ce lien de créateur">Retirer</button></li>`)}</ul>`
+      <button type="button" class="btn small" data-action="creator-unlink" data-url="${url}" aria-label="Retirer la page ${siteOf(url).name} de ce créateur">Retirer la page</button></li>`)}</ul>`
     : html`<p class="note">Aucun lien ajouté par toi.</p>`);
 }
 export function openCreator(name) {
@@ -37,19 +37,20 @@ async function save(name, urls) {
 export async function addCreatorLink(form) {
   // Le formulaire de la page créateur porte son nom ; celui de la fenêtre l’emprunte à la fenêtre.
   const name = form.dataset.name || $('#creatorDialog').dataset.name;
-  const profileUrl = creatorProfileUrl(new FormData(form).get('url'), true);
+  const profileUrl = creatorProfileUrl(withScheme(new FormData(form).get('url')), true);
   if (!profileUrl) return toast('Cette adresse ne ressemble pas à une page de profil créateur. Colle sa page publique, pas une page de téléchargement.');
   const current = pagesOf(state.creatorPages, name);
   if (current.includes(profileUrl)) { form.reset(); return toast('Cette page créateur est déjà liée.'); }
   form.reset();
   // Le dernier ajouté passe devant : c’est lui que ses CC utilisent.
   await save(name, [profileUrl, ...current.filter((u) => u !== profileUrl)].slice(0, 6));
-  toast('Lien ajouté à tous ses CC sans page.');
+  toast('Page ajoutée à tous ses CC sans page.');
 }
-export const removeCreatorLink = (url, from) => {
+export async function removeCreatorLink(url, from) {
   const name = from || $('#creatorDialog').dataset.name;
-  return save(name, pagesOf(state.creatorPages, name).filter((u) => u !== url));
-};
+  await save(name, pagesOf(state.creatorPages, name).filter((u) => u !== url));
+  toast('Page retirée de ce créateur.');
+}
 
 export async function renameCreator(oldName, newName) {
   const name = String(newName || '').trim().slice(0, 80);

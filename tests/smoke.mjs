@@ -75,8 +75,17 @@ try {
   });
 
   await step('aperçu local chargé dans la vitrine', async () => {
-    await page.waitForFunction(() => [...document.querySelectorAll('.lookbook img')]
+    await page.waitForFunction(() => [...document.querySelectorAll('.loge-item img')]
       .some((img) => img.src.includes('/assets/previews/') && img.complete && img.naturalWidth > 0), null, { timeout: TIMEOUT });
+  });
+
+  await step('tendance : le CTA ouvre la boutique avec le filtre actif', async () => {
+    const trend = page.locator('.discover .shelf a[href="#/boutique?trend=1"]');
+    await trend.waitFor({ timeout: TIMEOUT });
+    await trend.click();
+    await page.waitForSelector('.filters input[data-param="trend"]:checked', { timeout: TIMEOUT });
+    const hash = await page.evaluate(() => location.hash);
+    assert.ok(hash.startsWith('#/boutique?trend=1'), `adresse inattendue : ${hash}`);
   });
 
   await step('boutique : navigation et recherche', async () => {
@@ -100,6 +109,14 @@ try {
     assert.ok(title && title.length > 0, 'titre de fiche vide');
     await page.click('#detailDialog [data-close]');
     await page.waitForFunction(() => !document.querySelector('#detailDialog')?.open, null, { timeout: TIMEOUT });
+  });
+
+  await step('boutique : recherche et filtres suivent l’adresse', async () => {
+    await page.goto(`${origin}/#/boutique?q=robe`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+    await page.waitForSelector('#results .card', { timeout: TIMEOUT });
+    assert.equal(await page.inputValue('#globalSearch'), 'robe', 'la recherche du haut ne suit pas l’adresse');
+    const summary = (await page.locator('.filters summary').textContent()) || '';
+    assert.ok(/\(\d+\)/.test(summary), `nombre de réglages actifs absent : ${summary}`);
   });
 
   await step('créateurs : l’annuaire s’affiche', async () => {

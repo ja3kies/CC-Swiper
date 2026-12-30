@@ -3,7 +3,8 @@ import { fetchAvatars } from './connections.js';
 import { html, set, $, icon, nf, plural } from './dom.js';
 import { card, grid, empty, media, tint, skeleton } from './card.js';
 import { state, route, link, thumbUrl, shownCount } from './state.js';
-import { query, VIEWS, creators, inVault, collator, norm, pagesOf } from '../core/library.js';
+import { query, VIEWS, creators, inVault, collator, norm, pagesOf, isUserCategory, isUserSubcategory, displayCategory } from '../core/library.js';
+import { discoverModel, trendList, RAYON_LABELS } from '../core/discover.js';
 import { KINDS, AUDIENCES } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
 import * as db from '../core/db.js';
@@ -17,95 +18,92 @@ const options = (values, selected, first) => html`<option value="">${first}</opt
 })}`;
 export const unique = (items, field) => [...new Set(items.map((i) => i[field]).filter(Boolean))].sort(collator.compare);
 
-function shelf(title, items, href, more = 'Tout voir') {
+function shelf(title, items, href, more = 'Tout voir', sub = '') {
   if (!items.length) return '';
-  return html`<section class="shelf"><header><h2>${title}</h2><a href="${href}">${more}</a></header><div class="rail">${items.map(card)}</div></section>`;
+  const id = `shelf-${norm(title).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+  return html`<section class="shelf" aria-labelledby="${id}"><header><div><h2 id="${id}">${title}</h2>${sub ? html`<p class="shelf-sub">${sub}</p>` : ''}</div><a href="${href}">${more}</a></header><div class="rail" role="region" aria-label="${title}" tabindex="0">${items.map(card)}</div></section>`;
 }
+
+/* La loge : trois pièces à la fois, changées seulement sur demande. */
+let turn = 0;
+let heroMounted = false;
+export function nextHero() { turn++; discover.update(); $('[data-action="hero-next"]')?.focus({ preventScroll: true }); }
+const lookCard = (it, cls) => html`<a class="loge-item ${cls}" href="${link({ item: it.id })}" title="${it.title}">
+  <span class="card-media loge-frame">${media(it, { eager: true })}</span>
+  <span class="loge-info"><strong>${it.title}</strong><small>${it.creator || displayCategory(it.category) || 'Sans créateur'}</small></span></a>`;
 
 export const discover = {
   title: 'Découvrir',
-  shell: () => html`<div id="discover"></div>`,
+  shell: () => html`<div id="discover" class="discover"></div>`,
   update() {
     const items = all();
-    const catalogue = items.filter((i) => i.inCatalogue);
-    const visual = query(catalogue, { preview: true });
-    const mine = items.filter(inVault);
-    const todo = items.filter(VIEWS.todo).slice(0, 12);
-    const recent = items.filter((i) => i.entry).sort((a, b) => String(b.addedAt).localeCompare(a.addedAt)).slice(0, 12);
-    const hero = heroLooks(visual);
-    // « À examiner » est un rayon de tri interne : pas une vitrine.
-    const categories = unique(catalogue, 'category').filter((c) => c !== 'À examiner');
     const connected = state.handles.has('mods') || state.files.length || state.matches.length;
+    const { picked, main, minis, mine, todoAll, recent, quick, rays, trend, topCreators, secondary } = discoverModel({ items, turn, connected });
+    const todo = todoAll.slice(0, 12);
+    // Un favori ou un panier ne doit pas remettre les étagères au début.
+    const rails = new Map();
+    for (const section of document.querySelectorAll('#discover .shelf')) {
+      const rail = section.querySelector('.rail');
+      const id = section.getAttribute('aria-labelledby');
+      if (id && rail) rails.set(id, rail.scrollLeft);
+    }
     set($('#discover'), html`
-      <section class="hero">
-        <div class="hero-copy">
-          <h1>Habille tes Sims. On range le reste.</h1>
-          <p>Retrouve les pièces que tu as repérées, celles que tu as téléchargées et celles qui sont vraiment dans ton jeu.</p>
-          <div class="row"><a class="btn go" href="#/boutique">Parcourir la boutique</a>
-          <a class="btn" href="${connected ? '#/mods' : '#/cabine'}">${connected ? 'Voir mes Mods' : 'Essayer une tenue'}</a></div>
+      <section class="discover-hero hero-cascade">
+        <div class="discover-intro">
+          <h1>Habille tes Sims.<br>On range le reste.</h1>
+          <p class="discover-lead">Retrouve les pièces que tu as repérées, celles que tu as téléchargées et celles qui sont vraiment dans ton jeu.</p>
+          <div class="row discover-actions"><a class="btn go" href="#/boutique">Parcourir la boutique</a>
+            <a class="btn" href="${secondary[1]}">${secondary[0]}</a></div>
+          ${quick.length ? html`<nav class="discover-quick" aria-label="Recherches courantes">${quick.map(([label, sub]) => html`<a class="chip" href="${`#/boutique?category=CAS&subcategory=${encodeURIComponent(sub)}`}">${label}</a>`)}</nav>` : ''}
+          ${mine.length ? html`<p class="discover-mine"><a href="#/vault">${plural(mine.length, 'pièce')} dans ton coffre</a>${todoAll.length ? `, ${plural(todoAll.length, 'pièce')} à télécharger.` : '.'}</p>` : ''}
         </div>
-        <div class="lookbook">${looks(hero)}</div>
-        <div class="hero-controls"><button type="button" class="btn small" data-action="hero-next">Voir d’autres CC</button>
-          <button type="button" class="btn small" data-action="hero-pause" aria-pressed="${String(paused())}">${paused() ? 'Reprendre la rotation' : 'Mettre en pause'}</button></div>
+        ${picked.length ? html`<div class="discover-stage">
+          <div class="discover-collage">
+            ${main ? lookCard(main, 'loge-main') : ''}
+            <div class="loge-minis">${minis.map((it) => lookCard(it, 'loge-mini'))}</div>
+          </div>
+          <div class="discover-stage-foot">
+            <button type="button" class="btn small" data-action="hero-next" title="Afficher trois autres pièces">${icon('refresh')} Afficher d’autres pièces</button>
+            <a class="quiet" href="#/boutique?preview=1">Toutes les pièces avec image</a>
+          </div>
+        </div>` : html`<div class="discover-stage discover-stage-empty"><p>Pas encore d’aperçu à montrer.</p><a class="btn" href="#/boutique">Voir le catalogue</a></div>`}
       </section>
-      ${mine.length ? '' : html`<section class="starts">
-        <a href="#/mods"><strong>Ton dossier Mods</strong><span>Vois ce qui est installé, avec les vignettes du jeu.</span></a>
-        <a href="#/connexions"><strong>Tes favoris Raindrop</strong><span>Transforme tes épingles Pinterest en liste à retrouver.</span></a>
-        <button type="button" data-action="add-link"><strong>Un lien repéré</strong><span>Colle l’adresse d’une page de CC ou d’une épingle.</span></button>
+      ${mine.length ? '' : html`<section class="quickstart" aria-label="Raccourcis">
+        ${secondary[1] === '#/mods' ? '' : html`<a href="#/mods"><strong>Ouvrir Mes Mods</strong><span>Vois ce qui est installé, avec les vignettes du jeu.</span></a>`}
+        <a href="#/connexions"><strong>Importer tes favoris Raindrop</strong><span>Transforme tes épingles Pinterest en liste à retrouver.</span></a>
+        <button type="button" data-action="add-link"><strong>Ajouter un lien repéré</strong><span>Colle l’adresse d’une page de CC ou d’une épingle.</span></button>
       </section>`}
-      ${shelf('À télécharger', todo, '#/vault?view=todo')}
-      ${shelf('Ajoutés récemment', recent, '#/vault?sort=recent')}
-      ${shelf('En images', visual.slice(hero.length, hero.length + 14), '#/boutique?preview=1')}
-      <section class="aisles"><h2>Les rayons</h2><div>${categories.map((c) => {
-        const count = catalogue.filter((i) => i.category === c).length;
-        return html`<a class="aisle t${tint(c)}" href="${`#/boutique?category=${encodeURIComponent(c)}`}"><span>${c}</span><small>${plural(count, 'pièce')}</small></a>`;
-      })}</div></section>
-      <section class="shelf"><header><h2>Les créateurs les plus présents</h2><a href="#/createurs">Tous les créateurs</a></header>
-        <div class="creator-grid">${creators(catalogue).slice(0, 8).map(creatorTile)}</div></section>`);
+      ${shelf('À télécharger', todo, '#/vault?view=todo', 'Voir tout à télécharger')}
+      ${shelf('Ajoutés récemment', recent, '#/vault?sort=recent', 'Voir tout le coffre')}
+      ${shelf('Tendance', trend, '#/boutique?trend=1', 'Voir la sélection Tendance', 'Une pièce par créateur parmi les plus présents, avec aperçu.')}
+      ${rays.length ? html`<section class="rayons" aria-labelledby="rayonsTitle">
+        <header><h2 id="rayonsTitle">Les rayons</h2><a class="quiet" href="#/boutique">Tout le catalogue</a></header>
+        <div class="rayon-grid">${rays.map(([c, count]) => html`<a class="rayon t${tint(c)}" href="${`#/boutique?category=${encodeURIComponent(c)}`}">
+          <span class="rayon-name">${RAYON_LABELS[c] || c}</span><small>${plural(count, 'pièce')}</small></a>`)}</div></section>` : ''}
+      ${topCreators.length ? html`<section class="casting" aria-labelledby="castingTitle">
+        <header><h2 id="castingTitle">Créateurs à découvrir</h2><a class="quiet" href="#/createurs">Tous les créateurs</a></header>
+        <div class="casting-grid">${topCreators.map((c) => html`<a class="casting-card" href="${creatorHref(c.name)}">${portrait(c)}
+          <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} dans ton jeu` : ''}</small></span></a>`)}</div></section>` : ''}`);
+    for (const section of document.querySelectorAll('#discover .shelf')) {
+      const rail = section.querySelector('.rail');
+      const id = section.getAttribute('aria-labelledby');
+      if (id && rail && rails.has(id)) rail.scrollLeft = rails.get(id);
+    }
+    const hero = $('#discover .discover-hero');
+    if (hero && heroMounted) hero.classList.add('hero-settled');
+    heroMounted = true;
   },
 };
-
-/* Vitrine : 5 autres CC toutes les 2 minutes (pause au survol, au focus, ou sur demande — WCAG 2.2.2). */
-export const HERO_DELAY = 120000;
-let turn = Math.floor(Date.now() / HERO_DELAY);
-// Lu à chaque usage : le choix enregistré arrive après le chargement du module.
-const paused = () => state.heroPaused ?? !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-let lastHeroHash = '';
-let cachedHeroPool = [];
-const heroPool = (visual) => {
-  const hash = JSON.stringify(visual.map(i => [i.creator, i.id]).sort());
-  if (hash === lastHeroHash) return cachedHeroPool;
-  lastHeroHash = hash;
-  cachedHeroPool = [...new Set([...new Map(visual.map((i) => [i.creator, i])).values(), ...visual])];
-  return cachedHeroPool;
-};
-function heroLooks(visual) {
-  const pool = heroPool(visual);
-  return Array.from({ length: Math.min(5, pool.length) }, (_, i) => pool[(turn * 5 + i) % pool.length]);
-}
-const looks = (items) => items.map((it) => html`<a class="look" href="${link({ item: it.id })}"><span class="card-media">${media(it)}</span><span>${it.title}</span></a>`);
-export function nextHero() {
-  const box = $('.lookbook');
-  if (!box) return;
-  turn++;
-  set(box, looks(heroLooks(query(all().filter((i) => i.inCatalogue), { preview: true }))));
-}
-export async function toggleHero() { state.heroPaused = !paused(); discover.update(); await db.setPref('heroPaused', state.heroPaused); }
-export function tickHero() {
-  if (!paused() && !document.hidden && !document.querySelector('.hero:hover, .hero :focus-visible')) nextHero();
-}
 
 const creatorProfileUrls = (c) => [...new Set([...c.links.keys(), ...pagesOf(state.creatorPages, c.name)])];
 const avatarOf = (c) => c.avatar || state.avatars.get(c.name) || creatorProfileUrls(c).map(tumblrAvatar).find(Boolean);
 const creatorHref = (name) => `#/createurs?name=${encodeURIComponent(name)}`;
 /* Photo entière, jamais rognée : le fond teinté remplit ce que l’image ne couvre pas. */
-const portrait = (c, size = '') => html`<span class="portrait ${size} t${tint(c.name)}" data-avatar="${c.name}">${[...c.name][0]}${avatarOf(c) ? html`<img src="${avatarOf(c)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>`;
-const creatorTile = (c) => html`<a class="creator" href="${creatorHref(c.name)}">${portrait(c)}
-  <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} dans ton jeu` : ''}</small></span></a>`;
+const portrait = (c, size = '') => html`<span class="portrait ${size} t${tint(c.name)}" data-avatar="${c.name}"><span aria-hidden="true">${[...c.name][0]}</span>${avatarOf(c) ? html`<img src="${avatarOf(c)}" alt="" width="72" height="72" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}</span>`;
 /* Aperçu de ses CC, montré au survol ou au focus : jusqu’à trois images. */
 const previewShot = (p) => {
   const src = p.url || (p.thumb ? thumbUrl(p.thumb) : '');
-  return src ? html`<img data-src="${src}" class="${p.url ? '' : 'from-game'}" alt="" decoding="async" referrerpolicy="no-referrer">` : '';
+  return src ? html`<img data-src="${src}" class="${p.url ? '' : 'from-game'}" alt="" width="320" height="320" decoding="async" referrerpolicy="no-referrer">` : '';
 };
 const creatorPreview = (c) => {
   const shots = c.previews.map(previewShot).filter(Boolean);
@@ -139,7 +137,7 @@ const creatorPageShell = (p) => html`<p class="back"><a href="#/createurs">Tous 
   <section class="maker-links"><h2>Ses pages</h2><div id="makerLinks"></div>
     <details class="maker-add"><summary>Ajouter une page ${icon('chevron-down')}</summary>
       <form data-creator-form><label for="makerUrl">Adresse de la page (Patreon, Tumblr…)</label>
-        <div class="row"><input id="makerUrl" name="url" type="url" required placeholder="https://…"><button class="btn primary">Ajouter</button></div></form></details></section>`;
+        <div class="row"><input id="makerUrl" name="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" required placeholder="https://…"><button class="btn primary">Ajouter la page</button></div></form></details></section>`;
 
 function creatorPage(p) {
   const c = creators(all()).find((x) => x.name === p.name || x.aliases.includes(p.name));
@@ -165,11 +163,11 @@ function creatorPage(p) {
     <p>${summary}</p>
     <div class="row">${sites.map(([name, url]) => html`<a class="btn" href="${url}" target="_blank" rel="noopener noreferrer">${icon(siteOf(url).icon)} ${name}</a>`)}
       ${sites.length ? '' : html`<a class="btn" href="${webSearch(c.name)}" target="_blank" rel="noopener noreferrer">${icon('search-01')} Chercher sa page sur le web</a>`}
-      <button type="button" class="btn small" data-action="creator-edit" data-name="${c.name}">Modifier la fiche</button></div></div></header>`);
+      <button type="button" class="btn small" data-action="creator-edit" data-name="${c.name}">Modifier le créateur</button></div></div></header>`);
   const mine = pagesOf(state.creatorPages, c.name);
   set($('#makerLinks'), mine.length
     ? html`<ul class="files">${mine.map((url) => html`<li><a class="path" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>
-        <button type="button" class="btn small" data-action="creator-unlink" data-name="${c.name}" data-url="${url}">Retirer</button></li>`)}</ul>`
+        <button type="button" class="btn small" data-action="creator-unlink" data-name="${c.name}" data-url="${url}">Retirer la page</button></li>`)}</ul>`
     : html`<p class="note">Aucune page ajoutée par toi. Une page ajoutée ici sert à tous ses CC qui n’ont pas la leur.</p>`);
   // Recherche ou public choisi : on dit combien de pièces restent sur le total.
   const count = p.q || p.who ? html`<p class="maker-count note" role="status">${plural(rows.length, 'pièce')} sur ${nf.format(items.length)}${p.q ? ` pour « ${p.q} »` : ''}${p.who ? ` · ${AUDIENCES[p.who] || p.who}` : ''}</p>` : '';
@@ -241,7 +239,7 @@ export const creatorsView = {
 };
 
 export const SOURCES = [['', 'Catalogue'], ['curseforge', 'CurseForge'], ['nexus', 'Nexus Mods'], ['tsr', 'The Sims Resource']];
-const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview', 'who'];
+const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview', 'who', 'trend'];
 
 export const shop = (remote) => ({
   title: 'Boutique',
@@ -256,13 +254,14 @@ export const shop = (remote) => ({
       <div class="shop">
         <details class="filters" ${matchMedia('(min-width: 860px)').matches ? 'open' : ''}><summary>Filtrer et trier</summary><div class="filter-row">
           <label>Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label>
-          <label>Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category'), p.category, 'Tous les rayons')}</select></label>
-          <label>Sous-rayon<select data-param="subcategory">${options(unique(scoped, 'subcategory'), p.subcategory, 'Tous les sous-rayons')}</select></label>
+          <label>Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category').filter(isUserCategory), p.category, 'Tous les rayons')}</select></label>
+          <label>Sous-rayon<select data-param="subcategory">${options(unique(scoped, 'subcategory').filter(isUserSubcategory), p.subcategory, 'Tous les sous-rayons')}</select></label>
           <label>Type de pièce<select data-param="kind">${options(Object.entries(KINDS), p.kind, 'Tous les types')}</select></label>
           <label>Créateur<select data-param="creator">${options(unique(items, 'creator'), p.creator, 'Tous les créateurs')}</select></label>
           <label>Où elle en est<select data-param="state">${options([['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon coffre'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']], p.state, 'Peu importe')}</select></label>
           <label>Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Images d’abord')}</select></label>
           <label class="check"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''}> Avec une image</label>
+          <label class="check" title="Les créateurs les plus présents d’abord, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''}> Tendance</label>
           <a class="clear" href="#/boutique">Effacer les filtres</a>
         </div></details>
         <div><div id="who"></div><div id="results"></div></div>
@@ -275,13 +274,21 @@ export const shop = (remote) => ({
       if (el === document.activeElement) continue;
       if (el.type === 'checkbox') el.checked = !!p[el.dataset.param]; else el.value = p[el.dataset.param] || '';
     }
+    // Sur mobile le panneau est replié : le résumé dit combien de réglages sont actifs.
+    const activeFilters = filterKeys.filter((k) => p[k]).length + (p.sort ? 1 : 0);
+    const summary = $('.filters summary');
+    if (summary) summary.textContent = activeFilters ? `Filtrer et trier (${activeFilters})` : 'Filtrer et trier';
     const items = catalogueItems();
     const params = { ...p };
     if (params.subcategory && params.category) {
-      const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory');
+      const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory').filter(isUserSubcategory);
       if (!allowed.includes(params.subcategory)) params.subcategory = '';
     }
-    const rows = query(items, params);
+    let rows = query(items, params);
+    if (params.trend) {
+      const order = new Map(trendList(items).map((it, i) => [it.id, i]));
+      rows = rows.filter((it) => order.has(it.id)).sort((a, b) => order.get(a.id) - order.get(b.id));
+    }
     set($('#who'), whoChips(p, query(items, { ...params, who: '' })));
     const shown = shownCount(p.n, PAGE);
     $('#shopCount').textContent = (rows.fuzzy ? `Résultats proches de « ${p.q} » : ` : '') + plural(rows.length, 'pièce');
@@ -314,7 +321,7 @@ const emptyFace = { all: 'upload', inspirations: 'bookmark', todo: 'success', do
 export const vault = {
   title: 'Mon coffre',
   shell: (p) => html`<header class="page-head"><h1>Mon coffre</h1>
-      <div class="row"><button type="button" class="btn primary" data-action="add-link">Ajouter un lien</button><a class="btn" href="#/connexions">Importer de Raindrop</a></div></header>
+      <div class="row vault-actions"><button type="button" class="btn primary" data-action="add-link">Ajouter un lien</button><a class="btn" href="#/connexions">Importer depuis Raindrop</a></div></header>
     <nav class="tabs" id="vaultTabs" aria-label="Vues"></nav>
     <div class="vault-tools"><input type="search" data-param="q" value="${p.q || ''}" placeholder="Chercher dans mon coffre" aria-label="Chercher dans mon coffre">
       <select data-param="sort" aria-label="Trier">${options([['title', 'Nom'], ['creator', 'Créateur'], ['recent', 'Ajout récent']], p.sort, 'Images d’abord')}</select></div>
@@ -325,16 +332,18 @@ export const vault = {
     const collection = state.collections.find((c) => c.id === p.collection);
     set($('#vaultTabs'), VAULT_TABS.map(([id, label]) => html`<a href="${link({ view: id === 'all' ? '' : id, collection: '', n: '' })}" aria-current="${!collection && view === id}">${label} <span>${nf.format(items.filter(VIEWS[id]).length)}</span></a>`));
     set($('#collections'), html`<div class="chips">${state.collections.map((c) => html`<a class="chip" href="${link({ collection: c.id === p.collection ? '' : c.id, view: '', n: '' })}" aria-current="${c.id === p.collection}">${c.name} <span>${c.itemIds.filter((i) => state.items.has(i)).length}</span></a>`)}
-      <button type="button" class="chip add" data-action="new-collection">Nouvelle collection</button>
+      <button type="button" class="chip add" data-action="new-collection">Créer une collection</button>
       ${collection ? html`<button type="button" class="chip" data-action="copy-list" data-id="${collection.id}">Copier la liste à partager</button>` : ''}
       ${collection ? html`<button type="button" class="chip danger" data-action="delete-collection" data-id="${collection.id}">Supprimer la collection</button>` : ''}</div>`);
     const base = collection ? items.filter((i) => collection.itemIds.includes(i.id)) : items.filter(VIEWS[view]);
     const rows = query(base, { q: p.q, sort: p.sort });
     const shown = shownCount(p.n, PAGE);
     // Coffre vide : onglets à zéro, recherche et tri ne servent à rien.
-    const bare = !p.q && !state.collections.length && !items.some(VIEWS.all);
+    const noItems = !p.q && !items.some(VIEWS.all);
+    const bare = noItems && !state.collections.length;
     $('#vaultTabs').hidden = bare;
     $('.vault-tools').hidden = bare;
+    $('.vault-actions')?.toggleAttribute('hidden', noItems);
     $('#vaultHint').textContent = collection ? '' : vaultHint[view];
     $('#searchStatus').textContent = p.q ? `${plural(rows.length, 'résultat')} ${rows.fuzzy ? 'proches de' : 'pour'} « ${p.q} »` : '';
     set($('#results'), rows.length

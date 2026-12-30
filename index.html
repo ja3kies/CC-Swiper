@@ -26,6 +26,40 @@
   <link rel="apple-touch-icon" href="./assets/brand/oobega-apple-180.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="preload" as="fetch" href="./assets/preview-cache.json" crossorigin>
+  <link rel="preload" as="fetch" href="./assets/creator-pages.json" crossorigin>
+  <link rel="modulepreload" href="./assets/js/ui/creator.js">
+  <link rel="modulepreload" href="./assets/js/ui/views.js">
+  <link rel="modulepreload" href="./assets/js/ui/dom.js">
+  <link rel="modulepreload" href="./assets/js/ui/state.js">
+  <link rel="modulepreload" href="./assets/js/ui/remote.js">
+  <link rel="modulepreload" href="./assets/js/ui/detail.js">
+  <link rel="modulepreload" href="./assets/js/ui/mods.js">
+  <link rel="modulepreload" href="./assets/js/ui/connections.js">
+  <link rel="modulepreload" href="./assets/js/ui/coffre.js">
+  <link rel="modulepreload" href="./assets/js/ui/cabine.js">
+  <link rel="modulepreload" href="./assets/js/ui/cart.js">
+  <link rel="modulepreload" href="./assets/js/ui/suggest.js">
+  <link rel="modulepreload" href="./assets/js/ui/card.js">
+  <link rel="modulepreload" href="./assets/js/core/library.js">
+  <link rel="modulepreload" href="./assets/js/core/discover.js">
+  <link rel="modulepreload" href="./assets/js/core/kind.js">
+  <link rel="modulepreload" href="./assets/js/core/sites.js">
+  <link rel="modulepreload" href="./assets/js/core/links.js">
+  <link rel="modulepreload" href="./assets/js/core/ndjson.js">
+  <link rel="modulepreload" href="./assets/js/core/db.js">
+  <link rel="modulepreload" href="./assets/js/core/dbpf.js">
+  <link rel="modulepreload" href="./assets/js/core/files.js">
+  <link rel="modulepreload" href="./assets/js/core/page-meta.js">
+  <link rel="modulepreload" href="./assets/js/core/analytics.js">
+  <link rel="modulepreload" href="./assets/js/core/outfit.js">
+  <link rel="modulepreload" href="./assets/js/core/coffre.js">
+  <link rel="modulepreload" href="./assets/js/core/secrets.js">
+  <link rel="modulepreload" href="./assets/js/core/zip.js">
+  <link rel="modulepreload" href="./assets/js/connectors/http.js">
+  <link rel="modulepreload" href="./assets/js/connectors/curseforge.js">
+  <link rel="modulepreload" href="./assets/js/connectors/nexus.js">
+  <link rel="modulepreload" href="./assets/js/connectors/raindrop.js">
   <script type="module" src="./assets/app.js"></script>
 </head>
 <body>
@@ -35,10 +69,10 @@
     <nav class="main-nav" aria-label="Navigation principale"><a href="#/decouvrir" data-nav="decouvrir">Découvrir</a><a href="#/boutique" data-nav="boutique">Boutique</a><a href="#/cabine" data-nav="cabine">Cabine</a><a href="#/createurs" data-nav="createurs">Créateurs</a><a href="#/vault" data-nav="vault">Mon coffre</a><a href="#/mods" data-nav="mods">Mes Mods</a></nav>
     <form id="searchForm" class="search" role="search">
       <svg class="icon" aria-hidden="true"><use href="#i-search-01"></use></svg>
-      <input id="globalSearch" name="q" type="search" placeholder="Chercher" aria-label="Chercher dans le catalogue" autocomplete="off">
-      <div id="suggest" class="suggest" hidden></div>
+      <input id="globalSearch" name="q" type="search" placeholder="Chercher un CC…" aria-label="Chercher dans le catalogue" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest">
+      <div id="suggest" class="suggest" role="listbox" aria-label="Suggestions" hidden></div>
     </form>
-    <button type="button" class="cart-open" data-action="open-cart" aria-label="Ouvrir le panier"><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg><span id="cartCount"></span></button>
+    <button type="button" class="cart-open" data-action="open-cart" aria-label="Ouvrir le panier" title="Ouvrir le panier"><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg><span id="cartCount"></span></button>
     <a class="connect-link" href="#/connexions" data-nav="connexions">Connexions</a>
   </header>
   <nav class="aisle-bar" aria-label="Rayons"><a href="#/boutique?category=CAS">Créer un Sim</a><a href="#/boutique?category=Build%20%26%20Buy">Construire et acheter</a><a href="#/boutique?category=Gameplay">Gameplay</a><a href="#/boutique?category=Interface">Interface</a></nav>
@@ -63,8 +97,19 @@
       </div>
     </div>
     <p class="boot-help">Toujours rien ? Recharge la page. Si tu as ouvert le fichier par double-clic, passe par <a href="https://ja3kies.github.io/CC-Swiper/">le site en ligne</a> : un navigateur ne lance pas l’application depuis un dossier.</p></main>
-  <footer class="footer"><p>Les créations appartiennent à leurs créateurs. Oobega est un projet libre, sans lien avec Electronic Arts.</p>
-    <p><a href="./catalogue/">Tous les créateurs et leurs CC</a> · <a href="./confidentialite.html">Confidentialité</a> · <a href="./signaler.html">Retrait et signalement</a></p></footer>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="footer-mark" href="#/decouvrir"><img src="./assets/brand/oobega-mark.svg" alt="" width="40" height="40">Oobega</a>
+        <p>Tes CC Sims 4 à retrouver, ranger et installer. Tout reste dans ton navigateur.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Liens de pied de page">
+        <div><h2>Explorer</h2><a href="#/boutique">Boutique</a><a href="#/createurs">Créateurs</a><a href="#/cabine">La cabine</a><a href="./catalogue/">Catalogue complet</a></div>
+        <div><h2>Infos</h2><a href="#/connexions">Connexions</a><a href="./confidentialite.html">Confidentialité</a><a href="./signaler.html">Retrait et signalement</a></div>
+      </nav>
+    </div>
+    <div class="footer-bottom"><p>Les créations appartiennent à leurs créateurs. Oobega est un projet libre, sans lien avec Electronic Arts.</p></div>
+  </footer>
 
   <dialog id="detailDialog" class="sheet" aria-labelledby="detailTitle">
     <button type="button" class="close" data-close aria-label="Fermer la fiche"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
@@ -76,16 +121,16 @@
       <p class="warn" id="linkFromOutside" hidden>Ce formulaire a été rempli de l’extérieur. Vérifie l’adresse avant d’ajouter.</p>
       <label>Adresse <small>Patreon, Boosty, CurseForge, Tumblr…</small><input name="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" required maxlength="2000" placeholder="https://…" autocomplete="off"></label>
       <p class="note" id="linkStatus" role="status"></p>
-      <label>Nom <small>facultatif</small><input name="title" maxlength="200"></label>
-      <label>Créateur<input name="creator" maxlength="80"></label>
-      <label>Page du créateur <small>facultatif</small><input name="creatorPage" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="https://…"></label>
-      <label>Image <small>facultatif</small><input name="cover" type="url" maxlength="2000" placeholder="https://…"></label>
-      <label>Description <small>facultatif</small><textarea name="description" rows="2" maxlength="600"></textarea></label>
+      <label>Nom <small>facultatif</small><input name="title" maxlength="200" autocomplete="off"></label>
+      <label>Créateur <small>facultatif</small><input name="creator" maxlength="80" autocomplete="off"></label>
+      <label>Page du créateur <small>facultative</small><input name="creatorPage" type="text" inputmode="url" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="https://…"></label>
+      <label>Image <small>facultative</small><input name="cover" type="url" maxlength="2000" placeholder="https://…"></label>
+      <label>Description <small>facultative</small><textarea name="description" rows="2" maxlength="600" autocomplete="off"></textarea></label>
       <label>Note <small>pour une épingle, colle ici la page du CC si tu la connais</small><textarea name="note" rows="2" maxlength="2000"></textarea></label>
       <input type="hidden" name="category"><input type="hidden" name="creatorAvatar"><input type="hidden" name="sourceUrl">
       <details class="bulk"><summary>Ajouter plusieurs liens à la fois</summary>
         <label>Adresses, une par ligne<textarea name="bulk" rows="3" maxlength="8000" placeholder="https://…"></textarea></label>
-        <button type="button" class="btn" data-action="prepare-batch">Préparer le lot</button>
+        <button type="button" class="btn" data-action="prepare-batch">Préparer ces liens</button>
       </details>
       <div class="row end"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary">Ajouter au coffre</button></div>
     </form>
@@ -94,14 +139,14 @@
     <h2 id="batchTitle">Ajouter plusieurs liens</h2>
     <p id="batchStatus" role="status"></p>
     <div id="batchList"></div>
-    <div class="row end"><button type="button" class="btn" data-close>Fermer</button><button type="button" class="btn primary" id="batchAdd" hidden>Ajouter</button></div>
+    <div class="row end"><button type="button" class="btn" data-close>Fermer</button><button type="button" class="btn primary" id="batchAdd" hidden>Ajouter les liens</button></div>
   </dialog>
   <dialog id="creatorDialog" class="small-dialog" aria-labelledby="creatorTitle">
     <h2 id="creatorTitle">Créateur</h2>
     <div id="creatorLinksList"></div>
     <form data-creator-form><label for="creatorUrl">Ajouter sa page (Patreon, Tumblr…)</label>
-      <input id="creatorUrl" name="url" type="url" required placeholder="https://…">
-      <div class="row"><button class="btn primary">Ajouter</button><button type="button" class="btn" data-close>Fermer</button></div></form>
+      <input id="creatorUrl" name="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" required placeholder="https://…">
+      <div class="row end"><button type="button" class="btn" data-close>Fermer</button><button class="btn primary">Ajouter la page</button></div></form>
     <details class="bulk" id="creatorRenameBox"><summary>Corriger la graphie du nom</summary>
       <form data-rename-form><label for="creatorNewName">Nouvelle graphie du nom</label>
         <input id="creatorNewName" name="name" required maxlength="80">
@@ -123,7 +168,7 @@
     <button type="button" class="close" data-close aria-label="Fermer"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
     <div id="remoteBody"></div>
   </dialog>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
   <symbol id="i-chevron-down" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M6 9l6 6l6-6"/></symbol>
   <symbol id="i-package" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5l8-4.5M12 12v9"/></symbol>
