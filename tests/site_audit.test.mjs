@@ -334,9 +334,9 @@ test('boutique : variante Rayons, repères de filtres et de cartes', () => {
   assert.ok(v.includes('shop-filters'), 'views.js : colonne de filtres absente');
   assert.ok(v.includes('shopContext'), 'views.js : bandeau de résultats absent');
   assert.ok(v.includes('state-legend'), 'views.js : légende des losanges absente');
-  assert.ok(c.includes('cue-img') && c.includes('cue-dot'), 'card.js : repères de carte absents');
-  assert.ok(c.includes('imageCue') && c.includes('stateKey'), 'card.js : repères de carte absents');
-  for (const cls of ['.active-filters', '.shop-filters', '.state-legend', '.cue-img', '.cue-dot']) {
+  assert.ok(c.includes('cue-dot'), 'card.js : repère cue-dot absent');
+  assert.ok(c.includes('stateKey'), 'card.js : repère stateKey absent');
+  for (const cls of ['.active-filters', '.shop-filters', '.state-legend', '.cue-dot']) {
     assert.ok(css.includes(cls), `styles.css : style ${cls} absent`);
   }
   for (const file of ['assets/js/ui/views.js', 'assets/js/ui/card.js', 'assets/styles.css', 'index.html']) {

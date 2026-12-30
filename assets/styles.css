@@ -81,7 +81,7 @@ form .row > input { flex: 1; width: auto; min-width: 180px; }
   .masthead .main-nav a { padding: 8px 10px; background: transparent; }
   .masthead .main-nav a:not([aria-current='true']):hover { background: transparent; }
 }
-@media (max-width: 1559px) {
+@media (max-width: 1199px) {
   .masthead .search { flex: 0 0 44px; }
   .masthead .search input[type=search] { padding: 0; cursor: pointer; color: transparent; }
   .masthead .search input::placeholder { color: transparent; }
@@ -220,7 +220,6 @@ main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; bor
 .state-legend .lg.saved { background: var(--orchid); } .state-legend .lg.source { background: var(--cobalt); }
 .state-legend .lg.downloaded { background: var(--sun); } .state-legend .lg.installed { background: var(--live); }
 /* Repères sur la carte : type d’image et point d’état. */
-.cue-img { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 3px 8px; border-radius: 999px; background: #170b42d9; color: #fff; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; }
 .cue-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--line); vertical-align: 0; }
 .cue-dot.installed { background: var(--live); } .cue-dot.downloaded { background: var(--sun); }
 .cue-dot.saved { background: var(--orchid); } .cue-dot.source { background: var(--cobalt); }
@@ -463,7 +462,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .cart-btn { position: absolute; top: 60px; right: var(--s2); width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--white); color: var(--ink); cursor: pointer; box-shadow: 0 1px 2px #111c4726, 0 4px 12px #111c4714; transition: transform .15s; }
 .cart-btn:hover { transform: scale(1.12); }
 .cart-btn[aria-pressed='true'] { background: var(--gem); animation: pop .45s cubic-bezier(.2, .8, .2, 1.6); }
-.cart-open { position: relative; display: inline-grid; place-items: center; background: none; border: 0; border-radius: 50%; color: var(--white); cursor: pointer; min-width: 44px; min-height: 44px; }
+.cart-open { position: relative; display: inline-grid; place-items: center; background: rgba(255,255,255,.08); border: 0; border-radius: 50%; color: var(--white); cursor: pointer; min-width: 40px; min-height: 40px; }
 .cart-open span:not(:empty) { position: absolute; top: 2px; right: 0; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--gem); color: var(--ink); font-size: 11px; font-weight: 800; }
 .cart-dialog[open], .remote-dialog[open] { padding: var(--s5); max-height: calc(100dvh - 32px); overflow-y: auto; }
 .cart-list { list-style: none; padding: 0; }
@@ -771,9 +770,6 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
     repeating-linear-gradient(-60deg, #ffffff14 0 1px, transparent 1px 28px),
     linear-gradient(152deg, #7438f0 0%, var(--cobalt) 42%, #371794 100%);
   box-shadow: 0 32px 72px #170b4240; }
-.hero-cascade .discover-collage::after { content: ''; position: absolute; z-index: 1; left: 7%; top: 0; width: 58px; aspect-ratio: 1; border-radius: 15px; transform: rotate(45deg);
-  background: linear-gradient(135deg, #ecff9c 0%, var(--gem) 55%, #5fd900 100%);
-  box-shadow: 0 0 0 7px #96ff001f, 0 18px 36px #0b0a2e59; }
 .hero-cascade .loge-item { border-radius: 22px; background: var(--white); color: var(--ink);
   animation: cascade-in .78s cubic-bezier(.2, .8, .2, 1) both;
   transition: transform .38s cubic-bezier(.2, .8, .2, 1), box-shadow .38s ease, scale .12s ease; }
@@ -781,6 +777,7 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
 .hero-cascade .loge-main { position: absolute; z-index: 2; left: 6%; top: 42px; width: 62%; gap: 0; padding: 10px 10px 13px;
   transform: rotate(-3deg); box-shadow: 0 28px 56px #0b0a2e59, 0 4px 10px #0b0a2e29; animation-delay: 40ms; }
 .hero-cascade .loge-minis { position: absolute; z-index: 3; right: -6px; bottom: 8px; display: flex; flex-direction: column; gap: 16px; width: 41%; }
+@media (max-width: 960px) { .hero-cascade .loge-minis { display: none; } }
 .hero-cascade .loge-mini { position: relative; width: 100%; gap: 0; padding: 8px 8px 10px; border-radius: 19px; transform-origin: 50% 90%; box-shadow: 0 20px 42px #0b0a2e4d, 0 3px 8px #0b0a2e24; }
 .hero-cascade .loge-mini:first-child { transform: rotate(4.5deg); animation-delay: 150ms; }
 .hero-cascade .loge-mini:last-child { transform: rotate(-2.5deg) translateX(10px); animation-delay: 270ms; }
@@ -979,7 +976,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: 1; 
    pour laisser les prépositions et les conjonctions de coordination en minuscules ; le CSS ne peut pas
    sauter de mots. Mêmes sélecteurs et mêmes exceptions que l’ancienne règle CSS : voir TITLE_SEL et KEEP_SEL.
    Seules les majuscules d’initiales (.initial, .portrait) restent en CSS. */
-.shop-filter-group h3 { letter-spacing: 0; }
 
 /* ——— V25 — Fiche CC : la pièce d’abord. Une action principale, des groupes calmes, le créateur en pleine largeur. ——— */
 .detail { display: block; }
@@ -1037,16 +1033,13 @@ input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: 1; 
 .discover-eyebrow-gem { width: 12px; height: 12px; flex: none; border-radius: 3px; transform: rotate(45deg); background: linear-gradient(135deg, #ecff9c 0%, var(--gem) 55%, #5fd900 100%); box-shadow: 0 0 0 3px #96ff0026; }
 .discover-intro h1 { margin-bottom: var(--s4); }
 .discover-lead { margin-bottom: var(--s4); }
-.discover-intro-foot { width: 100%; padding-top: var(--s5); }
+.discover-intro-foot { width: 100%; }
 .discover-stats { display: flex; flex-wrap: wrap; gap: var(--s5); width: 100%; max-width: 560px; margin: var(--s4) 0 0; padding: var(--s4) 0 0; border-top: 1px solid var(--line); list-style: none; }
 .discover-stats li { display: flex; flex-direction: column; gap: 1px; min-width: 84px; }
 .discover-stats strong { font: 700 clamp(22px, 2vw, 28px)/1 var(--display); color: var(--ink); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .discover-stats span { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
 .discover-stage-foot { justify-content: space-between; gap: var(--s3); }
 .hero-arrows { display: flex; align-items: center; gap: var(--s2); }
-.hero-note { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
-.hero-note::before { content: ''; width: 9px; height: 9px; flex: none; border-radius: 2px; transform: rotate(45deg); background: var(--cobalt); animation: hero-note-pulse 2.4s ease-in-out infinite; }
-@keyframes hero-note-pulse { 0%, 100% { opacity: .45; scale: .85; } 50% { opacity: 1; scale: 1.1; } }
 :root[data-theme='dark'] .discover-hero::before { background:
     radial-gradient(42% 54% at 16% 30%, #9270ff2e 0%, transparent 70%),
     radial-gradient(34% 44% at 46% 6%, #2dd4cf24 0%, transparent 72%),
@@ -1064,7 +1057,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: 1; 
   .discover-hero::after { display: none; }
   .discover-stats { gap: var(--s4); }
   .discover-stats li { min-width: 72px; }
-  .hero-note { font-size: 12px; }
 }
 
 /* ——— V27 — Mouvement emprunté (transitions.dev, beui.dev, affectui, bencho.dev), en CSS simple. ——— */
@@ -1268,7 +1260,6 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 .discover-quick .chip:active { transform: translateY(0) scale(.95); }
 .discover-stats li { animation: hero-rise .58s var(--ease-out) backwards; }
 .discover-stats li:nth-child(1) { animation-delay: .52s; } .discover-stats li:nth-child(2) { animation-delay: .6s; } .discover-stats li:nth-child(3) { animation-delay: .68s; }
-.hero-note { animation: hero-rise .55s var(--ease-out) .64s backwards; }
 .hero-arrows { animation: hero-pop .56s var(--ease-spring) .68s backwards; }
 .hero-arrow { transition: background-color .2s var(--ease-out), color .2s var(--ease-out), transform .3s var(--ease-spring), box-shadow .28s var(--ease-out), scale .14s var(--ease-snap); }
 .hero-arrow:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 12px 26px #170b4233; }
@@ -1279,9 +1270,6 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 
 .hero-cascade .discover-collage::before { animation: hero-panel-in .78s var(--ease-out) .08s backwards; }
 @keyframes hero-panel-in { from { opacity: 0; translate: 18px 14px; scale: .94; } }
-.hero-cascade .discover-collage::after { animation: hero-gem-in .72s var(--ease-spring) .2s backwards, hero-gem-idle 5.4s ease-in-out 1.2s infinite; }
-@keyframes hero-gem-in { from { opacity: 0; scale: .2; rotate: -90deg; } }
-@keyframes hero-gem-idle { 0%, 100% { rotate: 0deg; scale: 1; } 50% { rotate: 7deg; scale: 1.06; } }
 .hero-cascade .loge-main { animation: hero-card-main .88s var(--ease-out) .24s backwards; }
 @keyframes hero-card-main { from { opacity: 0; translate: 0 56px; scale: .9; rotate: -7deg; } }
 .hero-cascade .loge-mini:first-child { animation: hero-card-side .86s var(--ease-out) .38s backwards; }
@@ -1298,9 +1286,7 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 .discover-hero.hero-settled .discover-mine,
 .discover-hero.hero-settled .discover-quick .chip,
 .discover-hero.hero-settled .discover-stats li,
-.discover-hero.hero-settled .hero-note,
 .discover-hero.hero-settled .hero-arrows { animation: none; }
-.hero-cascade.hero-settled .discover-collage::after { animation: hero-gem-idle 5.4s ease-in-out infinite; }
 .hero-cascade.hero-settled .loge-main .loge-frame { animation: hero-frame-float 5.8s ease-in-out infinite; }
 .hero-cascade.hero-settled .loge-mini:first-child .loge-frame { animation: hero-frame-float 5.2s ease-in-out .9s infinite; }
 .hero-cascade.hero-settled .loge-mini:last-child .loge-frame { animation: hero-frame-float 6.1s ease-in-out .4s infinite; }
@@ -1417,7 +1403,6 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
   .masthead .search { margin-left: 0; }
 }
 @media (max-width: 859px) { .discover-intro h1 { font-size: clamp(38px, 11.6vw, 60px); } }
-@media (max-width: 859px) { .discover-intro-foot { padding-top: var(--s5); } }
 /* Rayons du hero (prototype A retenu) : pastille avec vignette ronde. */
 .discover-quick { gap: 10px; }
 .discover-quick .chip.quick-tile { flex: none; display: flex; align-items: center; gap: 10px; padding: 5px 18px 5px 5px; border-radius: 999px; }
