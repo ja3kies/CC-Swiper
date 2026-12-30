@@ -53,7 +53,10 @@ export function discoverModel({ items = [], turn = 0, connected = false } = {}) 
   for (const it of catalogue) if (categories.includes(it.category)) categoryCounts.set(it.category, (categoryCounts.get(it.category) || 0) + 1);
   const rays = categories.map((c) => [c, categoryCounts.get(c) || 0]).sort((a, b) => b[1] - a[1]);
   const subs = new Set(catalogue.map((i) => i.subcategory));
-  const quick = QUICK.filter(([, sub]) => subs.has(sub));
+  const quick = QUICK.filter(([, sub]) => subs.has(sub))
+    .map(([label, sub]) => [label, sub, catalogue.find((i) => i.subcategory === sub && i.images[0]?.url && !pickedIds.has(i.id))
+      // Aucun aperçu dans ce rayon : la fiche garde son affiche de couleur plutôt qu’une tuile vide.
+      || catalogue.find((i) => i.subcategory === sub)]);
   const topCreators = creators(catalogue).slice(0, 8);
   const trend = trendList(catalogue, { exclude: pickedIds }).slice(0, 12);
   const secondary = connected ? ['Voir mes Mods', '#/mods'] : mine.length ? ['Ouvrir mon coffre', '#/vault'] : ['Essayer une tenue', '#/cabine'];

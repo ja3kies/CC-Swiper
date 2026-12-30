@@ -23,15 +23,27 @@ import { parseLines } from './js/core/ndjson.js';
 const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine };
 let mounted = '';
 
-/* La pastille de navigation glisse d’une page à l’autre quand le navigateur sait le faire. */
-function render() {
-  const { path } = route();
-  const moving = mounted && !mounted.startsWith(`${path}:`) && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!moving) return paint();
-  // La transition peut être annulée (fenêtre redimensionnée) : la page est quand même peinte.
-  document.startViewTransition(paint).ready.catch(() => {});
+/* La pastille glisse sous l’onglet actif, bord avant en premier ; le texte ne bouge pas. */
+function moveInk() {
+  const ink = $('.nav-ink');
+  const nav = ink?.parentElement;
+  const tab = nav?.querySelector('[aria-current="true"]');
+  if (!ink) return;
+  ink.style.opacity = tab ? '1' : '0';
+  if (!tab) return;
+  // Positions de mise en page (offset*) : l’animation d’entrée de l’en-tête ne fausse pas la mesure.
+  let left = 0;
+  let top = 0;
+  for (let el = tab; el && el !== nav; el = el.offsetParent) { left += el.offsetLeft; top += el.offsetTop; }
+  ink.dataset.dir = !ink.style.left ? '' : left > parseFloat(ink.style.left) ? 'right' : 'left';
+  Object.assign(ink.style, { left: `${left}px`, right: `${nav.clientWidth - left - tab.offsetWidth}px`, top: `${top}px`, height: `${tab.offsetHeight}px` });
 }
-function paint() {
+// Police, langue ou largeur : dès qu’un onglet change de taille, la pastille se replace.
+const inkWatch = new ResizeObserver(() => moveInk());
+for (const el of document.querySelectorAll('.main-nav, .main-nav a')) inkWatch.observe(el);
+addEventListener('load', moveInk);
+
+function render() {
   let { path, params } = route();
   if (path === 'ajouter') { incoming(params); ({ path, params } = route()); }
   if (path && !VIEWS[path]) { history.replaceState(null, '', '#/decouvrir'); toast('Page introuvable : retour à l’accueil.'); path = 'decouvrir'; }
@@ -45,6 +57,8 @@ function paint() {
     document.title = `${view.title} · Oobega`;
     document.body.dataset.page = path;
     for (const a of document.querySelectorAll('[data-nav]')) a.setAttribute('aria-current', String(a.dataset.nav === path));
+    moveInk();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('#view').animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
   }
   // Redessiner remplace les boutons : le clavier doit rester sur celui qu’on vient d’activer.
   const before = document.activeElement;
