@@ -66,7 +66,7 @@ for (const selector of [
   '.sheet',
   '.toast',
   '.discover-hero',
-  '.aisles',
+  '.nav-menu',
   '.search',
   '.loge-item',
   '.cart-open',
