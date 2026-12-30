@@ -215,7 +215,7 @@ try {
     await es.goto(`${origin}/?lang=es-ES`, { waitUntil: 'networkidle', timeout: TIMEOUT });
     await es.waitForTimeout(500);
     assert.equal((await es.locator('.main-nav').innerText()).split('\n')[0], 'Descubrir', 'navigation espagnole absente');
-    assert.equal((await es.locator('#searchScope').getAttribute('aria-label')), 'Ámbito de la búsqueda', 'libellé d’accessibilité non traduit');
+    assert.equal((await es.locator('#searchScope').getAttribute('aria-label')), 'Ámbito de búsqueda', 'libellé d’accessibilité non traduit');
     await esContext.close();
     const ruContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU', serviceWorkers: 'block' });
     const ru = await ruContext.newPage();
