@@ -20,7 +20,8 @@ export function detectLanguage(languages) {
   return FALLBACK;
 }
 
-export const isSupported = (code) => SUPPORTED.includes(String(code || '').toLowerCase());
+// « fr-FR » et « fr » désignent la même langue : on garde la principale.
+export const isSupported = (code) => SUPPORTED.includes(String(code || '').toLowerCase().split('-')[0]);
 
 let lang = 'fr';
 export const getLang = () => lang;
@@ -167,6 +168,7 @@ const EN = {
   'Tous les rayons': 'All sections',
   'Sous-rayon': 'Subsection',
   'Tous les sous-rayons': 'All subsections',
+  'Portée de la recherche': 'Search scope',
   'Tous les CC': 'All CC',
   'CAS et poses': 'CAS & Poses',
   'Type de pièce': 'Item type',
@@ -537,7 +539,8 @@ const EN = {
 const DICTS = { en: EN, ko: KO, ru: RU, zh: ZH, es: ES };
 
 const num = (raw) => Number(String(raw).replace(/[\u00a0\u202f\s,]/g, ''));
-const plural = (raw, one, other) => `${raw.trim()} ${num(raw) > 1 ? other : one}`;
+// Zéro prend le pluriel en anglais (« 0 items ») : seul 1 est au singulier.
+const plural = (raw, one, other) => `${raw.trim()} ${num(raw) === 1 ? one : other}`;
 const ruPlural3 = (raw, one, few, many) => {
   const nn = num(raw);
   if (nn % 10 === 1 && nn % 100 !== 11) return one;
@@ -607,11 +610,11 @@ RULES_EN.pop();
 
 /* Règles espagnol. */
 const RULES_ES = [
-  [/^([\d\u00a0\u202f ,]+) pièces?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'piezas' : 'pieza'}`],
-  [/^([\d\u00a0\u202f ,]+) créateurs?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'creadores' : 'creador'}`],
-  [/^([\d\u00a0\u202f ,]+) fichiers?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'archivos' : 'archivo'}`],
-  [/^([\d\u00a0\u202f ,]+) résultats?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'resultados' : 'resultado'}`],
-  [/^([\d\u00a0\u202f ,]+) téléchargements?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'descargas' : 'descarga'}`],
+  [/^([\d\u00a0\u202f ,]+) pièces?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'pieza' : 'piezas'}`],
+  [/^([\d\u00a0\u202f ,]+) créateurs?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'creador' : 'creadores'}`],
+  [/^([\d\u00a0\u202f ,]+) fichiers?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'archivo' : 'archivos'}`],
+  [/^([\d\u00a0\u202f ,]+) résultats?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'resultado' : 'resultados'}`],
+  [/^([\d\u00a0\u202f ,]+) téléchargements?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'descarga' : 'descargas'}`],
   [/^([\d\u00a0\u202f ,]+) choix$/, (m, n) => `${n.trim()} opciones`],
   [/^([\d\u00a0\u202f ,]+) dans ton jeu$/, (m, n) => `${n.trim()} en tu juego`],
   [/^([\d\u00a0\u202f ,]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'piezas' : 'pieza'} en tu baúl`],
@@ -870,7 +873,7 @@ function skipped(el) {
 function localizeText(node) {
   const raw = node.nodeValue;
   let out = raw;
-  if (lang === 'en' && !skipped(node.parentElement)) {
+  if (lang !== 'fr' && !skipped(node.parentElement)) {
     const tr = translate(raw);
     if (tr != null) {
       const m = raw.match(/^(\s*)[\s\S]*?(\s*)$/);
@@ -881,7 +884,7 @@ function localizeText(node) {
 }
 
 function localizeAttr(el, name) {
-  if (lang !== 'en' || !el.getAttribute || skipped(el)) return;
+  if (lang === 'fr' || !el.getAttribute || skipped(el)) return;
   const value = el.getAttribute(name);
   const out = translate(value);
   if (out != null && out !== value) el.setAttribute(name, out);
@@ -949,7 +952,9 @@ export function startI18n(win = globalThis) {
   const query = new URLSearchParams(win.location?.search || '').get('lang');
   let stored = '';
   try { stored = win.localStorage?.getItem(STORAGE_KEY) || ''; } catch { /* navigation privée */ }
-  const chosen = isSupported(query) ? query.toLowerCase() : isSupported(stored) ? stored.toLowerCase()
+  // On garde toujours la langue principale (« fr-FR » → « fr ») : le dictionnaire et le pluriel en ont besoin.
+  const primary = (code) => String(code || '').toLowerCase().split('-')[0];
+  const chosen = isSupported(query) ? primary(query) : isSupported(stored) ? primary(stored)
     : detectLanguage(nav.languages && nav.languages.length ? [...nav.languages] : [nav.language || '']);
   lang = chosen;
   if (!win.document) return lang;

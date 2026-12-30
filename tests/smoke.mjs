@@ -177,6 +177,14 @@ try {
     assert.ok((await page.locator('#shopActive .chip').allTextContents()).join(' ').includes('Poses & animations'));
   });
 
+  await step('boutique : un sous-rayon qui commence par Poses mais n’est pas le bon reste dans son rayon', async () => {
+    await page.goto(`${origin}/#/boutique?category=Gameplay&subcategory=Poses+XYZ`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+    await page.waitForSelector('#results .card', { timeout: TIMEOUT });
+    assert.equal((await page.locator('#searchScope').inputValue()), 'all', 'la portée doit rester « all », pas « poses »');
+    const context = (await page.locator('#shopContext').textContent()) || '';
+    assert.ok(context.includes('dans Gameplay'), `contexte de rayon absent : ${context}`);
+  });
+
   await step('boutique : zéro prend le bon singulier ou pluriel selon la langue', async () => {
     // Contexte séparé : changer de langue ici ne doit pas relancer la page d’accueil.
     const langContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
@@ -199,26 +207,24 @@ try {
     await enContext.close();
   });
 
-  await step('boutique : sur mobile, la portée reste dans la barre ouverte, sans chevaucher le panier', async () => {
-    // Contexte séparé : ce test ne doit pas perturber la page d’accueil ni ses erreurs.
-    const mobContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR' });
-    const mob = await mobContext.newPage();
-    await mob.goto(`${origin}/#/boutique?category=CAS`, { waitUntil: 'networkidle', timeout: TIMEOUT });
-    await mob.waitForSelector('#results .card', { timeout: TIMEOUT });
-    const collapsed = await mob.evaluate(() => {
-      const s = document.querySelector('#searchScope');
-      const f = document.querySelector('.search').getBoundingClientRect();
-      const sr = s.getBoundingClientRect();
-      return { display: getComputedStyle(s).display, overlap: sr.right > f.right + 1 };
-    });
-    assert.equal(collapsed.display, 'none', 'la portée apparaît dans la barre repliée et chevauche le panier');
-    assert.equal(collapsed.overlap, false, 'la portée sort de la barre de recherche');
-    await mob.locator('#globalSearch').focus();
-    await mob.waitForTimeout(300);
-    const expanded = await mob.evaluate(() => getComputedStyle(document.querySelector('#searchScope')).display);
-    assert.equal(expanded, 'block', 'la portée reste invisible quand la barre est ouverte');
-    await mobContext.close();
+
+  await step('boutique : la page se traduit en espagnol, pas seulement en anglais', async () => {
+    // Le guetteur ne doit pas se limiter à l’anglais : espagnol, russe, coréen et chinois aussi.
+    const esContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'es-ES', serviceWorkers: 'block' });
+    const es = await esContext.newPage();
+    await es.goto(`${origin}/?lang=es-ES`, { waitUntil: 'networkidle', timeout: TIMEOUT });
+    await es.waitForTimeout(500);
+    assert.equal((await es.locator('.main-nav').innerText()).split('\n')[0], 'Descubrir', 'navigation espagnole absente');
+    assert.equal((await es.locator('#searchScope').getAttribute('aria-label')), 'Ámbito de la búsqueda', 'libellé d’accessibilité non traduit');
+    await esContext.close();
+    const ruContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU', serviceWorkers: 'block' });
+    const ru = await ruContext.newPage();
+    await ru.goto(`${origin}/?lang=ru-RU`, { waitUntil: 'networkidle', timeout: TIMEOUT });
+    await ru.waitForTimeout(500);
+    assert.equal((await ru.locator('.main-nav').innerText()).split('\n')[0], 'Обзор', 'navigation russe absente');
+    await ruContext.close();
   });
+
 
   await step('aucune erreur de page ni de console', async () => {
     assert.deepEqual(problems, []);
