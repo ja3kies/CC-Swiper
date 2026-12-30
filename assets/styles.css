@@ -1557,3 +1557,18 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 @media (min-width: 860px) { :root[data-theme='dark'] .masthead .main-nav a[data-nav][aria-current='true']:hover { background: var(--gem); } }
 :root[data-theme='dark'] .masthead .settings-menu :is(select, .theme-toggle) { border-color: var(--ink-soft); }
 :root[data-theme='dark'] :is(.shop-filters-title, .shop-filter-group, .tabs, .catalog-head, .detail-group, .detail-foot, .detail-more) { border-color: var(--hair); }
+
+/* V31 : rythme du hero sur l'échelle --s* (titre · texte · actions · rayons). */
+.discover-hero.hero-cascade .discover-intro { padding-top: var(--s7); }
+.discover-hero .discover-intro h1 { margin-block: 0 var(--s5); }
+.discover-hero .discover-lead { margin-bottom: var(--s6); }
+.discover-hero .discover-actions { margin-bottom: var(--s7); }
+.discover-hero .discover-quick { margin-bottom: var(--s5); }
+.discover-hero .discover-stats { margin-top: 0; padding-top: 0; }
+@media (max-width: 859px) {
+  .discover-hero.hero-cascade .discover-intro { padding-top: var(--s6); }
+  .discover-hero .discover-intro h1 { margin-bottom: var(--s4); }
+  .discover-hero .discover-lead { margin-bottom: var(--s5); }
+  .discover-hero .discover-actions { margin-bottom: var(--s6); }
+  .discover-hero .discover-quick { margin-bottom: 0; }
+}
