@@ -90,7 +90,7 @@ form .row > input { flex: 1; width: auto; min-width: 180px; }
   .masthead .search input::placeholder { color: transparent; }
   .masthead .search-hint { display: none; }
   .masthead .search:focus-within { flex-basis: 250px; }
-  .masthead .search:focus-within input[type=search] { padding: 0 14px 0 38px; cursor: text; color: var(--ink); }
+  .masthead .search:focus-within input[type=search] { padding: 0 44px 0 38px; cursor: text; color: var(--ink); }
   .masthead .search:focus-within input::placeholder { color: var(--ink-soft); }
 }
 @media (max-width: 1399px) {
@@ -1393,3 +1393,21 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
   }
   .nav-item.has-menu[data-open='true'] > .nav-menu { transform: none; translate: 0 0; scale: 1; }
 }
+
+/* ——— V31 — GradientDeck UI : fondu de fin de grille (the-pudding), filet sombre (opensea, letterboxd), envoi de la recherche (shop). ——— */
+/* « Voir … de plus » : la dernière rangée s’efface dans le fond de la page, le bouton se pose sur le fondu. */
+.more { position: relative; margin-top: 0; padding-top: var(--s5); }
+.more::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 200px; pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, var(--paper) 70%); }
+.more .btn { position: relative; z-index: 1; }
+/* Thème sombre : un filet clair de 1 px borde les images des cartes et des étagères. */
+:root[data-theme='dark'] .grid .card-media, :root[data-theme='dark'] .rail .card-media { outline: 1px solid #ffffff14; outline-offset: -1px; }
+/* Recherche de l’en-tête : dès qu’un texte est saisi, un bouton rond d’envoi remplace le rappel clavier. */
+.search-go { position: absolute; right: 4px; top: 50%; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--cobalt); color: #fff; cursor: pointer; translate: 0 -50%; scale: .8; opacity: 0; visibility: hidden;
+  box-shadow: 0 4px 14px #6324e64d; transition: opacity .18s, scale .22s var(--ease-spring), background-color .16s, visibility .18s; }
+.search input:not(:placeholder-shown) ~ .search-go { opacity: 1; visibility: visible; scale: 1; }
+.search-go:hover { background: var(--cobalt-dark); }
+.search-go:active { scale: .9; }
+:root[data-theme='dark'] .search-go { background: #6B3DE8; box-shadow: 0 4px 14px #00000066; }
+:root[data-theme='dark'] .search-go:hover { background: #5A2FD4; }
