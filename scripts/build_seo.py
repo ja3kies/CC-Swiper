@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import sys
 import unicodedata
 from html import escape
 from pathlib import Path
@@ -87,7 +88,29 @@ def build(records):
     return files
 
 
-def main():
+def differences(files, root=ROOT):
+    """Pages absentes, différentes ou en trop par rapport à ce qui est généré."""
+    stale = []
+    for path, text in sorted(files.items()):
+        target = root / path
+        try:
+            current = target.read_text(encoding="utf-8")
+        except OSError:
+            current = None
+        if current != text:
+            stale.append(path)
+    out = root / "catalogue"
+    if out.is_dir():
+        for old in sorted(out.glob("*.html")):
+            if f"catalogue/{old.name}" not in files:
+                stale.append(f"catalogue/{old.name}")
+    return stale
+
+
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args and args != ["--check"]:
+        raise SystemExit("Usage : python3 scripts/build_seo.py [--check]")
     shards = sorted((ROOT / "assets").glob("catalogue-*.ndjson"))
     records = [json.loads(l) for f in shards for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
     files = build(records)
@@ -96,6 +119,15 @@ def main():
         f"## Pages\n\n- [Créateurs et leurs CC]({SITE}catalogue/)\n- [Application]({SITE})\n\n"
         "## Données brutes (une fiche JSON par ligne)\n\n"
         + "".join(f"- [{f.name}]({RAW}assets/{f.name})\n" for f in shards))
+    if args == ["--check"]:
+        stale = differences(files)
+        if stale:
+            shown = ", ".join(stale[:10]) + (f" (+{len(stale) - 10})" if len(stale) > 10 else "")
+            print(f"Pages générées périmées ou manquantes : {shown}")
+            print("Lance : python3 scripts/sync.py")
+            return 1
+        print(f"OK : {len(files)} pages générées à jour")
+        return 0
     out = ROOT / "catalogue"
     out.mkdir(exist_ok=True)
     for old in out.glob("*.html"):
@@ -104,7 +136,8 @@ def main():
     for path, text in files.items():
         (ROOT / path).write_text(text, encoding="utf-8", newline="\n")
     print(f"référencement : {len(files)} fichiers")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

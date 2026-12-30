@@ -50,6 +50,17 @@ class CheckLiveTest(unittest.TestCase):
                 code = check_live.check_once(Path(folder), hosts=(("Test", "https://exemple.test/"),), get=lambda url: None)
         self.assertEqual(code, 2)
 
+    def test_un_hebergeur_injoignable_ne_passe_pas_en_silence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            write_site(Path(folder))
+            ok = fake_get("a" * 64, "oobega-v1")
+            get = lambda url: ok(url) if "un.test" in url else None
+            hosts = (("OK", "https://un.test/"), ("HS", "https://deux.test/"))
+            with redirect_stdout(io.StringIO()) as out:
+                code = check_live.check_once(Path(folder), hosts=hosts, get=get)
+        self.assertEqual(code, 1)
+        self.assertIn("injoignable", out.getvalue())
+
     def test_wait_reessaie_jusqu_a_la_bonne_version(self):
         answers = iter([1, 2, 0])
         slept, logs = [], []

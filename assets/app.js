@@ -13,6 +13,7 @@ import * as coffre from './js/ui/coffre.js';
 import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart } from './js/ui/cabine.js';
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
 import { bindSuggest } from './js/ui/suggest.js';
+import { track, routeName } from './js/core/analytics.js';
 import * as secrets from './js/core/secrets.js';
 import { extractUrls, parseLink, withScheme, entryFromBookmark } from './js/core/links.js';
 import { parseLines } from './js/core/ndjson.js';
@@ -38,6 +39,7 @@ function paint() {
     set($('#view'), view.shell(params));
     if (mounted) window.scrollTo(0, 0);
     mounted = key;
+    track('page_view', routeName(path, params));
     document.title = `${view.title} · Oobega`;
     document.body.dataset.page = path;
     for (const a of document.querySelectorAll('[data-nav]')) a.setAttribute('aria-current', String(a.dataset.nav === path));
@@ -56,6 +58,7 @@ function paint() {
     }
   } catch (err) {
     console.error(err);
+    track('error', 'autre');
     toast(err?.message || String(err));
   }
   if (params.item && !state.items.has(params.item)) {
@@ -237,6 +240,10 @@ async function toggleFavorite(id) {
   rebuild();
   render();
 }
+function trackFavorite() {
+  const { path, params } = route();
+  track('favorite', routeName(path, params));
+}
 function newCollection(itemId) {
   const dialog = $('#collectionDialog');
   dialog.dataset.item = itemId || '';
@@ -244,7 +251,7 @@ function newCollection(itemId) {
 }
 
 const actions = {
-  favorite: (el) => toggleFavorite(el.dataset.id),
+  favorite: (el) => { trackFavorite(); return toggleFavorite(el.dataset.id); },
   more: (el) => go({ n: el.dataset.n }, undefined, true),
   'creator-edit': (el) => openCreator(el.dataset.name),
   'creator-unlink': (el) => removeCreatorLink(el.dataset.url, el.dataset.name),
@@ -464,7 +471,7 @@ function bindEvents() {
       });
       return;
     }
-    if (form.id === 'searchForm') { location.hash = `#/boutique?q=${encodeURIComponent(new FormData(form).get('q'))}`; return; }
+    if (form.id === 'searchForm') { track('search', 'boutique'); location.hash = `#/boutique?q=${encodeURIComponent(new FormData(form).get('q'))}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();
       if (!name) return;
@@ -677,6 +684,7 @@ async function start() {
     }
   } catch (err) {
     console.error(err);
+    track('error', 'autre');
     set($('#view'), html`<div class="empty"><picture><source srcset="./assets/brand/emotes/emote-error-spin.svg" media="(prefers-reduced-motion: no-preference)"><img class="state-emote" src="./assets/brand/emotes/emote-error.svg" alt="" width="128" height="128" decoding="async"></picture><h2>Oobega n’a pas pu démarrer</h2><p>${navigator.onLine ? 'Le chargement a échoué.' : 'Tu sembles hors ligne.'} Tes données locales n’ont pas été modifiées.</p>
       <div class="row"><button type="button" class="btn primary" id="retry">Réessayer</button></div><p class="note">Détail : ${err.message}</p></div>`);
     $('#retry').addEventListener('click', () => location.reload());

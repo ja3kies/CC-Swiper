@@ -3,6 +3,7 @@
 from __future__ import annotations
 import hashlib
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -43,6 +44,30 @@ for field in ("id", "filename"):
     if len(set(values)) != len(values):
         raise SystemExit(f"Duplicate values in {field}")
 
+# Schéma strict : types, longueurs bornées, aucun caractère de contrôle (données publiques propres).
+ID_RE = re.compile(r"^[0-9a-f]{8,32}$")
+CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
+TEXT_LIMITS = {"title": (1, 200), "filename": (1, 255), "creator": (0, 80), "description": (0, 600),
+               "category": (1, 60), "subcategory": (0, 60), "previewAlt": (0, 200), "previewCredit": (0, 120)}
+for row in rows:
+    if not isinstance(row, dict):
+        raise SystemExit("Catalogue record is not an object")
+    item_id = str(row.get("id", ""))
+    if not ID_RE.match(item_id):
+        raise SystemExit(f"Identifiant inattendu : {item_id!r}")
+    for field, (low, high) in TEXT_LIMITS.items():
+        if field not in row:
+            continue
+        value = row.get(field)
+        if not isinstance(value, str):
+            raise SystemExit(f"Champ texte non textuel dans {row['filename']} : {field}")
+        if not low <= len(value) <= high:
+            raise SystemExit(f"Champ texte hors bornes dans {row['filename']} : {field} ({len(value)} caractères)")
+        if CONTROL_RE.search(value):
+            raise SystemExit(f"Caractère de contrôle dans {row['filename']} : {field}")
+    if not isinstance(row.get("links", []), list):
+        raise SystemExit(f"links doit être une liste : {row['filename']}")
+
 allowed_kinds = {"cc-page", "creator-profile", "preview-source", "creator-shop", "creator-downloads", "collection"}
 # Banned: ccsims.com is not an approved preview source.
 BANNED_HOSTS = {"ccsims.com"}
@@ -62,20 +87,40 @@ def host_matches(hostname, domains):
     host = (hostname or "").lower()
     return any(host == d or host.endswith("." + d) for d in domains)
 
+def clean_url_problem(url: str) -> str:
+    value = str(url or "")
+    if not value or len(value) > 2000:
+        return "longueur vide ou hors bornes"
+    if any(ch.isspace() or ord(ch) < 32 for ch in value):
+        return "espace ou caractère de contrôle"
+    parsed = urlparse(value)
+    if parsed.scheme != "https" or not parsed.netloc:
+        return "adresse https attendue"
+    if parsed.username or parsed.password:
+        return "identifiants dans l’adresse"
+    return ""
+
 for row in rows:
     for link in row.get("links", []):
+        if not isinstance(link, dict):
+            raise SystemExit(f"Link is not an object in {row['filename']}")
+        problem = clean_url_problem(link.get("url", ""))
+        if problem:
+            raise SystemExit(f"Unsafe or malformed link in {row['filename']}: {problem}")
         parsed = urlparse(str(link.get("url", "")))
-        if parsed.scheme != "https" or not parsed.netloc:
-            raise SystemExit(f"Unsafe or malformed link in {row['filename']}: {link.get('url')}")
         if link.get("kind") not in allowed_kinds:
             raise SystemExit(f"Unknown link kind in {row['filename']}: {link.get('kind')}")
+        label = link.get("label")
+        if not isinstance(label, str) or not label.strip() or len(label) > 80 or CONTROL_RE.search(label):
+            raise SystemExit(f"Missing or invalid link label in {row['filename']}: {link.get('url')}")
         if host_matches(parsed.hostname, BANNED_HOSTS):
             raise SystemExit(f"Banned source host in {row['filename']}: {parsed.hostname}")
     preview = row.get("previewUrl")
     if preview:
+        problem = clean_url_problem(preview)
+        if problem:
+            raise SystemExit(f"Unsafe preview URL in {row['filename']}: {problem}")
         parsed = urlparse(str(preview))
-        if parsed.scheme != "https" or not parsed.netloc:
-            raise SystemExit(f"Unsafe preview URL in {row['filename']}: {preview}")
         if host_matches(parsed.hostname, BANNED_HOSTS) or not host_matches(parsed.hostname, APPROVED_PREVIEW_HOSTS):
             raise SystemExit(f"Unapproved public preview host in {row['filename']}: {parsed.hostname}")
         if not row.get("previewAlt") or not row.get("previewCredit"):
@@ -98,6 +143,16 @@ if INDEX_PATH.is_file():
             except json.JSONDecodeError as exc:
                 raise SystemExit(f"preview-index.ndjson:{line_no}: {exc}") from exc
 index_by_id = {entry.get("itemId"): entry for entry in index_rows}
+if len(index_by_id) != len(index_rows):
+    raise SystemExit("Duplicate itemId in preview-index.ndjson")
+for entry in index_rows:
+    if not isinstance(entry, dict) or not ID_RE.match(str(entry.get("itemId", ""))):
+        raise SystemExit(f"Invalid preview-index entry: {entry.get('itemId') if isinstance(entry, dict) else entry!r}")
+    for field in ("sourcePage", "finalUrl", "imageUrl", "finalImage"):
+        if entry.get(field):
+            problem = clean_url_problem(entry[field])
+            if problem:
+                raise SystemExit(f"Invalid preview-index {field} for {entry.get('itemId')}: {problem}")
 
 
 def url_slug(url):

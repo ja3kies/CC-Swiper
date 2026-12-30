@@ -11,6 +11,7 @@ Le site est fait de fichiers statiques. Il n’y a ni build ni serveur à lancer
 | Relais `/api/meta` | Workflow `Relais Cloudflare` (`.github/workflows/deploy-worker.yml`) | À chaque poussée sur `main` qui change `worker.js`, `wrangler.jsonc`, `page-meta.js`, `links.js` |
 | Aperçus et images | Workflows `Aperçus depuis Tumblr` et `Cache des aperçus` | Chaque lundi, à la main, ou après une poussée qui change le catalogue (Cache des aperçus) ; PR `previews/auto` (Tumblr) ou `previews/cache` (images) |
 | Contrôle du site en ligne | Workflow `Site en ligne` (`.github/workflows/live-check.yml`) | À chaque poussée sur `main` : attend le déploiement, compare les versions, puis ouvre le site public dans Chromium |
+| Compteurs d’audience (`/api/event`) | Même Worker `oobega`, dataset `oobega_events` (Analytics Engine) | Écrits à chaque vue, sans cookie ; lus par le workflow `Audience agrégée` (à la main) |
 
 Les workflows `Validate CC Vault` (tests et catalogue), `Synchronisation automatique` (régénère `catalogue/`, `sitemap.xml`, `llms.txt` sur `main`) et `Site en ligne` (vérifie le site public) ne déploient rien.
 
@@ -18,7 +19,7 @@ Les workflows `Validate CC Vault` (tests et catalogue), `Synchronisation automat
 
 1. **GitHub Pages** : Settings → Pages → Source = `Deploy from a branch`, branche `main`, dossier `/ (root)`. Rien d’autre à faire : Pages republie à chaque poussée.
 2. **Cloudflare Workers Builds** : dans le tableau de bord Cloudflare, le projet `oobega` est déjà relié au dépôt `ja3kies/CC-Swiper`, branche `main`, commande de déploiement vide. Il republie seul à chaque poussée. Le projet `cc-swiper` (relais) suit le même dépôt.
-3. **Relais Cloudflare** : les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` sont déjà dans GitHub → Settings → Secrets and variables → Actions. Vérifié le 30/12/2026 : un passage manuel du workflow `Relais Cloudflare` a réussi (version `3ab2c3da`). Sans ces secrets, le workflow saute le déploiement sans échouer ; le relais déjà en ligne continue de marcher.
+3. **Relais Cloudflare** : les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` sont déjà dans GitHub → Settings → Secrets and variables → Actions. Vérifié le 30/12/2026 : un passage manuel du workflow `Relais Cloudflare` a réussi (version `3ab2c3da`). Sans ces secrets, le workflow saute le déploiement sans échouer ; le relais déjà en ligne continue de marcher. `wrangler.jsonc` déclare aussi la liaison `ANALYTICS` (dataset `oobega_events`) pour les compteurs d’audience ; si le compte Cloudflare refuse cette liaison au déploiement, la retirer : le relais continue de marcher, et `/api/event` répond 204 sans rien enregistrer. Pour lire les compteurs (workflow `Audience agrégée` ou `python3 scripts/analytics_report.py`), le jeton doit avoir la permission « Account Analytics: Read » ; sinon l’API répond 401.
 4. **Domaine** (plus tard) : `python3 scripts/set_domain.py https://ton-domaine.fr/`, puis commit et poussée sur `main` (voir `docs/LAUNCH.md`).
 
 ## Vérifier ce qui est en ligne
@@ -27,7 +28,7 @@ Les workflows `Validate CC Vault` (tests et catalogue), `Synchronisation automat
 python3 scripts/check_live.py
 ```
 
-Le script compare le manifeste du catalogue et la version du service worker (`CACHE` dans `sw.js`) sur GitHub Pages et sur Cloudflare avec les fichiers locaux. Il sort en erreur si un hébergeur joignable sert une version plus ancienne. Après une poussée, GitHub Pages peut mettre une minute à publier : relancer le script un peu plus tard, ou ajouter `--wait 300` pour qu’il réessaie toutes les 10 s pendant 300 s.
+Le script compare le manifeste du catalogue et la version du service worker (`CACHE` dans `sw.js`) sur GitHub Pages et sur Cloudflare avec les fichiers locaux. Il sort en erreur si un hébergeur sert une version plus ancienne ou s’il ne répond pas (un seul hébergeur joignable ne suffit plus). Après une poussée, GitHub Pages peut mettre une minute à publier : relancer le script un peu plus tard, ou ajouter `--wait 300` pour qu’il réessaie toutes les 10 s pendant 300 s.
 
 Le workflow `Site en ligne` fait ce contrôle tout seul après chaque poussée sur `main` : il suit le dernier `main` (la synchronisation automatique peut pousser juste après), attend que les deux hébergeurs servent la nouvelle version (trois essais de 180 s), puis lance `node tests/live.mjs` dans Chromium sur GitHub Pages. Ce test vérifie : manifeste et cache en ligne égaux au dépôt, catalogue complet, service worker installé, aucun téléchargement inutile (`preview-index.ndjson`), aucun avertissement de préchargement, aucune erreur de page ou de console, ouverture d’une fiche et annuaire des créateurs. Un échec s’affiche en annotation dans le résumé du travail. À la main : Actions → `Site en ligne` → `Run workflow`. En local : `node tests/live.mjs` (Playwright et Chromium requis, voir README).
 

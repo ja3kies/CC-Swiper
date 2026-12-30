@@ -35,8 +35,27 @@ def apply(record, entries):
     return False
 
 
+def validate_entries(entries):
+    problems = []
+    if not isinstance(entries, list):
+        raise SystemExit("scripts/cc-pages.json doit contenir une liste")
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            problems.append(f"entrée {index} : objet attendu")
+            continue
+        url = str(entry.get("url") or "")
+        if not url.startswith("https://") or "@" in url or any(ch.isspace() for ch in url):
+            problems.append(f"entrée {index} : adresse invalide {url!r}")
+        for field in ("creator", "piece"):
+            if not str(entry.get(field) or "").strip():
+                problems.append(f"entrée {index} : {field} vide")
+    if problems:
+        raise SystemExit("scripts/cc-pages.json invalide :\n  " + "\n  ".join(problems))
+
+
 def main():
     entries = json.loads((ROOT / "scripts" / "cc-pages.json").read_text(encoding="utf-8"))
+    validate_entries(entries)
     total = 0
     for path in sorted((ROOT / "assets").glob("catalogue-[0-9][0-9].ndjson")):
         lines = path.read_text(encoding="utf-8").splitlines()
