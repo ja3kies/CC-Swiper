@@ -325,7 +325,8 @@ export const shop = (remote) => ({
     $('#shopContext').textContent = `${where} · ${p.sort ? `tri : ${p.sort === 'title' ? 'nom' : 'créateur'}` : 'images d’abord'}`;
     set($('#results'), rows.length
       ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}`
-      : empty('Rien dans ce rayon', 'Aucune pièce ne correspond à ces filtres.', filterKeys.some((k) => p[k]) ? html`<a class="btn primary" href="#/boutique">Effacer les filtres</a>` : '', 'filter'));
+      : p.q ? empty('Aucun résultat', 'Essaie un autre mot ou efface la recherche.', html`<a class="btn primary" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`, 'searching')
+        : empty('Rien dans ce rayon', 'Aucune pièce ne correspond à ces filtres.', filterKeys.some((k) => p[k]) ? html`<a class="btn primary" href="#/boutique">Effacer les filtres</a>` : '', 'filter'));
   },
 });
 

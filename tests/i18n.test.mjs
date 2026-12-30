@@ -29,6 +29,7 @@ test('langue : nombres, pluriels et attributs traduits par règle', () => {
   assert.equal(translate('Haut précédent', 'en'), 'Previous Top');
   assert.equal(translate('Profil du créateur : Patreon', 'en'), 'Creator profile: Patreon');
   assert.equal(translate('Boutique · Oobega', 'en'), 'Shop · Oobega');
+  assert.equal(translate('SEOULSOUL — aperçu officiel', 'en'), 'SEOULSOUL — official preview');
 });
 
 test('langue : un texte inconnu ou déjà traduit n’est pas retouché', () => {

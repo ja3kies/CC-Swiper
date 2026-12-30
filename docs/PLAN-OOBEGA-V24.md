@@ -1,4 +1,4 @@
-# Plan Oobega V23 — Boutique : variante Rayons et repères visuels
+# Plan Oobega V24 — Boutique : variante Rayons et repères visuels
 
 Date : 30 décembre 2026. Suite de V19 (filtres actifs) et du prototype revu par l’utilisateur.
 
