@@ -320,6 +320,14 @@ const actions = {
     // L’aperçu est l’image sans classe .from-game ; la vignette du jeu reste en dessous.
     const img = $('#bigImage img:not(.from-game)') || $('#bigImage img');
     if (img) {
+      const box = img.closest('#bigImage');
+      if (box) {
+        // Squelette discret pendant le chargement, puis fondu de la nouvelle image.
+        box.classList.add('is-swapping');
+        const settle = () => box.classList.remove('is-swapping');
+        img.addEventListener('load', settle, { once: true });
+        img.addEventListener('error', settle, { once: true });
+      }
       img.removeAttribute('data-fallback-used');
       if (el.dataset.fallback) img.dataset.fallback = el.dataset.fallback; else img.removeAttribute('data-fallback');
       img.src = el.dataset.url;
@@ -327,6 +335,8 @@ const actions = {
     const credit = $('#imageCredit');
     if (credit) credit.textContent = el.dataset.credit ? `Image : ${el.dataset.credit}` : '';
     for (const b of el.parentElement.children) b.setAttribute('aria-pressed', String(b === el));
+    // La pastille glisse jusqu’à la vignette choisie.
+    el.parentElement.style.setProperty('--thumb-x', `${el.offsetLeft}px`);
   },
   'save-remote': (el) => saveRemote(el.dataset.id),
   retry: () => render(),
