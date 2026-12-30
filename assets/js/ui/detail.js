@@ -65,6 +65,7 @@ export function detail(it) {
       <ol class="states">${STATES.map((s) => html`<li class="${it[s.key] ? 'on ' + s.key : ''}"><i class="gem" aria-hidden="true"></i><span>${s.label}</span><small>${it[s.key] ? 'oui' : 'non'}</small></li>`)}</ol>
       <section class="detail-group">
         <h3>Dans ton coffre</h3>
+        ${!stored.length ? html`<p class="note">Aucun fichier rangé ici pour ce CC.</p>` : ''}
         ${stored.length ? html`<ul class="files">${stored.map((b) => html`<li><span class="path">${b.name}</span><small>${fileSize(b.size)}</small>
           <span class="row">${stored.length > 1 ? html`<button type="button" class="btn small" data-action="download-stored" data-id="${b.id}" aria-label="Télécharger ${b.name}">Télécharger ce fichier</button>` : ''}<button type="button" class="btn small danger" data-action="remove-stored" data-id="${b.id}" aria-label="Retirer ${b.name} du coffre">Retirer du coffre</button></span></li>`)}</ul>` : ''}
         <label class="btn small">${icon('upload-01')} Ajouter un fichier au coffre<input type="file" data-files="coffre" data-item="${it.id}" accept=".package,.ts4script,.zip" class="visually-hidden"></label>
@@ -130,13 +131,28 @@ export function syncDetail(id, returnTo = null) {
   set($('#detailBody'), detail(it));
   if (!dialog.open) { dialog.showModal(); track('detail_open', 'item'); }
   $('#detailBody').scrollTop = scroll;
+  // La pastille de la galerie se pose sur la vignette active.
+  const thumb = $('#detailBody .thumbs [aria-pressed="true"]');
+  if (thumb) thumb.parentElement.style.setProperty('--thumb-x', `${thumb.offsetLeft}px`);
   shownId = id;
   if (wasFile) $('#detailBody input[data-files="coffre"]')?.focus({ preventScroll: true });
 }
 
+/* Secousse courte sur le champ fautif, retirée dès la fin de l’animation. */
+function shake(el) {
+  if (!el) return;
+  el.classList.remove('shake');
+  el.addEventListener('animationend', () => el.classList.remove('shake'), { once: true });
+  // Force le navigateur à rejouer l’animation si elle vient d’être jouée.
+  void el.offsetWidth;
+  el.classList.add('shake');
+}
 export async function linkSource(id, value) {
   const found = parseLink(value);
-  if (!found || found.platform === 'pinterest') return toast('Colle l’adresse de la page du CC, pas une épingle.');
+  if (!found || found.platform === 'pinterest') {
+    shake(document.querySelector('#detailBody #sourceUrl'));
+    return toast('Colle l’adresse de la page du CC, pas une épingle.');
+  }
   const it = state.items.get(id);
   if (it.pages.includes(found.url)) return toast('Cette page est déjà liée.');
   if (it.pages.length >= 3) return toast('3 pages au maximum.');
