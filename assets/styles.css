@@ -725,7 +725,7 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
 .card .card-title { margin: 0; font-size: 15px; }
 .discover-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(24px, 5vw, 72px); align-items: center; padding: clamp(4px, 2vw, 20px) 0 var(--s7); }
 .discover-intro { min-width: 0; }
-.discover-intro h1 { font-size: clamp(42px, 4.6vw, 68px); line-height: 1.08; letter-spacing: -.03em; margin-bottom: var(--s5); text-wrap: balance; background: linear-gradient(100deg, var(--ink) 0%, var(--cobalt) 55%, var(--teal) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.discover-intro h1 { font-size: clamp(40px, 4.9vw, 82px); line-height: 1; letter-spacing: -.035em; margin-bottom: var(--s5); text-wrap: balance; text-transform: uppercase; background: linear-gradient(100deg, var(--ink) 0%, var(--cobalt) 55%, var(--teal) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; animation: hero-rise .74s var(--ease-out) .16s backwards; }
 :root[data-theme='dark'] .discover-intro h1 { background-image: linear-gradient(100deg, #F2EFFF 0%, var(--cobalt) 55%, var(--teal) 100%); }
 .discover-lead { font-size: 17px; line-height: 1.6; color: var(--ink-soft); max-width: 46ch; margin-bottom: var(--s5); }
 .discover-actions { gap: var(--s3); margin-bottom: var(--s5); }
@@ -1112,7 +1112,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: 1; 
 .discover-intro { display: flex; flex-direction: column; align-items: flex-start; }
 .discover-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 var(--s4); padding: 6px 12px 6px 10px; border: 1px solid #d9d2f7; border-radius: 999px; background: #ffffffc4; color: var(--ink); font-size: 12px; font-weight: 700; letter-spacing: .08em; box-shadow: 0 4px 14px #170b420f; }
 .discover-eyebrow-gem { width: 12px; height: 12px; flex: none; border-radius: 3px; transform: rotate(45deg); background: linear-gradient(135deg, #ecff9c 0%, var(--gem) 55%, #5fd900 100%); box-shadow: 0 0 0 3px #96ff0026; }
-.discover-intro h1 { margin-bottom: var(--s4); }
 .discover-lead { margin-bottom: var(--s4); }
 .discover-intro-foot { width: 100%; }
 .discover-stats { display: flex; flex-wrap: wrap; gap: var(--s5); width: 100%; max-width: 560px; margin: var(--s4) 0 0; padding: var(--s4) 0 0; border-top: 1px solid var(--line); list-style: none; }
@@ -1131,7 +1130,6 @@ input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: 1; 
 @media (max-width: 960px) {
   .discover-hero { overflow-x: clip; }
   .discover-hero::after { left: auto; right: -84px; top: -18px; width: 170px; height: 170px; }
-  .discover-intro-foot { padding-top: 0; }
   .discover-stats { max-width: 540px; }
 }
 @media (max-width: 600px) {
@@ -1331,7 +1329,6 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 @keyframes hero-pop { from { opacity: 0; translate: 0 10px; scale: .9; } }
 .discover-eyebrow-gem { animation: eyebrow-gem 4.6s ease-in-out 1.4s infinite; }
 @keyframes eyebrow-gem { 0%, 100% { transform: rotate(45deg) scale(1); } 50% { transform: rotate(54deg) scale(1.14); } }
-.discover-intro h1 { animation: hero-rise .74s var(--ease-out) .16s backwards; }
 @keyframes hero-rise { from { opacity: 0; translate: 0 26px; scale: .985; } }
 .discover-lead { animation: hero-rise .64s var(--ease-out) .26s backwards; }
 .discover-actions { animation: hero-pop .6s var(--ease-spring) .34s backwards; }
@@ -1458,7 +1455,6 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 :root[data-theme='dark'] .search-go:hover { background: #5A2FD4; }
 
 /* V26 : tuiles de rayons avec vraie image (entière) et pastille élastique sous l'onglet actif. */
-.discover-intro h1 { font-size: clamp(38px, 3.7vw, 62px); }
 .nav-ink { position: absolute; z-index: 0; border-radius: 999px; background: var(--white); transition: left .34s cubic-bezier(.3, .9, .3, 1), right .34s cubic-bezier(.3, .9, .3, 1), opacity .2s; }
 .nav-ink[data-dir='right'] { transition-delay: .09s, 0s, 0s; }
 .nav-ink[data-dir='left'] { transition-delay: 0s, .09s, 0s; }
@@ -1474,7 +1470,6 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 /* V27 : un grand titre, une action principale, le reste en retrait. */
 .discover-intro { position: relative; z-index: 2; }
 .discover-stage { position: relative; z-index: 1; }
-.discover-intro h1 { font-size: clamp(44px, 5.6vw, 92px); line-height: .98; letter-spacing: -.045em; margin-bottom: var(--s5); }
 .discover-intro h1 span { display: block; }
 .discover-lead { font-size: 18px; margin-bottom: var(--s5); }
 .discover-actions { align-items: center; gap: var(--s5); margin-bottom: 0; }
@@ -1487,7 +1482,7 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
   .masthead .main-nav { margin-inline: auto; gap: clamp(0px, 1vw, 16px); }
   .masthead .search { margin-left: 0; }
 }
-@media (max-width: 859px) { .discover-intro h1 { font-size: clamp(38px, 11.6vw, 60px); } }
+@media (max-width: 859px) { .discover-intro h1 { font-size: clamp(32px, 10vw, 54px); } }
 /* Rayons du hero (prototype A retenu) : pastille avec vignette ronde. */
 .discover-quick { gap: 10px; }
 .discover-quick .chip.quick-tile { flex: none; display: flex; align-items: center; gap: 10px; padding: 5px 18px 5px 5px; border-radius: 999px; }
@@ -1496,8 +1491,6 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 .quick-tile .card-media:has(img) .poster { visibility: hidden; }
 .quick-tile .poster-by, .quick-tile .poster-name { display: none; }
 /* V28 : accroche éditoriale en capitales. */
-.discover-intro h1 { text-transform: uppercase; font-size: clamp(40px, 4.9vw, 82px); line-height: 1; letter-spacing: -.035em; }
-@media (max-width: 859px) { .discover-intro h1 { font-size: clamp(32px, 10vw, 54px); } }
 .masthead .nav-item.settings .settings-menu { left: auto; right: 0; }
 
 /* V29 mobile : une colonne, la vitrine sur toute la largeur sous le texte. Aussi en tête : le panier reste centré. */
