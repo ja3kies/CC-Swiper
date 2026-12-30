@@ -1066,6 +1066,63 @@ select[data-param="creator"], select[data-param="creator"] option, [data-keep-ca
   .hero-note { font-size: 12px; }
 }
 
+/* ——— V27 — Mouvement emprunté (transitions.dev, beui.dev, affectui, bencho.dev), en CSS simple. ——— */
+/* Pages catalogue : la page suivante se fond dans la précédente (navigation entre langues, index et fiches). */
+@view-transition { navigation: auto; }
+/* Entrée en cascade des douze premiers éléments ; les suivants arrivent tout de suite. */
+.catalog-grid li, .catalog-list li { animation: catalog-rise .32s cubic-bezier(.2, .8, .2, 1) backwards; }
+.catalog-grid li:nth-child(2), .catalog-list li:nth-child(2) { animation-delay: .03s; }
+.catalog-grid li:nth-child(3), .catalog-list li:nth-child(3) { animation-delay: .06s; }
+.catalog-grid li:nth-child(4), .catalog-list li:nth-child(4) { animation-delay: .09s; }
+.catalog-grid li:nth-child(5), .catalog-list li:nth-child(5) { animation-delay: .12s; }
+.catalog-grid li:nth-child(6), .catalog-list li:nth-child(6) { animation-delay: .15s; }
+.catalog-grid li:nth-child(7), .catalog-list li:nth-child(7) { animation-delay: .18s; }
+.catalog-grid li:nth-child(8), .catalog-list li:nth-child(8) { animation-delay: .21s; }
+.catalog-grid li:nth-child(9), .catalog-list li:nth-child(9) { animation-delay: .24s; }
+.catalog-grid li:nth-child(10), .catalog-list li:nth-child(10) { animation-delay: .27s; }
+.catalog-grid li:nth-child(11), .catalog-list li:nth-child(11) { animation-delay: .30s; }
+.catalog-grid li:nth-child(12), .catalog-list li:nth-child(12) { animation-delay: .33s; }
+@keyframes catalog-rise { from { opacity: 0; transform: translateY(8px); } }
+.catalog-count { font-variant-numeric: tabular-nums; }
+/* Le titre se souligne du bord gauche au survol, sans saut de mise en page. */
+a.catalog-title { display: inline; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 1.5px; transition: background-size .22s cubic-bezier(.2, .8, .2, 1); }
+a.catalog-title:hover, a.catalog-title:focus-visible { background-size: 100% 1.5px; text-decoration: none; }
+.catalog-list li .catalog-kind { transition: border-color .18s, color .18s; }
+.catalog-list li:hover .catalog-kind { border-color: var(--cobalt); color: var(--ink); }
+.theme-toggle .icon { transition: transform .3s cubic-bezier(.2, .8, .2, 1.3); }
+.theme-toggle:active .icon { transform: rotate(-40deg) scale(.86); }
+.catalog-tile { transition: border-color .18s, box-shadow .18s, transform .18s cubic-bezier(.2, .8, .2, 1.2); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Fiche CC : ouverture plus posée, fondu de la galerie, pastille qui glisse, losanges qui éclosent, secousse d’erreur. */
+#detailDialog[open] { animation: detail-in .26s cubic-bezier(.2, .8, .2, 1) both; }
+#detailDialog::backdrop { animation: backdrop-in .2s ease-out; }
+@keyframes detail-in { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+@keyframes backdrop-in { from { opacity: 0; } }
+.card-media.big img { transition: opacity .28s ease; }
+#bigImage.is-swapping img { opacity: 0; }
+#bigImage::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .55) 50%, transparent 80%); background-size: 200% 100%; }
+#bigImage.is-swapping::after { opacity: 1; animation: gallery-shimmer 1.1s linear infinite; }
+@keyframes gallery-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+:root[data-theme='dark'] #bigImage::after { background-image: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .16) 50%, transparent 80%); }
+.thumbs { position: relative; }
+.thumbs::before { content: ''; position: absolute; top: 3px; left: 0; width: 64px; height: 80px; border: 2px solid var(--cobalt); border-radius: 12px; pointer-events: none;
+  transform: translateX(var(--thumb-x, 0px)); transition: transform .24s cubic-bezier(.2, .8, .2, 1.25); }
+.thumbs button { transition: scale .12s; }
+.thumbs button:active { scale: .94; }
+.thumbs button[aria-pressed='true'] { border-color: transparent; }
+.detail .states li .gem { transition: background-color .2s, scale .2s; }
+.detail .states li.on .gem { animation: state-pop .34s cubic-bezier(.2, .8, .2, 1.55) backwards; }
+.detail .states li:nth-child(2).on .gem { animation-delay: .04s; }
+.detail .states li:nth-child(3).on .gem { animation-delay: .08s; }
+.detail .states li:nth-child(4).on .gem { animation-delay: .12s; }
+@keyframes state-pop { from { opacity: 0; transform: rotate(45deg) scale(.2); } }
+.shake { animation: shake .3s ease; }
+@keyframes shake { 0%, 100% { translate: 0; } 20% { translate: -5px 0; } 40% { translate: 5px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+
 /* ——— Pages catalogue : listes par créateur, thème clair/sombre et deux langues. ——— */
 .catalog { max-width: 1080px; margin: 0 auto; padding: clamp(28px, 5vw, 52px) var(--gutter) var(--s7); }
 .catalog-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-bottom: var(--s5); font-size: 13px; color: var(--ink-soft); }
