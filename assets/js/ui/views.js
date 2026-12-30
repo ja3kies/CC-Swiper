@@ -48,6 +48,23 @@ const heroSlide = (picked) => {
   if (!main) return '';
   return html`<div class="loge-slide">${lookCard(main, 'loge-main', true)}<div class="loge-minis">${minis.map((it) => lookCard(it, 'loge-mini'))}</div></div>`;
 };
+/* Les chiffres du hero comptent jusqu’à leur valeur, en échelon, au premier affichage. */
+function countUp(root) {
+  const cells = [...root.querySelectorAll('.discover-stats strong[data-count]')];
+  for (const [i, el] of cells.entries()) {
+    const target = Number(el.dataset.count);
+    if (!Number.isFinite(target) || target <= 0) continue;
+    const start = performance.now() + 540 + i * 90;
+    el.textContent = nf.format(0);
+    const run = (now) => {
+      if (!el.isConnected) return;
+      const t = Math.min(1, Math.max(0, (now - start) / 900));
+      el.textContent = nf.format(Math.round(target * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) requestAnimationFrame(run);
+    };
+    requestAnimationFrame(run);
+  }
+}
 
 function stopHero() { clearTimeout(heroTimer); heroTimer = null; }
 function heroBlocked() { return heroHover || heroFocus || document.hidden || !heroVisible || noMotion(); }
@@ -190,6 +207,10 @@ export const discover = {
     const connected = state.handles.has('mods') || state.files.length || state.matches.length;
     const { picked, mine, todoAll, recent, quick, rays, trend, topCreators, secondary } = discoverModel({ items, turn, connected });
     const todo = todoAll.slice(0, 12);
+    const catalogue = items.filter((it) => it.inCatalogue);
+    const creatorTotal = unique(catalogue, 'creator').length;
+    const totals = [[catalogue.length, 'pièces'], [creatorTotal, 'créateurs'], [rays.length, 'rayons']];
+    const firstMount = !heroMounted;
     // Un favori ou un panier ne doit pas remettre les étagères au début.
     const rails = new Map();
     for (const section of document.querySelectorAll('#discover .shelf')) {
@@ -200,18 +221,25 @@ export const discover = {
     set($('#discover'), html`
       <section class="discover-hero hero-cascade">
         <div class="discover-intro">
+          <p class="discover-eyebrow"><span class="discover-eyebrow-gem" aria-hidden="true"></span>La loge Oobega</p>
           <h1>Habille tes Sims.<br>On range le reste.</h1>
           <p class="discover-lead">Retrouve les pièces que tu as repérées, celles que tu as téléchargées et celles qui sont vraiment dans ton jeu.</p>
           <div class="row discover-actions"><a class="btn go" href="#/boutique">Parcourir la boutique</a>
             <a class="btn" href="${secondary[1]}">${secondary[0]}</a></div>
-          ${quick.length ? html`<nav class="discover-quick" aria-label="Recherches courantes">${quick.map(([label, sub]) => html`<a class="chip" href="${`#/boutique?category=CAS&subcategory=${encodeURIComponent(sub)}`}">${label}</a>`)}</nav>` : ''}
-          ${mine.length ? html`<p class="discover-mine"><a href="#/vault">${plural(mine.length, 'pièce')} dans ton coffre</a>${todoAll.length ? `, ${plural(todoAll.length, 'pièce')} à télécharger.` : '.'}</p>` : ''}
+          <div class="discover-intro-foot">
+            ${quick.length ? html`<nav class="discover-quick" aria-label="Recherches courantes">${quick.map(([label, sub]) => html`<a class="chip" href="${`#/boutique?category=CAS&subcategory=${encodeURIComponent(sub)}`}">${label}</a>`)}</nav>` : ''}
+            ${mine.length ? html`<p class="discover-mine"><a href="#/vault">${plural(mine.length, 'pièce')} dans ton coffre</a>${todoAll.length ? `, ${plural(todoAll.length, 'pièce')} à télécharger.` : '.'}</p>` : ''}
+            ${catalogue.length ? html`<ul class="discover-stats" aria-label="Le catalogue en chiffres">${totals.map(([raw, label]) => html`<li><strong data-count="${raw}">${nf.format(raw)}</strong><span>${label}</span></li>`)}</ul>` : ''}
+          </div>
         </div>
         ${picked.length ? html`<div class="discover-stage">
           <div class="discover-collage">${heroSlide(picked)}</div>
           <div class="discover-stage-foot">
-            <button type="button" class="hero-arrow" data-action="hero-prev" aria-label="Pièces précédentes" title="Pièces précédentes">${icon('chevron-left')}</button>
-            <button type="button" class="hero-arrow" data-action="hero-next" aria-label="Pièces suivantes" title="Pièces suivantes">${icon('chevron-right')}</button>
+            <p class="hero-note">Nouvelle sélection toutes les 6 s</p>
+            <div class="hero-arrows">
+              <button type="button" class="hero-arrow" data-action="hero-prev" aria-label="Pièces précédentes" title="Pièces précédentes">${icon('chevron-left')}</button>
+              <button type="button" class="hero-arrow" data-action="hero-next" aria-label="Pièces suivantes" title="Pièces suivantes">${icon('chevron-right')}</button>
+            </div>
           </div>
         </div>` : html`<div class="discover-stage discover-stage-empty"><p>Pas encore d’aperçu à montrer.</p><a class="btn" href="#/boutique">Voir le catalogue</a></div>`}
       </section>
@@ -238,6 +266,11 @@ export const discover = {
     }
     const hero = $('#discover .discover-hero');
     if (hero && heroMounted) hero.classList.add('hero-settled');
+    else if (hero && firstMount) {
+      if (!noMotion()) countUp($('#discover'));
+      // Une fois l’entrée terminée, la loge passe au repos (respiration, sans rejouer l’entrée).
+      setTimeout(() => { if (hero.isConnected) hero.classList.add('hero-settled'); }, 1100);
+    }
     heroMounted = true;
     bindHero();
     bindReveal();
