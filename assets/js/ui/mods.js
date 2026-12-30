@@ -164,7 +164,7 @@ const paths = html`<p class="note">Windows : <code>Documents\\Electronic Arts\\L
 
 export const mods = {
   title: 'Mes Mods',
-  shell: (p) => html`<header class="page-head"><h1>Mes Mods</h1><p id="modsStatus" role="status"></p></header>
+  shell: (p) => html`<header class="page-head"><h1>Mes Mods</h1><p>Installe, désactive ou retire tes fichiers sans quitter le navigateur.</p><p id="modsStatus" role="status"></p></header>
     <div id="modsBody">${skeleton('rows', 6, 'Lecture de tes Mods…')}</div>`,
   async update(p) {
     const files = state.files.filter((f) => f.root === 'mods');
