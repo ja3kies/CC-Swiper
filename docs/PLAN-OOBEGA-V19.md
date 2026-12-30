@@ -13,10 +13,11 @@ Date : 30 décembre 2026. Suite des finitions V17 et V18 (autre session).
 2. **Panneau stable** : l’état ouvert ou fermé du panneau est retenu quand l’entête est reconstruit (changement de rayon). Le résumé « Filtrer et trier (n) » continue de compter les réglages actifs.
 3. **Liste des états** partagée entre le menu « Où elle en est » et les pastilles.
 4. **Garde** : un test vérifie la rangée `#shopActive`, les pastilles, l’état du panneau et leur style.
+5. **Relais** : `describe` remplace `AbortSignal.timeout` par un minuteur explicite, effacé dans `finally`. La CI (Node 22) échouait sur six tests de relais (« Promise resolution is still pending ») ; ils passent sous Node 22 et Node 24.
 
 ## Fichiers
 
-- `assets/js/ui/views.js`, `assets/styles.css`, `tests/site_audit.test.mjs`.
+- `assets/js/ui/views.js`, `assets/styles.css`, `tests/site_audit.test.mjs`, `worker.js`.
 
 ## Contrôles
 
