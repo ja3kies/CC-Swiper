@@ -191,6 +191,7 @@ export default {
   'Plus de pièces': '更多物品',
   'Nom (A → Z)': '名称 (A → Z)',
   'Installés d’abord': '已安装优先',
+  'Touche un créateur pour voir ses CC et ajouter ses pages.': '点击创作者即可查看其 CC 并添加其页面。',
   'Touche un créateur pour voir ses CC et ajouter ses pages. Sur ordinateur, le clic droit ouvre l’ajout rapide d’un lien.': '点击创作者查看其 CC 并添加页面。在电脑上，右键打开快速链接添加。',
   'Chargement des créateurs…': '正在加载创作者…',
   'À vérifier': '待确认',

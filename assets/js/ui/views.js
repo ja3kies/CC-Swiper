@@ -332,7 +332,7 @@ export const creatorsView = {
       <a class="chip" id="creatorMineChip" href="${link({ mine: p.mine ? '' : '1', n: '' })}" aria-current="${String(!!p.mine)}">Dans ton jeu <span id="creatorMine"></span></a>
       <select data-param="site" aria-label="Filtrer par site">${options(SITE_FILTERS, p.site, 'Tous les sites')}</select>
       <select data-param="sort" aria-label="Trier">${options([['name', 'Nom (A → Z)']], p.sort, 'Plus de pièces')}</select></div>
-    <p class="note">Touche un créateur pour voir ses CC et ajouter ses pages. Sur ordinateur, le clic droit ouvre l’ajout rapide d’un lien.</p>
+    <p class="note">${globalThis.matchMedia?.('(hover: none)').matches ? 'Touche un créateur pour voir ses CC et ajouter ses pages.' : 'Touche un créateur pour voir ses CC et ajouter ses pages. Sur ordinateur, le clic droit ouvre l’ajout rapide d’un lien.'}</p>
     <div id="creatorReviewQueue"></div>
     <div id="creatorList"></div>`,
   update: (p) => p.name ? creatorPage(p) : directory(p),
@@ -373,7 +373,7 @@ export const shop = (remote) => ({
     return html`<header class="page-head"><h1>Boutique</h1><p>Le catalogue public : aperçus, créateurs et liens vers les pages d’origine.</p></header>${tabs}
       <div class="shop">
         <aside class="shop-filters" aria-label="Filtres et tri">
-          <h2 class="shop-filters-title">Filtres</h2>
+          <details ${filtersOpen || !globalThis.matchMedia?.(NARROW).matches ? 'open' : ''}><summary><h2 class="shop-filters-title">Filtres</h2>${icon('chevron-down')}</summary>
           <div class="shop-filter-group"><label class="${isSet('q')}">Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label></div>
           <div class="shop-filter-group"><h3>Rayon</h3>
             <label class="${isSet('category')}">Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category').filter(isUserCategory), p.category, 'Tous les rayons')}</select></label>
@@ -388,6 +388,7 @@ export const shop = (remote) => ({
             <label class="check ${isSet('trend')}" title="Les créateurs les plus présents d’abord, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''}> Tendance</label></div>
           <a class="btn small shop-reset" href="#/boutique">Tout effacer</a>
           ${legend()}
+          </details>
         </aside>
         <div class="shop-main">
           <div class="shop-result-head"><strong id="shopCount" role="status"></strong><span class="note" id="shopContext"></span></div>
@@ -409,7 +410,8 @@ export const shop = (remote) => ({
     set($('#shopActive'), activeChips(p));
     const items = catalogueItems();
     const params = { ...p };
-    if (params.subcategory && params.category) {
+    // « Poses » est un sous-rayon CAS : il est valide même sans liste de catégorie.
+    if (params.subcategory && params.category && !params.subcategory.startsWith('Poses')) {
       const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory').filter(isUserSubcategory);
       if (!allowed.includes(params.subcategory)) params.subcategory = '';
     }

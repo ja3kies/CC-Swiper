@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "telegram-bot-api-media-and-files": {
+      "commit": "2dee91da355260eafecea8162438090b619d64bc",
+      "computedHash": "964ea32405149e49701072cdd3144f325d5f620cf47053063039ae20e95f7833",
+      "skillPath": "skills/telegram-bot-api/04-media-and-files/SKILL.md",
+      "source": "nzhulikov/telegram-bot-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
