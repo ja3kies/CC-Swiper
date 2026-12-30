@@ -307,3 +307,30 @@ test('mascotte : plumbob et boucle tournent dans les variantes animées, sans ch
   assert.ok(read('index.html').includes('emote-refresh-spin.svg'), 'index.html : boucle animée absente');
   assert.ok(read('assets/app.js').includes('emote-error-spin.svg'), 'app.js : plumbob animé absent');
 });
+
+test('catalogue : aucun lien ne garde un paramètre de langue (?l=)', () => {
+  for (const file of ['01', '02', '03', '04', '05', '06']) {
+    for (const line of read(`assets/catalogue-${file}.ndjson`).split('\n')) {
+      if (!line.trim()) continue;
+      const record = JSON.parse(line);
+      for (const l of record.links || []) {
+        assert.equal(/[?&]l=/.test(l.url), false, `catalogue-${file} ${record.id} : ${l.url}`);
+      }
+    }
+  }
+});
+
+test('ramassage : la PR range aussi la liste des noms à vérifier', () => {
+  const wf = read('.github/workflows/harvest-previews.yml');
+  assert.ok(wf.includes('docs/NOMS-A-VERIFIER.md'), 'docs/NOMS-A-VERIFIER.md absent du commit');
+});
+
+test('textes : pages de retrait et de confidentialité alignées sur le site réel', () => {
+  const report = read('signaler.html');
+  assert.equal(report.includes('ne stocke aucune image'), false, 'signaler.html nie encore les images rangées sur le site');
+  assert.ok(report.includes('assets/previews'), 'signaler.html ne cite pas les images rangées sur le site');
+  const privacy = read('confidentialite.html');
+  assert.ok(privacy.includes('assets/previews'), 'confidentialite.html ne cite pas les images en cache');
+  assert.ok(privacy.includes('workers.dev'), 'confidentialite.html ne cite pas la copie Cloudflare');
+  assert.ok(read('assets/js/ui/connections.js').includes('relais Cloudflare'), 'connections.js ne cite pas le relais');
+});

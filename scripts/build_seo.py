@@ -15,6 +15,11 @@ RAW = "https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/"
 CSP = "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
 
 
+def num(n):
+    """Nombre avec espace entre les milliers, comme sur le site (« 5 084 »)."""
+    return f"{n:,}".replace(",", " ")
+
+
 def slug(name):
     ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
     base = re.sub(r"[^a-z0-9]+", "-", ascii_name).strip("-")[:60]
@@ -69,13 +74,13 @@ def build(records):
                 title = f'<a href="{escape(url)}" rel="nofollow noopener">{title}</a>'
             kind = " · ".join(filter(None, [item.get("category"), item.get("subcategory")]))
             lines.append(f"<li>{title} <small>{escape(kind)}</small></li>")
-        n = f"{len(items)} CC Sims 4"
+        n = f"{num(len(items))} CC Sims 4"
         files[path] = page(f"{name} — CC Sims 4 | Oobega", f"{n} de {name} : titres, types et pages de téléchargement.", path,
                            f"<h1>{escape(name)}</h1>\n<p>{n}</p>\n<ul>\n" + "\n".join(lines) + "\n</ul>")
-        rows.append(f'<li><a href="{path.split("/")[1]}">{escape(name)}</a> <small>{len(items)}</small></li>')
+        rows.append(f'<li><a href="{path.split("/")[1]}">{escape(name)}</a> <small>{num(len(items))}</small></li>')
     files["catalogue/index.html"] = page(
-        "Créateurs de CC Sims 4 | Oobega", f"{len(records)} CC Sims 4 classés par créateur.", "catalogue/",
-        f"<h1>Créateurs de CC Sims 4</h1>\n<p>{len(records)} pièces, {len(rows)} créateurs.</p>\n<ul>\n" + "\n".join(rows) + "\n</ul>")
+        "Créateurs de CC Sims 4 | Oobega", f"{num(len(records))} CC Sims 4 classés par créateur.", "catalogue/",
+        f"<h1>Créateurs de CC Sims 4</h1>\n<p>{num(len(records))} pièces, {len(rows)} créateurs.</p>\n<ul>\n" + "\n".join(rows) + "\n</ul>")
     urls = ["", "confidentialite.html", "signaler.html"] + [p.removesuffix("index.html") for p in sorted(files)]
     files["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                             + "".join(f"  <url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
@@ -87,7 +92,7 @@ def main():
     records = [json.loads(l) for f in shards for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
     files = build(records)
     files["llms.txt"] = (
-        "# Oobega\n\n> Catalogue français de Custom Content Sims 4 : titres, créateurs, liens vers les pages d'origine.\n\n"
+        "# Oobega\n\n> Catalogue français de Custom Content Sims 4 : titres, créateurs, liens vers les pages d’origine.\n\n"
         f"## Pages\n\n- [Créateurs et leurs CC]({SITE}catalogue/)\n- [Application]({SITE})\n\n"
         "## Données brutes (une fiche JSON par ligne)\n\n"
         + "".join(f"- [{f.name}]({RAW}assets/{f.name})\n" for f in shards))

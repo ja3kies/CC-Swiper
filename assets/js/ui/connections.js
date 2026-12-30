@@ -157,7 +157,7 @@ export async function restoreBackup(file) {
     id: c.id, name: mine.get(c.id)?.name || c.name.slice(0, 80), itemIds: [...new Set([...(mine.get(c.id)?.itemIds || []), ...list(c.itemIds).filter((i) => typeof i === 'string')])] })));
 }
 
-/* Métadonnées d’une page publique, lues par le site lui-même (lecteurs publics). */
+/* Métadonnées d’une page publique, lues par le site lui-même (relais Oobega, sinon lecteurs publics). */
 const metaCache = new Map();
 const pendingMeta = new Map();
 const prefillGeneration = new WeakMap();
@@ -493,7 +493,7 @@ export const connections = {
       <section class="conn"><div><h2>The Sims Resource et Pinterest</h2><span class="pill">Liens seulement</span></div><div>
         <p>Ni TSR ni Pinterest ne permettent à un site comme celui-ci de lire leurs catalogues. Ajoute leurs adresses : Oobega lit le titre, l’image, le créateur et sa photo sur la page publique, ou passe par Raindrop.</p>
         <div class="row"><button type="button" class="btn primary" data-action="add-link">Ajouter un lien</button></div>
-        <p class="note">Pour lire une page collée à la main, Oobega passe par un lecteur public (Microlink, AllOrigins, CodeTabs). Seule l’adresse de la page lui est transmise.</p></div></section>
+        <p class="note">Pour lire une page collée à la main, Oobega passe par son relais Cloudflare, qui reçoit seulement l’adresse de la page. Sans relais, il utilise un lecteur public (Microlink, AllOrigins, CodeTabs).</p></div></section>
 
       <section class="conn"><div><h2>Sims 4 Mod Manager</h2><span class="pill">Même dossier</span></div><div>
         <p>S4MM n’a pas d’API. Oobega lit le même dossier Mods, reconnaît les fichiers désactivés (.off, .disabled) et ne change rien sans ta demande. Actualise « Mes Mods » après avoir utilisé S4MM.</p>

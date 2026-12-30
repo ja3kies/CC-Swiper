@@ -30,10 +30,10 @@
 
     <h2>Ce qui part sur le réseau</h2>
     <ul>
-      <li><strong>Images et aperçus</strong> : affichés depuis les sites d’origine (Tumblr, Patreon, CurseForge, etc.). Ces sites voient ta requête, comme quand tu ouvres leur page.</li>
+      <li><strong>Images et aperçus</strong> : la plupart des images d’aperçu sont rangées sur le site (dossier <code>assets/previews</code>) pour un affichage plus rapide. Les autres sont affichées depuis les sites d’origine (Tumblr, Patreon, Wix, etc.) : ces sites voient ta requête, comme quand tu ouvres leur page.</li>
       <li><strong>Lecture des pages de tes liens</strong> : pour trouver le nom, le créateur et l’image, le site lit la page des liens que tu colles ou importes (Raindrop compris), ainsi que la page des créateurs sans photo. Avec le relais Oobega (Cloudflare), seul ce relais reçoit ces adresses. Sans relais, ce sont des lecteurs publics tiers (AllOrigins, CodeTabs, Microlink), qui peuvent les voir ou modifier la réponse. N’importe pas d’adresses privées.</li>
       <li><strong>API de plateformes</strong> : CurseForge, Nexus Mods et Raindrop reçoivent les requêtes que tu lances depuis Connexions ou Boutique, avec ta clé si tu l’as enregistrée.</li>
-      <li><strong>Hébergement</strong> : le site est servi par GitHub Pages, qui reçoit les requêtes nécessaires à l’affichage des pages (comme tout hébergeur).</li>
+      <li><strong>Hébergement</strong> : le site est servi par GitHub Pages et par une copie Cloudflare (<code>oobega.ja3kies.workers.dev</code>). L’hébergeur reçoit les requêtes nécessaires à l’affichage des pages (comme tout hébergeur).</li>
     </ul>
 
     <h2>Extension de navigateur</h2>
