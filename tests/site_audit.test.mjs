@@ -140,9 +140,55 @@ test('relais : le workflow déploie worker.js avec les secrets Cloudflare', () =
 test('fumée : la CI lance le test navigateur Playwright', () => {
   const wf = read('.github/workflows/validate.yml');
   assert.ok(wf.includes('node tests/smoke.mjs'), 'test de fumée absent de validate.yml');
-  assert.ok(wf.includes('install --with-deps chromium'), 'Chromium non installé');
+  assert.ok(wf.includes('install --with-deps --only-shell chromium'), 'Chromium sans tête non installé');
+  // Le cache de Chromium est une action épinglée et sa clé suit la version de Playwright.
+  assert.match(wf, /uses: actions\/cache@[0-9a-f]{40} # v\d/, 'cache Chromium absent ou non épinglé');
+  const version = wf.match(/playwright@(\d+\.\d+\.\d+)/);
+  assert.ok(version, 'version de Playwright absente');
+  assert.ok(wf.includes(`path: ~/.cache/ms-playwright`), 'dossier de Chromium non mis en cache');
+  assert.match(wf, new RegExp(`key: playwright-\\$\\{\\{ runner\\.os \\}\\}-chromium-shell-${version[1].replace(/\./g, '\\.')}-v\\d`), 'clé de cache non liée à la version de Playwright');
   const smoke = read('tests/smoke.mjs');
   assert.ok(smoke.includes('chromium.launch'), 'smoke.mjs ne lance pas Chromium');
+});
+
+test('mise à jour : une nouvelle version prend la main et recharge la page', () => {
+  const app = read('assets/app.js');
+  assert.ok(app.includes("addEventListener('controllerchange'"), 'rechargement sur controllerchange absent');
+  assert.ok(app.includes('registration.update()'), 'recherche de mise à jour au retour sur l’onglet absente');
+  assert.ok(app.includes("fetch('./assets/preview-cache.json', { cache: 'no-store' })"), 'preview-cache.json sans no-store');
+  assert.ok(app.includes("fetch('./assets/creator-pages.json', { cache: 'no-store' })"), 'creator-pages.json sans no-store');
+  const sw = read('sw.js');
+  assert.ok(sw.includes("cache: 'no-cache'"), 'sw.js : réseau sans cache HTTP absent');
+  assert.ok(sw.includes('Promise.allSettled'), 'sw.js : précache non résilient');
+  assert.equal(sw.includes('c.addAll('), false, 'sw.js : précache tout ou rien encore présent');
+});
+
+test('actions : chaque data-action du site a un gestionnaire', () => {
+  const app = read('assets/app.js');
+  const start = app.indexOf('const actions = {');
+  assert.ok(start > 0, 'table des actions introuvable');
+  const block = app.slice(start, app.indexOf('\nasync function runRescan', start));
+  const keys = new Set();
+  for (const m of block.matchAll(/(?:^|[\s{,])(?:async\s+)?['"]?([a-z][a-z0-9-]*)['"]?\s*(?:\(|:)/gm)) keys.add(m[1]);
+  const files = ['index.html', ...readdirSync('assets/js/ui').map((f) => `assets/js/ui/${f}`)];
+  const missing = new Set();
+  for (const file of files) {
+    for (const m of read(file).matchAll(/data-action="([a-z][a-z0-9-]*)"/g)) if (!keys.has(m[1])) missing.add(m[1]);
+  }
+  assert.deepEqual([...missing], [], `data-action sans gestionnaire : ${[...missing].join(', ')}`);
+});
+
+test('aperçus : le site ne charge plus l’index des aperçus au démarrage', () => {
+  assert.equal(read('assets/app.js').includes('preview-index.ndjson'), false, 'app.js charge encore preview-index.ndjson');
+  assert.equal(read('sw.js').includes('preview-index.ndjson'), false, 'sw.js précache encore preview-index.ndjson');
+});
+
+test('ramassage : la PR hebdomadaire range aussi les images locales', () => {
+  const wf = read('.github/workflows/harvest-previews.yml');
+  assert.ok(wf.includes('pillow'), 'Pillow manquant');
+  assert.ok(wf.includes('python3 scripts/cache_previews.py'), 'cache_previews absent');
+  assert.ok(wf.includes('cache_previews.py --check'), 'contrôle du cache absent');
+  assert.ok(wf.includes('git add -A -- assets'), 'images non ajoutées au commit');
 });
 
 test('aperçus : le cache local est valide, borné et complet', () => {
@@ -171,6 +217,8 @@ test('aperçus : les fiches à aperçu pointent vers le cache local', () => {
       if (!line.trim()) continue;
       const record = JSON.parse(line);
       if (!record.previewUrl) continue;
+      // Wix refuse les téléchargements des centres de données : ces images restent distantes (liste UNCACHED_HOSTS).
+      if (/^https:\/\/([a-z0-9-]+\.)*static\.wixstatic\.com\//.test(record.previewUrl)) continue;
       assert.ok(map[record.previewUrl] || map[new URL(record.previewUrl).href], `aperçu sans cache : ${record.previewUrl}`);
       checked++;
     }
@@ -186,4 +234,28 @@ test('mascotte : les huit émoticônes existent et sont des SVG sans script', ()
     assert.ok(svg.includes('<svg xmlns="http://www.w3.org/2000/svg"'), file);
     assert.equal(/<script/i.test(svg), false, file);
   }
+});
+
+test('mascotte : plumbob et boucle tournent dans les variantes animées, sans changer le dessin', () => {
+  const drawings = (svg) => [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+  for (const [name, count] of [['error', 13], ['refresh', 12]]) {
+    const still = read(`assets/brand/emotes/emote-${name}.svg`);
+    const file = `assets/brand/emotes/emote-${name}-spin.svg`;
+    const anim = read(file);
+    assert.equal(/<script/i.test(anim), false, file);
+    assert.deepEqual(drawings(anim), drawings(still), `${file} : les tracés doivent rester ceux de l’original`);
+    assert.ok(anim.includes('.emote-spin{animation:emote-spin'), `${file} : animation absente`);
+    assert.ok(anim.includes('@keyframes emote-spin{to{transform:rotate(360deg)}}'), `${file} : rotation absente`);
+    assert.equal((anim.match(/class="emote-spin"/g) || []).length, count, `${file} : nombre de groupes qui tournent`);
+    assert.ok(read('sw.js').includes(file.slice(1)), `${file} absent du cache du service worker`);
+  }
+  // Le site montre la variante animée par <picture> et garde l’image fixe si « réduire les animations » est actif.
+  const card = read('assets/js/ui/card.js');
+  assert.ok(card.includes('emotePicture(name, cls, 128)'), 'card.js : emote error non animé');
+  assert.ok(card.includes("emotePicture('refresh', 'refresh', 96)"), 'card.js : chargement non animé');
+  for (const file of ['assets/js/ui/card.js', 'index.html', 'assets/app.js']) {
+    assert.ok(read(file).includes('media="(prefers-reduced-motion: no-preference)"'), `${file} : media reduced-motion absent`);
+  }
+  assert.ok(read('index.html').includes('emote-refresh-spin.svg'), 'index.html : boucle animée absente');
+  assert.ok(read('assets/app.js').includes('emote-error-spin.svg'), 'app.js : plumbob animé absent');
 });

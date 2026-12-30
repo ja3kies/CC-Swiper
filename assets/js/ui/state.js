@@ -3,7 +3,7 @@ import * as db from '../core/db.js';
 import { buildLibrary } from '../core/library.js';
 
 export const state = {
-  catalog: [], previews: new Map(), previewCache: new Map(), entries: [], files: [], matches: [], collections: [], thumbs: new Map(), blobs: [],
+  catalog: [], previewCache: new Map(), entries: [], files: [], matches: [], collections: [], thumbs: new Map(), blobs: [],
   favorites: new Set(), notes: new Map(), pages: new Map(), cart: new Set(), avatars: new Map(), creatorPages: new Map(), creatorNameOverrides: new Map(), items: new Map(), handles: new Map(), rerender: () => {},
 };
 
@@ -57,6 +57,9 @@ async function repairLinks() {
 }
 
 export async function changed() { await reload(); state.rerender(); }
+
+/* Nombre de lignes affichées : n ne peut pas être négatif ni démesuré. */
+export const shownCount = (n, pageSize) => Math.min(10000, Math.max(pageSize, Number(n) || pageSize));
 
 /* Routage par ancre : #/boutique?q=robe&item=abc */
 export function route() {

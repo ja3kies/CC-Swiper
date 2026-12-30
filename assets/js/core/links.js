@@ -51,6 +51,12 @@ export function splitCreator(value) {
 
 const isHost = (host, domain) => host === domain || host.endsWith('.' + domain);
 
+/* « patreon.com/ada » collé sans protocole : on ajoute https://. Tout le reste est laissé tel quel. */
+export const withScheme = (value) => {
+  const s = String(value || '').trim();
+  return /^([a-z0-9-]+\.)+[a-z]{2,}([/?]\S*)?$/i.test(s) ? `https://${s}` : s;
+};
+
 export function parseLink(input) {
   let u;
   try { u = new URL(String(input).trim()); } catch { return null; }
@@ -103,7 +109,7 @@ export function parseLink(input) {
     if (seg[0] === 'posts' && seg[1]) {
       out.isItemPage = true; out.externalId = (seg[1].match(/(\d+)$/) || [])[1] || '';
       out.title = words(seg[1].replace(/-?\d+$/, ''));
-      out.creator = seg[0] === 'posts' && seg[1] ? '' : '';
+      out.creator = ''; // un billet Patreon ne porte pas le nom du créateur dans l’adresse
     } else if (seg[0] === 'cw' || seg[0] === 'c') {
       out.creator = seg[1] || '';
       if (seg[1] && !['posts', 'home', 'about', 'membership', 'collections', 'shop'].includes(seg[2] || '')) out.isCreatorPage = true;
@@ -582,7 +588,7 @@ export function findDuplicateCandidates(entry, entries = []) {
     if (parsed?.platform && parsed.platform === otherParsed?.platform && parsed.externalId && parsed.externalId === otherParsed.externalId) {
       score = Math.max(score, 100); reasons.push('même-identifiant-externe');
     }
-    if (title && title === normText(other.title || '')) {
+    if (title && title !== 'sans titre' && title === normText(other.title || '')) {
       score = Math.max(score, creator && creator === normText(other.creator || '') ? 95 : 65);
       reasons.push(creator && creator === normText(other.creator || '') ? 'même-titre-et-créateur' : 'même-titre');
     }

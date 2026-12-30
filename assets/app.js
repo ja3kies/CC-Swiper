@@ -10,11 +10,11 @@ import * as mods from './js/ui/mods.js';
 import * as conn from './js/ui/connections.js';
 import * as db from './js/core/db.js';
 import * as coffre from './js/ui/coffre.js';
-import { cabine, spin, lock, keep, turn, setMode, toggleSlot, toCart } from './js/ui/cabine.js';
+import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart } from './js/ui/cabine.js';
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
 import { bindSuggest } from './js/ui/suggest.js';
 import * as secrets from './js/core/secrets.js';
-import { extractUrls, parseLink, entryFromBookmark } from './js/core/links.js';
+import { extractUrls, parseLink, withScheme, entryFromBookmark } from './js/core/links.js';
 import { parseLines } from './js/core/ndjson.js';
 
 const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine };
@@ -46,7 +46,15 @@ function paint() {
   // « Voir … de plus » : le bouton reste ou disparaît. On garde le clavier dessus, sinon sur la première nouveauté.
   const more = action === 'more' ? before : null;
   const previous = more ? Math.max(0, (Number(more.dataset.n) || PAGE) - PAGE) : 0;
-  view.update(params);
+  try {
+    const pending = view.update(params);
+    if (pending && typeof pending.catch === 'function') {
+      pending.catch((err) => { console.error(err); toast(err?.message || String(err)); });
+    }
+  } catch (err) {
+    console.error(err);
+    toast(err?.message || String(err));
+  }
   if (params.item && !state.items.has(params.item)) {
     history.replaceState(null, '', link({ item: '' }));
     toast('Cette pièce n’existe plus dans le catalogue.');
@@ -131,11 +139,15 @@ function startBatch() {
   add.onclick = async () => {
     const chosen = [...list.querySelectorAll('[data-batch]:checked')].map((el) => items[Number(el.dataset.batch)]).filter(Boolean);
     if (!chosen.length) return toast('Choisis au moins un lien.');
-    const { added, updated, total } = await conn.submitBatch(chosen);
-    cleanup();
-    dialog.close();
-    toast(total ? `${added} lien${added > 1 ? 's' : ''} ajouté${added > 1 ? 's' : ''}${updated ? `, ${updated} mis à jour` : ''}.` : 'Aucun lien ajouté.');
-    location.hash = '#/vault';
+    try {
+      const { added, updated, total } = await conn.submitBatch(chosen);
+      cleanup();
+      dialog.close();
+      toast(total ? `${added} lien${added > 1 ? 's' : ''} ajouté${added > 1 ? 's' : ''}${updated ? `, ${updated} mis à jour` : ''}.` : 'Aucun lien ajouté.');
+      location.hash = '#/vault';
+    } catch (err) {
+      status.textContent = err?.message || String(err);
+    }
   };
   dialog.addEventListener('close', cleanup, { once: true });
   addEventListener('message', onMessage);
@@ -168,11 +180,15 @@ function startSiteBatch(urls) {
   add.onclick = async () => {
     const chosen = [...checked].sort((a, b) => a - b).map((i) => items[i]).filter(Boolean);
     if (!chosen.length) return toast('Choisis au moins un lien.');
-    const { added, updated, total } = await conn.submitBatch(chosen);
-    cleanup();
-    dialog.close();
-    toast(total ? `${added} lien${added > 1 ? 's' : ''} ajouté${added > 1 ? 's' : ''}${updated ? `, ${updated} mis à jour` : ''}.` : 'Aucun lien ajouté.');
-    location.hash = '#/vault';
+    try {
+      const { added, updated, total } = await conn.submitBatch(chosen);
+      cleanup();
+      dialog.close();
+      toast(total ? `${added} lien${added > 1 ? 's' : ''} ajouté${added > 1 ? 's' : ''}${updated ? `, ${updated} mis à jour` : ''}.` : 'Aucun lien ajouté.');
+      location.hash = '#/vault';
+    } catch (err) {
+      status.textContent = err?.message || String(err);
+    }
   };
   paint();
   status.textContent = targets.length < urls.length
@@ -233,8 +249,8 @@ const actions = {
   },
   'prepare-batch': () => {
     const form = $('#linkForm');
-    const urls = [...new Set(extractUrls(form.elements.bulk?.value || '').map((u) => parseLink(u)?.url).filter(Boolean))];
-    if (urls.length < 2) return toast('Colle au moins deux adresses https:// dans la zone des adresses.');
+    const urls = [...new Set(extractUrls(String(form.elements.bulk?.value || '').split(/\s+/).map(withScheme).join('\n')).map((u) => parseLink(u)?.url).filter(Boolean))];
+    if (urls.length < 2) return toast('Colle au moins deux adresses dans la zone des adresses.');
     form.reset(); delete form.dataset.auto; delete form.dataset.fetchedUrl;
     if ($('#linkStatus')) $('#linkStatus').textContent = '';
     $('#linkDialog').close();
@@ -250,6 +266,7 @@ const actions = {
   'clear-thumbs': () => conn.clearThumbs(),
   'lock-secrets': () => { secrets.lock(); render(); },
   'outfit-step': (el) => turn(el.dataset.slot, Number(el.dataset.dir)),
+  'outfit-who': (el) => setWho(el.dataset.who),
   'outfit-mode': (el) => setMode(el.dataset.mode),
   'outfit-slot': (el) => toggleSlot(el.dataset.slot),
   'outfit-cart': () => toCart(),
@@ -262,7 +279,8 @@ const actions = {
   },
   async 'toggle-collection'(el) {
     const c = state.collections.find((x) => x.id === el.dataset.collection);
-    const ids = new Set(c.itemIds);
+    if (!c) return toast('Cette collection n’existe plus.');
+    const ids = new Set(c.itemIds || []);
     ids.has(el.dataset.id) ? ids.delete(el.dataset.id) : ids.add(el.dataset.id);
     await db.put('collections', { ...c, itemIds: [...ids] });
     await changed();
@@ -338,7 +356,13 @@ function bindEvents() {
   addEventListener('hashchange', render);
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
-    if (el && actions[el.dataset.action]) { e.preventDefault(); actions[el.dataset.action](el); }
+    if (el && actions[el.dataset.action]) {
+      e.preventDefault();
+      try {
+        const pending = actions[el.dataset.action](el);
+        if (pending && typeof pending.catch === 'function') pending.catch((err) => toast(err?.message || String(err)));
+      } catch (err) { toast(err?.message || String(err)); }
+    }
     if (e.target.closest('[data-close]')) e.target.closest('dialog').close();
     // Clic sur le fond d’une boîte de dialogue : on ferme.
     if (e.target instanceof HTMLDialogElement) e.target.close();
@@ -378,7 +402,8 @@ function bindEvents() {
   document.addEventListener('change', async (e) => {
     const el = e.target;
     if (el.matches('[data-files]')) onFiles(el);
-    if (el.matches('#linkForm [name="url"]')) { clearTimeout(linkTyping); conn.prefillLinkForm(el.form); }
+    if (el.matches('#linkForm [name="creatorPage"]')) conn.tidyLinkForm(el.form);
+    if (el.matches('#linkForm [name="url"]')) { clearTimeout(linkTyping); conn.tidyLinkForm(el.form); conn.prefillLinkForm(el.form); }
     if (el.matches('[data-select]')) mods.toggleSelect(el.dataset.select, el.checked);
     if (el.matches('[data-pref]')) await db.setPref(el.dataset.pref, Number(el.value));
   });
@@ -480,7 +505,6 @@ async function fetchText(url, options) {
   if (!res.ok) throw new Error(`Fichier introuvable : ${url}`);
   return res.text();
 }
-const fetchLines = async (url) => parseLines(await fetchText(url));
 const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 async function fetchBytes(url, options, maxBytes) {
@@ -570,22 +594,30 @@ async function start() {
     // Après une mise à jour, un morceau périmé peut rester en cache : on relit tout sans cache avant d’abandonner.
     state.catalog = await loadCatalogue().catch(() => loadCatalogue({ cache: 'reload' }))
       .catch(() => loadCatalogue({ cache: 'reload', strict: false }));
-    // L’index d’aperçus est facultatif.
-    const previews = await fetchLines('./assets/preview-index.ndjson').catch(() => []);
-    state.previews = new Map(previews.map((p) => [p.itemId, p]));
     // Images d’aperçu en cache local (adresse source → fichier) : facultatif.
-    const cache = await fetch('./assets/preview-cache.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const cache = await fetch('./assets/preview-cache.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     state.previewCache = new Map(cache && typeof cache === 'object' && !Array.isArray(cache) ? Object.entries(cache) : []);
     // Noms tels qu’écrits sur les pages des créateurs : facultatif.
-    state.pageNames = await fetch('./assets/creator-pages.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    state.pageNames = await fetch('./assets/creator-pages.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     await reload();
     bindEvents();
     render();
     conn.enrichPending().catch((e) => console.warn(e));
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register(policy.createScriptURL('./sw.js'), { updateViaCache: 'none' }).catch(() => {});
+    if ('serviceWorker' in navigator) {
+      const sw = navigator.serviceWorker;
+      const hadController = !!sw.controller;
+      // Un nouveau service worker a pris la main : on recharge pour charger les nouveaux scripts.
+      sw.addEventListener('controllerchange', () => { if (hadController) location.reload(); });
+      sw.register(policy.createScriptURL('./sw.js'), { updateViaCache: 'none' }).then((registration) => {
+        // Au retour sur l’onglet, chercher la dernière version sans attendre le prochain chargement.
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) registration.update().catch(() => {});
+        });
+      }).catch(() => {});
+    }
   } catch (err) {
     console.error(err);
-    set($('#view'), html`<div class="empty"><img class="state-emote" src="./assets/brand/emotes/emote-error.svg" alt="" width="128" height="128" decoding="async"><h2>Oobega n’a pas pu démarrer</h2><p>${navigator.onLine ? 'Le chargement a échoué.' : 'Tu sembles hors ligne.'} Tes données locales n’ont pas été modifiées.</p>
+    set($('#view'), html`<div class="empty"><picture><source srcset="./assets/brand/emotes/emote-error-spin.svg" media="(prefers-reduced-motion: no-preference)"><img class="state-emote" src="./assets/brand/emotes/emote-error.svg" alt="" width="128" height="128" decoding="async"></picture><h2>Oobega n’a pas pu démarrer</h2><p>${navigator.onLine ? 'Le chargement a échoué.' : 'Tu sembles hors ligne.'} Tes données locales n’ont pas été modifiées.</p>
       <div class="row"><button type="button" class="btn primary" id="retry">Réessayer</button></div><p class="note">Détail : ${err.message}</p></div>`);
     $('#retry').addEventListener('click', () => location.reload());
   }

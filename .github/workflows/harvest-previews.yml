@@ -1,6 +1,11 @@
 name: Aperçus depuis Tumblr
 on:
   workflow_dispatch:
+    inputs:
+      only_sites:
+        description: "Lire seulement les sites des créateurs (plus rapide, sans Tumblr)"
+        type: boolean
+        default: false
   schedule:
     - cron: '17 4 * * 1'
 permissions:
@@ -11,18 +16,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
-      - run: python3 scripts/harvest_creator_previews.py
+      - name: Pillow (redimensionnement WebP)
+        run: python3 -m pip install --quiet --break-system-packages pillow
+      - name: Lire les pages des créateurs
+        run: python3 scripts/harvest_creator_previews.py ${{ inputs.only_sites && '--only-sites' || '' }}
       - run: python3 scripts/refresh_from_pages.py
+      # Les nouvelles images sont rangées dans le même passage : une seule PR par semaine.
+      - name: Télécharger les images manquantes
+        run: python3 scripts/cache_previews.py
+      - run: python3 scripts/cache_previews.py --check
       - run: python3 scripts/sync.py
       - run: python3 scripts/build_catalogue_manifest.py && python3 scripts/validate_catalogue.py
       - name: Proposer en PR
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git diff --quiet && exit 0
+          git add -A -- assets sw.js catalogue sitemap.xml llms.txt
+          git diff --cached --quiet && exit 0
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           git checkout -B previews/auto
-          git commit -am "data: aperçus et noms depuis les pages des créateurs"
+          git commit -qm "data: aperçus, pages et images depuis les pages des créateurs"
           git push -f origin previews/auto
-          gh pr view previews/auto --json state -q .state | grep -q OPEN || gh pr create --fill --head previews/auto
+          if gh pr view previews/auto --json state -q .state 2>/dev/null | grep -q OPEN; then exit 0; fi
+          # Si les Actions n’ont pas le droit de créer une PR, la branche reste poussée et le travail continue.
+          gh pr create --fill --head previews/auto || echo "::notice::PR non créée automatiquement : active Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests, ou ouvre la PR depuis la branche previews/auto."
