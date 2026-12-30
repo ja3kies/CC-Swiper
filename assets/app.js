@@ -608,6 +608,17 @@ function bindEvents() {
   // Un portrait apparaît en fondu quand sa photo est prête.
   document.addEventListener('load', (e) => { if (e.target instanceof HTMLImageElement && e.target.matches('.portrait img, .initial img')) e.target.classList.add('loaded'); }, true);
   $('#cartDialog').addEventListener('click', (e) => { if (e.target.closest('[data-close-cart]')) $('#cartDialog').close(); });
+  // Masque de saisie pour les champs URL : ajoute https:// si l'utilisateur tape un domaine sans protocole.
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (!(el instanceof HTMLInputElement) || el.type !== 'url') return;
+    const v = el.value.trim();
+    if (v && !/^https?:\/\//i.test(v) && /^[a-z0-9]/i.test(v)) {
+      const pos = el.selectionStart;
+      el.value = 'https://' + v;
+      el.setSelectionRange(pos + 8, pos + 8);
+    }
+  });
   bindSuggest();
   bindHeader();
   $('#detailDialog').addEventListener('close', () => {
