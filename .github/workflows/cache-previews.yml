@@ -38,4 +38,6 @@ jobs:
           git checkout -B previews/cache
           git commit -qm "data: cache local des images d’aperçu"
           git push -f origin previews/cache
-          gh pr view previews/cache --json state -q .state | grep -q OPEN || gh pr create --fill --head previews/cache
+          if gh pr view previews/cache --json state -q .state 2>/dev/null | grep -q OPEN; then exit 0; fi
+          # Si les Actions n’ont pas le droit de créer une PR, la branche reste poussée et le travail continue.
+          gh pr create --fill --head previews/cache || echo "::notice::PR non créée automatiquement : active Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests, ou ouvre la PR depuis la branche previews/cache."

@@ -136,3 +136,11 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 
 ## V12 — Session réparation (30/12/2026)
 - Liens de créateur sans https://, pied de page mobile, transition annulée, champ de recherche et cibles de navigation.
+
+## V13 — Session réparation (30/12/2026)
+- Préchargement inutile de `preview-index.ndjson` retiré de `index.html` : 489 Ko (62 Ko gzip) et un avertissement de console en moins à chaque ouverture.
+- Catalogue : titre et nom de fichier RIMINGS décodés (`&amp;amp;` → `&`).
+- Page Confidentialité : le bouton s’appelle « Effacer mes données » (comme dans Connexions).
+- Aide du filtre « Tendance » alignée sur son effet réel.
+- Workflow `Cache des aperçus` : une PR impossible à ouvrir ne fait plus échouer le travail (même repli que `Aperçus depuis Tumblr`).
+- Trois tests gardent ces règles. Détail : `docs/PLAN-OOBEGA-V13.md`.
