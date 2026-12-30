@@ -203,7 +203,7 @@ main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; bor
 .shop-filters { position: sticky; top: 92px; max-height: calc(100vh - 140px); overflow: auto; padding: var(--s4); border: 1px solid var(--line); border-radius: 16px; background: var(--white); }
 .shop-filters-title { font-size: 20px; margin-bottom: var(--s3); }
 .shop-filter-group { padding: var(--s3) 0; border-top: 1px solid var(--line); }
-.shop-filter-group h3 { margin: 0 0 var(--s2); font: 600 12px/1.3 var(--body); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+.shop-filter-group h3 { margin: 0 0 var(--s2); font: 600 12px/1.3 var(--body); letter-spacing: .06em; color: var(--ink-soft); }
 .shop-filter-group label { margin-bottom: var(--s3); }
 .shop-filter-group label:last-child { margin-bottom: 0; }
 .shop-filter-group .check { display: flex; align-items: center; gap: var(--s2); min-height: 32px; font-size: 14px; }
@@ -980,17 +980,11 @@ input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: 1; 
 :root[data-theme='dark'] .shop-filters label.is-set > select,
 :root[data-theme='dark'] .shop-filters label.is-set > input[type=search] { background-color: #2A1F5C; color: var(--ink); box-shadow: 0 0 0 3px #A98BFF33; }
 
-/* Règle typographique unique : textes courts en majuscule initiale à chaque mot (FR et EN, petits mots compris). */
-h1, h2, h3, h4, th, legend, summary, select, option, .btn, button, label, .chip, .pill, .quiet, .tabs a, .tabs button,
-.main-nav a, .connect-link, .nav-menu a, .setting-name, .rayon-name, .quickstart strong, .card-state, .cue-img,
-.footer h2, .footer-nav a, .state-legend-title, .state-legend-item, .detail .states li, .discover-eyebrow, .discover-stats span { text-transform: capitalize; }
-.shop-filter-group h3 { text-transform: capitalize; letter-spacing: 0; }
-/* Exceptions : titres de CC, noms de créateurs, contenus saisis et phrases gardent leur casse. */
-.card-title, .poster-name, .poster-by, .card-meta, #detailTitle, #remoteTitle, .byline-creator, #makerHead h1,
-.catalog-name, .catalog-title, .catalog-tile strong,
-.discover-intro h1, .suggest, .batch-list label, .batch-list strong, .batch-list small, .creator-cell, .casting-card,
-.source-form label, label small, label p, .legal p, .quickstart span, .loge-item, input, textarea,
-select[data-param="creator"], select[data-param="creator"] option, [data-keep-case] { text-transform: none; }
+/* Règle typographique unique (textes courts) : elle s’applique en JS (assets/js/core/i18n.js, `titleCase`)
+   pour laisser les prépositions et les conjonctions de coordination en minuscules ; le CSS ne peut pas
+   sauter de mots. Mêmes sélecteurs et mêmes exceptions que l’ancienne règle CSS : voir TITLE_SEL et KEEP_SEL.
+   Seules les majuscules d’initiales (.initial, .portrait) restent en CSS. */
+.shop-filter-group h3 { letter-spacing: 0; }
 
 /* ——— V25 — Fiche CC : la pièce d’abord. Une action principale, des groupes calmes, le créateur en pleine largeur. ——— */
 .detail { display: block; }

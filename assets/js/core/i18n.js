@@ -6,6 +6,59 @@ const STORAGE_KEY = 'oobega.lang';
 const SKIP = 'script, style, noscript, textarea, code, .card-title, .poster-name, .path, .byline-creator, #detailTitle, [data-i18n-skip]';
 const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
 
+/* Règle typographique unique des textes courts : majuscule au début de chaque mot, sauf les
+   prépositions et les conjonctions de coordination (FR et EN) ; le premier mot garde sa majuscule.
+   Elle s’applique en JS, car le CSS ne peut pas sauter de mots (`text-transform: capitalize`
+   mettait une majuscule à « sur », « et », « de »…). Les sélecteurs reprennent l’ancienne règle CSS. */
+const TITLE_SEL = 'h1, h2, h3, h4, th, legend, summary, select, option, .btn, button, label, .chip, .pill, .quiet, .tabs a, .tabs button, .main-nav a, .connect-link, .nav-menu a, .setting-name, .rayon-name, .quickstart strong, .card-state, .cue-img, .footer h2, .footer-nav a, .state-legend-title, .state-legend-item, .detail .states li, .discover-eyebrow, .discover-stats span, .shop-filter-group h3';
+const KEEP_SEL = '.card-title, .poster-name, .poster-by, .card-meta, #detailTitle, #remoteTitle, .byline-creator, #makerHead h1, .catalog-name, .catalog-title, .catalog-tile strong, .discover-intro h1, .suggest, .batch-list label, .batch-list strong, .batch-list small, .creator-cell, .casting-card, .source-form label, label small, label p, .legal p, .quickstart span, .loge-item, input, textarea, select[data-param="creator"], select[data-param="creator"] option, [data-keep-case], .initial, .portrait';
+/* Prépositions (y compris « au », « aux », « du », « des », « d’ », « jusqu’ ») et conjonctions de coordination. */
+const SMALL_WORDS = new Set([
+  // français
+  'à', 'de', 'en', 'sur', 'sous', 'dans', 'par', 'pour', 'avec', 'sans', 'chez', 'vers', 'entre', 'contre',
+  'avant', 'après', 'depuis', 'pendant', 'durant', 'selon', 'malgré', 'parmi', 'sauf', 'hors', 'jusque',
+  'dès', 'via', 'outre', 'au', 'aux', 'du', 'des',
+  'et', 'ou', 'mais', 'donc', 'or', 'ni', 'car',
+  // anglais
+  'about', 'above', 'across', 'after', 'against', 'along', 'among', 'around', 'as', 'at', 'before', 'behind',
+  'below', 'beneath', 'beside', 'between', 'beyond', 'by', 'down', 'during', 'except', 'for', 'from', 'in',
+  'inside', 'into', 'like', 'near', 'of', 'off', 'on', 'onto', 'out', 'outside', 'over', 'past', 'since',
+  'through', 'throughout', 'till', 'to', 'toward', 'towards', 'under', 'underneath', 'until', 'up', 'upon',
+  'with', 'within', 'without', 'and', 'nor', 'but', 'yet', 'so',
+]);
+const SMALL_ELIDED = /^(?:d|jusqu)['’]/;
+const LETTER = /\p{L}/u;
+const WORD_START = /(^|[^\p{L}\p{M}'’])(\p{L})/gu;
+const isSmall = (word) => SMALL_WORDS.has(word) || SMALL_ELIDED.test(word);
+
+/* Met un texte court selon la règle : majuscule à chaque mot, petits mots en minuscules.
+   Même découpage que `text-transform: capitalize` : le tiret et le point séparent les mots,
+   l’apostrophe non (« l’application » → « L’application », « peut-être » → « Peut-Être »). */
+export function titleCase(text) {
+  let first = true;
+  return String(text).replace(/\S+/g, (token) => {
+    if (!LETTER.test(token)) return token;
+    const lead = token.match(/^[^\p{L}]*/u)[0];
+    const tail = token.match(/[^\p{L}]*$/u)[0];
+    const core = token.slice(lead.length, token.length - tail.length);
+    const isFirst = first;
+    first = false;
+    const lower = core.toLocaleLowerCase();
+    if (!isFirst && isSmall(lower)) return lead + lower + tail;
+    return lead + core.replace(WORD_START, (m, beforeLetter, letter) => beforeLetter + letter.toLocaleUpperCase()) + tail;
+  });
+}
+
+/* Vrai si le texte de cet élément suit la règle : le premier ancêtre qui pose la règle
+   (texte court ou exception) gagne, comme l’héritage CSS. */
+function wantsTitle(el) {
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    if (n.matches(KEEP_SEL)) return false;
+    if (n.matches(TITLE_SEL)) return true;
+  }
+  return false;
+}
+
 export function detectLanguage(languages) {
   const list = Array.isArray(languages) ? languages : [languages];
   for (const tag of list) {
@@ -606,17 +659,23 @@ function skipped(el) {
   return !!(el && el.closest && el.closest(SKIP));
 }
 
+/* Traduction (en anglais) puis règle typographique des textes courts (dans les deux langues). */
 function localizeText(node) {
   const raw = node.nodeValue;
-  const out = translate(raw);
-  if (out == null) return;
-  const m = raw.match(/^(\s*)[\s\S]*?(\s*)$/);
-  const next = (m?.[1] || '') + out + (m?.[2] || '');
-  if (raw !== next) node.nodeValue = next;
+  let out = raw;
+  if (lang === 'en' && !skipped(node.parentElement)) {
+    const tr = translate(raw);
+    if (tr != null) {
+      const m = raw.match(/^(\s*)[\s\S]*?(\s*)$/);
+      out = (m?.[1] || '') + tr + (m?.[2] || '');
+    }
+  }
+  if (wantsTitle(node.parentElement)) out = titleCase(out);
+  if (raw !== out) node.nodeValue = out;
 }
 
 function localizeAttr(el, name) {
-  if (!el.getAttribute || skipped(el)) return;
+  if (lang !== 'en' || !el.getAttribute || skipped(el)) return;
   const value = el.getAttribute(name);
   const out = translate(value);
   if (out != null && out !== value) el.setAttribute(name, out);
@@ -624,13 +683,11 @@ function localizeAttr(el, name) {
 
 function localizeNode(node) {
   if (node.nodeType === 1) localize(node);
-  else if (node.nodeType === 3) {
-    if (!skipped(node.parentElement)) localizeText(node);
-  }
+  else if (node.nodeType === 3) localizeText(node);
 }
 
 export function localize(root = document) {
-  if (lang !== 'en' || !root) return;
+  if (!root) return;
   if (root.nodeType === 3) { localizeNode(root); return; }
   if (root.nodeType !== 1 && root.nodeType !== 9) return;
   if (root.nodeType === 1) {
@@ -641,9 +698,8 @@ export function localize(root = document) {
   const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
-  for (const node of nodes) if (!skipped(node.parentElement)) localizeText(node);
-  const scope = root.nodeType === 9 ? root : root;
-  for (const el of scope.querySelectorAll('[placeholder], [aria-label], [title], [alt]')) {
+  for (const node of nodes) localizeText(node);
+  for (const el of root.querySelectorAll('[placeholder], [aria-label], [title], [alt]')) {
     for (const name of ATTRS) if (el.hasAttribute(name)) localizeAttr(el, name);
   }
 }
@@ -685,7 +741,7 @@ export function startI18n(win = globalThis) {
   lang = chosen;
   if (!win.document) return lang;
   languageUi(win);
-  if (lang !== 'en') return lang;
+  // Le guetteur sert dans les deux langues : traduction en anglais, règle typographique toujours.
   localize(win.document);
   const observer = new win.MutationObserver((records) => {
     for (const record of records) {
