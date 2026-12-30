@@ -1,9 +1,9 @@
 // PROTOTYPE — Refonte de l'en-tête (jetable, jamais fusionné dans le code de production).
-// Variantes : ?h=a | b | c. Le sélecteur en bas de page permet de comparer.
+// Variantes : ?h=a | b | c | d. Le sélecteur en bas de page permet de comparer.
 (() => {
   const root = document.documentElement;
   const params = new URLSearchParams(location.search);
-  const variant = ['a', 'b', 'c'].includes(params.get('h')) ? params.get('h') : 'a';
+  const variant = ['a', 'b', 'c', 'd'].includes(params.get('h')) ? params.get('h') : 'a';
   root.dataset.protoHeader = variant;
 
   const header = document.querySelector('.masthead');
@@ -27,29 +27,14 @@
   const addHint = () => { if (search && !search.querySelector('.proto-kbd')) search.append(make('kbd', 'proto-kbd', 'Ctrl K')); };
   const aisleNav = () => { const n = make('nav', 'proto-aisles'); n.setAttribute('aria-label', 'Rayons'); n.append(...aisleLinks); return n; };
 
-  if (variant === 'a') {
-    header.className = 'masthead proto-a';
-    const row = make('div', 'proto-row');
-    row.append(wordmark, nav, search, cart, connect);
-    const aisles = aisleNav();
-    aisles.prepend(make('span', 'proto-aisles-label', 'Rayons'));
-    header.replaceChildren(row, aisles);
-    addHint();
-  }
-
-  if (variant === 'b') {
-    header.className = 'masthead proto-b';
-    const center = make('div', 'proto-b-center');
+  // Panneau Rayons (variantes B et D).
+  const dropRayons = () => {
     const wrap = make('div', 'proto-rayons');
     const btn = make('button', 'proto-rayons-btn');
     btn.type = 'button'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'protoRayonsPanel');
     btn.append(make('span', '', 'Rayons'), icon('#i-chevron-down'));
     const panel = aisleNav(); panel.classList.add('proto-rayons-panel'); panel.id = 'protoRayonsPanel'; panel.hidden = true;
     wrap.append(btn, panel);
-    center.append(nav, wrap);
-    const right = make('div', 'proto-b-right');
-    right.append(search, cart, connect);
-    header.replaceChildren(wordmark, center, right);
 
     const setOpen = (open) => { panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
     btn.addEventListener('click', () => setOpen(panel.hidden));
@@ -62,6 +47,26 @@
         if (input && e.target !== input && !e.target.closest('#suggest')) { e.preventDefault(); input.focus(); }
       });
     }
+    return wrap;
+  };
+
+  if (variant === 'a') {
+    header.className = 'masthead proto-a';
+    const row = make('div', 'proto-row');
+    row.append(wordmark, nav, search, cart, connect);
+    const aisles = aisleNav();
+    aisles.prepend(make('span', 'proto-aisles-label', 'Rayons'));
+    header.replaceChildren(row, aisles);
+    addHint();
+  }
+
+  if (variant === 'b' || variant === 'd') {
+    header.className = `masthead proto-${variant}`;
+    const center = make('div', 'proto-b-center');
+    center.append(nav, dropRayons());
+    const right = make('div', 'proto-b-right');
+    right.append(search, cart, connect);
+    header.replaceChildren(wordmark, center, right);
   }
 
   if (variant === 'c') {
@@ -106,7 +111,7 @@
   sw.setAttribute('role', 'group');
   sw.setAttribute('aria-label', 'PROTOTYPE : variantes de l’en-tête');
   sw.append(make('span', 'proto-switch-tag', 'PROTOTYPE'));
-  for (const [key, label] of [['a', 'A · Verre fusionné'], ['b', 'B · Commande centrale'], ['c', 'C · Capsule flottante']]) {
+  for (const [key, label] of [['a', 'A · Verre fusionné'], ['b', 'B · Commande centrale'], ['c', 'C · Capsule flottante'], ['d', 'D · Capsule + commande']]) {
     const link = make('a', 'proto-switch-link', label);
     link.href = `?h=${key}${location.hash || '#/decouvrir'}`;
     if (key === variant) link.setAttribute('aria-current', 'true');

@@ -13,6 +13,7 @@ import * as coffre from './js/ui/coffre.js';
 import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart } from './js/ui/cabine.js';
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
 import { bindSuggest } from './js/ui/suggest.js';
+import { bindHeader } from './js/ui/header.js';
 import * as secrets from './js/core/secrets.js';
 import { extractUrls, parseLink, withScheme, entryFromBookmark } from './js/core/links.js';
 import { parseLines } from './js/core/ndjson.js';
@@ -525,6 +526,7 @@ function bindEvents() {
   document.addEventListener('load', (e) => { if (e.target instanceof HTMLImageElement && e.target.matches('.portrait img, .initial img')) e.target.classList.add('loaded'); }, true);
   $('#cartDialog').addEventListener('click', (e) => { if (e.target.closest('[data-close-cart]')) $('#cartDialog').close(); });
   bindSuggest();
+  bindHeader();
   $('#detailDialog').addEventListener('close', () => {
     if (route().params.item) history.replaceState(null, '', link({ item: '' }));
     render();

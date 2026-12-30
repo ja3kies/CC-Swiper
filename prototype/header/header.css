@@ -1,5 +1,6 @@
 /* PROTOTYPE — Refonte de l'en-tête (jetable, jamais fusionné dans le code de production).
-   Trois variantes : ?h=a (Verre fusionné), ?h=b (Commande centrale), ?h=c (Capsule flottante).
+   Quatre variantes : ?h=a (Verre fusionné), ?h=b (Commande centrale),
+   ?h=c (Capsule flottante), ?h=d (Capsule + commande centrale).
    Toutes gardent le dégradé encre → violet et ajoutent un effet de verre flouté. */
 
 /* ——— Base commune ——— */
@@ -80,18 +81,16 @@ html[data-proto-header] .masthead.proto-a { display: block; height: auto; paddin
   .proto-a .search:focus-within { flex-basis: 280px; }
 }
 
-/* ——— Variante B · Commande centrale ——— */
-html[data-proto-header] .masthead.proto-b { display: flex; align-items: center; gap: var(--s4); height: 68px; }
-.proto-b .wordmark { flex: none; }
+/* ——— Variantes B et D · Panneau Rayons et recherche repliée ——— */
 .proto-b-center { display: flex; align-items: center; gap: var(--s2); margin-inline: auto; min-width: 0; }
 .proto-b-right { display: flex; align-items: center; gap: var(--s3); flex: none; }
-.proto-b .search { margin-left: 0; flex: 0 0 44px; }
-.proto-b .search input[type=search] { padding: 0; cursor: pointer; color: transparent; }
-.proto-b .search .icon { left: 13px; }
-.proto-b .search input::placeholder { color: transparent; }
-.proto-b .search:focus-within { flex-basis: 250px; }
-.proto-b .search:focus-within input[type=search] { padding: 0 14px 0 40px; cursor: text; color: var(--ink); }
-.proto-b .search:focus-within input::placeholder { color: var(--ink-soft); }
+:is(.proto-b, .proto-d) .search { margin-left: 0; flex: 0 0 44px; }
+:is(.proto-b, .proto-d) .search input[type=search] { padding: 0; cursor: pointer; color: transparent; }
+:is(.proto-b, .proto-d) .search .icon { left: 13px; }
+:is(.proto-b, .proto-d) .search input::placeholder { color: transparent; }
+:is(.proto-b, .proto-d) .search:focus-within { flex-basis: 250px; }
+:is(.proto-b, .proto-d) .search:focus-within input[type=search] { padding: 0 14px 0 40px; cursor: text; color: var(--ink); }
+:is(.proto-b, .proto-d) .search:focus-within input::placeholder { color: var(--ink-soft); }
 .proto-rayons { position: relative; }
 .proto-rayons-btn {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px;
@@ -125,23 +124,27 @@ html[data-proto-header] .masthead.proto-b { display: flex; align-items: center; 
 .proto-rayons-panel a[aria-current='true'] { background: #6324E61a; color: var(--cobalt-dark); }
 @keyframes proto-pop { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
 @keyframes proto-item { from { opacity: 0; transform: translateY(-4px); } }
+
+/* ——— Variante B · Commande centrale ——— */
+html[data-proto-header] .masthead.proto-b { display: flex; align-items: center; gap: var(--s4); height: 68px; }
+.proto-b .wordmark { flex: none; }
 @media (min-width: 860px) {
-  .proto-b .main-nav { background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; padding: 4px; gap: 2px; }
-  .proto-b .main-nav a { padding: 8px 12px; }
-  .proto-b .connect-link { padding: 8px 12px; border: 1px solid rgba(255, 255, 255, .22); }
+  :is(.proto-b, .proto-d) .main-nav { background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .14); border-radius: 999px; padding: 4px; gap: 2px; }
+  :is(.proto-b, .proto-d) .main-nav a { padding: 8px 12px; }
+  :is(.proto-b, .proto-d) .connect-link { padding: 8px 12px; border: 1px solid rgba(255, 255, 255, .22); }
 }
 @media (min-width: 860px) and (max-width: 1279px) {
-  .proto-b .main-nav a { padding: 8px 8px; font-size: 13.5px; }
-  .proto-b .connect-link { padding: 8px 8px; font-size: 13.5px; }
-  .proto-b .search:focus-within { flex-basis: 220px; }
+  :is(.proto-b, .proto-d) .main-nav a { padding: 8px 8px; font-size: 13.5px; }
+  :is(.proto-b, .proto-d) .connect-link { padding: 8px 8px; font-size: 13.5px; }
+  :is(.proto-b, .proto-d) .search:focus-within { flex-basis: 220px; }
 }
 @media (max-width: 859px) {
   .proto-rayons-panel { position: fixed; inset: 68px 16px auto; width: auto; min-width: 0; margin: 0; }
   .proto-rayons-btn { padding: 8px 10px; font-size: 13px; }
 }
 
-/* ——— Variante C · Capsule flottante ——— */
-html[data-proto-header] .masthead.proto-c {
+/* ——— Variantes C et D · Capsule flottante ——— */
+html[data-proto-header] .masthead:is(.proto-c, .proto-d) {
   position: sticky; top: 10px; z-index: 10;
   display: flex; align-items: center; gap: var(--s2);
   width: min(1560px, calc(100% - 2 * var(--gutter)));
@@ -153,9 +156,12 @@ html[data-proto-header] .masthead.proto-c {
   box-shadow: 0 10px 30px rgba(15, 7, 48, .24), 0 1px 0 rgba(255, 255, 255, .14) inset;
   transition: box-shadow .25s, background-color .25s;
 }
-html[data-proto-header] .masthead.proto-c.is-scrolled { box-shadow: 0 16px 40px rgba(15, 7, 48, .36), 0 1px 0 rgba(255, 255, 255, .14) inset; }
-.proto-c .wordmark { font-size: 21px; gap: 6px; }
-.proto-c .wordmark img { width: 36px; height: 36px; }
+html[data-proto-header] .masthead:is(.proto-c, .proto-d).is-scrolled { box-shadow: 0 16px 40px rgba(15, 7, 48, .36), 0 1px 0 rgba(255, 255, 255, .14) inset; }
+:is(.proto-c, .proto-d) .wordmark { font-size: 21px; gap: 6px; }
+:is(.proto-c, .proto-d) .wordmark img { width: 36px; height: 36px; }
+:is(.proto-c, .proto-d) .connect-link { padding: 8px 10px; }
+
+/* ——— Variante C · Capsule flottante, rayons dans la barre ——— */
 .proto-c-divider { flex: none; width: 1px; height: 22px; background: rgba(255, 255, 255, .18); }
 .proto-c .proto-aisles { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .proto-c .proto-aisles a {
@@ -170,13 +176,12 @@ html[data-proto-header] .masthead.proto-c.is-scrolled { box-shadow: 0 16px 40px 
 .proto-c .search input[type=search] { min-height: 40px; padding: 0 14px 0 38px; font-size: 14px; }
 .proto-c .search .icon { top: 11px; left: 13px; }
 html[data-proto-header] .masthead.proto-c .search:focus-within { flex-basis: 250px; }
-.proto-c .connect-link { padding: 8px 10px; }
 @media (min-width: 860px) {
   .proto-c .main-nav { gap: 0; }
   .proto-c .main-nav a { position: relative; padding: 10px 8px; border-radius: 0; background: transparent; }
   .proto-c .main-nav a[aria-current='true'] { background: transparent; color: var(--white); }
   .proto-c .main-nav a::after {
-    content: ''; position: absolute; left: 10px; right: 10px; bottom: 4px; height: 2px; border-radius: 2px;
+    content: ''; position: absolute; left: 8px; right: 8px; bottom: 4px; height: 2px; border-radius: 2px;
     background: var(--gem); scale: 0 1; transform-origin: left center;
     transition: scale .22s cubic-bezier(.2, .8, .2, 1.2), background-color .2s;
   }
@@ -195,9 +200,18 @@ html[data-proto-header] .masthead.proto-c .search:focus-within { flex-basis: 250
 }
 @media (min-width: 860px) and (max-width: 1399px) {
   .proto-c .main-nav a { padding: 10px 8px; font-size: 14px; }
-  .proto-c .main-nav a::after { left: 8px; right: 8px; }
   .proto-c .proto-aisles a { font-size: 12px; padding: 5px 8px; }
   .proto-c .connect-link { font-size: 13.5px; padding: 8px 8px; }
+}
+
+/* ——— Variante D · Capsule + commande centrale ——— */
+.proto-d .proto-b-right { gap: var(--s2); }
+.proto-d .connect-link { border: 1px solid rgba(255, 255, 255, .22); }
+@media (min-width: 860px) and (max-width: 1159px) {
+  .proto-d .main-nav a { padding: 8px 6px; font-size: 13px; }
+  .proto-d .proto-rayons-btn { padding: 8px 10px; font-size: 13px; }
+  .proto-d .connect-link { padding: 8px 6px; font-size: 13px; }
+  .proto-d .search:focus-within { flex-basis: 190px; }
 }
 
 /* ——— Mobile (≤ 859 px) : la navigation reste en barre basse ——— */
@@ -205,8 +219,8 @@ html[data-proto-header] .masthead.proto-c .search:focus-within { flex-basis: 250
   /* Un ancêtre avec backdrop-filter piégerait la barre basse « fixed » : verre désactivé sur petit écran. */
   html[data-proto-header] .masthead,
   html[data-proto-header] .masthead.is-scrolled,
-  html[data-proto-header] .masthead.proto-c,
-  html[data-proto-header] .masthead.proto-c.is-scrolled {
+  html[data-proto-header] .masthead:is(.proto-c, .proto-d),
+  html[data-proto-header] .masthead:is(.proto-c, .proto-d).is-scrolled {
     -webkit-backdrop-filter: none; backdrop-filter: none;
     background: linear-gradient(100deg, var(--ink) 45%, #32208f);
   }
@@ -219,19 +233,21 @@ html[data-proto-header] .masthead.proto-c .search:focus-within { flex-basis: 250
   .proto-a .proto-aisles a { padding: var(--s2) 0; font-size: 13.5px; }
   .proto-b-center { margin-inline: 0; }
   .proto-b-right { margin-left: auto; gap: var(--s2); }
-  html[data-proto-header] .masthead.proto-c {
+  html[data-proto-header] .masthead:is(.proto-c, .proto-d) {
     top: 8px; width: calc(100% - 16px); height: 56px; margin: 8px auto 0; padding: 0 8px; gap: var(--s2);
   }
-  .proto-c .wordmark img { width: 36px; height: 36px; }
+  :is(.proto-c, .proto-d) .wordmark img { width: 36px; height: 36px; }
   .proto-c .proto-aisles a { padding: 5px 8px; font-size: 12px; }
-  .proto-c .connect-link { padding: 8px 6px; font-size: 13px; }
+  :is(.proto-c, .proto-d) .connect-link { padding: 8px 6px; font-size: 13px; }
   .proto-c .main-nav { gap: 0; }
   .proto-c-divider { display: none; }
   .masthead.proto-c:has(.search:focus-within) .proto-aisles { display: none; }
   .masthead.proto-c .search:focus-within { flex: 1 1 auto; }
+  .masthead.proto-d:has(.search:focus-within) .proto-rayons { display: none; }
+  .masthead.proto-d .search:focus-within { flex: 1 1 auto; }
 }
 @media (max-width: 420px) {
-  .proto-c .wordmark { font-size: 0; }
+  :is(.proto-c, .proto-d) .wordmark { font-size: 0; }
 }
 
 /* ——— Sélecteur de variante (PROTOTYPE) ——— */
