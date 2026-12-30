@@ -10,6 +10,11 @@ import { KINDS, AUDIENCES } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
 import * as db from '../core/db.js';
 
+const NARROW = '(max-width: 859px)';
+let filtersOpen = false;
+globalThis.document?.addEventListener?.('toggle', (e) => { if (e.target.parentElement?.classList.contains('shop-filters') && globalThis.matchMedia?.(NARROW).matches) filtersOpen = e.target.open; }, true);
+globalThis.matchMedia?.(NARROW).addEventListener?.('change', (e) => { const d = document.querySelector('.shop-filters details'); if (d) d.open = !e.matches; });
+
 export const PAGE = 48;
 const all = () => [...state.items.values()];
 const catalogueItems = () => all().filter((i) => i.inCatalogue);
@@ -141,7 +146,7 @@ export const discover = {
     set($('#discover'), html`
       <section class="discover-hero hero-cascade">
         <div class="discover-intro">
-          <h1><span>Moins de</span> <span>fouille,</span> <span>plus de style.</span></h1>
+          <h1><span>Moins de fouille,</span> <span>plus de style.</span></h1>
           <p class="discover-lead">Tes liens et tes fichiers restent sur ton appareil.</p>
           <div class="row discover-actions"><a class="btn go" href="#/boutique">Trouver un CC</a>
             <a class="btn" href="${secondary[1]}">${secondary[0]}</a></div>
