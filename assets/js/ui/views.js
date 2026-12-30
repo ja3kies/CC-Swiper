@@ -227,7 +227,7 @@ export const discover = {
           <div class="row discover-actions"><a class="btn go" href="#/boutique">Trouver un CC</a>
             <a class="btn" href="${secondary[1]}">${secondary[0]}</a></div>
           <div class="discover-intro-foot">
-            ${quick.length ? html`<nav class="discover-quick" aria-label="Recherches courantes">${quick.map(([label, sub]) => html`<a class="chip" href="${`#/boutique?category=CAS&subcategory=${encodeURIComponent(sub)}`}">${label}</a>`)}</nav>` : ''}
+            ${quick.length ? html`<nav class="discover-quick" aria-label="Recherches courantes">${quick.map(([label, sub, it]) => html`<a class="chip quick-tile" href="${`#/boutique?category=CAS&subcategory=${encodeURIComponent(sub)}`}">${it ? html`<span class="card-media">${media(it, { eager: true })}</span>` : ''}<span>${label}</span></a>`)}</nav>` : ''}
             ${mine.length ? html`<p class="discover-mine"><a href="#/vault">${plural(mine.length, 'pièce')} dans ton coffre</a>${todoAll.length ? `, ${plural(todoAll.length, 'pièce')} à télécharger.` : '.'}</p>` : ''}
             ${catalogue.length ? html`<ul class="discover-stats" aria-label="Le catalogue en chiffres">${totals.map(([raw, label]) => html`<li><strong data-count="${raw}">${nf.format(raw)}</strong><span>${label}</span></li>`)}</ul>` : ''}
           </div>
