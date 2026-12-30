@@ -851,3 +851,43 @@ html { background: var(--paper); }
 :root[data-theme='dark'] .loge-info small { color: #C9C2E8; }
 :root[data-theme='dark'] .shop-filters label.is-set > select,
 :root[data-theme='dark'] .shop-filters label.is-set > input[type=search] { background-color: #2A1F5C; }
+
+/* ——— V25 — Fiche CC : la pièce d’abord. Une action principale, des groupes calmes, le créateur en pleine largeur. ——— */
+.detail { align-items: start; }
+.detail-gallery { min-width: 0; }
+@media (min-width: 860px) { #detailBody .detail-gallery { position: sticky; top: 0; } }
+.detail-head { margin-bottom: var(--s4); }
+.detail-head h2 { margin-bottom: var(--s2); }
+.detail-tag { display: inline-block; margin: var(--s3) 0 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 12px; color: var(--ink-soft); }
+.detail-get { margin-bottom: var(--s4); }
+.detail-get .downloads-stack { margin-bottom: var(--s3); }
+.detail-get .actions { margin-bottom: 0; }
+.detail-get .downloads-stack .btn.primary { width: 100%; min-height: 52px; padding: 0 24px; font-size: 16px; }
+.detail-desc { margin-bottom: var(--s4); }
+/* Les quatre états : losanges + libellés, sur une ligne. */
+.detail .states { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: 0 0 var(--s4); padding: 0 0 var(--s4); border-bottom: 1px solid var(--line); }
+.detail .states li { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; font-size: 12px; line-height: 1.3; }
+.detail .states li .gem { flex: none; width: 9px; height: 9px; border-radius: 1px; transform: rotate(45deg); background: var(--line); }
+.detail .states li.on .gem { background: var(--state); }
+.detail .states small { display: inline; margin-left: 2px; font-size: 12px; }
+/* Groupes secondaires : un titre court, un filet, un rythme régulier. */
+.detail-group { padding-top: var(--s4); margin-top: var(--s4); border-top: 1px solid var(--line); }
+.detail-group h3, .detail-more h3 { margin: 0 0 var(--s2); font: 600 12px/1.3 var(--body); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+.detail-group .notes-head { margin: 0 0 var(--s1); }
+.detail-group .notes { margin: 0; }
+.detail-group .files { margin: 0 0 var(--s2); }
+.detail-info .source-form { padding: var(--s3) var(--s4); border-radius: 12px; }
+.detail-info .links { margin-bottom: var(--s3); }
+.detail-info .links:empty { display: none; }
+/* Le créateur et les actions rares passent sous les deux colonnes. */
+.detail-more { grid-column: 1 / -1; padding-top: var(--s5); border-top: 1px solid var(--line); }
+.detail-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); padding-top: var(--s4); border-top: 1px solid var(--line); }
+.detail-foot .report { margin: 0; }
+.detail-foot .remove-entry { margin: 0 0 0 auto; }
+:root[data-theme='dark'] .detail-tag { background: var(--white); }
+@media (max-width: 859px) {
+  .detail { padding: var(--s4); }
+  .detail-gallery { max-width: none; margin: 0; }
+  .detail-gallery .card-media.big img { max-height: 46vh; }
+  .detail-foot .remove-entry { margin-left: 0; }
+}
