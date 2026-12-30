@@ -24,16 +24,23 @@ export function media(it, { eager = false } = {}) {
 export const highest = (it) => it.installed ? 'Installé' : it.disabled ? 'Désactivé' : it.downloaded ? 'Téléchargé'
   : it.entry?.kind === 'inspiration' ? 'Inspiration' : it.saved ? 'Enregistré' : it.source ? 'En ligne' : it.creatorSource ? 'Chez le créateur' : 'Sans source';
 
+/* Repère de type d’image sur la carte : image de la page du créateur ou vignette du jeu. */
+export const imageCue = (it) => (it.images[0]?.url ? 'Aperçu' : it.thumbIds.length ? 'Vignette jeu' : '');
+/* Couleur du point d’état, de la même famille que les losanges (saved, source, downloaded, installed). */
+export const stateKey = (it) => (it.installed ? 'installed' : it.disabled || it.downloaded ? 'downloaded'
+  : it.saved || it.entry?.kind === 'inspiration' ? 'saved' : it.source || it.creatorSource ? 'source' : 'none');
+
 export const hem = (it) => html`<span class="hem" aria-hidden="true">${STATES.map((s) => html`<i class="${it[s.key] ? 'on ' + s.key : ''}"></i>`)}</span>`;
 
 export function card(it) {
+  const cue = imageCue(it);
   return html`<article class="card">
     <a class="card-link" href="${link({ item: it.id })}" title="${it.title}">
-      <span class="card-media">${media(it)}</span>
+      <span class="card-media">${media(it)}${cue ? html`<span class="cue-img">${cue}</span>` : ''}</span>
       ${hem(it)}
       <h3 class="card-title">${it.title}</h3>
       <span class="card-meta">${it.creator || 'Créateur inconnu'}</span>
-      <span class="card-state">${highest(it)}</span>
+      <span class="card-state"><i class="cue-dot ${stateKey(it)}" aria-hidden="true"></i>${highest(it)}</span>
     </a>
     <button type="button" class="fav" data-action="favorite" data-id="${it.id}" aria-pressed="${String(!!(it.favorite))}" aria-label="${it.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${it.title}" title="${it.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${icon('heart')}</button>
     <button type="button" class="cart-btn" data-action="cart" data-id="${it.id}" aria-pressed="${String(!!(state.cart.has(it.id)))}" aria-label="${state.cart.has(it.id) ? 'Retirer du panier' : 'Ajouter au panier'} : ${it.title}" title="${state.cart.has(it.id) ? 'Retirer du panier' : 'Ajouter au panier'}">${icon('cart')}</button>

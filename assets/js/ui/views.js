@@ -3,7 +3,7 @@ import { fetchAvatars } from './connections.js';
 import { html, set, $, icon, nf, plural } from './dom.js';
 import { card, grid, empty, media, tint, skeleton } from './card.js';
 import { state, route, link, thumbUrl, shownCount } from './state.js';
-import { query, VIEWS, creators, inVault, collator, norm, pagesOf, isUserCategory, isUserSubcategory, displayCategory, displaySubcategory } from '../core/library.js';
+import { query, VIEWS, creators, inVault, collator, norm, pagesOf, STATES, isUserCategory, isUserSubcategory, displayCategory, displaySubcategory } from '../core/library.js';
 import { discoverModel, trendList, RAYON_LABELS } from '../core/discover.js';
 import { KINDS, AUDIENCES } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
@@ -21,16 +21,166 @@ export const unique = (items, field) => [...new Set(items.map((i) => i[field]).f
 function shelf(title, items, href, more = 'Tout voir', sub = '') {
   if (!items.length) return '';
   const id = `shelf-${norm(title).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
-  return html`<section class="shelf" aria-labelledby="${id}"><header><div><h2 id="${id}">${title}</h2>${sub ? html`<p class="shelf-sub">${sub}</p>` : ''}</div><a href="${href}">${more}</a></header><div class="rail" role="region" aria-label="${title}" tabindex="0">${items.map(card)}</div></section>`;
+  return html`<section class="shelf reveal" aria-labelledby="${id}"><header><div><h2 id="${id}">${title}</h2>${sub ? html`<p class="shelf-sub">${sub}</p>` : ''}</div><a href="${href}">${more}</a></header><div class="rail-wrap"><div class="rail" role="region" aria-label="${title}" tabindex="0">${items.map(card)}</div></div></section>`;
 }
 
-/* La loge : trois pièces à la fois, changées seulement sur demande. */
+/* La loge : trois pièces, rotation toutes les 4 s, chevrons pour avancer ou reculer. */
+const HERO_DELAY = 4000;
+const HERO_RESUME = 10000;
 let turn = 0;
 let heroMounted = false;
-export function nextHero() { turn++; discover.update(); $('[data-action="hero-next"]')?.focus({ preventScroll: true }); }
-const lookCard = (it, cls) => html`<a class="loge-item ${cls}" href="${link({ item: it.id })}" title="${it.title}">
-  <span class="card-media loge-frame">${media(it, { eager: true })}</span>
+let heroTimer = null;
+let heroPausedUntil = 0;
+let heroHover = false;
+let heroFocus = false;
+let heroVisible = true;
+let heroStage = null;
+let heroObserver = null;
+
+const noMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const heroConnected = () => state.handles.has('mods') || state.files.length || state.matches.length;
+const heroPicked = (t) => discoverModel({ items: all(), turn: t, connected: heroConnected() }).picked;
+const lookCard = (it, cls, eager = false) => html`<a class="loge-item ${cls}" href="${link({ item: it.id })}" title="${it.title}">
+  <span class="card-media loge-frame">${media(it, { eager })}</span>
   <span class="loge-info"><strong>${it.title}</strong><small>${it.creator || displayCategory(it.category) || 'Sans créateur'}</small></span></a>`;
+const heroSlide = (picked) => {
+  const [main, ...minis] = picked;
+  if (!main) return '';
+  return html`<div class="loge-slide">${lookCard(main, 'loge-main', true)}<div class="loge-minis">${minis.map((it) => lookCard(it, 'loge-mini'))}</div></div>`;
+};
+
+function stopHero() { clearTimeout(heroTimer); heroTimer = null; }
+function heroBlocked() { return heroHover || heroFocus || document.hidden || !heroVisible || noMotion(); }
+
+function scheduleHero() {
+  stopHero();
+  const stage = $('#discover .discover-stage');
+  if (!stage || !stage.querySelector('.loge-slide') || heroBlocked()) return;
+  const wait = Math.max(HERO_DELAY, heroPausedUntil - performance.now());
+  heroTimer = setTimeout(() => { heroTimer = null; if (heroBlocked()) return; stepHero(1); scheduleHero(); }, wait);
+}
+
+/* Les cartes sortantes glissent à gauche et s'effacent dans le blanc ; les entrantes viennent de la droite. */
+function swapHero(picked, dir) {
+  const collage = $('#discover .discover-collage');
+  const current = collage?.querySelector('.loge-slide');
+  if (!collage || !current) return;
+  const box = document.createElement('div');
+  set(box, heroSlide(picked));
+  const next = box.firstElementChild;
+  if (!next) return;
+  collage.querySelector('.loge-ghost')?.remove();
+  if (noMotion()) { current.replaceWith(next); return; }
+  const ghost = current.cloneNode(true);
+  ghost.classList.remove('enter-next', 'enter-prev');
+  ghost.classList.add('loge-ghost', dir > 0 ? 'leave-next' : 'leave-prev');
+  ghost.setAttribute('aria-hidden', 'true');
+  for (const el of ghost.querySelectorAll('a, button')) el.tabIndex = -1;
+  next.classList.add(dir > 0 ? 'enter-next' : 'enter-prev');
+  const settle = () => next.classList.remove('enter-next', 'enter-prev');
+  next.addEventListener('animationend', settle, { once: true });
+  setTimeout(settle, 700);
+  current.replaceWith(next);
+  collage.append(ghost);
+  const done = () => ghost.remove();
+  ghost.addEventListener('animationend', done, { once: true });
+  setTimeout(done, 700);
+}
+
+function stepHero(dir, manual = false) {
+  if (!$('#discover .discover-collage')) return;
+  const before = heroPicked(turn).map((it) => it.id).join();
+  const nextTurn = turn + dir;
+  const picked = heroPicked(nextTurn);
+  if (!picked.length || picked.map((it) => it.id).join() === before) return;
+  turn = nextTurn;
+  swapHero(picked, dir);
+  if (manual) heroPausedUntil = performance.now() + HERO_RESUME;
+  scheduleHero();
+}
+export function nextHero() { stepHero(1, true); }
+export function prevHero() { stepHero(-1, true); }
+
+function bindHero() {
+  const stage = $('#discover .discover-stage');
+  if (stage !== heroStage) {
+    heroObserver?.disconnect();
+    heroObserver = null;
+    heroStage = stage;
+    heroVisible = true;
+    if (stage) {
+      stage.addEventListener('mouseenter', () => { heroHover = true; stopHero(); });
+      stage.addEventListener('mouseleave', () => { heroHover = false; scheduleHero(); });
+      stage.addEventListener('focusin', (e) => { if (e.target.matches?.(':focus-visible')) { heroFocus = true; stopHero(); } });
+      stage.addEventListener('focusout', (e) => { if (heroFocus && !stage.contains(e.relatedTarget)) { heroFocus = false; scheduleHero(); } });
+      if (typeof IntersectionObserver === 'function') {
+        heroObserver = new IntersectionObserver(([entry]) => {
+          heroVisible = entry.isIntersecting;
+          if (heroVisible) scheduleHero(); else stopHero();
+        });
+        heroObserver.observe(stage);
+      }
+    }
+  }
+  scheduleHero();
+}
+/* Les sections apparaissent une fois au défilement ; celles déjà visibles s'affichent tout de suite. */
+let revealObserver = null;
+function bindReveal() {
+  const nodes = [...document.querySelectorAll('#discover .reveal:not(.in)')];
+  if (!nodes.length) return;
+  revealObserver?.disconnect();
+  revealObserver = null;
+  if (noMotion() || typeof IntersectionObserver !== 'function') {
+    for (const n of nodes) n.classList.add('in');
+    return;
+  }
+  revealObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('in');
+      revealObserver?.unobserve(entry.target);
+    }
+  }, { rootMargin: '0px 0px -48px 0px' });
+  for (const n of nodes) {
+    if (n.getBoundingClientRect().top < innerHeight * 0.94) n.classList.add('in');
+    else revealObserver.observe(n);
+  }
+}
+
+/* Un fondu sur le bord d'une étagère indique qu'il reste des cartes à voir. */
+function railEdges(rail) {
+  const wrap = rail.parentElement;
+  if (!wrap) return;
+  const max = rail.scrollWidth - rail.clientWidth;
+  wrap.classList.toggle('rail-left', rail.scrollLeft > 2);
+  wrap.classList.toggle('rail-right', rail.scrollLeft < max - 2);
+}
+function bindRails() {
+  for (const rail of document.querySelectorAll('#discover .shelf .rail')) {
+    railEdges(rail);
+    rail.addEventListener('scroll', () => railEdges(rail), { passive: true });
+    rail.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      const max = rail.scrollWidth - rail.clientWidth;
+      if (max <= 0) return;
+      const step = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+      const next = Math.min(max, Math.max(0, rail.scrollLeft + step));
+      if (next === rail.scrollLeft) return;
+      e.preventDefault();
+      rail.scrollLeft = next;
+    }, { passive: false });
+  }
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopHero();
+    else if (heroStage?.isConnected) scheduleHero();
+  });
+  addEventListener('resize', () => {
+    for (const rail of document.querySelectorAll('#discover .shelf .rail')) railEdges(rail);
+  }, { passive: true });
+}
 
 export const discover = {
   title: 'Découvrir',
@@ -38,7 +188,7 @@ export const discover = {
   update() {
     const items = all();
     const connected = state.handles.has('mods') || state.files.length || state.matches.length;
-    const { picked, main, minis, mine, todoAll, recent, quick, rays, trend, topCreators, secondary } = discoverModel({ items, turn, connected });
+    const { picked, mine, todoAll, recent, quick, rays, trend, topCreators, secondary } = discoverModel({ items, turn, connected });
     const todo = todoAll.slice(0, 12);
     // Un favori ou un panier ne doit pas remettre les étagères au début.
     const rails = new Map();
@@ -58,17 +208,14 @@ export const discover = {
           ${mine.length ? html`<p class="discover-mine"><a href="#/vault">${plural(mine.length, 'pièce')} dans ton coffre</a>${todoAll.length ? `, ${plural(todoAll.length, 'pièce')} à télécharger.` : '.'}</p>` : ''}
         </div>
         ${picked.length ? html`<div class="discover-stage">
-          <div class="discover-collage">
-            ${main ? lookCard(main, 'loge-main') : ''}
-            <div class="loge-minis">${minis.map((it) => lookCard(it, 'loge-mini'))}</div>
-          </div>
+          <div class="discover-collage">${heroSlide(picked)}</div>
           <div class="discover-stage-foot">
-            <button type="button" class="btn small" data-action="hero-next" title="Afficher trois autres pièces">${icon('refresh')} Afficher d’autres pièces</button>
-            <a class="quiet" href="#/boutique?preview=1">Toutes les pièces avec image</a>
+            <button type="button" class="hero-arrow" data-action="hero-prev" aria-label="Pièces précédentes" title="Pièces précédentes">${icon('chevron-left')}</button>
+            <button type="button" class="hero-arrow" data-action="hero-next" aria-label="Pièces suivantes" title="Pièces suivantes">${icon('chevron-right')}</button>
           </div>
         </div>` : html`<div class="discover-stage discover-stage-empty"><p>Pas encore d’aperçu à montrer.</p><a class="btn" href="#/boutique">Voir le catalogue</a></div>`}
       </section>
-      ${mine.length ? '' : html`<section class="quickstart" aria-label="Raccourcis">
+      ${mine.length ? '' : html`<section class="quickstart reveal" aria-label="Raccourcis">
         ${secondary[1] === '#/mods' ? '' : html`<a href="#/mods"><strong>Ouvrir Mes Mods</strong><span>Vois ce qui est installé, avec les vignettes du jeu.</span></a>`}
         <a href="#/connexions"><strong>Importer tes favoris Raindrop</strong><span>Transforme tes épingles Pinterest en liste à retrouver.</span></a>
         <button type="button" data-action="add-link"><strong>Ajouter un lien repéré</strong><span>Colle l’adresse d’une page de CC ou d’une épingle.</span></button>
@@ -76,11 +223,11 @@ export const discover = {
       ${shelf('À télécharger', todo, '#/vault?view=todo', 'Voir tout à télécharger')}
       ${shelf('Ajoutés récemment', recent, '#/vault?sort=recent', 'Voir tout le coffre')}
       ${shelf('Tendance', trend, '#/boutique?trend=1', 'Voir la sélection Tendance', 'Une pièce par créateur parmi les plus présents, avec aperçu.')}
-      ${rays.length ? html`<section class="rayons" aria-labelledby="rayonsTitle">
+      ${rays.length ? html`<section class="rayons reveal" aria-labelledby="rayonsTitle">
         <header><h2 id="rayonsTitle">Les rayons</h2><a class="quiet" href="#/boutique">Tout le catalogue</a></header>
         <div class="rayon-grid">${rays.map(([c, count]) => html`<a class="rayon t${tint(c)}" href="${`#/boutique?category=${encodeURIComponent(c)}`}">
           <span class="rayon-name">${RAYON_LABELS[c] || c}</span><small>${plural(count, 'pièce')}</small></a>`)}</div></section>` : ''}
-      ${topCreators.length ? html`<section class="casting" aria-labelledby="castingTitle">
+      ${topCreators.length ? html`<section class="casting reveal" aria-labelledby="castingTitle">
         <header><h2 id="castingTitle">Créateurs à découvrir</h2><a class="quiet" href="#/createurs">Tous les créateurs</a></header>
         <div class="casting-grid">${topCreators.map((c) => html`<a class="casting-card" href="${creatorHref(c.name)}">${portrait(c)}
           <span><strong>${c.name}</strong><small>${plural(c.count, 'pièce')}${c.installed ? ` · ${c.installed} dans ton jeu` : ''}</small></span></a>`)}</div></section>` : ''}`);
@@ -92,6 +239,9 @@ export const discover = {
     const hero = $('#discover .discover-hero');
     if (hero && heroMounted) hero.classList.add('hero-settled');
     heroMounted = true;
+    bindHero();
+    bindReveal();
+    bindRails();
   },
 };
 
@@ -242,8 +392,8 @@ export const SOURCES = [['', 'Catalogue'], ['curseforge', 'CurseForge'], ['nexus
 const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview', 'who', 'trend'];
 const SHOP_STATES = [['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon coffre'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']];
 const STATE_LABELS = Object.fromEntries(SHOP_STATES);
-// Le panneau de filtres garde son état quand l’entête est reconstruit (changement de rayon).
-let shopPanelOpen = null;
+// Légende des losanges d’état, sous les filtres de la Boutique.
+const legend = () => html`<p class="state-legend" aria-label="Légende des losanges d’état"><span class="state-legend-title">Losanges d’état :</span>${STATES.map((s) => html`<span class="state-legend-item"><i class="lg ${s.key}" aria-hidden="true"></i>${s.label}</span>`)}</p>`;
 
 // Pastilles des filtres actifs : un clic retire le filtre. Le public reste dans ses propres pastilles.
 const activeChips = (p) => {
@@ -262,47 +412,49 @@ const activeChips = (p) => {
 
 export const shop = (remote) => ({
   title: 'Boutique',
-  // Le sous-rayon dépend du rayon : on reconstruit l’entête quand le rayon change.
+  // Le sous-rayon dépend du rayon : la colonne de filtres est reconstruite quand le rayon change.
   key: (p) => p.source || `catalogue:${p.category || ''}`,
   shell(p) {
-    const tabs = html`<nav class="tabs" aria-label="Sources">${SOURCES.map(([id, label]) => html`<a href="${`#/boutique${id ? '?source=' + id : ''}`}" aria-current="${(p.source || '') === id}">${label}</a>`)}</nav>`;
-    if (p.source) return html`<header class="page-head"><h1>Boutique</h1></header>${tabs}${remote.shell(p)}`;
     const items = catalogueItems();
+    const tabs = html`<nav class="tabs" aria-label="Sources">${SOURCES.map(([id, label]) => html`<a href="${`#/boutique${id ? '?source=' + id : ''}`}" aria-current="${(p.source || '') === id}">${label}${id === '' ? html` <span>${nf.format(items.length)}</span>` : ''}</a>`)}</nav>`;
+    if (p.source) return html`<header class="page-head"><h1>Boutique</h1></header>${tabs}${remote.shell(p)}`;
     const scoped = p.category ? items.filter((i) => i.category === p.category) : items;
-    return html`<header class="page-head"><h1>Boutique</h1><p id="shopCount" role="status"></p></header>${tabs}
+    const isSet = (key) => (p[key] ? 'is-set' : '');
+    return html`<header class="page-head"><h1>Boutique</h1></header>${tabs}
       <div class="shop">
-        <details class="filters" ${(shopPanelOpen ?? matchMedia('(min-width: 860px)').matches) ? 'open' : ''}><summary>Filtrer et trier</summary><div class="filter-row">
-          <label>Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label>
-          <label>Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category').filter(isUserCategory), p.category, 'Tous les rayons')}</select></label>
-          <label>Sous-rayon<select data-param="subcategory">${options(unique(scoped, 'subcategory').filter(isUserSubcategory), p.subcategory, 'Tous les sous-rayons')}</select></label>
-          <label>Type de pièce<select data-param="kind">${options(Object.entries(KINDS), p.kind, 'Tous les types')}</select></label>
-          <label>Créateur<select data-param="creator">${options(unique(items, 'creator'), p.creator, 'Tous les créateurs')}</select></label>
-          <label>Où elle en est<select data-param="state">${options(SHOP_STATES, p.state, 'Peu importe')}</select></label>
-          <label>Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Images d’abord')}</select></label>
-          <label class="check"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''}> Avec une image</label>
-          <label class="check" title="Les créateurs les plus présents d’abord, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''}> Tendance</label>
-          <a class="clear" href="#/boutique" hidden>Effacer les filtres</a>
-        </div></details>
-        <div><div id="shopActive"></div><div id="who"></div><div id="results"></div></div>
+        <aside class="shop-filters" aria-label="Filtres et tri">
+          <h2 class="shop-filters-title">Filtres</h2>
+          <div class="shop-filter-group"><label class="${isSet('q')}">Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label></div>
+          <div class="shop-filter-group"><h3>Rayon</h3>
+            <label class="${isSet('category')}">Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category').filter(isUserCategory), p.category, 'Tous les rayons')}</select></label>
+            <label class="${isSet('subcategory')}">Sous-rayon<select data-param="subcategory">${options(unique(scoped, 'subcategory').filter(isUserSubcategory), p.subcategory, 'Tous les sous-rayons')}</select></label></div>
+          <div class="shop-filter-group"><h3>Pièce et créateur</h3>
+            <label class="${isSet('kind')}">Type de pièce<select data-param="kind">${options(Object.entries(KINDS), p.kind, 'Tous les types')}</select></label>
+            <label class="${isSet('creator')}">Créateur<select data-param="creator">${options(unique(items, 'creator'), p.creator, 'Tous les créateurs')}</select></label></div>
+          <div class="shop-filter-group"><h3>État et tri</h3>
+            <label class="${isSet('state')}">Où elle en est<select data-param="state">${options(SHOP_STATES, p.state, 'Peu importe')}</select></label>
+            <label class="${isSet('sort')}">Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Images d’abord')}</select></label>
+            <label class="check ${isSet('preview')}"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''}> Avec une image</label>
+            <label class="check ${isSet('trend')}" title="Les créateurs les plus présents d’abord, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''}> Tendance</label></div>
+          <a class="btn small shop-reset" href="#/boutique">Tout effacer</a>
+          ${legend()}
+        </aside>
+        <div class="shop-main">
+          <div class="shop-result-head"><strong id="shopCount" role="status"></strong><span class="note" id="shopContext"></span></div>
+          <div id="shopActive"></div><div id="who"></div><div id="results"></div>
+        </div>
       </div>`;
   },
   update(p) {
     if (p.source) return remote.update(p);
     // Les champs suivent l’adresse (retour arrière, liens), sauf celui en cours de saisie.
-    for (const el of document.querySelectorAll('.filters [data-param]')) {
-      if (el === document.activeElement) continue;
-      if (el.type === 'checkbox') el.checked = !!p[el.dataset.param]; else el.value = p[el.dataset.param] || '';
-    }
-    // Sur mobile le panneau est replié : le résumé dit combien de réglages sont actifs.
-    const activeFilters = filterKeys.filter((k) => p[k]).length + (p.sort ? 1 : 0);
-    const summary = $('.filters summary');
-    if (summary) summary.textContent = activeFilters ? `Filtrer et trier (${activeFilters})` : 'Filtrer et trier';
-    const clear = $('.filters .clear');
-    if (clear) clear.hidden = !activeFilters;
-    const panel = $('details.filters');
-    if (panel && !panel.dataset.shopPanel) {
-      panel.dataset.shopPanel = '1';
-      panel.addEventListener('toggle', () => { shopPanelOpen = panel.open; });
+    // Un filtre réglé se voit : son libellé et son champ prennent l’accent.
+    for (const el of document.querySelectorAll('.shop-filters [data-param]')) {
+      if (el !== document.activeElement) {
+        if (el.type === 'checkbox') el.checked = !!p[el.dataset.param]; else el.value = p[el.dataset.param] || '';
+      }
+      const active = el.type === 'checkbox' ? el.checked : !!p[el.dataset.param];
+      el.closest('label')?.classList.toggle('is-set', active);
     }
     set($('#shopActive'), activeChips(p));
     const items = catalogueItems();
@@ -319,6 +471,8 @@ export const shop = (remote) => ({
     set($('#who'), whoChips(p, query(items, { ...params, who: '' })));
     const shown = shownCount(p.n, PAGE);
     $('#shopCount').textContent = (rows.fuzzy ? `Résultats proches de « ${p.q} » : ` : '') + plural(rows.length, 'pièce');
+    const where = params.category ? `dans ${displayCategory(params.category)}` : 'dans tout le catalogue';
+    $('#shopContext').textContent = `${where} · ${p.sort ? `tri : ${p.sort === 'title' ? 'nom' : 'créateur'}` : 'images d’abord'}`;
     set($('#results'), rows.length
       ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}`
       : p.q ? empty('Aucun résultat', 'Essaie un autre mot ou efface la recherche.', html`<a class="btn primary" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`, 'searching')

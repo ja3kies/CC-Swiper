@@ -362,9 +362,17 @@ Répondre en français simple. Lire ce document et `README.md`.
 - Laissé à décider : barre de navigation mobile à 6 entrées (texte à 11 px), actions destructrices sans annulation, aide à compléter, pages légales en français seulement.
 - Tests : 278 tests Node, 94 tests Python, test de fumée.
 
-### V24 — Contraste du thème sombre (WCAG AA) (30/12/2026)
-- Revue de la palette sombre et de tous les composants (texte, texte secondaire, liens, désactivé, bordures, champs, placeholders, anneaux de focus, survol et actif, cartes, pastilles, squelettes, dialogues, messages, panier, Mes Mods, Connexions, Cabine) sur les pages réelles, bureau et mobile, en français et en anglais.
-- Corrigé : bordures `--line` `#6A63A0` (3:1 sur le fond et les surfaces), liens `--cobalt` `#A98BFF` et suppression de la règle sombre qui écrasait la couleur des pastilles actives ; titres du pied de page lisibles ; bordures et fonds de la recherche, du sélecteur de langue et du bouton de thème ; placeholders avec `--ink-soft` ; survol des liens de l’en-tête et onglet actif ; bouton panier pressé (fond gem, icône sombre) ; squelettes plus contrastés ; bouton principal `#7246EE` (survol `#7850F0`) et bordure visible sur les dialogues ; lignes désactivées et filtres actifs à 75 %.
-- Thème clair inchangé (mêmes jetons) ; seuls les placeholders passent à `--ink-soft`.
-- Contrôle réutilisable : `node tests/contrast.mjs` (Playwright : pages et états en sombre, palette, composants isolés, survols, focus clavier, mobile) ; lancé dans le job `smoke` de la CI. Vérifié sans échec.
-- Tests : 278 tests Node, 94 tests Python, test de fumée et contrôle de contraste.
+### V24 — Boutique : variante Rayons et repères visuels (30/12/2026)
+- Boutique : filtres dans une colonne à gauche (groupes Rayon, Pièce et créateur, État et tri), bouton « Tout effacer », légende des losanges d’état ; résultats à droite avec un bandeau « N pièces · dans CAS · tri : nom ». Un champ réglé se voit (accent), les pastilles des filtres actifs restent au-dessus du public, l’onglet Catalogue affiche son nombre de pièces. Détail : `docs/PLAN-OOBEGA-V24.md`.
+- Cartes : badge « Aperçu » (image de la page du créateur) ou « Vignette jeu » sur l’image, point de couleur devant l’état ; ces repères servent sur toutes les grilles.
+- Créateurs : les noms suivent l’écriture du catalogue (variante la plus fréquente). Un nom lu sur une page publique remplace le nom du catalogue seulement s’il est plus complet (majuscules, accents en plus) et sans caractère spécial (tirets, points, apostrophes, « & » admis) ; les titres de page restent utilisés.
+- Prototype : la préversion publique a été dépubliée et les fichiers jetables retirés ; variante B retenue après revue, A et C écartées.
+- Anglais : nouveaux libellés traduits. Cache service worker incrémenté. Garde ajoutée (`tests/site_audit.test.mjs`), test de fumée mis à jour.
+- Tests : 280 tests Node, 94 tests Python.
+
+### V25 — Contraste du thème sombre (WCAG AA) (30/12/2026)
+- Revue de la palette sombre et de tous les composants (texte, texte secondaire, liens, désactivé, bordures, champs, placeholders, anneaux de focus, survol et actif, cartes, pastilles, squelettes, dialogues, messages, panier, Mes Mods, Connexions, Cabine, en-tête capsule et Boutique en rayons) sur les pages réelles, bureau et mobile, en français et en anglais.
+- Corrigé : bordures `--line` `#6A63A0` (3:1 sur le fond et les surfaces), liens `--cobalt` `#A98BFF` et suppression de la règle sombre qui écrasait la couleur des pastilles actives ; titres du pied de page lisibles ; bordures et fonds de la recherche, du sélecteur de langue et du bouton de thème ; placeholders avec `--ink-soft` ; survol des liens, des rayons et des boutons langue/thème en blanc (bordure claire au survol) ; rayon actif en texte sombre sur gem ; pastille active de la barre mobile restaurée ; capsule en verre sombre plus opaque (94 % / 93 %, 97 % / 96 % au défilement) pour garder le contraste au-dessus d’un contenu clair ; bouton panier pressé (fond gem, icône sombre) ; squelettes plus contrastés ; bouton principal `#7246EE` (survol `#7850F0`) et bordure visible sur les dialogues ; lignes désactivées et filtres actifs à 75 % ; filtre réglé de la Boutique en `--cobalt` avec champ clair sur `#2A1F5C`.
+- Thème clair inchangé (mêmes jetons et mêmes teintes de l’en-tête) ; seuls les placeholders passent à `--ink-soft`.
+- Contrôle réutilisable : `node tests/contrast.mjs` (Playwright : pages et états en sombre, palette, composants isolés, en-tête capsule au pire cas, survols, focus clavier, mobile) ; lancé dans le job `smoke` de la CI. Vérifié sans échec.
+- Tests : 296 tests Node, 94 tests Python, test de fumée et contrôle de contraste.

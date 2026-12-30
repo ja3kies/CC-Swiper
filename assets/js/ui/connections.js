@@ -1,6 +1,6 @@
 // Connexions : Raindrop, CurseForge, cache du jeu, sauvegarde. Et l’ajout manuel de liens.
 import { html, set, $, icon, toast, plural, nf } from './dom.js';
-import { state, changed, link } from './state.js';
+import { state, changed, link, store } from './state.js';
 import { skeleton } from './card.js';
 import * as db from '../core/db.js';
 import { readIndex, readResource, alfaMask, imageMime, thumbIdsFor, THUMB_TYPES, hex32, instanceHex } from '../core/dbpf.js';
@@ -31,7 +31,7 @@ export async function saveEntries(incoming, { force = false } = {}) {
   }
   const writes = [...rows, ...propagated.values()];
   await db.putMany('entries', writes);
-  await db.setPref('ignoredLinks', [...ignored]);
+  await store.save('ignoredLinks', [...ignored]);
   return { added, updated, propagated: propagated.size };
 }
 /* Résolution commune aux ajouts manuels, imports et enrichissements différés.
@@ -47,7 +47,7 @@ async function resolveAndQueueIdentity(entry, existingRows = null) {
     const queue = await db.pref('identityReviewQueue', []);
     const previous = queue.find((item) => item.id === review.id && item.status === 'pending');
     const next = previous ? { ...review, createdAt: previous.createdAt } : review;
-    await db.setPref('identityReviewQueue', [...queue.filter((item) => item.id !== review.id), next].slice(-500));
+    await store.save('identityReviewQueue', [...queue.filter((item) => item.id !== review.id), next].slice(-500));
   }
   return { entry, resolution, duplicates };
 }
@@ -55,7 +55,7 @@ async function resolveAndQueueIdentity(entry, existingRows = null) {
 export async function deleteEntry(id) {
   await db.del('entries', id);
   // Une synchronisation Raindrop ne doit pas ressusciter un lien supprimé ici.
-  await db.setPref('ignoredLinks', [...new Set([...await db.pref('ignoredLinks', []), id])]);
+  await store.save('ignoredLinks', [...new Set([...await db.pref('ignoredLinks', []), id])]);
 }
 
 /* Les vignettes du jeu portent leur transparence dans un masque séparé : on la réapplique. */
@@ -121,11 +121,7 @@ export async function restoreBackup(file) {
   try { data = JSON.parse(await file.text(), (k, v) => (['toString', 'valueOf', '__proto__'].includes(k) ? undefined : v)); } catch { throw new Error('Ce fichier n’est pas une sauvegarde Oobega.'); }
   if (data?.version !== 1 && data?.version !== 2) throw new Error('Version de sauvegarde inconnue.');
   const list = (v) => (Array.isArray(v) ? v : []);
-  const favorites = new Set([...state.favorites, ...list(data.favorites).filter((v) => typeof v === 'string')]);
-  const notes = new Map(list(data.notes).filter((n) => Array.isArray(n) && typeof n[1] === 'string').map(([k, v]) => [k, v.slice(0, 4000)]));
-  for (const [k, v] of state.notes) notes.set(k, v);
-  await db.setPref('favorites', [...favorites]);
-  await db.setPref('notes', [...notes]);
+  await store.restore({ favorites: list(data.favorites), notes: list(data.notes), pages: list(data.pages), cart: list(data.cart) });
   const have = new Set(state.matches.map((m) => m.itemId));
   await db.putMany('matches', list(data.matches).filter((m) => m && typeof m.itemId === 'string' && !have.has(m.itemId) && Array.isArray(m.thumbIds)));
   const restored = list(data.entries).map((e) => {
@@ -145,14 +141,7 @@ export async function restoreBackup(file) {
     const clean = list(urls).map((u) => parseLink(u)?.url).filter(Boolean);
     if (typeof name === 'string' && clean.length) people.set(name.slice(0, 80), [...new Set([...(people.get(name) || []), ...clean])].slice(0, 6));
   }
-  await db.setPref('creatorPages', [...people]);
-  const pages = new Map(state.pages);
-  for (const row of list(data.pages)) {
-    if (!Array.isArray(row) || typeof row[0] !== 'string') continue;
-    pages.set(row[0], [...new Set([...(pages.get(row[0]) || []), ...list(row[1]).map((u) => parseLink(u)?.url).filter(Boolean)])].slice(0, 3));
-  }
-  await db.setPref('pages', [...pages]);
-  await db.setPref('cart', [...new Set([...state.cart, ...list(data.cart).filter((v) => typeof v === 'string')])]);
+  await store.save('creatorPages', [...people]);
   const mine = new Map(state.collections.map((c) => [c.id, c]));
   await db.putMany('collections', list(data.collections).filter((c) => c && typeof c.id === 'string' && typeof c.name === 'string').map((c) => ({
     id: c.id, name: mine.get(c.id)?.name || c.name.slice(0, 80), itemIds: [...new Set([...(mine.get(c.id)?.itemIds || []), ...list(c.itemIds).filter((i) => typeof i === 'string')])] })));
@@ -255,7 +244,7 @@ export async function fetchAvatars(people) {
   };
   await Promise.all(Array.from({ length: Math.min(3, todo.length) }, worker));
   if (!news) return;
-  await db.setPref('avatars', [...state.avatars]);
+  await store.save('avatars', [...state.avatars]);
   // Mise à jour sur place : la liste garde son défilement, le clavier et les aperçus déjà chargés.
   for (const slot of document.querySelectorAll('[data-avatar]')) {
     const url = state.avatars.get(slot.dataset.avatar);
@@ -428,7 +417,7 @@ export async function syncRaindrop() {
     say('Lecture de tes favoris…');
     const bookmarks = await raindrop.bookmarks(token, collection, (n, total) => say(`${nf.format(n)} favoris lus${total ? ` sur ${nf.format(total)}` : ''}`));
     const { added, updated } = await saveEntries(bookmarks.map((b) => enrichEntryFromCatalog(entryFromBookmark(b), state.catalog)));
-    await db.setPref('raindropSyncedAt', Date.now());
+    await store.save('raindropSyncedAt', Date.now());
     syncStatus = '';
     await changed();
     enrichPending();

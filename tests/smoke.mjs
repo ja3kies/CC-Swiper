@@ -83,7 +83,7 @@ try {
     const trend = page.locator('.discover .shelf a[href="#/boutique?trend=1"]');
     await trend.waitFor({ timeout: TIMEOUT });
     await trend.click();
-    await page.waitForSelector('.filters input[data-param="trend"]:checked', { timeout: TIMEOUT });
+    await page.waitForSelector('.shop-filters input[data-param="trend"]:checked', { timeout: TIMEOUT });
     const hash = await page.evaluate(() => location.hash);
     assert.ok(hash.startsWith('#/boutique?trend=1'), `adresse inattendue : ${hash}`);
   });
@@ -115,8 +115,11 @@ try {
     await page.goto(`${origin}/#/boutique?q=robe`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
     await page.waitForSelector('#results .card', { timeout: TIMEOUT });
     assert.equal(await page.inputValue('#globalSearch'), 'robe', 'la recherche du haut ne suit pas l’adresse');
-    const summary = (await page.locator('.filters summary').textContent()) || '';
-    assert.ok(/\(\d+\)/.test(summary), `nombre de réglages actifs absent : ${summary}`);
+    const chips = await page.locator('#shopActive .chip').allTextContents();
+    assert.ok(chips.some((chip) => chip.includes('robe')), `pastille de recherche absente : ${chips.join(', ')}`);
+    assert.ok((await page.locator('.shop-filters label.is-set').count()) >= 1, 'repère de filtre réglé absent');
+    const context = (await page.locator('#shopContext').textContent()) || '';
+    assert.ok(context.includes('dans tout le catalogue'), `contexte de résultat absent : ${context}`);
   });
 
   await step('créateurs : l’annuaire s’affiche', async () => {

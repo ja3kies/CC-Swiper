@@ -94,17 +94,34 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
   }
   const canon = new Map();
   for (const [k, variants] of names) canon.set(k, [...variants].sort((a, b) => b[1] - a[1])[0][0]);
-  const pageCanon = new Map();
-  for (const [n, value] of Object.entries(pageNames.creators || {})) {
-    const k = creatorKey(n);
-    if (!pageCanon.has(k)) pageCanon.set(k, value);
+  // Écriture du créateur : celle du catalogue (la variante la plus fréquente), sauf correction personnelle.
+  // Un nom lu sur une page publique remplace le nom du catalogue seulement s’il est plus complet
+  // (majuscules, accents en plus) et sans caractère spécial : tirets, points, apostrophes et « & » admis.
+  const PAGE_NAME_OK = /^[\p{L}\p{N}][\p{L}\p{N} .'’_&()\-–]*$/u;
+  // Lettres décoratives (mathématiques, pleine largeur) et emoji : refusés même s’ils sont « des lettres ».
+  const PAGE_NAME_DECOR = /[\u{1D400}-\u{1D7FF}\uFE00-\uFE0F\uFF00-\uFFEF\u2000-\u200F]/u;
+  const nameDetail = (s) => [...s].reduce((n, ch) => n + (ch !== ch.toLowerCase() ? 1 : 0) + (ch.normalize('NFD') !== ch ? 1 : 0), 0);
+  const pageNamesByKey = new Map();
+  for (const [name, written] of Object.entries(pageNames.creators || {})) {
+    const key = creatorKey(name);
+    const clean = String(written || '').trim().replace(/\s+/g, ' ');
+    if (!key || !clean || !PAGE_NAME_OK.test(clean) || PAGE_NAME_DECOR.test(clean)) continue;
+    if (creatorKey(clean) !== key) continue; // la page doit désigner le même créateur
+    pageNamesByKey.set(key, clean);
   }
+  // Le nom le plus complet gagne : « SimsMaker » bat « simsmaker », « Northern Siberia Winds » bat « northern siberia winds ».
+  const spelling = (key, base) => {
+    const page = pageNamesByKey.get(key);
+    if (!page) return base;
+    if (!base) return page;
+    return nameDetail(page) > nameDetail(base) ? page : base;
+  };
   const canonicalCache = new Map();
   const canonical = (name) => {
     if (!name || name === UNKNOWN) return '';
     if (canonicalCache.has(name)) return canonicalCache.get(name);
     const key = creatorKey(name);
-    const result = creatorNameOverrides.get(key) || pageCanon.get(key) || canon.get(key) || name;
+    const result = creatorNameOverrides.get(key) || spelling(key, canon.get(key) || '') || name;
     canonicalCache.set(name, result);
     return result;
   };
