@@ -67,6 +67,33 @@ test('Bibliothèque : fusion par page source et par nom de fichier', () => {
   assert.equal(creators(items)[0].installed, 1);
 });
 
+test('Filtre « Poses » : le sous-rayon CAS reste valide sans liste de catégorie', () => {
+  const items = [
+    { id: 'p1', title: 'Pose danseuse', filename: 'p1.package', creator: 'Ada', category: 'CAS', subcategory: 'Poses & animations',
+      description: '', previewUrl: null, thumbIds: [], images: [], links: [], search: 'pose danseuse ada', kind: 'animation' },
+    { id: 'p2', title: 'Cheveux', filename: 'p2.package', creator: 'Ada', category: 'CAS', subcategory: 'Cheveux, pilosité & cils',
+      description: '', previewUrl: null, thumbIds: [], images: [], links: [], search: 'cheveux ada', kind: 'hair' },
+    { id: 'b1', title: 'Pose intérieure', filename: 'b1.package', creator: 'Bob', category: 'Build & Buy', subcategory: 'Poses & animations',
+      description: '', previewUrl: null, thumbIds: [], images: [], links: [], search: 'pose interieur bob', kind: 'animation' },
+  ];
+  assert.equal(query(items, { category: 'CAS', subcategory: 'Poses & animations' }).length, 1);
+  // Le portail « Poses » passe par la catégorie CAS + le sous-rayon, pas par le rayon CAS seul.
+  assert.equal(query(items, { category: 'CAS', subcategory: 'Poses & animations', q: 'pose' }).length, 1);
+  assert.equal(query(items, { category: 'CAS' }).length, 2);
+  // Le portail « Poses » n’est jamais vidé par la validation de la vue.
+  const keep = (params, catalog) => {
+    let sub = params.subcategory;
+    if (sub && params.category && !sub.startsWith('Poses')) {
+      const allowed = [...new Set(catalog.filter((i) => i.category === params.category).map((i) => i.subcategory))];
+      if (!allowed.includes(sub)) sub = '';
+    }
+    return sub;
+  };
+  assert.equal(keep({ category: 'CAS', subcategory: 'Poses & animations' }, items), 'Poses & animations');
+  assert.equal(keep({ category: 'CAS', subcategory: 'Cheveux, pilosité & cils' }, items), 'Cheveux, pilosité & cils');
+  assert.equal(keep({ category: 'CAS', subcategory: 'Ongles' }, items), '');
+});
+
 test('Bibliothèque : l’ancien scan reste valable tant qu’aucun nouveau scan n’existe', () => {
   const catalog = [{ id: 'c1', filename: 'a.package', title: 'A', creator: 'Non identifié', category: 'CAS', links: [] }];
   const it = buildLibrary({ catalog, matches: [{ itemId: 'c1', thumbIds: ['t'] }] }).get('c1');

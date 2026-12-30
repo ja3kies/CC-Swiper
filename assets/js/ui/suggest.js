@@ -41,4 +41,15 @@ export function bindSuggest() {
   });
   form.addEventListener('submit', () => { clearTimeout(timer); close(); input.blur(); });
   box.addEventListener('click', (e) => { if (e.target.closest('a')) { close(); input.blur(); } });
+  // Permettre le défilement dans la liste sans fermer la recherche ni perdre le focus.
+  box.addEventListener('wheel', (e) => { e.stopPropagation(); }, { passive: true });
+  box.addEventListener('touchmove', (e) => { e.stopPropagation(); }, { passive: true });
+  // Ne pas fermer la recherche lors du défilement de la page.
+  let scrollTimer;
+  window.addEventListener('scroll', () => {
+    if (input === document.activeElement && !box.hidden) {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => { input.focus(); }, 100);
+    }
+  }, { passive: true });
 }
