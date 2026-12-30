@@ -24,7 +24,7 @@ Menu Boutique (V27b) : reprend les codes du prototype B. Panneau blanc (`var(--w
 
 Fiche d’un CC : une seule action principale pleine cobalt (52 px de haut, pleine largeur de la colonne), des groupes secondaires séparés par un filet et un titre court (règle des majuscules, comme les groupes de la colonne de rayons), les quatre états en losanges colorés, et « Du même créateur » en pleine largeur sous les deux colonnes. Le coffre vide le dit en une ligne (« Aucun fichier rangé ici pour ce CC. ») au lieu de laisser un vide.
 
-Mouvement emprunté aux références validées (`transitions.dev`, `beui.dev`, `affectui`, `bencho.dev`), en CSS simple, sans React ni dépendance : pages catalogue en fondu croisé d’une page à l’autre (`@view-transition`), entrée en cascade des douze premiers éléments d’une liste, titre de CC qui se souligne du bord gauche, pastille d’onglet qui glisse sur la vignette active de la galerie, losanges d’état qui éclosent, boîte de la fiche qui s’ouvre en douceur. Tout obéit à « réduire les animations ».
+Mouvement emprunté aux références validées (`transitions.dev`, `beui.dev`, `affectui`, `bencho.dev`), en CSS simple ou en Code React si une idée est plus utile ou mieux comprise, sans dépendance supplémentaire : pages catalogue en fondu croisé d’une page à l’autre (`@view-transition`), entrée en cascade des douze premiers éléments d’une liste, titre de CC qui se souligne du bord gauche, pastille d’onglet qui glisse sur la vignette active de la galerie, losanges d’état qui éclosent, boîte de la fiche qui s’ouvre en douceur. Tout obéit à « réduire les animations ».
 
 Comparaison avec les composants de `transitions.dev` quand l’idée existe déjà chez nous : la boîte de la fiche se referme maintenant en 150 ms, échelle 0.96 (croix, fond, Échap), au lieu de disparaître net. La galerie garde sa pastille-pilule (largeur fixe, pas besoin de mesure JS) et reprend le « squelette qui s’efface et floute, contenu qui arrive net » (0,34 s). La secousse d’erreur reprend les quatre segments à courbe propre (6 px / 4 px) et ajoute la bordure rouge qui revient en 280 ms. Le toast reprend les deux horloges (ouverture 350 ms, fermeture 250 ms) avec flou et léger zoom. Le cœur des favoris reprend le petit rebond. Les ids de catalogue restent en entrée seule (pages statiques) ; le tiroir de chips ne s’applique pas aux collections (mêmes boutons, pas d’ajout ni de retrait de nœud).
 
@@ -54,19 +54,21 @@ Règles communes à garder : une seule idée de mouvement par élément, entrée
 
 ## Idées issues des bibliothèques (Découvrir et Boutique)
 
-Recherche faite dans les six bibliothèques. Idées retenues pour les deux pages.
+Recherche faite dans les six bibliothèques. Certaines idées sont déjà prises en compte ; les suivantes restent à faire pour les deux pages.
 
+Déjà prises en compte :
+- États vides / erreurs : Transitions.dev « Animate Error state » — la secousse par segments avec bordure rouge (voir « Comparaison avec les composants »).
+- Toast : Transitions.dev « Toast » — ouverture 350 ms, fermeture 250 ms, flou et léger zoom (voir « Comparaison avec les composants »).
+- Entrées en cascade des douze premiers éléments d’une liste (stagger), y compris la grille de cartes et la grille des rayons.
+
+Reste à faire :
 Page Découvrir :
-- Compteur des chiffres (pièces, créateurs, rayons) : Transitions.dev « Animate Number » (pop-in, échange des chiffres, compteur à la volée), Bencho « Sliding counter », beUI « Number Animation ». Idée : les chiffres descendent ou se remplacent une à une.
-- Cartes du hero (carte principale + mini-cartes) : Transitions.dev « Card stack hover » (empilement qui s'ouvre au survol), « 3D tilt » ; Bencho « Tilt card ». Idée : au survol, le stack de cartes s'élargit légèrement.
-- Grille des rayons : beUI « Hover » / « Press », Transitions.dev « stagger » (entrées échelonnées). Idée : les cartes des rayons se lèvent au survol et entrent en cascade.
-- Pastilles de recherche rapide : Affect UI « segmented-control ». Idée : un indicateur qui glisse entre les pastilles.
-- Étagère Tendance : Bencho « Carousel » ; MotionSites « Landing pages ». Idée : le contenu glisse horizontalement.
+- Compteur des chiffres (pièces, créateurs, rayons) : Transitions.dev « Animate Number » (pop-in, échange des chiffres, compteur à la volée), Bencho « Sliding counter », beUI « Number Animation ».
+- Cartes du hero (carte principale + mini-cartes) : Transitions.dev « Card stack hover » (empilement qui s'ouvre au survol), « 3D tilt » ; Bencho « Tilt card ».
+- Pastilles de recherche rapide : Affect UI « segmented-control ».
+- Étagère Tendance : Bencho « Carousel » ; MotionSites « Landing pages ».
 
 Page Boutique :
-- Onglets de sources : Transitions.dev « Tabs » (indicateur qui glisse), beUI « Tabs », Affect UI « segmented-control ». Idée : un trait qui glisse sous l'onglet actif.
-- Menu Boutique (rayons) : Transitions.dev « Dropdown menu » / « Toggle menu » (origine du menu), « Gooey menu ». Idée : le menu sort depuis le déclencheur avec une transition douce.
-- Grille de cartes : Transitions.dev « Animate Card resize » ; stagger. Idée : les cartes entrent en cascade et s'adaptent à la taille.
-- Badge du panier : Transitions.dev « Notification badge » (pop-in, glisse avec ressort). Idée : le badge du panier pulse à l'ouverture.
-- Toast : Transitions.dev « Toast » (apparaît avec fondu, flou et scale) ; Bencho « Hover Toast stack ». Idée : le toast monte et s'efface vite.
-- États vides / erreurs : Transitions.dev « Animate Error state » (secousse). Idée : un message vide secoue légèrement.
+- Onglets de sources : Transitions.dev « Tabs » (indicateur qui glisse), beUI « Tabs », Affect UI « segmented-control ».
+- Menu Boutique (rayons) : Transitions.dev « Dropdown menu » / « Toggle menu » (origine du menu), « Gooey menu ».
+- Badge du panier : Transitions.dev « Notification badge » (pop-in, glisse avec ressort).
