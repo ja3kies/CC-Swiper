@@ -131,7 +131,7 @@ const checks = () => {
   const footer = [parse('rgb(11, 7, 32)'), parse('rgb(26, 16, 72)')];
   const gradChecks = [
     ['.wordmark', header, 4.5], ['.main-nav a:not([aria-current="true"])', header, 4.5], ['.connect-link', header, 4.5],
-    ['.aisles a:not([aria-current="true"])', header, 4.5], ['.cart-open', header, 4.5], ['.search > .icon', header, 3],
+    ['.cart-open', header, 4.5], ['.search > .icon', header, 3],
     ['.footer h2', footer, 4.5], ['.footer p', footer, 4.5], ['.footer-nav a', footer, 4.5], ['.footer-bottom p', footer, 4.5],
   ];
   for (const [sel, bgs, min] of gradChecks) {
@@ -143,11 +143,11 @@ const checks = () => {
   box.style.cssText = 'position:fixed;left:-9999px;top:-9999px;display:flex;flex-direction:column;';
   box.innerHTML = '<span class="warn">Alerte</span><span class="selection">Sélection</span><span class="pill on">Connecté</span><span class="maker-mine">Dans ton jeu</span>'
     + '<span class="t0">t0</span><span class="t1">t1</span><span class="t2">t2</span><span class="t3">t3</span><span class="t4">t4</span><span class="t5">t5</span>'
-    + '<nav class="aisles"><a aria-current="true" href="#">Créer</a></nav><span class="toast show">Message<button type="button">Annuler</button></span><span class="sk" style="display:block;width:20px;height:8px"></span>'
+    + '<div class="nav-menu"><a aria-current="true" href="#">Créer</a></div><span class="toast show">Message<button type="button">Annuler</button></span><span class="sk" style="display:block;width:20px;height:8px"></span>'
     + '<button type="button" class="btn" disabled>Désactivé</button><button type="button" class="btn primary">Principal</button>'
     + '<ul class="shelf-files"><li class="off"><a href="#"><span><strong>Fichier</strong><small>Créateur</small></span></a></li></ul>';
   document.body.append(box);
-  const pairs = [['.warn', '.warn'], ['.selection', '.selection'], ['.pill.on', '.pill.on'], ['.maker-mine', '.maker-mine'], ['.aisles a[aria-current]', '.aisles a[aria-current]'], ['.toast', '.toast'], ['.toast button', '.toast'], ['.btn.primary', '.btn.primary']];
+  const pairs = [['.warn', '.warn'], ['.selection', '.selection'], ['.pill.on', '.pill.on'], ['.maker-mine', '.maker-mine'], ['.nav-menu a[aria-current]', '.nav-menu a[aria-current]'], ['.toast', '.toast'], ['.toast button', '.toast'], ['.btn.primary', '.btn.primary']];
   for (const [fgSel, bgSel] of pairs) {
     const a = box.querySelector(fgSel), b = box.querySelector(bgSel);
     const fg = parse(getComputedStyle(a).color), bg = parse(getComputedStyle(b).backgroundColor);
@@ -162,6 +162,24 @@ const checks = () => {
   const offColor = parse(getComputedStyle(offSmall).color); const offBg = parse(getComputedStyle(box.querySelector('.shelf-files li')).backgroundColor);
   need('ligne désactivée (petit texte)', blend({ ...offColor, a: offColor.a * offOpacity }, offBg), offBg, 4.5);
   box.remove();
+  return out;
+};
+
+const gradientElements = ({ selectors, bgs }) => {
+  const parse = (s) => { const m = String(s).match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+  const blend = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
+  const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  const ratio = (a, b) => { const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); };
+  const out = []; const candidates = bgs.map(parse);
+  for (const sel of selectors) for (const el of document.querySelectorAll(sel)) {
+    const r = el.getBoundingClientRect(); const st = getComputedStyle(el);
+    if (!r.width || !r.height || st.visibility === 'hidden' || st.display === 'none' || parseFloat(st.opacity) === 0) continue;
+    const own = parse(st.backgroundColor); const inner = own && own.a >= 1 ? [own] : own && own.a > 0 ? candidates.map((b) => blend(own, b)) : candidates;
+    const fg0 = parse(st.color); if (fg0 && fg0.a > 0) { const fg = fg0.a < 1 ? blend(fg0, inner[0]) : fg0; const min = Math.min(...inner.map((b) => ratio(fg, b))); if (min < 4.5) out.push({ label: sel, kind: 'texte', ratio: Math.round(min * 100) / 100, need: 4.5 }); }
+    const svg = el.querySelector('svg'); if (svg) { const ic = parse(getComputedStyle(svg).color); if (ic) { const min = Math.min(...inner.map((b) => ratio(ic, b))); if (min < 3) out.push({ label: sel + ' svg', kind: 'icône', ratio: Math.round(min * 100) / 100, need: 3 }); } }
+    const bc = parse(st.borderTopColor); const bw = parseFloat(st.borderTopWidth) || 0;
+    if (bw > 0 && bc && bc.a > 0) { const min = Math.min(...candidates.map((b) => ratio(bc, b))); if (min < 3) out.push({ label: sel, kind: 'bordure', ratio: Math.round(min * 100) / 100, need: 3 }); }
+  }
   return out;
 };
 
@@ -222,6 +240,8 @@ async function go(page, hash) {
 async function hover(page, label, sel, bgs) {
   const loc = page.locator(sel).first();
   if (!(await loc.count()) || !(await loc.isVisible())) return;
+  await loc.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'nearest' })).catch(() => {});
+  await page.waitForTimeout(80);
   await loc.hover(); await page.waitForTimeout(300);
   const m = await page.evaluate(hoverCheck, { sel, bgs });
   if (!m) return;
@@ -240,13 +260,27 @@ for (const f of await page.evaluate(checks)) fail('Palette et composants', `${f.
 
 const header = ['rgb(28, 24, 49)', 'rgb(56, 42, 129)']; const footer = ['rgb(11, 7, 32)', 'rgb(26, 16, 72)'];
 await go(page, '#/decouvrir');
-for (const sel of ['.connect-link', '.main-nav a:not([aria-current="true"])', '.aisles a:not([aria-current="true"])', '.theme-toggle', '.lang-switch select', '.cart-open']) await hover(page, 'Découvrir (survol)', sel, header);
+for (const sel of ['.connect-link', '.main-nav a:not([aria-current="true"])', '.cart-open']) await hover(page, 'Découvrir (survol)', sel, header);
+// Menus de la capsule (Boutique au survol, Réglages au clic) : fond dégradé, pire cas sur contenu clair.
+const menuBg = ['rgb(17, 14, 35)', 'rgb(47, 33, 112)'];
+const menuFail = (label, rows) => { for (const r of rows) fail(label, `${r.kind} ${r.ratio}:1 (min ${r.need}) « ${r.label} »`); };
+await page.locator('.nav-item.has-menu').hover(); await page.waitForTimeout(350);
+menuFail('Menu Rayons', await page.evaluate(gradientElements, { selectors: ['.nav-menu a'], bgs: menuBg }));
+await hover(page, 'Menu Rayons (survol)', '.nav-menu a:not([aria-current="true"])', menuBg);
+await page.mouse.move(5, 5); await page.waitForTimeout(250);
+await page.locator('.nav-item.settings .connect-link').click(); await page.waitForTimeout(350);
+menuFail('Menu Réglages', await page.evaluate(gradientElements, { selectors: ['.settings-menu .setting-row', '.settings-menu select', '.settings-menu .theme-toggle'], bgs: menuBg }));
+await hover(page, 'Menu Réglages (survol)', '.settings-menu select', menuBg);
+await hover(page, 'Menu Réglages (survol)', '.settings-menu .theme-toggle', menuBg);
+await page.keyboard.press('Escape'); await page.mouse.move(700, 500); await page.waitForTimeout(250);
 for (const sel of ['.main-nav a[aria-current="true"]', '.btn.go', '.quickstart > a', '.rayon', '.casting-card', '.discover-quick .chip', '.chip', '.fav', '.cart-btn']) await hover(page, 'Découvrir (survol)', sel);
 await hover(page, 'Découvrir (survol)', '.footer-nav a', footer);
 await go(page, '#/boutique');
-for (const sel of ['.main-nav a[aria-current="true"]', '.tabs a:not([aria-current="true"])', '.chip', '.card-link', '.fav', '.cart-btn']) await hover(page, 'Boutique (survol)', sel);
+for (const sel of ['.main-nav a[aria-current="true"]', '.chip', '.card-link', '.fav', '.cart-btn']) await hover(page, 'Boutique (survol)', sel);
 await go(page, '#/boutique?category=CAS');
-for (const sel of ['.aisles a[aria-current="true"]']) await hover(page, 'Boutique (survol)', sel, header);
+await page.locator('.nav-item.has-menu').hover(); await page.waitForTimeout(350);
+menuFail('Menu Rayons (actif)', await page.evaluate(gradientElements, { selectors: ['.nav-menu a[aria-current="true"]'], bgs: menuBg }));
+await page.mouse.move(700, 500); await page.waitForTimeout(200);
 await go(page, '#/boutique?q=robe'); await page.fill('#globalSearch', 'robe'); await page.waitForTimeout(600); await scan(page, 'Boutique (recherche)');
 await page.locator('#results .card-link').first().click(); await page.waitForSelector('#detailDialog[open]'); await page.waitForTimeout(400); await scan(page, 'Fiche');
 const collection = page.locator('#detailDialog [data-action="new-collection"]').first();
@@ -262,6 +296,7 @@ await go(page, '#/vault');
 const addLink = page.locator('[data-action="add-link"]:visible').first();
 if (await addLink.count()) { await addLink.click(); await page.waitForSelector('#linkDialog[open]'); await page.waitForTimeout(300); await scan(page, 'Ajouter un lien'); await page.keyboard.press('Escape'); }
 await go(page, '#/connexions');
+await hover(page, 'Connexions (survol)', '.connect-link[aria-current="true"]', header);
 for (const sel of ['#connectionsBody .btn.primary', '#connectionsBody .btn.danger', '#connectionsBody .btn']) await hover(page, 'Connexions (survol)', sel);
 // Focus clavier : contour visible et contrasté.
 for (const hash of ['#/boutique', '#/connexions']) {

@@ -25,7 +25,7 @@ function shelf(title, items, href, more = 'Tout voir', sub = '') {
 }
 
 /* La loge : trois pièces, rotation toutes les 4 s, chevrons pour avancer ou reculer. */
-const HERO_DELAY = 4000;
+const HERO_DELAY = 6000;
 const HERO_RESUME = 10000;
 let turn = 0;
 let heroMounted = false;
@@ -397,13 +397,13 @@ const legend = () => html`<p class="state-legend" aria-label="Légende des losan
 
 // Pastilles des filtres actifs : un clic retire le filtre. Le public reste dans ses propres pastilles.
 const activeChips = (p) => {
-  const chip = (label, changes) => html`<a class="chip" href="${link(changes)}" aria-label="Retirer : ${label}">${label} <span aria-hidden="true">×</span></a>`;
+  const chip = (label, changes, keep = false) => html`<a class="chip" href="${link(changes)}" aria-label="Retirer : ${label}"${keep ? ' data-keep-case' : ''}>${label} <span aria-hidden="true">×</span></a>`;
   const list = [];
-  if (p.q) list.push(chip(`« ${p.q} »`, { q: '', n: '' }));
+  if (p.q) list.push(chip(`« ${p.q} »`, { q: '', n: '' }, true));
   if (p.category) list.push(chip(displayCategory(p.category), { category: '', subcategory: '', n: '' }));
   if (p.subcategory) list.push(chip(displaySubcategory(p.subcategory), { subcategory: '', n: '' }));
   if (p.kind) list.push(chip(KINDS[p.kind] || p.kind, { kind: '', n: '' }));
-  if (p.creator) list.push(chip(p.creator, { creator: '', n: '' }));
+  if (p.creator) list.push(chip(p.creator, { creator: '', n: '' }, true));
   if (p.state) list.push(chip(STATE_LABELS[p.state] || p.state, { state: '', n: '' }));
   if (p.preview) list.push(chip('Avec une image', { preview: '', n: '' }));
   if (p.trend) list.push(chip('Tendance', { trend: '', n: '' }));
@@ -513,7 +513,7 @@ export const vault = {
     const view = VIEWS[p.view] ? p.view : 'all';
     const collection = state.collections.find((c) => c.id === p.collection);
     set($('#vaultTabs'), VAULT_TABS.map(([id, label]) => html`<a href="${link({ view: id === 'all' ? '' : id, collection: '', n: '' })}" aria-current="${!collection && view === id}">${label} <span>${nf.format(items.filter(VIEWS[id]).length)}</span></a>`));
-    set($('#collections'), html`<div class="chips">${state.collections.map((c) => html`<a class="chip" href="${link({ collection: c.id === p.collection ? '' : c.id, view: '', n: '' })}" aria-current="${c.id === p.collection}">${c.name} <span>${c.itemIds.filter((i) => state.items.has(i)).length}</span></a>`)}
+    set($('#collections'), html`<div class="chips">${state.collections.map((c) => html`<a class="chip" data-keep-case href="${link({ collection: c.id === p.collection ? '' : c.id, view: '', n: '' })}" aria-current="${c.id === p.collection}">${c.name} <span>${c.itemIds.filter((i) => state.items.has(i)).length}</span></a>`)}
       <button type="button" class="chip add" data-action="new-collection">Créer une collection</button>
       ${collection ? html`<button type="button" class="chip" data-action="copy-list" data-id="${collection.id}">Copier la liste à partager</button>` : ''}
       ${collection ? html`<button type="button" class="chip danger" data-action="delete-collection" data-id="${collection.id}">Supprimer la collection</button>` : ''}</div>`);
