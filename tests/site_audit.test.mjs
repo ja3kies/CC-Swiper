@@ -184,6 +184,35 @@ test('aperçus : le site ne charge plus l’index des aperçus au démarrage', (
   assert.equal(read('index.html').includes('preview-index.ndjson'), false, 'index.html précharge encore preview-index.ndjson');
 });
 
+test('index.html : chaque préchargement de données est vraiment lu par le site', () => {
+  const html = read('index.html');
+  const scripts = ['assets/app.js', ...readdirSync('assets/js', { recursive: true }).filter((f) => String(f).endsWith('.js')).map((f) => `assets/js/${String(f).replaceAll('\\', '/')}`)].map(read).join('\n');
+  const links = [...html.matchAll(/<link\b[^>]*rel="preload"[^>]*>/g)].map((m) => m[0]);
+  assert.ok(links.length > 0, 'aucun préchargement trouvé');
+  for (const link of links) {
+    const href = link.match(/href="\.\/([^"]+)"/)?.[1];
+    assert.ok(href, `préchargement sans fichier local : ${link}`);
+    const name = href.split('/').pop();
+    assert.ok(scripts.includes(name), `préchargé puis jamais lu : ${href}`);
+  }
+});
+
+test('site en ligne : un workflow attend le déploiement puis teste le site public', () => {
+  const wf = read('.github/workflows/live-check.yml');
+  assert.match(wf, /push:\s*\n\s*branches: \[main\]/, 'déclenchement sur main absent');
+  assert.ok(wf.includes('scripts/check_live.py --wait'), 'attente du déploiement absente');
+  assert.ok(wf.includes('git restore --source=FETCH_HEAD'), 'le dernier main n’est pas suivi');
+  assert.ok(wf.includes('node tests/live.mjs'), 'test navigateur en ligne absent');
+  assert.ok(wf.includes('install --with-deps --only-shell chromium'), 'Chromium sans tête non installé');
+  assert.match(wf, /PLAYWRIGHT_DIR:\s*\$\{\{\s*runner\.temp\s*\}\}\/pw/, 'dossier Playwright non transmis');
+  const live = read('tests/live.mjs');
+  assert.ok(live.includes('chromium.launch'), 'live.mjs ne lance pas Chromium');
+  assert.ok(live.includes('preview-index.ndjson'), 'live.mjs ne surveille pas l’index des aperçus');
+  assert.ok(live.includes('/preload/i'), 'live.mjs ne surveille pas les avertissements de préchargement');
+  assert.ok(live.includes('caches.keys()'), 'live.mjs ne vérifie pas le cache installé');
+  assert.ok(live.includes('catalogue-manifest.json'), 'live.mjs ne compare pas le manifeste en ligne');
+});
+
 test('aperçus : le workflow du cache ouvre sa PR sans faire échouer le travail', () => {
   const wf = read('.github/workflows/cache-previews.yml');
   assert.ok(wf.includes('gh pr create --fill --head previews/cache || echo "::notice::'), 'échec de création de PR non toléré');

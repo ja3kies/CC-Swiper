@@ -144,3 +144,9 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 - Aide du filtre « Tendance » alignée sur son effet réel.
 - Workflow `Cache des aperçus` : une PR impossible à ouvrir ne fait plus échouer le travail (même repli que `Aperçus depuis Tumblr`).
 - Trois tests gardent ces règles. Détail : `docs/PLAN-OOBEGA-V13.md`.
+
+## V14 — Contrôle du site en ligne (30/12/2026)
+- Workflow `Site en ligne` (`.github/workflows/live-check.yml`) après chaque poussée sur `main` : suit le dernier `main`, attend que GitHub Pages et Cloudflare servent la nouvelle version (`scripts/check_live.py --wait 180`, trois essais), puis lance `tests/live.mjs` dans Chromium sur le site public.
+- `tests/live.mjs` : manifeste et cache en ligne égaux au dépôt, catalogue complet, service worker installé, aucun téléchargement de `preview-index.ndjson`, aucun avertissement de préchargement, aucune erreur de page ou de console, fiche et annuaire des créateurs.
+- `scripts/check_live.py` accepte `--wait SECONDES` (réessaie toutes les 10 s) ; tests dans `scripts/test_check_live.py`.
+- Gardes ajoutés dans `tests/site_audit.test.mjs` : chaque préchargement de `index.html` est lu par le site, le workflow en ligne existe et surveille les préchargements. Détail : `docs/PLAN-OOBEGA-V14.md`.

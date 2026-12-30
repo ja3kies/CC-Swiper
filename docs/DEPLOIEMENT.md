@@ -10,8 +10,9 @@ Le site est fait de fichiers statiques. Il n’y a ni build ni serveur à lancer
 | Site (copie Cloudflare) | Cloudflare Workers Builds, projet `oobega` relié au dépôt GitHub | À chaque poussée sur `main` |
 | Relais `/api/meta` | Workflow `Relais Cloudflare` (`.github/workflows/deploy-worker.yml`) | À chaque poussée sur `main` qui change `worker.js`, `wrangler.jsonc`, `page-meta.js`, `links.js` |
 | Aperçus et images | Workflows `Aperçus depuis Tumblr` et `Cache des aperçus` | Chaque lundi, ou à la main ; ils ouvrent une PR `previews/auto` |
+| Contrôle du site en ligne | Workflow `Site en ligne` (`.github/workflows/live-check.yml`) | À chaque poussée sur `main` : attend le déploiement, compare les versions, puis ouvre le site public dans Chromium |
 
-Les workflows `Validate CC Vault` et `Synchronisation automatique` ne déploient rien : ils vérifient le dépôt et régénèrent `catalogue/`, `sitemap.xml`, `llms.txt` sur `main`.
+Les workflows `Validate CC Vault`, `Synchronisation automatique` et `Site en ligne` ne déploient rien : ils vérifient le dépôt ou le site public, et régénèrent `catalogue/`, `sitemap.xml`, `llms.txt` sur `main`.
 
 ## Ce qu’il faut faire une fois
 
@@ -26,7 +27,9 @@ Les workflows `Validate CC Vault` et `Synchronisation automatique` ne déploient
 python3 scripts/check_live.py
 ```
 
-Le script compare le manifeste du catalogue et la version du service worker (`CACHE` dans `sw.js`) sur GitHub Pages et sur Cloudflare avec les fichiers locaux. Il sort en erreur si un hébergeur joignable sert une version plus ancienne. Après une poussée, GitHub Pages peut mettre une minute à publier : relancer le script un peu plus tard si besoin.
+Le script compare le manifeste du catalogue et la version du service worker (`CACHE` dans `sw.js`) sur GitHub Pages et sur Cloudflare avec les fichiers locaux. Il sort en erreur si un hébergeur joignable sert une version plus ancienne. Après une poussée, GitHub Pages peut mettre une minute à publier : relancer le script un peu plus tard, ou ajouter `--wait 300` pour qu’il réessaie toutes les 10 s pendant 300 s.
+
+Le workflow `Site en ligne` fait ce contrôle tout seul après chaque poussée sur `main` : il suit le dernier `main` (la synchronisation automatique peut pousser juste après), attend que les deux hébergeurs servent la nouvelle version (trois essais de 180 s), puis lance `node tests/live.mjs` dans Chromium sur GitHub Pages. Ce test vérifie : manifeste et cache en ligne égaux au dépôt, catalogue complet, service worker installé, aucun téléchargement inutile (`preview-index.ndjson`), aucun avertissement de préchargement, aucune erreur de page ou de console, ouverture d’une fiche et annuaire des créateurs. Un échec s’affiche en annotation dans le résumé du travail. À la main : Actions → `Site en ligne` → `Run workflow`. En local : `node tests/live.mjs` (Playwright et Chromium requis, voir README).
 
 ## Pourquoi le navigateur montre la bonne version
 
