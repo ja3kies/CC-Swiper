@@ -1,23 +1,24 @@
-// En-tête : état au défilement, menus de la capsule (rayons de la Boutique au survol, Réglages), rayon actif, badge du panier.
+// En-tête : état au défilement (capsule qui s’efface vers le bas, revient vers le haut),
+// menus de la capsule (rayons de la Boutique au survol, Réglages), rayon actif, badge du panier.
 import { $ } from './dom.js';
 
 export function bindHeader() {
   const header = $('.masthead');
   if (!header) return;
-  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 6);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
 
   const items = [...header.querySelectorAll('.nav-item')];
   const setOpen = (item, on) => {
-    if (on) item.dataset.open = 'true';
-    else item.removeAttribute('data-open');
+    if (on) {
+      item.dataset.open = 'true';
+      header.classList.remove('is-hidden');
+    } else item.removeAttribute('data-open');
     item.querySelector('[aria-haspopup]')?.setAttribute('aria-expanded', String(on));
   };
   const closeAll = (except) => {
     for (const item of items) if (item !== except) setOpen(item, false);
   };
   const wide = () => window.matchMedia('(min-width: 860px)').matches;
+  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   for (const item of items) {
     const trigger = item.querySelector('[aria-haspopup]');
@@ -52,6 +53,16 @@ export function bindHeader() {
       if (!settings || item.dataset.open === 'true') setOpen(item, false);
     });
     item.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') {
+        if (!settings && !wide()) return;
+        const first = item.querySelector('.nav-menu a, .nav-menu button, .nav-menu select');
+        if (!first) return;
+        event.preventDefault();
+        closeAll(item);
+        setOpen(item, true);
+        first.focus();
+        return;
+      }
       if (event.key !== 'Escape' || item.dataset.open !== 'true') return;
       setOpen(item, false);
       trigger.focus();
@@ -83,6 +94,29 @@ export function bindHeader() {
     mark();
   });
   mark();
+
+  // Défilement : ombre au-delà de 6 px ; la capsule s’efface vers le bas après 140 px et revient dès que l’on remonte.
+  // Elle reste visible si un menu est ouvert ou si le focus est dans l’en-tête.
+  let lastY = Math.max(0, window.scrollY);
+  let ticking = false;
+  const applyScroll = () => {
+    ticking = false;
+    const y = Math.max(0, window.scrollY);
+    header.classList.toggle('is-scrolled', y > 6);
+    const busy = !!header.querySelector('.nav-item[data-open="true"]') || !!header.querySelector('.search:focus-within');
+    if (y < 140 || busy || calm() || !wide()) header.classList.remove('is-hidden');
+    else if (y > lastY + 2) header.classList.add('is-hidden');
+    else if (y < lastY - 2) header.classList.remove('is-hidden');
+    lastY = y;
+  };
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(applyScroll);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  applyScroll();
 
   const count = $('#cartCount');
   if (count) {
