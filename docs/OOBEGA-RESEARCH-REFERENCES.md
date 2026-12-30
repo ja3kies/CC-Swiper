@@ -16,7 +16,7 @@ Oobega should not try to become another full desktop Mods-folder manager. The st
 1. **A discovery-first visual catalogue** — creator-aware content pages, consistent previews, category context and useful search.
 2. **Local-first collection intelligence** — the user's own cache, Mods scan, favorites, notes and file matches remain on-device.
 3. **Reliable source enrichment** — recover public item imagery and creator metadata from the linked creator page, record provenance and confidence, and leave ambiguous cases for review.
-4. **A distinctive brand and interaction language** — the approved Oobega logo, turquoise/pink/lime brand palette, a disciplined Hugeicons icon set, and a bespoke catalogue experience instead of a generic SaaS dashboard.
+4. **A distinctive brand and interaction language** — the approved Oobega logo, turquoise/pink/lime brand palette, a disciplined Tabler Icons icon set, and a bespoke catalogue experience instead of a generic SaaS dashboard.
 
 The market already contains capable tools for installing, enabling/disabling, merging, editing and conflict-checking Mods. Oobega's strongest differentiation is the bridge between a public catalogue, creator provenance, visual discovery and a user's local library.
 
@@ -224,15 +224,15 @@ This checklist is a rejection filter, not an invitation to add more decoration.
 
 ---
 
-## 6. Hugeicons reference and licensing
+## 6. Tabler Icons reference and licensing
 
-- [Hugeicons official docs](https://hugeicons.com/docs)
-- [Hugeicons free icons](https://hugeicons.com/free-icons)
-- [Hugeicons GitHub monorepo](https://github.com/hugeicons/hugeicons)
+- [Tabler Icons official site](https://tabler.io/icons)
+- [Tabler Icons GitHub repository](https://github.com/tabler/tabler-icons)
+- [Tabler Icons npm package](https://www.npmjs.com/package/@tabler/icons)
 
-The free set is described as 6,000+ **Stroke Rounded** icons on a 24px grid and MIT-licensed. Keep the included copyright/licence notice when copying icon source files. Pro icon packs use a separate licence.
+The set is 5,000+ **outline** icons on a 24px grid, MIT-licensed (copyright Tabler Icons / Paweł Kuna). Keep the included copyright/licence notice when copying icon source files.
 
-**Oobega implementation recommendation:** the project is vanilla HTML/CSS/JavaScript. Use only the free Hugeicons SVG sources, vendor only the small set actually used into the project, preserve the MIT notice, and render them as accessible inline SVG or local SVG assets. Do not introduce React solely to use an icon renderer. Do not load an icon CDN at runtime. Pick one family/weight and keep a central icon-name map. Use text labels or accessible names where an icon alone is ambiguous.
+**Oobega implementation recommendation:** the project is vanilla HTML/CSS/JavaScript. Use only the Tabler outline SVG sources, vendor only the small set actually used into the project, preserve the MIT notice, and render them as accessible inline SVG (sprite `#i-*` in `index.html`). Do not introduce React solely to use an icon renderer. Do not load an icon CDN at runtime. Pick one family/weight and keep a central icon-name map. Use text labels or accessible names where an icon alone is ambiguous. Tabler has no CurseForge mark, so that one brand icon keeps its existing custom mark.
 
 ---
 
@@ -266,7 +266,7 @@ The free set is described as 6,000+ **Stroke Rounded** icons on a 24px grid and 
 
 ### P0 — Foundation / quality
 - Use the approved Oobega logo in the header, favicon, manifest and social/share assets.
-- Replace legacy iconography with a consistent free Hugeicons Stroke Rounded set.
+- Replace legacy iconography with a consistent free Tabler Icons outline set.
 - Finish the visual audit for responsive layout, focus, contrast, keyboard behavior, empty/loading/error states and catalogue-card hierarchy.
 - Create/keep a single source of truth for palette, type, spacing, shape, elevation, icon and motion tokens.
 

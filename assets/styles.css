@@ -809,10 +809,10 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
 }
 @media (max-width: 960px) {
   /* Version mobile : héro réduit, intro et collage sur la même ligne. */
-  .discover-hero { grid-template-columns: minmax(0, 1fr) minmax(0, .72fr); gap: var(--s3); padding-top: 0; padding-bottom: var(--s5); align-items: center; }
+  .discover-hero { grid-template-columns: minmax(0, 1fr) minmax(0, .6fr); gap: var(--s3); padding-top: 0; padding-bottom: var(--s5); align-items: center; overflow-x: clip; }
   .discover-intro h1 { max-width: none; font-size: clamp(22px, 5.6vw, 34px); margin-bottom: var(--s3); }
   .discover-lead { font-size: 14px; margin-bottom: var(--s3); }
-  .discover-collage, .discover-stage-foot { max-width: 260px; margin-inline: auto; }
+  .discover-collage, .discover-stage-foot { max-width: 240px; margin-inline: auto; }
   .discover-collage { width: 100%; }
   .discover-hero.hero-cascade .discover-collage { min-height: 300px; }
   /* Vitrine (cascade) réduite : coordonnées proportionnelles au conteneur mobile. */
@@ -854,7 +854,8 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
   .discover-hero.hero-cascade .loge-mini .loge-info small { font-size: 9px; }
   .discover-hero.hero-cascade .loge-mini .loge-frame.card-media { border-radius: 4px; }
   .discover-collage, .discover-stage-foot { max-width: 200px; }
-  .discover-quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding: 2px var(--gutter) 6px; }
+  .discover-quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin-inline: calc(var(--gutter) * -1); padding: 2px var(--gutter) 6px; }
+  .discover-quick::-webkit-scrollbar { display: none; }
   .discover-quick .chip { flex: none; }
   .discover-collage { padding: 14px; gap: 10px; border-radius: 24px; }
   .discover-hero.hero-cascade .loge-minis { gap: 10px; }
