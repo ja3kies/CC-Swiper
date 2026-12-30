@@ -1,6 +1,6 @@
 // Oobega : démarrage, routage et délégation des événements.
 import { openCreator, addCreatorLink, removeCreatorLink, renameCreator, reviewIdentity } from './js/ui/creator.js';
-import { nextHero, PAGE } from './js/ui/views.js';
+import { nextHero, prevHero, PAGE } from './js/ui/views.js';
 import { html, set, $, toast, policy } from './js/ui/dom.js';
 import { state, reload, route, link, go, changed, store } from './js/ui/state.js';
 import { discover, shop, creatorsView, vault } from './js/ui/views.js';
@@ -240,6 +240,7 @@ const actions = {
   'identity-accept': (el) => reviewIdentity(el.dataset.id, 'accept', el.dataset.creator),
   'identity-dismiss': (el) => reviewIdentity(el.dataset.id, 'dismiss'),
   'hero-next': () => nextHero(),
+  'hero-prev': () => prevHero(),
   'add-link': () => {
     const form = $('#linkForm');
     form.reset(); $('#linkFromOutside').hidden = true;

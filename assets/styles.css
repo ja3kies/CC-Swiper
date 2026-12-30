@@ -626,9 +626,11 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
 .loge-main .loge-info small { font-size: 13px; }
 .loge-item:hover .loge-info strong { text-decoration: underline; }
 .loge-minis { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
-.discover-stage-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s4); }
-.discover-stage-foot .btn { background: var(--white); }
-.discover-stage-foot .quiet { display: inline-flex; align-items: center; min-height: 44px; }
+.discover-stage-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); margin-top: var(--s4); }
+.hero-arrow { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: var(--white); color: var(--ink); box-shadow: 0 8px 20px #170b421f; cursor: pointer; transition: background-color .16s, color .16s, transform .16s; }
+.hero-arrow:hover { background: var(--ink); color: var(--white); transform: translateY(-2px); }
+.hero-arrow:focus-visible { outline: 3px solid var(--gem); outline-offset: 3px; }
+.hero-arrow .icon { width: 22px; height: 22px; }
 .discover-stage-empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); padding: var(--s5); background: var(--white); border-radius: 24px; }
 
 .quickstart { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s3); margin: 0 0 var(--s7); }
@@ -698,7 +700,8 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
   .rayon { min-height: 100px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .quickstart > *, .rayon, .casting-card { transition: none; }
+  .quickstart > *, .rayon, .casting-card, .hero-arrow { transition: none; }
+  .loge-slide { animation: none !important; }
 }
 
 /* ——— Loge Cascade (variante validée) ——— */
@@ -742,6 +745,22 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
 .hero-cascade .loge-item:focus-visible { outline: 3px solid var(--gem); outline-offset: 4px; box-shadow: 0 0 0 8px var(--ink), 0 24px 50px #0b0a2e4d; }
 .hero-cascade .discover-stage-foot { margin-top: var(--s4); }
 @keyframes cascade-in { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
+/* Rotation de la loge : glissement latéral ; les cartes qui sortent à gauche s'effacent dans le blanc. */
+.loge-slide { position: absolute; inset: 0; }
+.loge-ghost { z-index: 4; pointer-events: none; }
+.loge-slide.enter-next { animation: loge-next-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+.loge-slide.enter-prev { animation: loge-prev-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+.loge-slide.leave-next { animation: loge-next-out .5s cubic-bezier(.4, 0, .7, 1) both;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 55%); mask-image: linear-gradient(to right, transparent 0%, #000 55%);
+  -webkit-mask-size: 200% 100%; mask-size: 200% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.loge-slide.leave-prev { animation: loge-prev-out .5s cubic-bezier(.4, 0, .7, 1) both; }
+@keyframes loge-next-in { from { opacity: 0; translate: 56px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes loge-next-out {
+  from { opacity: 1; translate: 0 0; -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to { opacity: 0; translate: -84px 0; -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+}
+@keyframes loge-prev-in { from { opacity: 0; translate: -84px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes loge-prev-out { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 56px 0; } }
 @media (max-width: 1400px) {
   .discover-hero.hero-cascade .discover-collage { min-height: 600px; }
 }
