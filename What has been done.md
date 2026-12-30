@@ -187,3 +187,9 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 - Pipeline : `validate_catalogue.py` vérifie types, longueurs, caractères de contrôle, identifiants, libellés, adresses sans identifiants, doublons d’index ; `build_seo.py --check` dans la CI ; `enrich_creator_profiles.py` et `apply_cc_pages.py` refusent les entrées invalides au lieu de les ignorer ; `cache_previews.py` vérifie l’en-tête WebP et sort en erreur au-delà d’un budget d’échecs (`--allow-failures` pour passer outre) ; `check_live.py` compte un hébergeur injoignable comme un échec.
 - Workflows : `timeout-minutes` partout, concurrence sur `Validate`, `Cache des aperçus` et `Aperçus depuis Tumblr`, étape de contrôle des pages générées.
 - Tests : 264 tests Node (8 ajoutés), 94 tests Python (8 ajoutés).
+
+## V19 — Boutique : filtres actifs et panneau stable (30/12/2026)
+- Boutique : une rangée de pastilles au-dessus du public montre les filtres actifs (recherche, rayon, sous-rayon, type, créateur, état, image, tendance). Un clic retire le filtre ; « Tout effacer » apparaît dès deux filtres. Détail : `docs/PLAN-OOBEGA-V19.md`.
+- Le panneau « Filtrer et trier » garde son état ouvert ou fermé quand l’entête est reconstruit (changement de rayon), y compris sous 860 px.
+- La liste « Où elle en est » est partagée entre le menu et les pastilles.
+- Un test ajouté (265 tests Node). Cache service worker incrémenté.
