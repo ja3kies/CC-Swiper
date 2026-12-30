@@ -65,6 +65,12 @@ function paint() {
   }
   syncDetail(params.item, before);
   paintCart();
+  // La recherche du haut reflète la recherche active de la Boutique, sans gêner la saisie.
+  const globalSearch = $('#globalSearch');
+  if (globalSearch && document.activeElement !== globalSearch) {
+    const want = path === 'boutique' && !params.source ? (params.q || '') : '';
+    if (globalSearch.value !== want) globalSearch.value = want;
+  }
   if (action && !before.isConnected) {
     const match = id ? `[data-id="${CSS.escape(id)}"]` : btnKey ? `[data-key="${CSS.escape(btnKey)}"]` : '';
     const same = (document.querySelector('dialog[open]') || document).querySelector(`[data-action="${CSS.escape(action)}"]${match}`);
@@ -303,8 +309,15 @@ const actions = {
     toast('Lien supprimé du coffre.');
   },
   gallery(el) {
-    const img = $('#bigImage img');
-    if (img) img.src = el.dataset.url;
+    // L’aperçu est l’image sans classe .from-game ; la vignette du jeu reste en dessous.
+    const img = $('#bigImage img:not(.from-game)') || $('#bigImage img');
+    if (img) {
+      img.removeAttribute('data-fallback-used');
+      if (el.dataset.fallback) img.dataset.fallback = el.dataset.fallback; else img.removeAttribute('data-fallback');
+      img.src = el.dataset.url;
+    }
+    const credit = $('#imageCredit');
+    if (credit) credit.textContent = el.dataset.credit ? `Image : ${el.dataset.credit}` : '';
     for (const b of el.parentElement.children) b.setAttribute('aria-pressed', String(b === el));
   },
   'save-remote': (el) => saveRemote(el.dataset.id),
@@ -515,8 +528,17 @@ function bindEvents() {
   };
   document.addEventListener('pointerover', loadPreviews);
   document.addEventListener('focusin', loadPreviews);
-  // Une image distante qui ne répond plus laisse voir l’affiche ou l’initiale placée dessous.
-  document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.card-media, .initial, .maker-preview, .portrait')) e.target.remove(); }, true);
+  // Image distante qui ne répond plus : on essaie d’abord l’adresse distante de secours d’un aperçu local, sinon on retire l’image et l’affiche ou l’initiale reste.
+  document.addEventListener('error', (e) => {
+    if (!(e.target instanceof HTMLImageElement)) return;
+    const img = e.target;
+    if (img.dataset.fallback && !img.dataset.fallbackUsed && img.closest('.card-media, #bigImage')) {
+      img.dataset.fallbackUsed = '1';
+      img.src = img.dataset.fallback;
+      return;
+    }
+    if (img.closest('.card-media, .initial, .maker-preview, .portrait')) img.remove();
+  }, true);
   // Un portrait apparaît en fondu quand sa photo est prête.
   document.addEventListener('load', (e) => { if (e.target instanceof HTMLImageElement && e.target.matches('.portrait img, .initial img')) e.target.classList.add('loaded'); }, true);
   $('#cartDialog').addEventListener('click', (e) => { if (e.target.closest('[data-close-cart]')) $('#cartDialog').close(); });

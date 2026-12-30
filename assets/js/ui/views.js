@@ -3,7 +3,7 @@ import { fetchAvatars } from './connections.js';
 import { html, set, $, icon, nf, plural } from './dom.js';
 import { card, grid, empty, media, tint, skeleton } from './card.js';
 import { state, route, link, thumbUrl, shownCount } from './state.js';
-import { query, VIEWS, creators, inVault, collator, norm, pagesOf } from '../core/library.js';
+import { query, VIEWS, creators, inVault, collator, norm, pagesOf, isUserCategory, isUserSubcategory, displayCategory } from '../core/library.js';
 import { discoverModel, trendList, RAYON_LABELS } from '../core/discover.js';
 import { KINDS, AUDIENCES } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
@@ -30,7 +30,7 @@ let heroMounted = false;
 export function nextHero() { turn++; discover.update(); $('[data-action="hero-next"]')?.focus({ preventScroll: true }); }
 const lookCard = (it, cls) => html`<a class="loge-item ${cls}" href="${link({ item: it.id })}" title="${it.title}">
   <span class="card-media loge-frame">${media(it, { eager: true })}</span>
-  <span class="loge-info"><strong>${it.title}</strong><small>${it.creator || it.category || 'Sans créateur'}</small></span></a>`;
+  <span class="loge-info"><strong>${it.title}</strong><small>${it.creator || displayCategory(it.category) || 'Sans créateur'}</small></span></a>`;
 
 export const discover = {
   title: 'Découvrir',
@@ -254,8 +254,8 @@ export const shop = (remote) => ({
       <div class="shop">
         <details class="filters" ${matchMedia('(min-width: 860px)').matches ? 'open' : ''}><summary>Filtrer et trier</summary><div class="filter-row">
           <label>Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label>
-          <label>Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category'), p.category, 'Tous les rayons')}</select></label>
-          <label>Sous-rayon<select data-param="subcategory">${options(unique(scoped, 'subcategory'), p.subcategory, 'Tous les sous-rayons')}</select></label>
+          <label>Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category').filter(isUserCategory), p.category, 'Tous les rayons')}</select></label>
+          <label>Sous-rayon<select data-param="subcategory">${options(unique(scoped, 'subcategory').filter(isUserSubcategory), p.subcategory, 'Tous les sous-rayons')}</select></label>
           <label>Type de pièce<select data-param="kind">${options(Object.entries(KINDS), p.kind, 'Tous les types')}</select></label>
           <label>Créateur<select data-param="creator">${options(unique(items, 'creator'), p.creator, 'Tous les créateurs')}</select></label>
           <label>Où elle en est<select data-param="state">${options([['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon coffre'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']], p.state, 'Peu importe')}</select></label>
@@ -274,10 +274,14 @@ export const shop = (remote) => ({
       if (el === document.activeElement) continue;
       if (el.type === 'checkbox') el.checked = !!p[el.dataset.param]; else el.value = p[el.dataset.param] || '';
     }
+    // Sur mobile le panneau est replié : le résumé dit combien de réglages sont actifs.
+    const activeFilters = filterKeys.filter((k) => p[k]).length + (p.sort ? 1 : 0);
+    const summary = $('.filters summary');
+    if (summary) summary.textContent = activeFilters ? `Filtrer et trier (${activeFilters})` : 'Filtrer et trier';
     const items = catalogueItems();
     const params = { ...p };
     if (params.subcategory && params.category) {
-      const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory');
+      const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory').filter(isUserSubcategory);
       if (!allowed.includes(params.subcategory)) params.subcategory = '';
     }
     let rows = query(items, params);

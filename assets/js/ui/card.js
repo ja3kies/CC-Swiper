@@ -1,5 +1,5 @@
 import { html, icon } from './dom.js';
-import { STATES } from '../core/library.js';
+import { STATES, displayCategory } from '../core/library.js';
 import { state, thumbUrl, link } from './state.js';
 
 export const tint = (text) => { let h = 0; for (const c of String(text)) h = (h * 31 + c.codePointAt(0)) >>> 0; return h % 6; };
@@ -8,14 +8,17 @@ export const tint = (text) => { let h = 0; for (const c of String(text)) h = (h 
 export function poster(it) {
   const words = it.title.replace(/[_\[\]【】]+/g, ' ').trim();
   return html`<span class="poster t${tint(it.creator || it.title)}${words.length > 34 ? ' long' : ''}" aria-hidden="true">
-    <span class="poster-by">${it.creator || it.category || 'CC'}</span><span class="poster-name">${words}</span></span>`;
+    <span class="poster-by">${it.creator || displayCategory(it.category) || 'CC'}</span><span class="poster-name">${words}</span></span>`;
 }
 /* Image de la page du créateur d’abord ; la vignette du jeu reste dessous, au cas où l’adresse meurt. */
 export function media(it, { eager = false } = {}) {
   const local = it.thumbIds.map(thumbUrl).find(Boolean);
-  const remote = it.images[0]?.url;
+  const first = it.images[0];
+  const remote = first?.url;
+  // Image locale du cache : l’adresse distante reste en secours si le fichier local manque.
+  const fallback = first?.remoteUrl && first.remoteUrl !== remote ? first.remoteUrl : '';
   return html`${poster(it)}${local ? html`<img class="from-game" src="${local}" alt="" width="64" height="64" loading="lazy" decoding="async">` : ''}${remote
-    ? html`<img src="${remote}" alt="" width="640" height="640" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? 'high' : 'auto'}" decoding="async" referrerpolicy="no-referrer">` : ''}`;
+    ? html`<img src="${remote}" alt="" width="640" height="640" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? 'high' : 'auto'}" decoding="async" referrerpolicy="no-referrer"${fallback ? html` data-fallback="${fallback}"` : ''}>` : ''}`;
 }
 
 export const highest = (it) => it.installed ? 'Installé' : it.disabled ? 'Désactivé' : it.downloaded ? 'Téléchargé'
