@@ -105,7 +105,7 @@ Décision du 29/12/2026 : la version ordinateur passe d’abord. Ce fichier gard
 Points mobiles vus pendant la refonte de l'onglet Découvrir, à reprendre après la version desktop :
 
 - Pied de page sur mobile : corrigé le 30/12 (une colonne, plus de texte coupé).
-- Le titre de la loge « Habille tes Sims. On range le reste. » doit être relu sur petits écrans après les changements desktop.
+- Le titre de la loge « Trouve tes CC. Range-les. Installe-les. » doit être relu sur petits écrans après les changements desktop.
 - La section « Tendance » remplace « En images » : vérifier le défilement horizontal et la lisibilité des cartes.
 - Les raccourcis par envie défilent horizontalement ; vérifier qu'on voit bien qu'il y a d'autres puces.
 - La barre de navigation fixe en bas peut masquer le bas de la section « Créateurs à découvrir ».
@@ -372,13 +372,22 @@ Répondre en français simple. Lire ce document et `README.md`.
 
 ### V25 — Fiche CC : la pièce d’abord (30/12/2026)
 - Fiche d’un CC : une seule action principale (première page d’obtention ou bouton coffre/Mods en plein cobalt, 52 px), états en losanges sur une ligne, « Fiche non vérifiée » en pastille sous le créateur, groupes secondaires (Coffre, Collections, Fichiers, Mes notes, Pages et liens) séparés par un filet et un titre court, « Du même créateur » en pleine largeur, « Signaler » et « Supprimer ce lien » dans un pied discret. Galerie collante sur ordinateur, image pleine largeur sur mobile. Direction et approches : `docs/superpowers/specs/2026-12-30-fiche-cc-design.md`, détail : `docs/PLAN-OOBEGA-V25.md`.
+### V26 — Pages catalogue en deux langues et avec thème (30/12/2026)
+- Pages statiques `catalogue/` : chaque page créateur et l’index existent en français (`catalogue/`) et en anglais (`catalogue/en/`), avec lien de langue, `hreflang`, sitemap bilingue et titres de types traduits. La capsule de verre, le bouton de thème (même script `assets/theme.js` et même choix que l’application ; CSP `script-src 'self'`) et un pied de page remplacent la liste nue. Index en grille de tuiles, listes avec pastille de type, bouton « Voir dans l’application ». Libellés internes (« À examiner », etc.) masqués comme dans l’application.
 - Anglais : « Pages et liens » traduit. Cache service worker incrémenté. Garde ajoutée (`tests/site_audit.test.mjs`).
 
 - Tests : 280 tests Node, 94 tests Python.
 
-### V26 — Contraste du thème sombre (WCAG AA) (30/12/2026)
+### V27 — Contraste du thème sombre (WCAG AA) (30/12/2026)
 - Revue de la palette sombre et de tous les composants (texte, texte secondaire, liens, désactivé, bordures, champs, placeholders, anneaux de focus, survol et actif, cartes, pastilles, squelettes, dialogues, messages, panier, Mes Mods, Connexions, Cabine, en-tête capsule et ses menus Rayons et Réglages, fiche CC, Boutique en rayons) sur les pages réelles, bureau et mobile, en français et en anglais.
 - Corrigé : bordures `--line` `#6A63A0` (3:1 sur le fond et les surfaces), liens `--cobalt` `#A98BFF` et suppression de la règle sombre qui écrasait la couleur des pastilles actives ; titres du pied de page lisibles ; bordures et fonds de la recherche, du sélecteur de langue et du bouton de thème ; placeholders avec `--ink-soft` ; survol des liens, des menus Rayons/Réglages, du sélecteur de langue et du bouton de thème en blanc (bordure claire au survol) ; entrée active des menus en texte sombre sur gem et « Réglages » actif en blanc souligné ; pastille active de la barre mobile restaurée ; capsule et menus en verre sombre plus opaques (94 % / 93 %, 97 % / 96 % au défilement) pour garder le contraste au-dessus d’un contenu clair ; bouton panier pressé (fond gem, icône sombre) ; squelettes plus contrastés ; bouton principal `#7246EE` (survol `#7850F0`) et bordure visible sur les dialogues ; lignes désactivées et filtres actifs à 75 % ; filtre réglé de la Boutique en `--cobalt` avec champ clair sur `#2A1F5C`.
 - Thème clair inchangé (mêmes jetons et mêmes teintes de l’en-tête) ; seuls les placeholders passent à `--ink-soft`.
 - Contrôle réutilisable : `node tests/contrast.mjs` (Playwright : pages et états en sombre, palette, composants isolés, en-tête capsule et menus déroulants au pire cas, survols, focus clavier, mobile) ; lancé dans le job `smoke` de la CI. Vérifié sans échec.
+- Tests : 297 tests Node, 94 tests Python, test de fumée et contrôle de contraste.
+
+### V28 — Accroches et pages de l’application (30/12/2026)
+- Accroche d’accueil : « Trouve tes CC. Range-les. Installe-les. » ; texte d’introduction qui montre le trajet catalogue → page du créateur → dossier Mods, avec « Tout reste sur ton appareil ».
+- Un texte sous le titre de chaque page principale : Boutique, Créateurs, Mon coffre, Mes Mods, La cabine. Pied de page et métadonnées de `index.html` alignés sur la promesse (trouver, ranger, installer).
+- Bouton principal de l’accueil : « Trouver un CC ». Le texte « Voir ce qui est installé » devient « Voir ce qui est vraiment installé ».
+- Anglais suivi dans `assets/js/core/i18n.js`. Cache service worker incrémenté.
 - Tests : 297 tests Node, 94 tests Python, test de fumée et contrôle de contraste.

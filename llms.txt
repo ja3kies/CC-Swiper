@@ -1,10 +1,11 @@
 # Oobega
 
-> Catalogue français de Custom Content Sims 4 : titres, créateurs, liens vers les pages d’origine.
+> Catalogue français de Custom Content Sims 4 : titres, créateurs, liens vers les pages d’origine. Pages aussi en anglais.
 
 ## Pages
 
 - [Créateurs et leurs CC](https://ja3kies.github.io/CC-Swiper/catalogue/)
+- [Creators and their CC (English)](https://ja3kies.github.io/CC-Swiper/catalogue/en/)
 - [Application](https://ja3kies.github.io/CC-Swiper/)
 
 ## Données brutes (une fiche JSON par ligne)
