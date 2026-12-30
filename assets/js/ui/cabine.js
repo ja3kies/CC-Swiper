@@ -77,7 +77,7 @@ export async function toCart() {
   toast('Tenue mise au panier.');
 }
 export async function keep() {
-  await db.put('collections', { id: crypto.randomUUID(), name: `Tenue du ${new Date().toLocaleDateString('fr-FR')}`, itemIds: worn().map((i) => i.id) });
+  await db.put('collections', { id: crypto.randomUUID(), name: `Tenue du ${new Date().toLocaleDateString()}`, itemIds: worn().map((i) => i.id) });
   await changed();
   toast('Tenue gardée dans tes collections.');
 }

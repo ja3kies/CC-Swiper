@@ -1,0 +1,663 @@
+// Interface multilingue : la langue suit celle du navigateur (fr ou en), sauf choix manuel.
+// Le français est la langue source. En anglais, les textes affichés sont traduits au rendu.
+const SUPPORTED = ['fr', 'en'];
+const FALLBACK = 'en';
+const STORAGE_KEY = 'oobega.lang';
+const SKIP = 'script, style, noscript, textarea, code, .card-title, .poster-name, .path, .byline-creator, #detailTitle, [data-i18n-skip]';
+const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+
+export function detectLanguage(languages) {
+  const list = Array.isArray(languages) ? languages : [languages];
+  for (const tag of list) {
+    const code = String(tag || '').toLowerCase().split('-')[0];
+    if (SUPPORTED.includes(code)) return code;
+  }
+  return FALLBACK;
+}
+
+export const isSupported = (code) => SUPPORTED.includes(String(code || '').toLowerCase());
+
+let lang = 'fr';
+export const getLang = () => lang;
+
+/* Dictionnaire exact français → anglais (textes visibles et attributs). */
+const EN = {
+  // En-tête, navigation, pied de page
+  'Aller au contenu': 'Skip to content',
+  'Découvrir': 'Discover',
+  'Boutique': 'Shop',
+  'Cabine': 'Fitting room',
+  'La cabine': 'Fitting room',
+  'Créateurs': 'Creators',
+  'Mon coffre': 'My vault',
+  'Mes Mods': 'My Mods',
+  'Connexions': 'Connections',
+  'Rayons': 'Sections',
+  'Navigation principale': 'Main navigation',
+  'Chercher un CC…': 'Search for CC…',
+  'Chercher dans le catalogue': 'Search the catalogue',
+  'Suggestions': 'Suggestions',
+  'Ouvrir le panier': 'Open cart',
+  'Connexions et réglages': 'Connections and settings',
+  'Créer un Sim': 'Create a Sim',
+  'Construire et acheter': 'Build & Buy',
+  'Créer un Sim': 'Create a Sim',
+  'Ouverture du coffre…': 'Opening your vault…',
+  'Toujours rien ? Recharge la page. Si tu as ouvert le fichier par double-clic, passe par le site en ligne : un navigateur ne lance pas l’application depuis un dossier.': 'Still nothing? Reload the page. If you opened the file by double-clicking, use the online site: a browser cannot start the app from a folder.',
+  'Tes CC Sims 4 à retrouver, ranger et installer. Tout reste dans ton navigateur.': 'Your Sims 4 CC to find, sort and install. Everything stays in your browser.',
+  'Liens de pied de page': 'Footer links',
+  'Explorer': 'Explore',
+  'Catalogue complet': 'Full catalogue',
+  'Infos': 'Info',
+  'Confidentialité': 'Privacy',
+  'Retrait et signalement': 'Removal and reporting',
+  'Les créations appartiennent à leurs créateurs. Oobega est un projet libre, sans lien avec Electronic Arts.': 'Creations belong to their creators. Oobega is a free project, not linked to Electronic Arts.',
+  // Dialogues
+  'Fermer la fiche': 'Close details',
+  'Ajouter un lien': 'Add a link',
+  'Ce formulaire a été rempli de l’extérieur. Vérifie l’adresse avant d’ajouter.': 'This form was filled from outside. Check the address before adding.',
+  'Adresse': 'Address',
+  'Patreon, Boosty, CurseForge, Tumblr…': 'Patreon, Boosty, CurseForge, Tumblr…',
+  'Nom': 'Name',
+  'facultatif': 'optional',
+  'facultative': 'optional',
+  'Créateur': 'Creator',
+  'Page du créateur': 'Creator page',
+  'Image': 'Image',
+  'Description': 'Description',
+  'Note': 'Note',
+  'pour une épingle, colle ici la page du CC si tu la connais': 'for a pin, paste the CC page here if you know it',
+  'Ajouter plusieurs liens à la fois': 'Add several links at once',
+  'Adresses, une par ligne': 'Addresses, one per line',
+  'Préparer ces liens': 'Prepare these links',
+  'Annuler': 'Cancel',
+  'Ajouter au coffre': 'Add to vault',
+  'Ajouter plusieurs liens': 'Add several links',
+  'Fermer': 'Close',
+  'Ajouter les liens': 'Add links',
+  'Créateur inconnu': 'Unknown creator',
+  'Ajouter sa page (Patreon, Tumblr…)': 'Add their page (Patreon, Tumblr…)',
+  'Ajouter la page': 'Add page',
+  'Corriger la graphie du nom': 'Fix the spelling of the name',
+  'Nouvelle graphie du nom': 'New spelling of the name',
+  'Même nom seulement : change la casse, les accents ou les espaces.': 'Same name only: change the case, accents or spaces.',
+  'Corriger le nom': 'Fix name',
+  'Nouvelle collection': 'New collection',
+  'Soirée d’été': 'Summer party',
+  'Créer la collection': 'Create collection',
+  'Mon panier': 'My cart',
+  'Fermer le panier': 'Close cart',
+  // Accueil / Découvrir
+  'Habille tes Sims.': 'Dress your Sims.',
+  'On range le reste.': 'We sort the rest.',
+  'Retrouve les pièces que tu as repérées, celles que tu as téléchargées et celles qui sont vraiment dans ton jeu.': 'Find the items you spotted, the ones you downloaded and the ones truly in your game.',
+  'Parcourir la boutique': 'Browse the shop',
+  'Recherches courantes': 'Common searches',
+  'pièce': 'item',
+  'pièces': 'items',
+  'Afficher trois autres pièces': 'Show three other items',
+  'Afficher d’autres pièces': 'Show other items',
+  'Toutes les pièces avec image': 'All items with an image',
+  'Pas encore d’aperçu à montrer.': 'No preview to show yet.',
+  'Voir le catalogue': 'See the catalogue',
+  'Raccourcis': 'Shortcuts',
+  'Ouvrir Mes Mods': 'Open My Mods',
+  'Vois ce qui est installé, avec les vignettes du jeu.': 'See what is installed, with the game thumbnails.',
+  'Importer tes favoris Raindrop': 'Import your Raindrop favorites',
+  'Transforme tes épingles Pinterest en liste à retrouver.': 'Turn your Pinterest pins into a list to find again.',
+  'Ajouter un lien repéré': 'Add a link you spotted',
+  'Colle l’adresse d’une page de CC ou d’une épingle.': 'Paste the address of a CC page or a pin.',
+  'À télécharger': 'To download',
+  'Voir tout à télécharger': 'See everything to download',
+  'Ajoutés récemment': 'Recently added',
+  'Voir tout le coffre': 'See the whole vault',
+  'Tendance': 'Trending',
+  'Voir la sélection Tendance': 'See the Trending selection',
+  'Une pièce par créateur parmi les plus présents, avec aperçu.': 'One item per creator among the most present, with a preview.',
+  'Les rayons': 'Sections',
+  'Tout le catalogue': 'The whole catalogue',
+  'Créateurs à découvrir': 'Creators to discover',
+  'Tous les créateurs': 'All creators',
+  'Sans créateur': 'No creator',
+  'dans ton jeu': 'in your game',
+  'Essayer une tenue': 'Try an outfit',
+  'Ouvrir mon coffre': 'Open my vault',
+  'Voir mes Mods': 'See my Mods',
+  // Boutique et filtres
+  'Sources': 'Sources',
+  'Catalogue': 'Catalogue',
+  'The Sims Resource': 'The Sims Resource',
+  'Filtrer et trier': 'Filter and sort',
+  'Recherche': 'Search',
+  'Robe, cheveux, créateur': 'Dress, hair, creator',
+  'Rayon': 'Section',
+  'Tous les rayons': 'All sections',
+  'Sous-rayon': 'Subsection',
+  'Tous les sous-rayons': 'All subsections',
+  'Type de pièce': 'Item type',
+  'Tous les types': 'All types',
+  'Tous les créateurs': 'All creators',
+  'Où elle en est': 'Where it stands',
+  'Peu importe': 'Any',
+  'Trier par': 'Sort by',
+  'Images d’abord': 'Images first',
+  'Nom': 'Name',
+  'Créateur': 'Creator',
+  'Avec une image': 'With an image',
+  'Les créateurs les plus présents d’abord, avec aperçu': 'Most present creators first, with a preview',
+  'Effacer les filtres': 'Clear filters',
+  'Public': 'Audience',
+  'Tous': 'All',
+  'Résultats proches de « ': 'Close matches for “',
+  'Rien dans ce rayon': 'Nothing in this section',
+  'Aucune pièce ne correspond à ces filtres.': 'No item matches these filters.',
+  'Résultats': 'Results',
+  'Sur Patreon': 'On Patreon',
+  'Sur Tumblr': 'On Tumblr',
+  'Sur CurseForge': 'On CurseForge',
+  'Sans page connue': 'No known page',
+  'Toutes les catégories': 'All categories',
+  'Catégorie': 'Category',
+  'Chercher sur Nexus Mods': 'Search on Nexus Mods',
+  'Chercher sur CurseForge': 'Search on CurseForge',
+  'Page précédente': 'Previous page',
+  'Page suivante': 'Next page',
+  'Essaie un autre mot-clé.': 'Try another keyword.',
+  'Lecture publique de Nexus Mods. Les fichiers se téléchargent sur leur site, avec ton compte.': 'Public read of Nexus Mods. Files are downloaded on their site, with your account.',
+  'Recherche publique. Les liens de fichiers par API sont réservés aux comptes Premium : le téléchargement se fait sur leur site.': 'Public search. File links by API are for Premium accounts: downloads happen on their site.',
+  'The Sims Resource n’a pas d’API publique': 'The Sims Resource has no public API',
+  'Oobega ne copie pas son catalogue. Parcours TSR sur son site, puis colle ici l’adresse d’une pièce : le titre et le numéro sont lus dans l’adresse, et la fiche garde le lien d’origine.': 'Oobega does not copy its catalogue. Browse TSR on its site, then paste an item address here: the title and number are read from the address, and the entry keeps the original link.',
+  'Parcourir TSR': 'Browse TSR',
+  'Coller une adresse TSR': 'Paste a TSR address',
+  'Tes pièces TSR': 'Your TSR items',
+  'Page TSR': 'TSR page',
+  'Recherche sur CurseForge…': 'Searching CurseForge…',
+  'Recherche sur Nexus Mods…': 'Searching Nexus Mods…',
+  'Connecte ta clé CurseForge': 'Connect your CurseForge key',
+  'CurseForge demande une clé personnelle, gratuite, créée dans leur console développeur. Elle reste dans ce navigateur.': 'CurseForge asks for a free personal key, created in their developer console. It stays in this browser.',
+  'Ajouter ma clé CurseForge': 'Add my CurseForge key',
+  'Recherche dans le catalogue Sims 4 avec ta propre clé. Les conditions de CurseForge interdisent de stocker ses données : seule l’adresse des pièces enregistrées est conservée.': 'Search the Sims 4 catalogue with your own key. CurseForge terms forbid storing its data: only the address of saved items is kept.',
+  'Recherche impossible': 'Search failed',
+  'Réessayer': 'Try again',
+  'Ouvrir le site': 'Open the site',
+  'Aucun résultat': 'No result',
+  'Dans ton coffre': 'In your vault',
+  'Ajouter à mon coffre': 'Add to my vault',
+  'Profil du créateur': 'Creator profile',
+  'Fichier présent dans tes Mods': 'File present in your Mods',
+  'Adresse de pièce illisible.': 'Unreadable item address.',
+  'Ajouté à ton coffre.': 'Added to your vault.',
+  // Créateurs
+  'Chercher un créateur': 'Search for a creator',
+  'Dans ton jeu': 'In your game',
+  'Filtrer par site': 'Filter by site',
+  'Tous les sites': 'All sites',
+  'Plus de pièces': 'Most items',
+  'Nom (A → Z)': 'Name (A → Z)',
+  'Installés d’abord': 'Installed first',
+  'Touche un créateur pour voir ses CC et ajouter ses pages. Sur ordinateur, le clic droit ouvre l’ajout rapide d’un lien.': 'Tap a creator to see their CC and add their pages. On a computer, right-click opens quick link adding.',
+  'Chargement des créateurs…': 'Loading creators…',
+  'À vérifier': 'To review',
+  'Les propositions incertaines attendent ta confirmation.': 'Uncertain suggestions wait for your confirmation.',
+  'Doublon possible': 'Possible duplicate',
+  'Écarter': 'Dismiss',
+  'Ouvrir la fiche': 'Open details',
+  'Aucun créateur dans ton jeu': 'No creator in your game',
+  'Installe des pièces ou connecte ton dossier Mods pour savoir ce qui est dans ton jeu.': 'Install items or connect your Mods folder to know what is in your game.',
+  'Aucun créateur trouvé': 'No creator found',
+  'Change la recherche ou le filtre de site.': 'Change the search or the site filter.',
+  'Voir tous les créateurs': 'See all creators',
+  'Chercher dans ses CC': 'Search their CC',
+  'Trier': 'Sort',
+  'Ses pages': 'Their pages',
+  'Ajouter une page': 'Add a page',
+  'Adresse de la page (Patreon, Tumblr…)': 'Page address (Patreon, Tumblr…)',
+  'Créateur introuvable': 'Creator not found',
+  'Ce nom n’est pas dans le catalogue.': 'This name is not in the catalogue.',
+  'Chercher sa page sur le web': 'Search for their page on the web',
+  'Modifier le créateur': 'Edit creator',
+  'Retirer la page': 'Remove page',
+  'Aucune page ajoutée par toi. Une page ajoutée ici sert à tous ses CC qui n’ont pas la leur.': 'No page added by you. A page added here is used by all their CC that have none of their own.',
+  'Ses CC': 'Their CC',
+  'Aucune pièce trouvée': 'No item found',
+  'Essaie un autre mot ou efface la recherche.': 'Try another word or clear the search.',
+  'Effacer la recherche': 'Clear search',
+  'Aucune pièce pour ce public': 'No item for this audience',
+  'Choisis « Tous » pour voir toutes ses pièces.': 'Choose “All” to see all their items.',
+  'Voir toutes ses pièces': 'See all their items',
+  // Coffre
+  'Ajouter un lien': 'Add a link',
+  'Importer depuis Raindrop': 'Import from Raindrop',
+  'Vues': 'Views',
+  'Chercher dans mon coffre': 'Search my vault',
+  'Ajout récent': 'Recently added',
+  'Créer une collection': 'Create a collection',
+  'Copier la liste à partager': 'Copy the list to share',
+  'Supprimer la collection': 'Delete collection',
+  'Tout': 'All',
+  'Inspirations': 'Inspirations',
+  'À installer': 'To install',
+  'Installés': 'Installed',
+  'Favoris': 'Favorites',
+  'Tout ce que tu as gardé, ajouté ou installé.': 'Everything you kept, added or installed.',
+  'Des images repérées dont on ne connaît pas encore la page de téléchargement.': 'Images you spotted whose download page is not known yet.',
+  'La page est connue, il te manque le fichier.': 'The page is known, you still need the file.',
+  'Tu as le fichier, mais le jeu ne le charge pas encore : mets-le dans tes Mods ou réactive-le.': 'You have the file, but the game does not load it yet: put it in your Mods or enable it again.',
+  'Présent et actif dans ton dossier Mods.': 'Present and active in your Mods folder.',
+  'Tes cœurs.': 'Your hearts.',
+  'Ton coffre est vide': 'Your vault is empty',
+  'Ajoute un lien, mets une pièce en favori ou connecte ton dossier Mods.': 'Add a link, favorite an item or connect your Mods folder.',
+  'Aucune inspiration': 'No inspiration',
+  'Une épingle sans page de CC connue arrive ici.': 'A pin without a known CC page lands here.',
+  'Rien à télécharger': 'Nothing to download',
+  'Les pièces enregistrées dont la page est connue, mais sans fichier, apparaissent ici.': 'Saved items with a known page but no file appear here.',
+  'Aucun fichier en attente': 'No pending file',
+  'Les fichiers téléchargés ou désactivés, pas installés, apparaissent ici.': 'Downloaded or disabled files that are not installed appear here.',
+  'Rien d’installé repéré': 'Nothing installed found',
+  'Connecte ton dossier Mods pour savoir ce qui est dans ton jeu.': 'Connect your Mods folder to know what is in your game.',
+  'Aucun favori': 'No favorite',
+  'Touche le cœur d’une pièce pour la garder sous la main.': 'Tap the heart on an item to keep it handy.',
+  'Collection vide': 'Empty collection',
+  'Ouvre une pièce et ajoute-la à cette collection.': 'Open an item and add it to this collection.',
+  'Aucun résultat': 'No result',
+  'Rien dans cette vue ne correspond à ta recherche.': 'Nothing in this view matches your search.',
+  'Voir la suite': 'Show more',
+  'Recherche…': 'Searching…',
+  'Chargement des créateurs…': 'Loading creators…',
+  // Fiche détail
+  'Page du CC': 'CC page',
+  'Profil du créateur': 'Creator profile',
+  'Boutique du créateur': 'Creator shop',
+  'Téléchargements du créateur': 'Creator downloads',
+  'Source de l’image': 'Image source',
+  'Collection d’origine': 'Original collection',
+  'Vignette de ton jeu': 'Thumbnail from your game',
+  'Télécharger depuis mon coffre': 'Download from my vault',
+  'Télécharger depuis mes Mods': 'Download from my Mods',
+  'Installer dans mes Mods': 'Install in my Mods',
+  'Image : ': 'Image: ',
+  'Pas d’image disponible pour cette pièce.': 'No image available for this item.',
+  'Créateur inconnu': 'Unknown creator',
+  'oui': 'yes',
+  'non': 'no',
+  'Ce CC est désactivé : le jeu ne le charge pas.': 'This CC is disabled: the game does not load it.',
+  'Chercher ce CC chez': 'Search this CC on',
+  'Voir la page de': 'See the page of',
+  'Retirer des favoris': 'Remove from favorites',
+  'Ajouter aux favoris': 'Add to favorites',
+  'Retirer du panier': 'Remove from cart',
+  'Ajouter au panier': 'Add to cart',
+  'Fiche non vérifiée : le titre et le créateur sont des pistes tirées du nom de fichier.': 'Unverified entry: the title and creator are guesses from the file name.',
+  'page ajoutée par toi': 'page added by you',
+  'Lier à une page proche :': 'Link to a nearby page:',
+  'Lier cette page à ce CC': 'Link this page to this CC',
+  'Ce CC est aussi sur un autre site ?': 'This CC is also on another site?',
+  'Tu as trouvé la page de ce CC ?': 'Did you find the page of this CC?',
+  'Lier cette page': 'Link this page',
+  'Chercher sur le web': 'Search the web',
+  'Épingle Pinterest': 'Pinterest pin',
+  'Source': 'Source',
+  'Fichiers': 'Files',
+  'téléchargements': 'downloads',
+  'retiré': 'removed',
+  'désactivé': 'disabled',
+  'actif': 'active',
+  'Réactiver': 'Enable',
+  'Désactiver': 'Disable',
+  'Retirer de Mods': 'Remove from Mods',
+  'Plusieurs copies de ce nom sont dans tes Mods.': 'Several copies of this name are in your Mods.',
+  'Dans ton coffre': 'In your vault',
+  'Télécharger ce fichier': 'Download this file',
+  'Retirer du coffre': 'Remove from vault',
+  'Ajouter un fichier au coffre': 'Add a file to the vault',
+  'Collections': 'Collections',
+  'Créer une collection': 'Create a collection',
+  'Signaler cette fiche (lien mort, erreur, retrait)': 'Report this entry (dead link, error, removal)',
+  'Mes notes': 'My notes',
+  'Version, pack requis, idée de tenue': 'Version, required pack, outfit idea',
+  'Du même créateur': 'More from this creator',
+  'Supprimer ce lien du coffre': 'Delete this link from the vault',
+  'Aucune image disponible': 'No image available',
+  // Mes Mods
+  'Une opération est déjà en cours.': 'An operation is already running.',
+  'Opération impossible': 'Operation failed',
+  'Connecte d’abord ton dossier de téléchargements dans Mes Mods.': 'First connect your Downloads folder in My Mods.',
+  'Connecte d’abord ton dossier Mods.': 'First connect your Mods folder.',
+  'Accès au dossier refusé par le navigateur.': 'Folder access refused by the browser.',
+  'Lecture des fichiers': 'Reading files',
+  'Chercher un fichier': 'Search for a file',
+  'Réinitialiser': 'Reset',
+  'Aucun fichier concerné.': 'No file concerned.',
+  'Action annulée.': 'Action undone.',
+  'Aucun doublon trouvé.': 'No duplicate found.',
+  'Comparaison des contenus': 'Comparing contents',
+  'Installation': 'Installation',
+  'Plafond de 500 Mo par fichier': 'Limit of 500 MB per file',
+  'Un fichier dépasse 500 Mo': 'A file is over 500 MB',
+  'Installer des fichiers': 'Install files',
+  'Dépose des .package, .ts4script ou .zip ici, ou choisis-les. Ils vont dans Mods/': 'Drop .package, .ts4script or .zip files here, or choose them. They go to Mods/',
+  'Choisir des fichiers': 'Choose files',
+  'Lecture seule.': 'Read only.',
+  'Autoriser les modifications': 'Allow changes',
+  'Utilise Chrome ou Edge sur ordinateur pour modifier.': 'Use Chrome or Edge on a computer to make changes.',
+  'Actualiser': 'Refresh',
+  'Chercher les doublons': 'Look for duplicates',
+  'Changer de dossier': 'Change folder',
+  'Suivre un dossier de téléchargements': 'Follow a Downloads folder',
+  'Ferme le jeu avant de déplacer des fichiers. Tu utilises Sims 4 Mod Manager ? C’est le même dossier : évite d’agir avec les deux en même temps, puis actualise.': 'Close the game before moving files. You use Sims 4 Mod Manager? It is the same folder: avoid acting with both at once, then refresh.',
+  'Doublons': 'Duplicates',
+  'Contenu identique': 'Identical content',
+  'Retirer cette copie': 'Remove this copy',
+  'à garder': 'keep',
+  'Même nom, contenu différent : vérifie la version': 'Same name, different content: check the version',
+  'Dossiers': 'Folders',
+  'Désactivés': 'Disabled',
+  'Trop profonds pour le jeu': 'Too deep for the game',
+  'Illisibles': 'Unreadable',
+  'Dossier': 'Folder',
+  'fichier sélectionné': 'file selected',
+  'fichiers sélectionnés': 'files selected',
+  'Réactiver': 'Enable',
+  'Aucun fichier ici': 'No file here',
+  'Aucun fichier ne correspond.': 'No file matches.',
+  'Ce dossier ne contient ni .package ni .ts4script.': 'This folder contains neither .package nor .ts4script.',
+  'Dans les téléchargements': 'In Downloads',
+  'Installer dans Mods': 'Install in Mods',
+  'Dernières actions': 'Latest actions',
+  'Annuler': 'Undo',
+  'annulé': 'undone',
+  'Installé': 'Installed',
+  'Réactivé': 'Enabled',
+  'Retiré': 'Removed',
+  'trop profond': 'too deep',
+  'Aucun fichier sélectionné': 'No file selected',
+  'Tout sélectionner': 'Select all',
+  'Tout désélectionner': 'Deselect all',
+  'Montre-nous ton dossier Mods': 'Show us your Mods folder',
+  'Oobega lit tes fichiers sur cet ordinateur et n’envoie rien. Il ne modifie un fichier que si tu le demandes.': 'Oobega reads your files on this computer and sends nothing. It changes a file only when you ask.',
+  'Ce navigateur permet seulement de lire le dossier. Pour installer ou désactiver, utilise Chrome ou Edge sur ordinateur.': 'This browser can only read the folder. To install or disable, use Chrome or Edge on a computer.',
+  'Choisir mon dossier Mods': 'Choose my Mods folder',
+  'Lire mon dossier Mods': 'Read my Mods folder',
+  'Windows : ': 'Windows: ',
+  'macOS : ': 'macOS: ',
+  'Le navigateur ne peut pas le trouver seul : tu le choisis une fois.': 'The browser cannot find it alone: you choose it once.',
+  // Cabine
+  'Haut et bas': 'Top and bottom',
+  'Robe ou ensemble': 'Dress or outfit',
+  'Pièces affichées': 'Items shown',
+  'Type de tenue': 'Outfit type',
+  'Garder': 'Keep',
+  'Gardée': 'Kept',
+  'Garder cette pièce au prochain tirage': 'Keep this item for the next draw',
+  'Ne plus garder cette pièce au prochain tirage': 'Stop keeping this item for the next draw',
+  'choix': 'choices',
+  'Tenue mise au panier.': 'Outfit added to cart.',
+  'Tenue gardée dans tes collections.': 'Outfit kept in your collections.',
+  'Tirer une autre tenue': 'Draw another outfit',
+  'Mettre la tenue au panier': 'Add the outfit to cart',
+  'Garder cette tenue en collection': 'Keep this outfit as a collection',
+  'Compose un look pièce par pièce, ou laisse le hasard choisir.': 'Build a look item by item, or let chance choose.',
+  'Le type de chaque pièce est deviné d’après son nom : une erreur reste possible.': 'Each item type is guessed from its name: a mistake is still possible.',
+  'Aucune pièce marquée': 'No item marked',
+  'ici.': 'here.',
+  // Connexions et réglages
+  'Mes données': 'My data',
+  'Protection des jetons': 'Token protection',
+  'Jeton de test': 'Test token',
+  'Clé API': 'API key',
+  'Non connecté': 'Not connected',
+  'Non importé': 'Not imported',
+  'Chiffrer mes jetons': 'Encrypt my tokens',
+  'En clair': 'Plain text',
+  'Enregistrer la clé': 'Save key',
+  'Nouveau mot de passe (': 'New password (',
+  'caractères minimum)': 'characters minimum)',
+  'Un mot de passe chiffre ton jeton Raindrop et ta clé CurseForge dans ce navigateur. Il n’est enregistré nulle part : oublié, il faut déconnecter puis ressaisir les jetons.': 'A password encrypts your Raindrop token and CurseForge key in this browser. It is stored nowhere: if forgotten, disconnect and enter the tokens again.',
+  'Effacer mes données': 'Erase my data',
+  'Efface de ce navigateur tes jetons, favoris, notes, liens, collections et ton coffre de fichiers. Ton dossier Mods n’est pas touché.': 'Erases from this browser your tokens, favorites, notes, links, collections and file vault. Your Mods folder is not touched.',
+  'Exporter la sauvegarde': 'Export backup',
+  'Restaurer une sauvegarde': 'Restore a backup',
+  'Favoris, notes, liens, collections, panier et pages de créateurs. La restauration ajoute à ce qui existe, sans rien effacer.': 'Favorites, notes, links, collections, cart and creator pages. Restoring adds to what exists, without erasing anything.',
+  'Vignettes du jeu': 'Game thumbnails',
+  'Importer le cache': 'Import cache',
+  'Mise à jour récente': 'Recent update',
+  'Même dossier': 'Same folder',
+  'Pour lire une page collée à la main, Oobega passe par son relais Cloudflare, qui reçoit seulement l’adresse de la page. Sans relais, il utilise un lecteur public (Microlink, AllOrigins, CodeTabs).': 'To read a page pasted by hand, Oobega uses its Cloudflare relay, which only receives the page address. Without the relay, it uses a public reader (Microlink, AllOrigins, CodeTabs).',
+  'Sans compte': 'No account',
+  'Tout reste dans ce navigateur. Oobega n’a ni compte ni serveur.': 'Everything stays in this browser. Oobega has no account and no server.',
+  'S4MM n’a pas d’API. Oobega lit le même dossier Mods, reconnaît les fichiers désactivés (.off, .disabled) et ne change rien sans ta demande. Actualise « Mes Mods » après avoir utilisé S4MM.': 'S4MM has no API. Oobega reads the same Mods folder, recognises disabled files (.off, .disabled) and changes nothing without your request. Refresh “My Mods” after using S4MM.',
+  ', crée une application puis copie son « test token ». Il ne donne accès qu’à ton compte.': ', create an app then copy its “test token”. It only gives access to your account.',
+  '. Ne la partage pas.': '. Do not share it.',
+  ', à côté du dossier Mods, contient les images que le jeu a déjà créées. Elles illustrent tes CC installés quand leur identifiant correspond ; toutes n’ont pas d’image.': ', next to the Mods folder, holds the images the game already made. They show your installed CC when their identifier matches; not all have an image.',
+  'les intégrations Raindrop': 'Raindrop integrations',
+  'Dans': 'In',
+  'Source connue': 'Known source',
+  'Page de CC connue': 'Known CC page',
+  'Dans mon coffre': 'In my vault',
+  'En ligne': 'Online',
+  'Enregistré': 'Saved',
+  'Chez le créateur': 'At the creator’s',
+  'Sans source': 'No source',
+  'Téléchargé': 'Downloaded',
+  'Téléchargée': 'Downloaded',
+  'Installé': 'Installed',
+  'Installée': 'Installed',
+  'Impossible de joindre Nexus Mods. Le service est indisponible, ou il refuse les appels directs depuis un navigateur (CORS).': 'Cannot reach Nexus Mods. The service is down, or it refuses direct calls from a browser (CORS).',
+  // Catégories, sous-rayons, types, publics
+  'Cheveux': 'Hair',
+  'Cheveux, pilosité & cils': 'Hair, body hair & lashes',
+  'Vêtements': 'Clothing',
+  'Vêtements · bas': 'Clothing · bottoms',
+  'Vêtements · ensembles': 'Clothing · outfits',
+  'Vêtements · haut': 'Clothing · tops',
+  'Vêtements · lingerie': 'Clothing · lingerie',
+  'Chaussures': 'Shoes',
+  'Maquillage': 'Makeup',
+  'Maquillage & cils': 'Makeup & lashes',
+  'Accessoires': 'Accessories',
+  'Yeux & sourcils': 'Eyes & eyebrows',
+  'Coiffure': 'Hair',
+  'Couvre-chef': 'Headwear',
+  'Lunettes': 'Glasses',
+  'Bijou': 'Jewellery',
+  'Haut': 'Top',
+  'Bas': 'Bottom',
+  'Sac, écharpe ou ceinture': 'Bag, scarf or belt',
+  'Femme': 'Female',
+  'Homme': 'Male',
+  'Enfant': 'Child',
+  'Peau, visage & morphologie': 'Skin, face & body',
+  'Décoration, ingrédients & objets': 'Decor, ingredients & objects',
+  'Mobilier & décoration': 'Furniture & decor',
+  'Scripts & systèmes': 'Scripts & systems',
+  'Mods de gameplay': 'Gameplay mods',
+  'À examiner': 'To review',
+  'Aucune page connue': 'No known page',
+  'Pas encore chez moi': 'Not in my game yet',
+  'Téléchargements': 'Downloads',
+  'Le fichier': 'The file',
+  'Ton panier est vide. Touche l’icône panier d’une pièce.': 'Your cart is empty. Tap the cart icon on an item.',
+  'À créer dans la': 'To create in the',
+  'The Sims Resource et Pinterest': 'The Sims Resource and Pinterest',
+  'Enregistre tes épingles Pinterest dans une collection Raindrop, puis importe-les. Une épingle reste une inspiration tant que la page du CC n’est pas connue. Pour qu’elle soit reliée automatiquement, colle l’adresse de la page dans la note du favori.': 'Save your Pinterest pins in a Raindrop collection, then import them. A pin stays an inspiration until the CC page is known. To link it automatically, paste the page address in the favorite’s note.',
+  'Ni TSR ni Pinterest ne permettent à un site comme celui-ci de lire leurs catalogues. Ajoute leurs adresses : Oobega lit le titre, l’image, le créateur et sa photo sur la page publique, ou passe par Raindrop.': 'Neither TSR nor Pinterest lets a site like this read their catalogues. Add their addresses: Oobega reads the title, image, creator and photo on the public page, or goes through Raindrop.',
+  'Déconnecter': 'Disconnect',
+  'Connecter': 'Connect',
+  'Connecté': 'Connected',
+  'Sauvegarde': 'Backup',
+  'Vignettes du jeu (cache)': 'Game thumbnails (cache)',
+  'Choisir un fichier': 'Choose a file',
+  'Fichier': 'File',
+  'Supprimer': 'Delete',
+  'Valider': 'Confirm',
+  // Divers
+  'Page introuvable : retour à l’accueil.': 'Page not found: back to home.',
+  'Cette pièce n’existe plus dans le catalogue.': 'This item is no longer in the catalogue.',
+};
+
+const num = (raw) => Number(String(raw).replace(/[\u00a0\u202f\s,]/g, ''));
+const plural = (raw, one, other) => `${raw.trim()} ${num(raw) > 1 ? other : one}`;
+
+/* Règles pour les textes qui contiennent un nombre, un nom ou une variable. */
+const RULES = [
+  [/^([\d\u00a0\u202f ,]+) pièces?$/, (m, n) => plural(n, 'item', 'items')],
+  [/^([\d\u00a0\u202f ,]+) créateurs?$/, (m, n) => plural(n, 'creator', 'creators')],
+  [/^([\d\u00a0\u202f ,]+) fichiers?$/, (m, n) => plural(n, 'file', 'files')],
+  [/^([\d\u00a0\u202f ,]+) résultats?$/, (m, n) => plural(n, 'result', 'results')],
+  [/^([\d\u00a0\u202f ,]+) téléchargements?$/, (m, n) => plural(n, 'download', 'downloads')],
+  [/^([\d\u00a0\u202f ,]+) choix$/, (m, n) => `${n.trim()} choices`],
+  [/^([\d\u00a0\u202f ,]+) dans ton jeu$/, (m, n) => `${n.trim()} in your game`],
+  [/^([\d\u00a0\u202f ,]+) pièces? dans ton coffre$/, (m, n) => `${plural(n, 'item', 'items')} in your vault`],
+  [/^, ([\d\u00a0\u202f ,]+) pièces? à télécharger\.$/, (m, n) => `, ${plural(n, 'item', 'items')} to download.`],
+  [/^Voir ([\d\u00a0\u202f ,]+) de plus$/, (m, n) => `Show ${n.trim()} more`],
+  [/^Filtrer et trier \((\d+)\)$/, (m, n) => `Filter and sort (${n})`],
+  [/^(.+?) résultats? pour « (.+) »$/, (m, n, q) => `${plural(n, 'result', 'results')} for “${q}”`],
+  [/^Résultats proches de « (.+) » : (.+)$/, (m, q, rest) => `Close matches for “${q}”: ${rest}`],
+  [/^Image : (.+)$/, (m, credit) => `Image: ${credit}`],
+  [/^Ouvrir le panier \(.+\)$/, () => 'Open cart'],
+  [/^Ajouter aux favoris : (.+)$/, (m, t) => `Add to favorites: ${t}`],
+  [/^Retirer des favoris : (.+)$/, (m, t) => `Remove from favorites: ${t}`],
+  [/^Ajouter au panier : (.+)$/, (m, t) => `Add to cart: ${t}`],
+  [/^Retirer du panier : (.+)$/, (m, t) => `Remove from cart: ${t}`],
+  [/^Ouvrir la fiche de (.+)$/, (m, t) => `Open the details of ${t}`],
+  [/^Télécharger sur (.+)$/, (m, s) => `Download on ${s}`],
+  [/^Chercher sur (.+)$/, (m, s) => `Search on ${s}`],
+  [/^Chercher dans le catalogue(.+)?$/, () => 'Search the catalogue'],
+  [/^Chercher ce CC chez (.+)$/, (m, c) => `Search this CC on ${c}`],
+  [/^Voir la page de (.+)$/, (m, c) => `See the page of ${c}`],
+  [/^Télécharger (.+)$/, (m, t) => `Download ${t}`],
+  [/^Retirer la page (.+) de ce CC$/, (m, s) => `Remove the ${s} page from this CC`],
+  [/^Retirer la page (.+) de ce créateur$/, (m, s) => `Remove the ${s} page from this creator`],
+  [/^Retirer (.+) de Mods$/, (m, t) => `Remove ${t} from Mods`],
+  [/^Retirer (.+) du coffre$/, (m, t) => `Remove ${t} from the vault`],
+  [/^Retirer les liens sélectionnés de la collection$/, () => 'Remove selected links from the collection'],
+  [/^Réactiver (.+)$/, (m, t) => `Enable ${t}`],
+  [/^Désactiver (.+)$/, (m, t) => `Disable ${t}`],
+  [/^Annuler : (.+)$/, (m, t) => `Undo: ${t}`],
+  [/^Confirmer (.+)$/, (m, t) => `Confirm ${t}`],
+  [/^Sélectionner (.+)$/, (m, t) => `Select ${t}`],
+  [/^Lier : (.+)$/, (m, t) => `Link: ${t}`],
+  [/^Retirer de la collection : (.+)$/, (m, t) => `Remove from collection: ${t}`],
+  [/^Ajouter à la collection : (.+)$/, (m, t) => `Add to collection: ${t}`],
+  [/^Page (.+) liée à ce CC\.$/, (m, s) => `${s} page linked to this CC.`],
+  [/^Pièce ajoutée à « (.+) »\.$/, (m, t) => `Item added to “${t}”.`],
+  [/^Pièce retirée de « (.+) »\.$/, (m, t) => `Item removed from “${t}”.`],
+  [/^Collection « (.+) » créée\.$/, (m, t) => `Collection “${t}” created.`],
+  [/^Pièce ajoutée au panier : « (.+) »\.$/, (m, t) => `Item added to cart: “${t}”.`],
+  [/^Pièce retirée du panier : « (.+) »\.$/, (m, t) => `Item removed from cart: “${t}”.`],
+  [/^Nom corrigé sur (\d+) fiche\(s\)\.$/, (m, n) => `Name fixed on ${n} item(s).`],
+  [/^(Profil du créateur|Page du CC|Boutique du créateur|Téléchargements du créateur|Source de l’image|Collection d’origine|Source) : (.+)$/, (m, kind, site) => `${translate(kind, 'en') || kind}: ${site}`],
+  [/^Nouveau mot de passe \((\d+) caractères minimum\)$/, (m, n) => `New password (${n} characters minimum)`],
+  [/^(.+) · Oobega$/, (m, title) => `${translate(title, 'en') || title} · Oobega`],
+  [/^(.+) précédent$/, (m, label) => `Previous ${translate(label, 'en') || label}`],
+  [/^(.+) suivant$/, (m, label) => `Next ${translate(label, 'en') || label}`],
+  [/^(.+?) : (.+)$/, null], // garde-fou : jamais traduit par cette règle
+];
+RULES.pop();
+
+const normalize = (text) => String(text).replace(/\s+/g, ' ').trim();
+
+/* Renvoie la traduction anglaise, ou null si le texte n’est pas connu. */
+export function translate(text, target = lang) {
+  if (target !== 'en') return null;
+  const core = normalize(text);
+  if (!core) return null;
+  if (Object.prototype.hasOwnProperty.call(EN, core)) return EN[core];
+  for (const [re, out] of RULES) {
+    if (!re.test(core)) continue;
+    const res = core.replace(re, out);
+    if (typeof res === 'string' && res !== core) return res;
+  }
+  return null;
+}
+
+function skipped(el) {
+  return !!(el && el.closest && el.closest(SKIP));
+}
+
+function localizeText(node) {
+  const raw = node.nodeValue;
+  const out = translate(raw);
+  if (out == null) return;
+  const m = raw.match(/^(\s*)[\s\S]*?(\s*)$/);
+  const next = (m?.[1] || '') + out + (m?.[2] || '');
+  if (raw !== next) node.nodeValue = next;
+}
+
+function localizeAttr(el, name) {
+  if (!el.getAttribute || skipped(el)) return;
+  const value = el.getAttribute(name);
+  const out = translate(value);
+  if (out != null && out !== value) el.setAttribute(name, out);
+}
+
+function localizeNode(node) {
+  if (node.nodeType === 1) localize(node);
+  else if (node.nodeType === 3) {
+    if (!skipped(node.parentElement)) localizeText(node);
+  }
+}
+
+export function localize(root = document) {
+  if (lang !== 'en' || !root) return;
+  if (root.nodeType === 3) { localizeNode(root); return; }
+  if (root.nodeType !== 1 && root.nodeType !== 9) return;
+  if (root.nodeType === 1) {
+    if (skipped(root)) return;
+    for (const name of ATTRS) if (root.hasAttribute?.(name)) localizeAttr(root, name);
+  }
+  const doc = root.ownerDocument || root;
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) if (!skipped(node.parentElement)) localizeText(node);
+  const scope = root.nodeType === 9 ? root : root;
+  for (const el of scope.querySelectorAll('[placeholder], [aria-label], [title], [alt]')) {
+    for (const name of ATTRS) if (el.hasAttribute(name)) localizeAttr(el, name);
+  }
+}
+
+function languageUi(win) {
+  const doc = win.document;
+  doc.documentElement.lang = lang;
+  const select = doc.getElementById('langSelect');
+  if (!select) return;
+  const options = [['fr', 'Français'], ['en', 'English']];
+  select.replaceChildren(...options.map(([value, label]) => {
+    const option = doc.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    return option;
+  }));
+  select.value = lang;
+  select.addEventListener('change', () => {
+    try { win.localStorage.setItem(STORAGE_KEY, select.value); } catch { /* navigation privée */ }
+    win.location.reload();
+  });
+}
+
+/* Démarre la traduction : langue du navigateur, choix enregistré ou ?lang=xx. */
+export function startI18n(win = globalThis) {
+  const nav = win.navigator || {};
+  const query = new URLSearchParams(win.location?.search || '').get('lang');
+  let stored = '';
+  try { stored = win.localStorage?.getItem(STORAGE_KEY) || ''; } catch { /* navigation privée */ }
+  const chosen = isSupported(query) ? query.toLowerCase() : isSupported(stored) ? stored.toLowerCase()
+    : detectLanguage(nav.languages && nav.languages.length ? [...nav.languages] : [nav.language || '']);
+  lang = chosen;
+  if (!win.document) return lang;
+  languageUi(win);
+  if (lang !== 'en') return lang;
+  localize(win.document);
+  const observer = new win.MutationObserver((records) => {
+    for (const record of records) {
+      if (record.type === 'characterData') localizeNode(record.target);
+      else if (record.type === 'attributes') localizeAttr(record.target, record.attributeName);
+      else for (const node of record.addedNodes) localizeNode(node);
+    }
+  });
+  observer.observe(win.document.documentElement, {
+    subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS,
+  });
+  return lang;
+}

@@ -754,3 +754,9 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
   .search input::placeholder { color: transparent; }
   .search:focus-within input::placeholder { color: var(--ink-soft); }
 }
+
+/* ——— Langue ——— */
+.lang-switch { display: inline-flex; align-items: center; }
+.lang-switch select { min-height: 44px; padding: 0 6px; border: 1px solid #ffffff2e; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.lang-switch select:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (max-width: 760px) { .lang-switch { display: none; } }

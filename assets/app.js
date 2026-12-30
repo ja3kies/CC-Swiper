@@ -14,6 +14,7 @@ import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart } f
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
 import { bindSuggest } from './js/ui/suggest.js';
 import { track, routeName } from './js/core/analytics.js';
+import { startI18n } from './js/core/i18n.js';
 import * as secrets from './js/core/secrets.js';
 import { extractUrls, parseLink, withScheme, entryFromBookmark } from './js/core/links.js';
 import { parseLines } from './js/core/ndjson.js';
@@ -233,6 +234,7 @@ function startSiteBatch(urls) {
   });
 }
 state.rerender = render;
+startI18n();
 
 async function toggleFavorite(id) {
   state.favorites.has(id) ? state.favorites.delete(id) : state.favorites.add(id);
