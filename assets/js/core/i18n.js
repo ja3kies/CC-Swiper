@@ -36,6 +36,8 @@ const EN = {
   'Mon coffre': 'My vault',
   'Mes Mods': 'My Mods',
   'Connexions': 'Connections',
+  'Réglages': 'Settings',
+  'Mode sombre': 'Dark mode',
   'Rayons': 'Sections',
   'Navigation principale': 'Main navigation',
   'Chercher un CC…': 'Search for CC…',

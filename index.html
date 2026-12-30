@@ -70,9 +70,12 @@
   <a class="skip-link" href="#view">Aller au contenu</a>
   <header class="masthead">
     <a class="wordmark" href="#/decouvrir"><img src="./assets/brand/oobega-mark.svg" alt="" width="44" height="44" fetchpriority="high" decoding="async">Oobega</a>
-    <nav class="main-nav" aria-label="Navigation principale"><a href="#/decouvrir" data-nav="decouvrir">Découvrir</a><a href="#/boutique" data-nav="boutique">Boutique</a><a href="#/cabine" data-nav="cabine">Cabine</a><a href="#/createurs" data-nav="createurs">Créateurs</a><a href="#/vault" data-nav="vault">Mon coffre</a><a href="#/mods" data-nav="mods">Mes Mods</a></nav>
-    <span class="masthead-divider" aria-hidden="true"></span>
-    <nav class="aisles" aria-label="Rayons"><a href="#/boutique?category=CAS">Créer un Sim</a><a href="#/boutique?category=Build%20%26%20Buy">Construire et acheter</a><a href="#/boutique?category=Gameplay">Gameplay</a><a href="#/boutique?category=Interface">Interface</a></nav>
+    <nav class="main-nav" aria-label="Navigation principale"><a href="#/decouvrir" data-nav="decouvrir">Découvrir</a>
+      <div class="nav-item has-menu" data-menu="boutique">
+        <a href="#/boutique" data-nav="boutique" aria-haspopup="true" aria-expanded="false" aria-controls="rayonsMenu">Boutique</a>
+        <div class="nav-menu" id="rayonsMenu" role="group" aria-label="Rayons"><a href="#/boutique?category=CAS">Créer un Sim</a><a href="#/boutique?category=Build%20%26%20Buy">Construire et acheter</a><a href="#/boutique?category=Gameplay">Gameplay</a><a href="#/boutique?category=Interface">Interface</a></div>
+      </div>
+      <a href="#/cabine" data-nav="cabine">Cabine</a><a href="#/createurs" data-nav="createurs">Créateurs</a><a href="#/vault" data-nav="vault">Mon coffre</a><a href="#/mods" data-nav="mods">Mes Mods</a></nav>
     <form id="searchForm" class="search" role="search">
       <svg class="icon" aria-hidden="true"><use href="#i-search-01"></use></svg>
       <input id="globalSearch" name="q" type="search" placeholder="Chercher un CC…" aria-label="Chercher dans le catalogue" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest">
@@ -80,9 +83,13 @@
       <div id="suggest" class="suggest" role="listbox" aria-label="Suggestions" hidden></div>
     </form>
     <button type="button" class="cart-open" data-action="open-cart" aria-label="Ouvrir le panier" title="Ouvrir le panier"><svg class="icon" aria-hidden="true"><use href="#i-cart"></use></svg><span id="cartCount"></span></button>
-    <a class="connect-link" href="#/connexions" data-nav="connexions">Connexions</a>
-    <label class="lang-switch"><span class="visually-hidden">Langue</span><select id="langSelect" aria-label="Langue"></select></label>
-    <button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Passer au thème sombre" title="Passer au thème sombre"><svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg><svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg></button>
+    <div class="nav-item settings" data-menu="settings">
+      <button type="button" class="connect-link" data-nav="connexions" aria-haspopup="true" aria-expanded="false" aria-controls="settingsMenu">Réglages</button>
+      <div class="nav-menu settings-menu" id="settingsMenu" role="group" aria-label="Réglages">
+        <div class="setting-row"><span class="setting-name">Mode sombre</span><button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Passer au thème sombre" title="Passer au thème sombre"><svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg><svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg></button></div>
+        <label class="setting-row"><span class="setting-name">Langue</span><select id="langSelect" aria-label="Langue"></select></label>
+      </div>
+    </div>
   </header>
   <main id="view" tabindex="-1">
     <div class="boot-sk" aria-busy="true">
