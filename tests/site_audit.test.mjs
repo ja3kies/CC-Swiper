@@ -66,7 +66,7 @@ for (const selector of [
   '.sheet',
   '.toast',
   '.discover-hero',
-  '.aisles',
+  '.nav-menu',
   '.search',
   '.loge-item',
   '.cart-open',
@@ -341,6 +341,20 @@ test('boutique : variante Rayons, repères de filtres et de cartes', () => {
   }
   for (const file of ['assets/js/ui/views.js', 'assets/js/ui/card.js', 'assets/styles.css', 'index.html']) {
     assert.equal(read(file).includes('PROTOTYPE'), false, `${file} : référence PROTOTYPE restante`);
+  }
+});
+
+test('fiche CC : une action principale, des groupes et le créateur en pleine largeur', () => {
+  const d = read('assets/js/ui/detail.js');
+  const css = read('assets/styles.css');
+  assert.ok(d.includes('class="detail-get"'), 'detail.js : bloc d’action principal absent');
+  assert.ok(d.includes('pageButton(url, !main && i === 0)'), 'detail.js : première page non mise en avant');
+  assert.ok(d.includes('class="detail-group"'), 'detail.js : groupes secondaires absents');
+  assert.ok(d.includes('class="detail-more"'), 'detail.js : section Du même créateur absente');
+  assert.ok(d.includes('class="detail-foot"'), 'detail.js : pied de fiche absent');
+  assert.ok(d.includes('class="gem"'), 'detail.js : losanges d’état absents');
+  for (const cls of ['.detail-get', '.detail-group', '.detail-more', '.detail-foot']) {
+    assert.ok(css.includes(cls), `styles.css : style ${cls} absent`);
   }
 });
 
