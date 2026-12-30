@@ -2,7 +2,7 @@
 import { html, set, $ } from './dom.js';
 import { media } from './card.js';
 import { state, link } from './state.js';
-import { query } from '../core/library.js';
+import { query, displayCategory } from '../core/library.js';
 
 export function bindSuggest() {
   const input = $('#globalSearch'), box = $('#suggest'), form = $('#searchForm');
@@ -24,7 +24,7 @@ export function bindSuggest() {
     timer = setTimeout(() => {
       form.classList.remove('busy');
       const rows = query([...state.items.values()], { q }).slice(0, 5);
-      set(box, rows.length ? rows.map((it, i) => html`<a id="suggest-${i}" role="option" aria-selected="false" tabindex="-1" href="${link({ item: it.id })}"><span class="card-media">${media(it)}</span><span><strong>${it.title}</strong><small>${it.creator || it.category}</small></span></a>`)
+      set(box, rows.length ? rows.map((it, i) => html`<a id="suggest-${i}" role="option" aria-selected="false" tabindex="-1" href="${link({ item: it.id })}"><span class="card-media">${media(it)}</span><span><strong>${it.title}</strong><small>${it.creator || displayCategory(it.category) || 'CC'}</small></span></a>`)
         : html`<p class="note" role="status">Rien trouvé pour « ${q} ».</p>`);
       active = -1;
       box.hidden = false;

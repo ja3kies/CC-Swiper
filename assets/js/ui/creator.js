@@ -1,7 +1,7 @@
 // Liens d’une fiche créateur (Patreon, Tumblr…), gardés sur cet appareil.
 import { html, set, $, toast } from './dom.js';
 import { state, changed, store } from './state.js';
-import { creatorProfileUrl, normalizeCreatorName } from '../core/links.js';
+import { creatorProfileUrl, normalizeCreatorName, withScheme } from '../core/links.js';
 import { siteOf } from '../core/sites.js';
 import * as db from '../core/db.js';
 import { pagesOf } from '../core/library.js';
@@ -37,7 +37,7 @@ async function save(name, urls) {
 export async function addCreatorLink(form) {
   // Le formulaire de la page créateur porte son nom ; celui de la fenêtre l’emprunte à la fenêtre.
   const name = form.dataset.name || $('#creatorDialog').dataset.name;
-  const profileUrl = creatorProfileUrl(new FormData(form).get('url'), true);
+  const profileUrl = creatorProfileUrl(withScheme(new FormData(form).get('url')), true);
   if (!profileUrl) return toast('Cette adresse ne ressemble pas à une page de profil créateur. Colle sa page publique, pas une page de téléchargement.');
   const current = pagesOf(state.creatorPages, name);
   if (current.includes(profileUrl)) { form.reset(); return toast('Cette page créateur est déjà liée.'); }

@@ -14,6 +14,8 @@ import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart } f
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
 import { bindSuggest } from './js/ui/suggest.js';
 import { bindHeader } from './js/ui/header.js';
+import { track, routeName } from './js/core/analytics.js';
+import { startI18n } from './js/core/i18n.js';
 import * as secrets from './js/core/secrets.js';
 import { extractUrls, parseLink, withScheme, entryFromBookmark } from './js/core/links.js';
 import { parseLines } from './js/core/ndjson.js';
@@ -25,7 +27,9 @@ let mounted = '';
 function render() {
   const { path } = route();
   const moving = mounted && !mounted.startsWith(`${path}:`) && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  moving ? document.startViewTransition(paint) : paint();
+  if (!moving) return paint();
+  // La transition peut être annulée (fenêtre redimensionnée) : la page est quand même peinte.
+  document.startViewTransition(paint).ready.catch(() => {});
 }
 function paint() {
   let { path, params } = route();
@@ -37,6 +41,7 @@ function paint() {
     set($('#view'), view.shell(params));
     if (mounted) window.scrollTo(0, 0);
     mounted = key;
+    track('page_view', routeName(path, params));
     document.title = `${view.title} · Oobega`;
     document.body.dataset.page = path;
     for (const a of document.querySelectorAll('[data-nav]')) a.setAttribute('aria-current', String(a.dataset.nav === path));
@@ -55,6 +60,7 @@ function paint() {
     }
   } catch (err) {
     console.error(err);
+    track('error', 'autre');
     toast(err?.message || String(err));
   }
   if (params.item && !state.items.has(params.item)) {
@@ -64,6 +70,12 @@ function paint() {
   }
   syncDetail(params.item, before);
   paintCart();
+  // La recherche du haut reflète la recherche active de la Boutique, sans gêner la saisie.
+  const globalSearch = $('#globalSearch');
+  if (globalSearch && document.activeElement !== globalSearch) {
+    const want = path === 'boutique' && !params.source ? (params.q || '') : '';
+    if (globalSearch.value !== want) globalSearch.value = want;
+  }
   if (action && !before.isConnected) {
     const match = id ? `[data-id="${CSS.escape(id)}"]` : btnKey ? `[data-key="${CSS.escape(btnKey)}"]` : '';
     const same = (document.querySelector('dialog[open]') || document).querySelector(`[data-action="${CSS.escape(action)}"]${match}`);
@@ -223,9 +235,14 @@ function startSiteBatch(urls) {
   });
 }
 state.rerender = render;
+startI18n();
 
 async function toggleFavorite(id) {
   await store.toggleFavorite(id);
+}
+function trackFavorite() {
+  const { path, params } = route();
+  track('favorite', routeName(path, params));
 }
 function newCollection(itemId) {
   const dialog = $('#collectionDialog');
@@ -234,7 +251,7 @@ function newCollection(itemId) {
 }
 
 const actions = {
-  favorite: (el) => toggleFavorite(el.dataset.id),
+  favorite: (el) => { trackFavorite(); return toggleFavorite(el.dataset.id); },
   more: (el) => go({ n: el.dataset.n }, undefined, true),
   'creator-edit': (el) => openCreator(el.dataset.name),
   'creator-unlink': (el) => removeCreatorLink(el.dataset.url, el.dataset.name),
@@ -300,8 +317,15 @@ const actions = {
     toast('Lien supprimé du coffre.');
   },
   gallery(el) {
-    const img = $('#bigImage img');
-    if (img) img.src = el.dataset.url;
+    // L’aperçu est l’image sans classe .from-game ; la vignette du jeu reste en dessous.
+    const img = $('#bigImage img:not(.from-game)') || $('#bigImage img');
+    if (img) {
+      img.removeAttribute('data-fallback-used');
+      if (el.dataset.fallback) img.dataset.fallback = el.dataset.fallback; else img.removeAttribute('data-fallback');
+      img.src = el.dataset.url;
+    }
+    const credit = $('#imageCredit');
+    if (credit) credit.textContent = el.dataset.credit ? `Image : ${el.dataset.credit}` : '';
     for (const b of el.parentElement.children) b.setAttribute('aria-pressed', String(b === el));
   },
   'save-remote': (el) => saveRemote(el.dataset.id),
@@ -456,7 +480,7 @@ function bindEvents() {
       });
       return;
     }
-    if (form.id === 'searchForm') { location.hash = `#/boutique?q=${encodeURIComponent(new FormData(form).get('q'))}`; return; }
+    if (form.id === 'searchForm') { track('search', 'boutique'); location.hash = `#/boutique?q=${encodeURIComponent(new FormData(form).get('q'))}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();
       if (!name) return;
@@ -520,8 +544,17 @@ function bindEvents() {
   };
   document.addEventListener('pointerover', loadPreviews);
   document.addEventListener('focusin', loadPreviews);
-  // Une image distante qui ne répond plus laisse voir l’affiche ou l’initiale placée dessous.
-  document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement && e.target.closest('.card-media, .initial, .maker-preview, .portrait')) e.target.remove(); }, true);
+  // Image distante qui ne répond plus : on essaie d’abord l’adresse distante de secours d’un aperçu local, sinon on retire l’image et l’affiche ou l’initiale reste.
+  document.addEventListener('error', (e) => {
+    if (!(e.target instanceof HTMLImageElement)) return;
+    const img = e.target;
+    if (img.dataset.fallback && !img.dataset.fallbackUsed && img.closest('.card-media, #bigImage')) {
+      img.dataset.fallbackUsed = '1';
+      img.src = img.dataset.fallback;
+      return;
+    }
+    if (img.closest('.card-media, .initial, .maker-preview, .portrait')) img.remove();
+  }, true);
   // Un portrait apparaît en fondu quand sa photo est prête.
   document.addEventListener('load', (e) => { if (e.target instanceof HTMLImageElement && e.target.matches('.portrait img, .initial img')) e.target.classList.add('loaded'); }, true);
   $('#cartDialog').addEventListener('click', (e) => { if (e.target.closest('[data-close-cart]')) $('#cartDialog').close(); });
@@ -661,6 +694,7 @@ async function start() {
     }
   } catch (err) {
     console.error(err);
+    track('error', 'autre');
     set($('#view'), html`<div class="empty"><picture><source srcset="./assets/brand/emotes/emote-error-spin.svg" media="(prefers-reduced-motion: no-preference)"><img class="state-emote" src="./assets/brand/emotes/emote-error.svg" alt="" width="128" height="128" decoding="async"></picture><h2>Oobega n’a pas pu démarrer</h2><p>${navigator.onLine ? 'Le chargement a échoué.' : 'Tu sembles hors ligne.'} Tes données locales n’ont pas été modifiées.</p>
       <div class="row"><button type="button" class="btn primary" id="retry">Réessayer</button></div><p class="note">Détail : ${err.message}</p></div>`);
     $('#retry').addEventListener('click', () => location.reload());

@@ -37,15 +37,26 @@ def main(argv=None):
     data = json.loads(MAPPING.read_text(encoding="utf-8"))
     profiles = data.get("creators") or {}
     clean_profiles = {}
+    problems = []
     for creator, links in profiles.items():
+        if not isinstance(links, list):
+            problems.append(f"{creator} : liste de liens attendue")
+            continue
         kept = []
         for link in links:
+            if not isinstance(link, dict):
+                problems.append(f"{creator} : lien illisible {link!r}"[:160])
+                continue
             url = str(link.get("url") or "").strip()
-            if not url.startswith("https://") or link.get("kind") not in ALLOWED_KINDS:
+            if not url.startswith("https://") or "@" in url or any(ch.isspace() for ch in url) or link.get("kind") not in ALLOWED_KINDS:
+                problems.append(f"{creator} : {url or '(adresse vide)'} ({link.get('kind')})"[:160])
                 continue
             kept.append({"label": link.get("label") or "Profil du créateur", "url": url, "kind": link["kind"]})
         if kept:
             clean_profiles[creator] = kept
+    # Une entrée invalide doit être vue et corrigée, pas ignorée en silence.
+    if problems:
+        raise SystemExit("Entrées invalides dans scripts/creator-profiles.json :\n  " + "\n  ".join(problems))
 
     chunks = load_records()
     records = [json.loads(line) for _, lines in chunks for line in lines]

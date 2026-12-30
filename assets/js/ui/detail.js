@@ -1,11 +1,12 @@
 // Fiche produit, ouverte par ?item=…
 import { html, set, $, icon, toast, fileSize } from './dom.js';
 import { card, media, tint } from './card.js';
-import { state, link, thumbUrl, store } from './state.js';
-import { STATES } from '../core/library.js';
+import { state, link, thumbUrl, changed, store } from './state.js';
+import { STATES, displayCategory, displaySubcategory } from '../core/library.js';
 import { parseLink, safeUrl } from '../core/links.js';
 import { siteOf, webSearch, creatorSearch, tumblrAvatar } from '../core/sites.js';
 import { norm } from '../core/library.js';
+import { track } from '../core/analytics.js';
 
 const LINK_LABEL = { 'cc-page': 'Page du CC', 'creator-profile': 'Profil du créateur', 'creator-shop': 'Boutique du créateur',
   'creator-downloads': 'Téléchargements du créateur', 'preview-source': 'Source de l’image', collection: 'Collection d’origine' };
@@ -42,13 +43,13 @@ export function detail(it) {
   return html`<div class="detail">
     <div class="detail-gallery">
       <div class="card-media big" id="bigImage">${media(it)}</div>
-      ${images.length > 1 ? html`<div class="thumbs">${images.map((im, i) => html`<button type="button" data-action="gallery" data-url="${im.url}" aria-label="Afficher l’image ${i + 1}" title="Afficher l’image ${i + 1}" aria-pressed="${String(!!(i === 0))}"><img src="${im.url}" alt="" width="64" height="80" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>`)}</div>` : ''}
-      <p class="note">${images.length ? images[0].credit ? `Image : ${images[0].credit}` : '' : 'Pas d’image disponible pour cette pièce.'}</p>
+      ${images.length > 1 ? html`<div class="thumbs">${images.map((im, i) => html`<button type="button" data-action="gallery" data-url="${im.url}"${im.remoteUrl ? html` data-fallback="${im.remoteUrl}"` : ''} data-credit="${im.credit || ''}" aria-label="Afficher l’image ${i + 1}" title="Afficher l’image ${i + 1}" aria-pressed="${String(!!(i === 0))}"><img src="${im.url}" alt="" width="64" height="80" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>`)}</div>` : ''}
+      <p class="note" id="imageCredit">${images.length ? images[0].credit ? `Image : ${images[0].credit}` : '' : 'Pas d’image disponible pour cette pièce.'}</p>
     </div>
     <div class="detail-info">
       <h2 id="detailTitle">${it.title}</h2>
-      <p class="byline">${it.creator ? html`<a class="byline-creator" href="${`#/createurs?name=${encodeURIComponent(it.creator)}`}"><span class="initial t${tint(it.creator)}"><span aria-hidden="true">${[...it.creator][0]}</span>${(() => { const avatar = it.creatorAvatar || it.links.map((l) => l.url).map(tumblrAvatar).find(Boolean); return avatar ? html`<img src="${avatar}" alt="" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''; })()}</span>${it.creator}</a>` : 'Créateur inconnu'}
-        ${it.category ? html` · ${it.category}` : ''}${it.subcategory ? html` · ${it.subcategory}` : ''}</p>
+      <p class="byline">${it.creator ? html`<a class="byline-creator" href="${`#/createurs?name=${encodeURIComponent(it.creator)}`}"><span class="initial t${tint(it.creator)}"><span aria-hidden="true">${[...it.creator][0]}</span>${(() => { const avatar = it.creatorAvatar || it.links.map((l) => l.url).map(tumblrAvatar).find(Boolean); return avatar ? html`<img src="${avatar}" alt="" width="28" height="28" referrerpolicy="no-referrer">` : ''; })()}</span>${it.creator}</a>` : 'Créateur inconnu'}
+        ${displayCategory(it.category) ? html` · ${displayCategory(it.category)}` : ''}${displaySubcategory(it.subcategory) ? html` · ${displaySubcategory(it.subcategory)}` : ''}</p>
       <ol class="states">${STATES.map((s) => html`<li class="${it[s.key] ? 'on ' + s.key : ''}"><span>${s.label}</span><small>${it[s.key] ? 'oui' : 'non'}</small></li>`)}</ol>
       ${it.disabled ? html`<p class="warn">Ce CC est désactivé : le jeu ne le charge pas.</p>` : ''}
       <div class="downloads-stack">${main}${it.pages.map(pageButton)}${it.creatorSource ? html`<a class="btn page-btn" href="${it.creatorSource.url}" target="_blank" rel="noopener noreferrer">${it.creatorSource.search ? 'Chercher ce CC chez' : 'Voir la page de'} ${it.creator} ${icon('external-link')}</a>` : ''}</div>
@@ -109,7 +110,7 @@ export function syncDetail(id, returnTo = null) {
     openerHref = returnTo.getAttribute('href') || '';
   }
   set($('#detailBody'), detail(it));
-  if (!dialog.open) dialog.showModal();
+  if (!dialog.open) { dialog.showModal(); track('detail_open', 'item'); }
   $('#detailBody').scrollTop = scroll;
   shownId = id;
   if (wasFile) $('#detailBody input[data-files="coffre"]')?.focus({ preventScroll: true });

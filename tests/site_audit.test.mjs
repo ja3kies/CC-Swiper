@@ -181,6 +181,54 @@ test('actions : chaque data-action du site a un gestionnaire', () => {
 test('aperçus : le site ne charge plus l’index des aperçus au démarrage', () => {
   assert.equal(read('assets/app.js').includes('preview-index.ndjson'), false, 'app.js charge encore preview-index.ndjson');
   assert.equal(read('sw.js').includes('preview-index.ndjson'), false, 'sw.js précache encore preview-index.ndjson');
+  assert.equal(read('index.html').includes('preview-index.ndjson'), false, 'index.html précharge encore preview-index.ndjson');
+});
+
+test('index.html : chaque préchargement de données est vraiment lu par le site', () => {
+  const html = read('index.html');
+  const scripts = ['assets/app.js', ...readdirSync('assets/js', { recursive: true }).filter((f) => String(f).endsWith('.js')).map((f) => `assets/js/${String(f).replaceAll('\\', '/')}`)].map(read).join('\n');
+  const links = [...html.matchAll(/<link\b[^>]*rel="preload"[^>]*>/g)].map((m) => m[0]);
+  assert.ok(links.length > 0, 'aucun préchargement trouvé');
+  for (const link of links) {
+    const href = link.match(/href="\.\/([^"]+)"/)?.[1];
+    assert.ok(href, `préchargement sans fichier local : ${link}`);
+    const name = href.split('/').pop();
+    assert.ok(scripts.includes(name), `préchargé puis jamais lu : ${href}`);
+  }
+});
+
+test('site en ligne : un workflow attend le déploiement puis teste le site public', () => {
+  const wf = read('.github/workflows/live-check.yml');
+  assert.match(wf, /push:\s*\n\s*branches: \[main\]/, 'déclenchement sur main absent');
+  assert.ok(wf.includes('scripts/check_live.py --wait'), 'attente du déploiement absente');
+  assert.ok(wf.includes('git restore --source=FETCH_HEAD'), 'le dernier main n’est pas suivi');
+  assert.ok(wf.includes('node tests/live.mjs'), 'test navigateur en ligne absent');
+  assert.ok(wf.includes('install --with-deps --only-shell chromium'), 'Chromium sans tête non installé');
+  assert.match(wf, /PLAYWRIGHT_DIR:\s*\$\{\{\s*runner\.temp\s*\}\}\/pw/, 'dossier Playwright non transmis');
+  const live = read('tests/live.mjs');
+  assert.ok(live.includes('chromium.launch'), 'live.mjs ne lance pas Chromium');
+  assert.ok(live.includes('preview-index.ndjson'), 'live.mjs ne surveille pas l’index des aperçus');
+  assert.ok(live.includes('/preload/i'), 'live.mjs ne surveille pas les avertissements de préchargement');
+  assert.ok(live.includes('caches.keys()'), 'live.mjs ne vérifie pas le cache installé');
+  assert.ok(live.includes('catalogue-manifest.json'), 'live.mjs ne compare pas le manifeste en ligne');
+});
+
+test('aperçus : le workflow du cache ouvre sa PR sans faire échouer le travail', () => {
+  const wf = read('.github/workflows/cache-previews.yml');
+  assert.ok(wf.includes('gh pr create --fill --head previews/cache || echo "::notice::'), 'échec de création de PR non toléré');
+});
+
+test('catalogue : aucun titre ni nom de fichier ne garde une entité HTML échappée', () => {
+  for (const file of ['01', '02', '03', '04', '05', '06']) {
+    for (const line of read(`assets/catalogue-${file}.ndjson`).split('\n')) {
+      if (!line.trim()) continue;
+      const record = JSON.parse(line);
+      for (const field of ['title', 'filename', 'creator', 'description']) {
+        const value = String(record[field] || '');
+        assert.equal(/&(amp|lt|gt|quot|#\d+|#x[0-9a-f]+);/i.test(value), false, `catalogue-${file} ${record.id} ${field} : ${value}`);
+      }
+    }
+  }
 });
 
 test('ramassage : la PR hebdomadaire range aussi les images locales', () => {
@@ -258,4 +306,39 @@ test('mascotte : plumbob et boucle tournent dans les variantes animées, sans ch
   }
   assert.ok(read('index.html').includes('emote-refresh-spin.svg'), 'index.html : boucle animée absente');
   assert.ok(read('assets/app.js').includes('emote-error-spin.svg'), 'app.js : plumbob animé absent');
+});
+
+test('catalogue : aucun lien ne garde un paramètre de langue (?l=)', () => {
+  for (const file of ['01', '02', '03', '04', '05', '06']) {
+    for (const line of read(`assets/catalogue-${file}.ndjson`).split('\n')) {
+      if (!line.trim()) continue;
+      const record = JSON.parse(line);
+      for (const l of record.links || []) {
+        assert.equal(/[?&]l=/.test(l.url), false, `catalogue-${file} ${record.id} : ${l.url}`);
+      }
+    }
+  }
+});
+
+test('ramassage : la PR range aussi la liste des noms à vérifier', () => {
+  const wf = read('.github/workflows/harvest-previews.yml');
+  assert.ok(wf.includes('docs/NOMS-A-VERIFIER.md'), 'docs/NOMS-A-VERIFIER.md absent du commit');
+});
+
+test('boutique : filtres actifs visibles et panneau gardé ouvert', () => {
+  const v = read('assets/js/ui/views.js');
+  assert.ok(v.includes('shopActive'), 'views.js : rangée des filtres actifs absente');
+  assert.ok(v.includes('activeChips'), 'views.js : pastilles des filtres actifs absentes');
+  assert.ok(v.includes('shopPanelOpen'), 'views.js : état du panneau de filtres non gardé');
+  assert.ok(read('assets/styles.css').includes('.active-filters'), 'styles.css : style des filtres actifs absent');
+});
+
+test('textes : pages de retrait et de confidentialité alignées sur le site réel', () => {
+  const report = read('signaler.html');
+  assert.equal(report.includes('ne stocke aucune image'), false, 'signaler.html nie encore les images rangées sur le site');
+  assert.ok(report.includes('assets/previews'), 'signaler.html ne cite pas les images rangées sur le site');
+  const privacy = read('confidentialite.html');
+  assert.ok(privacy.includes('assets/previews'), 'confidentialite.html ne cite pas les images en cache');
+  assert.ok(privacy.includes('workers.dev'), 'confidentialite.html ne cite pas la copie Cloudflare');
+  assert.ok(read('assets/js/ui/connections.js').includes('relais Cloudflare'), 'connections.js ne cite pas le relais');
 });
