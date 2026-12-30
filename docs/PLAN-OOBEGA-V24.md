@@ -15,7 +15,7 @@ Date : 30 décembre 2026. Suite de V19 (filtres actifs) et du prototype revu par
 3. **Repères de filtres** : un champ réglé se voit (libellé et bordure en accent, `label.is-set`), les pastilles des filtres actifs restent au-dessus du public, et l’onglet « Catalogue » affiche le nombre de pièces.
 4. **Légende des losanges d’état** : Enregistré, Source connue, Téléchargé, Installé.
 5. **Repères sur toutes les cartes** : badge « Aperçu » (image de la page du créateur) ou « Vignette jeu » en haut à gauche de l’image ; point de couleur devant l’état de la carte.
-6. **Écriture du catalogue** : `canonical()` dans `assets/js/core/library.js` ne remplace plus le nom du créateur par celui de la page ; la variante la plus fréquente du catalogue gagne. Les titres de page restent utilisés.
+6. **Écriture du créateur** : `canonical()` dans `assets/js/core/library.js` part de la variante la plus fréquente du catalogue. Un nom lu sur une page publique remplace ce nom seulement s’il est plus complet (majuscules, accents en plus : « SimsMaker » bat « simsmaker », « Northern Siberia Winds » bat « northern siberia winds ») et sans caractère spécial (emoji et lettres décoratives refusés ; tirets, points, apostrophes, « & » admis). Les titres de page restent utilisés.
 7. **Anglais** : traductions des nouveaux libellés et règle pour « dans … ».
 8. **Retrait du prototype** : préversion dépubliée, dossiers `prototype/` et `prototype-preview/` et captures temporaires supprimés ; aucune référence `PROTOTYPE` dans le code de production.
 9. **Garde** : le test `boutique` de `tests/site_audit.test.mjs` vérifie la colonne, le bandeau, la légende, les repères de carte, leurs styles et l’absence de `PROTOTYPE`. Le test de fumée suit les nouveaux sélecteurs.
