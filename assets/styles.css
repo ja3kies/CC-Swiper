@@ -726,7 +726,7 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
 .discover-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(24px, 5vw, 72px); align-items: center; padding: clamp(4px, 2vw, 20px) 0 var(--s7); }
 .discover-intro { min-width: 0; }
 .discover-intro h1 { font-size: clamp(42px, 4.6vw, 68px); line-height: 1.08; letter-spacing: -.03em; margin-bottom: var(--s5); text-wrap: balance; background: linear-gradient(100deg, var(--ink) 0%, var(--cobalt) 55%, var(--teal) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-:root[data-theme='dark'] .discover-intro h1 { background: linear-gradient(100deg, #F2EFFF 0%, var(--cobalt) 55%, var(--teal) 100%); }
+:root[data-theme='dark'] .discover-intro h1 { background-image: linear-gradient(100deg, #F2EFFF 0%, var(--cobalt) 55%, var(--teal) 100%); }
 .discover-lead { font-size: 17px; line-height: 1.6; color: var(--ink-soft); max-width: 46ch; margin-bottom: var(--s5); }
 .discover-actions { gap: var(--s3); margin-bottom: var(--s5); }
 .discover-actions .btn { min-height: 48px; padding: 0 24px; }
@@ -1544,3 +1544,5 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
   .creator-cell .creator-links { margin: 0; flex: none; flex-wrap: nowrap; }
   .creator-cell .creator-links .note { max-width: 9ch; font-size: 11px; text-align: right; }
 }
+@media (max-width: 859px) { .main-nav a { white-space: nowrap; } :root[data-theme='dark'] .nav-ink { background: #3A2F7A; } }
+@media (max-width: 380px) { .main-nav a { font-size: 11px; padding-inline: 5px; } }
