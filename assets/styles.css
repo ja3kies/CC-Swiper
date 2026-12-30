@@ -1653,3 +1653,7 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 .suggest .suggest-all { position: sticky; bottom: calc(var(--s2) * -1); background: var(--white); }
 /* Libellés longs (russe) : onglets resserrés pour tenir dans le header. */
 @media (min-width: 860px) and (max-width: 1559px) { :lang(ru) .masthead .main-nav { gap: 2px; } :lang(ru) .masthead .main-nav a[data-nav] { padding-inline: 8px; } }
+/* Cabine : cœur et panier au-dessus de l'image, jamais posés dessus. */
+.slot .card { position: relative; padding-top: 48px; }
+.slot .card .fav { top: 0; right: 48px; }
+.slot .card .cart-btn { top: 0; right: 0; }

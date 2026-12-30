@@ -425,7 +425,6 @@ export default {
   'Sans source': 'Без источника',
   'Téléchargé': 'Скачано',
   'Téléchargée': 'Скачано',
-  'Installé': 'Установлено',
   'Installée': 'Установлено',
   'Impossible de joindre Nexus Mods. Le service est indisponible, ou il refuse les appels directs depuis un navigateur (CORS).': 'Не удаётся связаться с Nexus Mods. Сервис недоступен или отклоняет прямые вызовы из браузера (CORS).',
   'Cheveux': 'Волосы',

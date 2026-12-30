@@ -46,3 +46,9 @@ test('langue : la phrase de la page créateur est traduite dans les cinq langues
     assert.ok(out && !/pièces/.test(out) && out.includes('141'), `${lang}: ${out}`);
   }
 });
+
+test('langue : « Annuler » veut dire annuler, et « rayons » s’accorde en russe', () => {
+  assert.equal(translate('Annuler', 'en'), 'Cancel');
+  assert.equal(translate('4 rayons', 'ru'), '4 раздела');
+  assert.equal(translate('5 rayons', 'ru'), '5 разделов');
+});
