@@ -59,12 +59,13 @@ Règles communes à garder : une seule idée de mouvement par élément, entrée
 
 ## Idées issues des bibliothèques (Découvrir et Boutique)
 
-Recherche faite dans les six bibliothèques. Certaines idées sont déjà prises en compte ; les suivantes restent à faire pour les deux pages.
+Recherche faite dans les bibliothèques (Transitions.dev, beui.dev, Bencho, Affect UI, HorizonX, MotionSites, GradientDeck UI). Certaines idées sont déjà prises en compte ; les suivantes restent à faire pour les deux pages.
 
 Déjà prises en compte :
 - États vides / erreurs : Transitions.dev « Animate Error state » — la secousse par segments avec bordure rouge (voir « Comparaison avec les composants »).
 - Toast : Transitions.dev « Toast » — ouverture 350 ms, fermeture 250 ms, flou et léger zoom (voir « Comparaison avec les composants »).
 - Entrées en cascade des douze premiers éléments d’une liste (stagger), y compris la grille de cartes et la grille des rayons.
+- Idées GradientDeck UI : le bouton « Voir … de plus » posé sur un fondu de fin de grille, le filet clair de 1 px autour des images des cartes et des étagères en thème sombre, le bouton d'envoi rond et accentué dans la recherche de l’en-tête (voir « Comparaison avec GradientDeck UI (V31) »).
 
 Reste à faire :
 Page Découvrir :
