@@ -61,6 +61,9 @@ function countUp(root) {
 /* Les cartes sortantes glissent à gauche et s'effacent dans le blanc ; les entrantes viennent de la droite. */
 /* Sous cette largeur, les filtres de la boutique sont repliés ; au-delà, toujours ouverts. */
 const NARROW = '(max-width: 859px)';
+// Un choix de filtre redessine la page : on garde le volet tel que la personne l’a laissé.
+let filtersOpen = false;
+globalThis.document?.addEventListener?.('toggle', (e) => { if (e.target.parentElement?.classList.contains('shop-filters') && globalThis.matchMedia?.(NARROW).matches) filtersOpen = e.target.open; }, true);
 globalThis.matchMedia?.(NARROW).addEventListener?.('change', (e) => { const d = document.querySelector('.shop-filters details'); if (d) d.open = !e.matches; });
 
 const HERO_OUT = 1000;
@@ -425,7 +428,7 @@ export const shop = (remote) => ({
     return html`<header class="page-head"><h1>Boutique</h1><p>Le catalogue public : aperçus, créateurs et liens vers les pages d’origine.</p></header>${tabs}
       <div class="shop">
         <aside class="shop-filters" aria-label="Filtres et tri">
-          <details ${globalThis.matchMedia?.(NARROW).matches ? '' : 'open'}><summary><h2 class="shop-filters-title">Filtres</h2>${icon('chevron-down')}</summary>
+          <details ${filtersOpen || !globalThis.matchMedia?.(NARROW).matches ? 'open' : ''}><summary><h2 class="shop-filters-title">Filtres</h2>${icon('chevron-down')}</summary>
           <div class="shop-filter-group"><label class="${isSet('q')}">Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label></div>
           <div class="shop-filter-group"><h3>Rayon</h3>
             <label class="${isSet('category')}">Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category').filter(isUserCategory), p.category, 'Tous les rayons')}</select></label>
