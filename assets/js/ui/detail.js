@@ -41,6 +41,7 @@ export function detail(it) {
   const found = suggestions(it);
   const more = sameCreator(it);
   return html`<article class="detail">
+    <div class="detail-top">
     <div class="detail-gallery">
       <div class="card-media big" id="bigImage">${media(it)}</div>
       ${images.length > 1 ? html`<div class="thumbs">${images.map((im, i) => html`<button type="button" data-action="gallery" data-url="${im.url}"${im.remoteUrl ? html` data-fallback="${im.remoteUrl}"` : ''} data-credit="${im.credit || ''}" aria-label="Afficher l’image ${i + 1}" title="Afficher l’image ${i + 1}" aria-pressed="${String(!!(i === 0))}"><img src="${im.url}" alt="" width="64" height="80" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>`)}</div>` : ''}
@@ -95,6 +96,7 @@ export function detail(it) {
           <p class="note">${ownSearch ? html`<a href="${ownSearch}" target="_blank" rel="noopener noreferrer">Chercher chez ${it.creator || 'le créateur'}</a> · ` : ''}<a href="${webSearch(it.title, it.creator)}" target="_blank" rel="noopener noreferrer">Chercher sur le web</a></p></form>` : ''}
         ${found.length ? html`<div class="chips"><span class="note">Lier à une page proche :</span>${found.map((x) => html`<button type="button" class="chip" data-action="link-suggestion" data-id="${it.id}" data-url="${x.pageUrl}" title="Lier cette page à ce CC">Lier : ${x.title} (${x.creator || siteOf(x.pageUrl).name})</button>`)}</div>` : ''}
       </section>
+    </div>
     </div>
     ${more.length ? html`<section class="detail-more"><h3>Du même créateur</h3><div class="rail">${more.map(card)}</div></section>` : ''}
     <footer class="detail-foot">
