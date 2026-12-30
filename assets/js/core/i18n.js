@@ -53,6 +53,9 @@ const EN = {
   'Chercher dans le catalogue': 'Search the catalogue',
   'Chercher': 'Search',
   'Suggestions': 'Suggestions',
+  'Recherches récentes': 'Recent searches',
+  'Effacer': 'Clear',
+  'Voir tous les résultats': 'See all results',
   'Ouvrir le panier': 'Open cart',
   'Connexions et réglages': 'Connections and settings',
   'Créer un Sim': 'Create a Sim',
@@ -104,6 +107,7 @@ const EN = {
   'Mon panier': 'My cart',
   'Fermer le panier': 'Close cart',
   // Accueil / Découvrir
+  'Moins de fouille,': 'Less digging,',
   'Moins de': 'Less',
   'fouille,': 'digging,',
   'plus de style.': 'more style.',
