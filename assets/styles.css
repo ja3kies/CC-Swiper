@@ -746,3 +746,11 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
   .main-nav a, .connect-link { padding: 8px 7px; font-size: 13.5px; }
   .search { flex-basis: 150px; }
 }
+
+/* ——— Réparations V12 ——— */
+[data-nav] { min-height: 44px; }
+@media (max-width: 600px) {
+  .footer-inner { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+  .search input::placeholder { color: transparent; }
+  .search:focus-within input::placeholder { color: var(--ink-soft); }
+}

@@ -6,7 +6,7 @@ Décision du 29/12/2026 : la version ordinateur passe d’abord. Ce fichier gard
 
 Points mobiles vus pendant la refonte de l'onglet Découvrir, à reprendre après la version desktop :
 
-- Le pied de page n'a pas encore été retravaillé pour mobile (grille et liens à vérifier).
+- Pied de page sur mobile : corrigé le 30/12 (une colonne, plus de texte coupé).
 - Le titre de la loge « Habille tes Sims. On range le reste. » doit être relu sur petits écrans après les changements desktop.
 - La section « Tendance » remplace « En images » : vérifier le défilement horizontal et la lisibilité des cartes.
 - Les raccourcis par envie défilent horizontalement ; vérifier qu'on voit bien qu'il y a d'autres puces.

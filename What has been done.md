@@ -133,3 +133,6 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 
 ## V11 — Liens du coffre (30/12/2026)
 - Adresses sans https:// acceptées, titres de secours lisibles, faux doublons « Sans titre » supprimés.
+
+## V12 — Session réparation (30/12/2026)
+- Liens de créateur sans https://, pied de page mobile, transition annulée, champ de recherche et cibles de navigation.
