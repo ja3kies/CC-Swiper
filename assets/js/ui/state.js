@@ -2,6 +2,7 @@
 import * as db from '../core/db.js';
 import { buildLibrary } from '../core/library.js';
 import { createStore } from './store.js';
+import { runMigrations } from './migrations.js';
 
 export const state = {
   catalog: [], previewCache: new Map(), entries: [], files: [], matches: [], collections: [], thumbs: new Map(), blobs: [],
@@ -29,7 +30,7 @@ export function rebuild() {
 
 export const store = createStore({ db, state, rebuild, redraw: () => state.rerender() });
 
-export async function reload() {
+export async function loadState() {
   // Une note en cours d’écriture ne doit pas être écrasée par l’ancienne valeur relue.
   if (store.pendingNotes()) { try { await store.flushNotes(); } catch { /* on garde les notes en mémoire */ } }
   const pendingNotes = store.pendingNotes();
@@ -39,13 +40,23 @@ export async function reload() {
     db.getAll('thumbs'), db.getAll('matches'), db.getAll('entries'), db.getAll('files'), db.getAll('collections'),
     db.getAll('handles'), db.pref('favorites', []), db.pref('notes', []), db.getAll('blobs'), db.pref('pages', []), db.pref('cart', []), db.pref('avatars', []), db.pref('creatorPages', []), db.pref('creatorNameOverrides', []),
   ]);
+  return { thumbs, matches, entries, files, collections, handles, favorites, notes, blobs, pages, cart, avatars, creatorPages, creatorNameOverrides, pendingNotes };
+}
+
+export function applyState(data) {
   for (const u of urls.values()) URL.revokeObjectURL(u);
   urls.clear();
-  Object.assign(state, { thumbs: new Map(thumbs.map((t) => [t.id, t])), matches, entries, files, collections, blobs,
-    handles: new Map(handles.map((h) => [h.key, h.handle])), favorites: new Set(favorites), notes: new Map(notes), pages: new Map(pages), cart: new Set(cart), avatars: new Map(avatars), creatorPages: new Map(creatorPages), creatorNameOverrides: new Map(creatorNameOverrides) });
-  if (pendingNotes) for (const [k, v] of pendingNotes) state.notes.set(k, v);
+  Object.assign(state, { thumbs: new Map(data.thumbs.map((t) => [t.id, t])), matches: data.matches, entries: data.entries, files: data.files, collections: data.collections, blobs: data.blobs,
+    handles: new Map(data.handles.map((h) => [h.key, h.handle])), favorites: new Set(data.favorites), notes: new Map(data.notes), pages: new Map(data.pages), cart: new Set(data.cart), avatars: new Map(data.avatars), creatorPages: new Map(data.creatorPages), creatorNameOverrides: new Map(data.creatorNameOverrides) });
+  if (data.pendingNotes) for (const [k, v] of data.pendingNotes) state.notes.set(k, v);
   rebuild();
-  await repairLinks();
+}
+
+export async function reload() {
+  const data = await loadState();
+  applyState(data);
+  const fixed = await runMigrations(state, store, db);
+  if (fixed) rebuild();
 }
 
 /* Avant la v3, lier une page créait une deuxième fiche sans image. On rattache la page à la fiche d’origine. */
