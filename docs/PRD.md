@@ -365,7 +365,7 @@ Répondre en français simple. Lire ce document et `README.md`.
 ### V24 — Boutique : variante Rayons et repères visuels (30/12/2026)
 - Boutique : filtres dans une colonne à gauche (groupes Rayon, Pièce et créateur, État et tri), bouton « Tout effacer », légende des losanges d’état ; résultats à droite avec un bandeau « N pièces · dans CAS · tri : nom ». Un champ réglé se voit (accent), les pastilles des filtres actifs restent au-dessus du public, l’onglet Catalogue affiche son nombre de pièces. Détail : `docs/PLAN-OOBEGA-V24.md`.
 - Cartes : badge « Aperçu » (image de la page du créateur) ou « Vignette jeu » sur l’image, point de couleur devant l’état ; ces repères servent sur toutes les grilles.
-- Créateurs : les noms suivent l’écriture du catalogue (variante la plus fréquente), plus celle des pages ; les titres de page restent utilisés.
+- Créateurs : les noms suivent l’écriture du catalogue (variante la plus fréquente). Un nom lu sur une page publique remplace le nom du catalogue seulement s’il est plus complet (majuscules, accents en plus) et sans caractère spécial (tirets, points, apostrophes, « & » admis) ; les titres de page restent utilisés.
 - Prototype : la préversion publique a été dépubliée et les fichiers jetables retirés ; variante B retenue après revue, A et C écartées.
 - Anglais : nouveaux libellés traduits. Cache service worker incrémenté. Garde ajoutée (`tests/site_audit.test.mjs`), test de fumée mis à jour.
-- Tests : 279 tests Node, 94 tests Python.
+- Tests : 280 tests Node, 94 tests Python.
