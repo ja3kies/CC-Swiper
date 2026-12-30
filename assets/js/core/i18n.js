@@ -99,9 +99,9 @@ const EN = {
   'Mon panier': 'My cart',
   'Fermer le panier': 'Close cart',
   // Accueil / Découvrir
-  'Trouve tes CC.': 'Find your CC.',
-  'Range-les.': 'Sort them.',
-  'Installe-les.': 'Install them.',
+  'Moins de': 'Less',
+  'fouille,': 'digging,',
+  'plus de style.': 'more style.',
   'Tes liens et tes fichiers restent sur ton appareil.': 'Your links and files stay on your device.',
   'Parcours le catalogue, ouvre la page du créateur et télécharge ce qui te plaît. Oobega retient tes liens et installe tes fichiers dans le dossier Mods. Tout reste sur ton appareil.': 'Browse the catalogue, open the creator’s page and download what you like. Oobega keeps your links and installs your files into the Mods folder. Everything stays on your device.',
   'Trouver un CC': 'Find a CC',
