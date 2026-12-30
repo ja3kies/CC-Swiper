@@ -5,9 +5,15 @@ import { card, grid, empty, media, tint, skeleton } from './card.js';
 import { state, route, link, thumbUrl, shownCount } from './state.js';
 import { query, VIEWS, creators, inVault, collator, norm, pagesOf, STATES, isUserCategory, isUserSubcategory, displayCategory, displaySubcategory } from '../core/library.js';
 import { discoverModel, trendList, RAYON_LABELS } from '../core/discover.js';
+import { createHeroController } from './hero-controller.js';
 import { KINDS, AUDIENCES } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
 import * as db from '../core/db.js';
+
+const NARROW = '(max-width: 859px)';
+let filtersOpen = false;
+globalThis.document?.addEventListener?.('toggle', (e) => { if (e.target.parentElement?.classList.contains('shop-filters') && globalThis.matchMedia?.(NARROW).matches) filtersOpen = e.target.open; }, true);
+globalThis.matchMedia?.(NARROW).addEventListener?.('change', (e) => { const d = document.querySelector('.shop-filters details'); if (d) d.open = !e.matches; });
 
 export const PAGE = 48;
 const all = () => [...state.items.values()];
@@ -25,12 +31,7 @@ function shelf(title, items, href, more = 'Tout voir', sub = '') {
 }
 
 /* La loge : trois pièces, chevrons pour avancer ou reculer. */
-let turn = 0;
-let heroMounted = false;
-
 const noMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const heroConnected = () => state.handles.has('mods') || state.files.length || state.matches.length;
-const heroPicked = (t) => discoverModel({ items: all(), turn: t, connected: heroConnected() }).picked;
 const lookCard = (it, cls, eager = false) => html`<a class="loge-item ${cls}" href="${link({ item: it.id })}" title="${it.title}">
   <span class="card-media loge-frame">${media(it, { eager })}</span>
   <span class="loge-info"><strong>${it.title}</strong><small>${it.creator || displayCategory(it.category) || 'Sans créateur'}</small></span></a>`;
@@ -39,6 +40,12 @@ const heroSlide = (picked) => {
   if (!main) return '';
   return html`<div class="loge-slide">${lookCard(main, 'loge-main', true)}<div class="loge-minis">${minis.map((it) => lookCard(it, 'loge-mini'))}</div></div>`;
 };
+
+const heroController = createHeroController({
+  getItems: () => all(),
+  getConnected: () => state.handles.has('mods') || state.files.length || state.matches.length,
+  renderSlide: (picked) => heroSlide(picked),
+});
 /* Les chiffres du hero comptent jusqu’à leur valeur, en échelon, au premier affichage. */
 function countUp(root) {
   const cells = [...root.querySelectorAll('.discover-stats strong[data-count]')];
@@ -58,66 +65,9 @@ function countUp(root) {
 }
 
 
-/* Les cartes sortantes glissent à gauche et s'effacent dans le blanc ; les entrantes viennent de la droite. */
-/* Sous cette largeur, les filtres de la boutique sont repliés ; au-delà, toujours ouverts. */
-const NARROW = '(max-width: 859px)';
-// Un choix de filtre redessine la page : on garde le volet tel que la personne l’a laissé.
-let filtersOpen = false;
-globalThis.document?.addEventListener?.('toggle', (e) => { if (e.target.parentElement?.classList.contains('shop-filters') && globalThis.matchMedia?.(NARROW).matches) filtersOpen = e.target.open; }, true);
-globalThis.matchMedia?.(NARROW).addEventListener?.('change', (e) => { const d = document.querySelector('.shop-filters details'); if (d) d.open = !e.matches; });
-
-const HERO_OUT = 1000;
-const HERO_SHRINK = 0.45;
-/* Chaque carte rétrécit et s’efface en finissant au bord de la vitrine : jamais sur le texte. */
-function aspire(ghost, edge) {
-  for (const card of ghost.querySelectorAll('.loge-item')) {
-    const box = card.getBoundingClientRect();
-    const x = Math.min(0, edge - box.left - (box.width * (1 - HERO_SHRINK)) / 2);
-    card.style.animation = 'none';
-    card.animate?.([
-      { translate: '0 0', scale: 1, opacity: 1, filter: 'blur(0px)' },
-      { opacity: 0, offset: 0.9 },
-      { translate: `${x}px 30px`, scale: HERO_SHRINK, opacity: 0, filter: 'blur(8px)' },
-    ], { duration: HERO_OUT, easing: 'cubic-bezier(.45, .05, .5, 1)', fill: 'both' });
-  }
-}
-
-function swapHero(picked, dir) {
-  const collage = $('#discover .discover-collage');
-  const current = collage?.querySelector('.loge-slide');
-  if (!collage || !current) return;
-  const box = document.createElement('div');
-  set(box, heroSlide(picked));
-  const next = box.firstElementChild;
-  if (!next) return;
-  collage.querySelector('.loge-ghost')?.remove();
-  if (noMotion()) { current.replaceWith(next); return; }
-  const ghost = current.cloneNode(true);
-  ghost.classList.remove('enter-next', 'enter-prev');
-  ghost.classList.add('loge-ghost', ...(dir > 0 ? [] : ['leave-prev']));
-  ghost.setAttribute('aria-hidden', 'true');
-  for (const el of ghost.querySelectorAll('a, button')) el.tabIndex = -1;
-  next.classList.add(dir > 0 ? 'enter-next' : 'enter-prev');
-  const settle = () => next.classList.remove('enter-next', 'enter-prev');
-  next.addEventListener('animationend', (e) => { if (e.target === next) settle(); });
-  setTimeout(settle, 1100);
-  current.replaceWith(next);
-  collage.append(ghost);
-  if (dir > 0) aspire(ghost, collage.getBoundingClientRect().left);
-  setTimeout(() => ghost.remove(), HERO_OUT);
-}
-
-function stepHero(dir) {
-  if (!$('#discover .discover-collage')) return;
-  const before = heroPicked(turn).map((it) => it.id).join();
-  const nextTurn = turn + dir;
-  const picked = heroPicked(nextTurn);
-  if (!picked.length || picked.map((it) => it.id).join() === before) return;
-  turn = nextTurn;
-  swapHero(picked, dir);
-}
-export function nextHero() { stepHero(1); }
-export function prevHero() { stepHero(-1); }
+export function nextHero() { heroController.nextHero(); }
+export function prevHero() { heroController.prevHero(); }
+export function currentHeroPicks() { return heroController.currentPicks(); }
 
 /* Les sections apparaissent une fois au défilement ; celles déjà visibles s'affichent tout de suite. */
 let revealObserver = null;
@@ -179,13 +129,13 @@ export const discover = {
   update() {
     const items = all();
     const connected = state.handles.has('mods') || state.files.length || state.matches.length;
-    const { picked, mine, todoAll, recent, quick, rays, trend: trendAll, topCreators, secondary } = discoverModel({ items, turn, connected });
+    const { picked, mine, todoAll, recent, quick, rays, trend: trendAll, topCreators, secondary } = discoverModel({ items, turn: heroController.turn, connected });
     const trend = trendAll.filter((i) => i.source || i.creatorSource);
     const todo = todoAll.slice(0, 12);
     const catalogue = items.filter((it) => it.inCatalogue);
     const creatorTotal = unique(catalogue, 'creator').length;
     const totals = [[catalogue.length, 'pièces'], [creatorTotal, 'créateurs'], [rays.length, 'rayons']];
-    const firstMount = !heroMounted;
+    const firstMount = !heroController.heroMounted;
     // Un favori ou un panier ne doit pas remettre les étagères au début.
     const rails = new Map();
     for (const section of document.querySelectorAll('#discover .shelf')) {
@@ -238,13 +188,13 @@ export const discover = {
       if (id && rail && rails.has(id)) rail.scrollLeft = rails.get(id);
     }
     const hero = $('#discover .discover-hero');
-    if (hero && heroMounted) hero.classList.add('hero-settled');
+    if (hero && heroController.heroMounted) hero.classList.add('hero-settled');
     else if (hero && firstMount) {
       if (!noMotion()) countUp($('#discover'));
       // Une fois l’entrée terminée, la loge passe au repos (respiration, sans rejouer l’entrée).
       setTimeout(() => { if (hero.isConnected) hero.classList.add('hero-settled'); }, 1100);
     }
-    heroMounted = true;
+    heroController.heroMounted = true;
     bindReveal();
     bindRails();
   },
@@ -465,7 +415,8 @@ export const shop = (remote) => ({
     set($('#shopActive'), activeChips(p));
     const items = catalogueItems();
     const params = { ...p };
-    if (params.subcategory && params.category) {
+    // « Poses » est un sous-rayon CAS : il est valide même sans liste de catégorie.
+    if (params.subcategory && params.category && !params.subcategory.startsWith('Poses')) {
       const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory').filter(isUserSubcategory);
       if (!allowed.includes(params.subcategory)) params.subcategory = '';
     }

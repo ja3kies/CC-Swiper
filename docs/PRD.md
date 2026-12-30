@@ -315,6 +315,7 @@ Répondre en français simple. Lire ce document et `README.md`.
 - Aperçus : si une image locale du cache manque, l’adresse distante sert de secours avant de retirer l’image (cartes et fiche).
 - Données : les libellés internes « À examiner », « Catégorie à confirmer » et « Collection — type à préciser » ne s’affichent plus comme filtres, sur les affiches ni sur la fiche.
 - Boutique : la recherche du haut suit la recherche active de la page ; sur mobile, le résumé du panneau de filtres compte les réglages actifs.
+- Boutique : le sélecteur « Portée de la recherche » (en-tête, `#searchScope`) propose « All CC », « Build & Buy », « CAS & Poses » et « Poses ». « Poses » envoie le rayon CAS avec le sous-rayon « Poses & animations », pas le rayon CAS seul. Adresse : `#/boutique?category=CAS&subcategory=Poses+%26+animations` (paramètre exact `subcategory=Poses & animations`). Un retour arrière, un lien partagé ou un choix de filtre qui reprend ce sous-rayon réinitialise la portée sur « Poses » ; depuis une fiche détaillée ou une source externe, la portée reste inchangée. La vue boutique garde ce sous-rayon même si le filtre « Sous-rayon » ne le liste pas. Détail : commit `fbaf4e4` ; `main` a avancé depuis (commit `b82f703`), donc à fusionner avant un déploiement.
 - Tests : 256 tests Node (1 ajouté), étape de fumée en plus.
 
 ### V18 — Backend, pipeline et audience (30/12/2026)

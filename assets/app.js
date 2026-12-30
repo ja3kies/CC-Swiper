@@ -12,7 +12,7 @@ import * as db from './js/core/db.js';
 import * as coffre from './js/ui/coffre.js';
 import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart } from './js/ui/cabine.js';
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
-import { bindSuggest } from './js/ui/suggest.js';
+import { bindSuggest, scopeFilters } from './js/ui/suggest.js';
 import { bindHeader } from './js/ui/header.js';
 import { track, routeName } from './js/core/analytics.js';
 import { startI18n } from './js/core/i18n.js';
@@ -89,6 +89,17 @@ function render() {
   if (globalSearch && document.activeElement !== globalSearch) {
     const want = path === 'boutique' && !params.source ? (params.q || '') : '';
     if (globalSearch.value !== want) globalSearch.value = want;
+  }
+  const scopeSelect = $('#searchScope');
+  if (scopeSelect && path === 'boutique' && !params.source) {
+    const scope = params.category === 'Build & Buy' ? 'buildbuy'
+      : params.subcategory && params.subcategory.startsWith('Poses') ? 'poses'
+      : params.category === 'CAS' ? 'cascat' : 'all';
+    if (scopeSelect.value !== scope) {
+      scopeSelect.value = scope;
+      if (!params.subcategory?.startsWith('Poses')) delete params.subcategory;
+      history.replaceState(history.state, '', link({}, 'boutique'));
+    }
   }
   if (action && !before.isConnected) {
     const match = id ? `[data-id="${CSS.escape(id)}"]` : btnKey ? `[data-key="${CSS.escape(btnKey)}"]` : '';
@@ -530,7 +541,8 @@ function bindEvents() {
       });
       return;
     }
-    if (form.id === 'searchForm') { track('search', 'boutique'); location.hash = `#/boutique?q=${encodeURIComponent(new FormData(form).get('q'))}`; return; }
+    if (form.id === 'searchForm') { track('search', 'boutique'); const fd = new FormData(form); const scope = fd.get('scope') || $('#searchScope')?.value || 'all'; const params = new URLSearchParams({ q: fd.get('q') || '', ...scopeFilters(scope) });
+      location.hash = `#/boutique?${params}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();
       if (!name) return;

@@ -93,3 +93,7 @@ Page Boutique :
 - Onglets de sources : Transitions.dev « Tabs » (indicateur qui glisse), beUI « Tabs », Affect UI « segmented-control ».
 - Menu Boutique (rayons) : Transitions.dev « Dropdown menu » / « Toggle menu » (origine du menu), « Gooey menu ».
 - Badge du panier : Transitions.dev « Notification badge » (pop-in, glisse avec ressort).
+
+## Icônes
+
+Bibliothèque principale : **Tabler Icons** (MIT, style outline, grille 24 px, stroke-width 2). Les icônes sont vendues localement comme symboles SVG inline dans le sprite `#i-*` de `index.html` ; aucun CDN n'est chargé à l'exécution. Les icônes gardent `class="icon"` et `aria-hidden="true"`. Les quatre icônes de marque (CurseForge, Patreon, Pinterest, Tumblr) utilisent Tabler (`brand-patreon`, `brand-pinterest`, `brand-tumblr`) sauf CurseForge, qui garde sa marque personnalisée (Tabler n'a pas d'équivalent).
