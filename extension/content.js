@@ -236,7 +236,7 @@ function sendSingle(item) {
 
 function sendBatch(items, status) {
   if (!items.length) return;
-  const win = window.open(`${APP}#/ajouter?batch=1`, '_blank');
+  const win = window.open(`${APP}#/ajouter?batch=1`, '_blank', 'noopener');
   if (!win) { status.textContent = 'Autorise les fenêtres pop-up pour Oobega, puis réessaie.'; return; }
   let sent = false;
   const onMessage = (event) => {
