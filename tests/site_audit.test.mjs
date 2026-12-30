@@ -325,6 +325,14 @@ test('ramassage : la PR range aussi la liste des noms à vérifier', () => {
   assert.ok(wf.includes('docs/NOMS-A-VERIFIER.md'), 'docs/NOMS-A-VERIFIER.md absent du commit');
 });
 
+test('boutique : filtres actifs visibles et panneau gardé ouvert', () => {
+  const v = read('assets/js/ui/views.js');
+  assert.ok(v.includes('shopActive'), 'views.js : rangée des filtres actifs absente');
+  assert.ok(v.includes('activeChips'), 'views.js : pastilles des filtres actifs absentes');
+  assert.ok(v.includes('shopPanelOpen'), 'views.js : état du panneau de filtres non gardé');
+  assert.ok(read('assets/styles.css').includes('.active-filters'), 'styles.css : style des filtres actifs absent');
+});
+
 test('textes : pages de retrait et de confidentialité alignées sur le site réel', () => {
   const report = read('signaler.html');
   assert.equal(report.includes('ne stocke aucune image'), false, 'signaler.html nie encore les images rangées sur le site');
