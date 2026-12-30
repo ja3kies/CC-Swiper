@@ -1,9 +1,8 @@
 // Panier : la liste de ce qu’on veut télécharger, et le partage d’une liste de liens.
 import { html, set, $, icon, toast, plural } from './dom.js';
 import { media } from './card.js';
-import { state, link } from './state.js';
+import { state, link, store } from './state.js';
 import { siteOf } from '../core/sites.js';
-import * as db from '../core/db.js';
 
 const items = () => [...state.cart].map((id) => state.items.get(id)).filter(Boolean);
 
@@ -28,19 +27,15 @@ export function paintCart() {
     <div class="row cart-actions"><button type="button" class="btn" data-action="copy-list">Copier la liste à partager</button><button type="button" class="btn danger" data-action="empty-cart">Vider le panier</button></div>`
     : html`<p>Ton panier est vide. Touche l’icône panier d’une pièce.</p>`);
 }
-async function save() { await db.setPref('cart', [...state.cart]); state.rerender(); }
 export async function toggleCart(id) {
-  const added = !state.cart.has(id);
-  added ? state.cart.add(id) : state.cart.delete(id);
-  await save();
+  const added = await store.toggleCart(id);
   const title = state.items.get(id)?.title;
   toast(title ? `Pièce ${added ? 'ajoutée au' : 'retirée du'} panier : « ${title} ».` : added ? 'Pièce ajoutée au panier.' : 'Pièce retirée du panier.');
 }
 export async function emptyCart() {
   if (!state.cart.size) return;
   if (!confirm('Vider le panier ? Les pièces restent dans le coffre.')) return;
-  state.cart.clear();
-  await save();
+  await store.emptyCart();
   toast('Panier vidé.');
 }
 export function openCart() { $('#cartDialog').showModal(); paintCart(); }

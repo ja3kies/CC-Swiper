@@ -1,6 +1,7 @@
 // État partagé : données locales chargées une fois, bibliothèque recalculée à chaque changement.
 import * as db from '../core/db.js';
 import { buildLibrary } from '../core/library.js';
+import { createStore } from './store.js';
 
 export const state = {
   catalog: [], previewCache: new Map(), entries: [], files: [], matches: [], collections: [], thumbs: new Map(), blobs: [],
@@ -26,25 +27,14 @@ export function rebuild() {
   state.items = buildLibrary({ ...state, thumbsByInstance: byInstance });
 }
 
-let notesDirty = false;
-
-export function setNote(id, value) {
-  value ? state.notes.set(id, value) : state.notes.delete(id);
-  notesDirty = true;
-}
-
-export async function flushNotes() {
-  if (!notesDirty) return;
-  const snapshot = [...state.notes];
-  notesDirty = false;
-  try { await db.setPref('notes', snapshot); }
-  catch (err) { notesDirty = true; throw err; }
-}
+export const store = createStore({ db, state, rebuild, redraw: () => state.rerender() });
 
 export async function reload() {
   // Une note en cours d’écriture ne doit pas être écrasée par l’ancienne valeur relue.
-  const pendingNotes = notesDirty ? new Map(state.notes) : null;
-  if (notesDirty) { try { await flushNotes(); } catch { /* on garde les notes en mémoire */ } }
+  if (store.pendingNotes()) { try { await store.flushNotes(); } catch { /* on garde les notes en mémoire */ } }
+  const pendingNotes = store.pendingNotes();
+  // Les favoris, le panier et les pages en cours d’écriture sont finis avant de relire la base.
+  await store.flush().catch(() => {});
   const [thumbs, matches, entries, files, collections, handles, favorites, notes, blobs, pages, cart, avatars, creatorPages, creatorNameOverrides] = await Promise.all([
     db.getAll('thumbs'), db.getAll('matches'), db.getAll('entries'), db.getAll('files'), db.getAll('collections'),
     db.getAll('handles'), db.pref('favorites', []), db.pref('notes', []), db.getAll('blobs'), db.pref('pages', []), db.pref('cart', []), db.pref('avatars', []), db.pref('creatorPages', []), db.pref('creatorNameOverrides', []),
@@ -71,7 +61,7 @@ async function repairLinks() {
     fixed++;
   }
   if (!fixed) return;
-  await db.setPref('pages', [...state.pages]);
+  await store.save('pages', [...state.pages]);
   rebuild();
 }
 
