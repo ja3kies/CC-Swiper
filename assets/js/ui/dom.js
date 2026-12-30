@@ -10,7 +10,7 @@ export const policy = globalThis.trustedTypes?.createPolicy('oobega', { createHT
   ?? { createHTML: (s) => s, createScriptURL: (s) => s };
 export const set = (el, content) => { el.innerHTML = policy.createHTML(render(content)); };
 export const icon = (name) => html`<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
-export const nf = new Intl.NumberFormat('fr-FR');
+export const nf = new Intl.NumberFormat();
 export const plural = (n, one, many = one + 's') => `${nf.format(n)} ${n > 1 ? many : one}`;
 export const fileSize = (b) => b < 1024 ? `${b} o` : b < 1048576 ? `${nf.format(Math.round(b / 1024))} Ko` : `${nf.format(Math.round(b / 104857.6) / 10)} Mo`;
 

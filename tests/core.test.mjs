@@ -168,6 +168,28 @@ test('aperçu : l’image locale du cache remplace l’adresse distante, sinon l
   assert.equal(without.get('a').images[0].url, remote);
 });
 
+test('données : libellés internes masqués et image distante gardée en secours', async () => {
+  const lib = await import('../assets/js/core/library.js');
+  const remote = 'https://img.example/robe.jpg';
+  const local = 'assets/previews/0123456789abcdef.webp';
+  const items = lib.buildLibrary({ catalog: [
+    { id: 'a', title: 'Robe', creator: 'Ada', category: 'À examiner', subcategory: 'Catégorie à confirmer', previewUrl: remote, links: [] },
+  ], entries: [], files: [], matches: [], collections: [], favorites: new Set(), notes: new Map(), thumbsByInstance: new Map(), blobs: [], previewCache: new Map([[remote, local]]) });
+  const it = items.get('a');
+  assert.equal(it.images[0].url, local);
+  assert.equal(it.images[0].remoteUrl, remote);
+  assert.equal(lib.displayCategory(it.category), '');
+  assert.equal(lib.displaySubcategory(it.subcategory), '');
+  assert.equal(lib.isUserCategory('À examiner'), false);
+  assert.equal(lib.isUserCategory('CAS'), true);
+  assert.equal(lib.isUserSubcategory('Catégorie à confirmer'), false);
+  assert.equal(lib.isUserSubcategory('Collection — type à préciser'), false);
+  assert.equal(lib.isUserSubcategory('Ongles'), true);
+  const real = lib.buildLibrary({ catalog: [{ id: 'b', title: 'Top', previewUrl: remote, links: [] }], entries: [], files: [], matches: [], collections: [], favorites: new Set(), notes: new Map(), thumbsByInstance: new Map(), blobs: [] }).get('b');
+  assert.equal(real.images[0].url, remote);
+  assert.equal(real.images[0].remoteUrl, undefined);
+});
+
 test('créateurs : un aperçu du cache local s’affiche au survol', async () => {
   const { buildLibrary, creators } = await import('../assets/js/core/library.js');
   const remote = 'https://img.example/robe.jpg';

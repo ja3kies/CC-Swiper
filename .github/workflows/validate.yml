@@ -9,9 +9,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -37,11 +42,15 @@ jobs:
       - name: Validate catalogue and public links
         run: python3 scripts/validate_catalogue.py
 
+      - name: Check generated pages (catalogue/, sitemap, llms)
+        run: python3 scripts/build_seo.py --check
+
       - name: Check preview cache
         run: python3 scripts/cache_previews.py --check
 
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3

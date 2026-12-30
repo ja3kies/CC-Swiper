@@ -111,6 +111,14 @@ try {
     await page.waitForFunction(() => !document.querySelector('#detailDialog')?.open, null, { timeout: TIMEOUT });
   });
 
+  await step('boutique : recherche et filtres suivent l’adresse', async () => {
+    await page.goto(`${origin}/#/boutique?q=robe`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+    await page.waitForSelector('#results .card', { timeout: TIMEOUT });
+    assert.equal(await page.inputValue('#globalSearch'), 'robe', 'la recherche du haut ne suit pas l’adresse');
+    const summary = (await page.locator('.filters summary').textContent()) || '';
+    assert.ok(/\(\d+\)/.test(summary), `nombre de réglages actifs absent : ${summary}`);
+  });
+
   await step('créateurs : l’annuaire s’affiche', async () => {
     await page.click('a[data-nav="createurs"]');
     await page.waitForSelector('.creator-cell', { timeout: TIMEOUT });

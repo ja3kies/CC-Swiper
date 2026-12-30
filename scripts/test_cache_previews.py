@@ -99,6 +99,26 @@ class SelectionTests(unittest.TestCase):
         self.assertNotEqual(first, cp.local_path(IMG_B))
 
 
+class BudgetTests(unittest.TestCase):
+    def test_failure_budget(self):
+        self.assertFalse(cp.failures_over_budget({"fetched": 20, "failed": []}))
+        self.assertFalse(cp.failures_over_budget({"fetched": 20, "failed": [("u", "e")]}))
+        self.assertTrue(cp.failures_over_budget({"fetched": 0, "failed": [("u", "e")]}))
+        self.assertTrue(cp.failures_over_budget({"fetched": 10, "failed": [("u", "e")] * 6}))
+
+    def test_non_webp_file_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            assets = Path(tmp) / "assets"
+            write_assets(assets, [{"id": "1", "previewUrl": IMG_A}], [])
+            folder = assets / "previews"
+            folder.mkdir(parents=True)
+            rel = "assets/previews/0123456789abcdef.webp"
+            (assets / "previews" / "0123456789abcdef.webp").write_text("pas une image", encoding="utf-8")
+            (assets / cp.MAP_NAME).write_text(json.dumps({IMG_A: rel}), encoding="utf-8")
+            problems = cp.check(assets)
+        self.assertTrue(any("WebP invalide" in problem for problem in problems), problems)
+
+
 class FetchTests(unittest.TestCase):
     def test_accepts_image(self):
         self.assertEqual(cp.fetch(IMG_A, opener=lambda req, timeout: FakeResponse(b"abc")), b"abc")

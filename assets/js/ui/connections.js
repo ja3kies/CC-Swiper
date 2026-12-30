@@ -8,6 +8,7 @@ import { entryFromBookmark, mergeEntry, parseLink, withScheme, enrichEntryFromCa
 import { fetchPageMetadata } from '../core/page-meta.js';
 import * as secrets from '../core/secrets.js';
 import * as raindrop from '../connectors/raindrop.js';
+import { getLang } from '../core/i18n.js';
 
 export async function saveEntries(incoming, { force = false } = {}) {
   const existing = new Map((await db.getAll('entries')).map((e) => [e.id, e]));
@@ -146,7 +147,7 @@ export async function restoreBackup(file) {
     id: c.id, name: mine.get(c.id)?.name || c.name.slice(0, 80), itemIds: [...new Set([...(mine.get(c.id)?.itemIds || []), ...list(c.itemIds).filter((i) => typeof i === 'string')])] })));
 }
 
-/* Métadonnées d’une page publique, lues par le site lui-même (lecteurs publics). */
+/* Métadonnées d’une page publique, lues par le site lui-même (relais Oobega, sinon lecteurs publics). */
 const metaCache = new Map();
 const pendingMeta = new Map();
 const prefillGeneration = new WeakMap();
@@ -453,6 +454,10 @@ export const connections = {
     if (!body || body.contains(document.activeElement) && document.activeElement.matches('input:not([type=file]), select')) return;
     const pill = (on) => html`<span class="pill ${on ? 'on' : ''}">${on ? 'Connecté' : 'Non connecté'}</span>`;
     set(body, html`
+      <section class="conn"><div><h2>Langue</h2></div><div>
+        <p>Choisis la langue de l’interface. Les titres et noms des CC ne sont pas traduits.</p>
+        <select data-lang-select aria-label="Langue"><option value="fr" ${getLang() === 'fr' ? 'selected' : ''}>Français</option><option value="en" ${getLang() === 'en' ? 'selected' : ''}>English</option></select></div></section>
+
       <section class="conn"><div><h2>Raindrop.io</h2>${pill(token)}</div><div>
         <p>Enregistre tes épingles Pinterest dans une collection Raindrop, puis importe-les. Une épingle reste une inspiration tant que la page du CC n’est pas connue. Pour qu’elle soit reliée automatiquement, colle l’adresse de la page dans la note du favori.</p>
         ${token ? html`<div class="row"><select data-pref="raindropCollection" aria-label="Collection à importer">${(raindropCollections || [{ id: chosen, title: chosen ? 'Collection choisie' : 'Tous les favoris' }]).map((c) => html`<option value="${c.id}" ${c.id === chosen ? 'selected' : ''}>${c.title}</option>`)}</select>
@@ -482,7 +487,7 @@ export const connections = {
       <section class="conn"><div><h2>The Sims Resource et Pinterest</h2><span class="pill">Liens seulement</span></div><div>
         <p>Ni TSR ni Pinterest ne permettent à un site comme celui-ci de lire leurs catalogues. Ajoute leurs adresses : Oobega lit le titre, l’image, le créateur et sa photo sur la page publique, ou passe par Raindrop.</p>
         <div class="row"><button type="button" class="btn primary" data-action="add-link">Ajouter un lien</button></div>
-        <p class="note">Pour lire une page collée à la main, Oobega passe par un lecteur public (Microlink, AllOrigins, CodeTabs). Seule l’adresse de la page lui est transmise.</p></div></section>
+        <p class="note">Pour lire une page collée à la main, Oobega passe par son relais Cloudflare, qui reçoit seulement l’adresse de la page. Sans relais, il utilise un lecteur public (Microlink, AllOrigins, CodeTabs).</p></div></section>
 
       <section class="conn"><div><h2>Sims 4 Mod Manager</h2><span class="pill">Même dossier</span></div><div>
         <p>S4MM n’a pas d’API. Oobega lit le même dossier Mods, reconnaît les fichiers désactivés (.off, .disabled) et ne change rien sans ta demande. Actualise « Mes Mods » après avoir utilisé S4MM.</p>

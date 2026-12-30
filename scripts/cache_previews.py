@@ -130,6 +130,27 @@ def read_map(path: Path):
     return data if isinstance(data, dict) else None
 
 
+def is_webp(path: Path) -> bool:
+    """En-tête RIFF…WEBP : attrape un fichier tronqué ou un texte écrit par erreur."""
+    try:
+        with path.open("rb") as handle:
+            head = handle.read(12)
+    except OSError:
+        return False
+    return len(head) == 12 and head[:4] == b"RIFF" and head[8:12] == b"WEBP"
+
+
+def failures_over_budget(summary) -> bool:
+    """Un échec isolé reste toléré ; une panne de téléchargement fait échouer le travail."""
+    failed = len(summary.get("failed") or [])
+    if not failed:
+        return False
+    fetched = int(summary.get("fetched") or 0)
+    if fetched == 0:
+        return True
+    return failed > max(5, int((fetched + failed) * 0.2))
+
+
 def check(assets: Path = ASSETS):
     """Vérifie le cache sans réseau. Renvoie la liste des problèmes (vide si tout va bien)."""
     problems = []
@@ -153,6 +174,8 @@ def check(assets: Path = ASSETS):
             problems.append(f"fichier absent : {rel}")
         elif target.stat().st_size > MAX_FILE_BYTES:
             problems.append(f"fichier trop lourd : {rel} ({target.stat().st_size} octets)")
+        elif not is_webp(target):
+            problems.append(f"fichier WebP invalide : {rel}")
         if url not in wanted:
             problems.append(f"entrée sans image affichée : {url}")
     if folder.is_dir():
@@ -224,6 +247,7 @@ def main(argv=None) -> int:
     parser.add_argument("--check", action="store_true", help="vérifie le cache sans réseau")
     parser.add_argument("--force", action="store_true", help="retélécharge toutes les images")
     parser.add_argument("--dry-run", action="store_true", help="compte sans rien écrire")
+    parser.add_argument("--allow-failures", action="store_true", help="sort 0 même après trop d’échecs")
     args = parser.parse_args(argv)
     if args.check:
         problems = check()
@@ -234,7 +258,10 @@ def main(argv=None) -> int:
         data = read_map(ASSETS / MAP_NAME) or {}
         print(f"OK: assets/{MAP_NAME} à jour ({len(data)} images locales)")
         return 0
-    build(force=args.force, dry_run=args.dry_run)
+    summary = build(force=args.force, dry_run=args.dry_run)
+    if failures_over_budget(summary) and not args.allow_failures:
+        print("Trop d’échecs : les images en échec restent distantes. Relance le travail, ou utilise --allow-failures.")
+        return 1
     return 0
 
 

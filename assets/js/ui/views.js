@@ -3,7 +3,7 @@ import { fetchAvatars } from './connections.js';
 import { html, set, $, icon, nf, plural } from './dom.js';
 import { card, grid, empty, media, tint, skeleton } from './card.js';
 import { state, route, link, thumbUrl, shownCount } from './state.js';
-import { query, VIEWS, creators, inVault, collator, norm, pagesOf } from '../core/library.js';
+import { query, VIEWS, creators, inVault, collator, norm, pagesOf, isUserCategory, isUserSubcategory, displayCategory, displaySubcategory } from '../core/library.js';
 import { discoverModel, trendList, RAYON_LABELS } from '../core/discover.js';
 import { KINDS, AUDIENCES } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
@@ -42,7 +42,7 @@ const heroConnected = () => state.handles.has('mods') || state.files.length || s
 const heroPicked = (t) => discoverModel({ items: all(), turn: t, connected: heroConnected() }).picked;
 const lookCard = (it, cls, eager = false) => html`<a class="loge-item ${cls}" href="${link({ item: it.id })}" title="${it.title}">
   <span class="card-media loge-frame">${media(it, { eager })}</span>
-  <span class="loge-info"><strong>${it.title}</strong><small>${it.creator || it.category || 'Sans créateur'}</small></span></a>`;
+  <span class="loge-info"><strong>${it.title}</strong><small>${it.creator || displayCategory(it.category) || 'Sans créateur'}</small></span></a>`;
 const heroSlide = (picked) => {
   const [main, ...minis] = picked;
   if (!main) return '';
@@ -287,7 +287,7 @@ const creatorPageShell = (p) => html`<p class="back"><a href="#/createurs">Tous 
   <section class="maker-links"><h2>Ses pages</h2><div id="makerLinks"></div>
     <details class="maker-add"><summary>Ajouter une page ${icon('chevron-down')}</summary>
       <form data-creator-form><label for="makerUrl">Adresse de la page (Patreon, Tumblr…)</label>
-        <div class="row"><input id="makerUrl" name="url" type="url" required placeholder="https://…"><button class="btn primary">Ajouter la page</button></div></form></details></section>`;
+        <div class="row"><input id="makerUrl" name="url" type="text" inputmode="url" autocapitalize="off" spellcheck="false" required placeholder="https://…"><button class="btn primary">Ajouter la page</button></div></form></details></section>`;
 
 function creatorPage(p) {
   const c = creators(all()).find((x) => x.name === p.name || x.aliases.includes(p.name));
@@ -390,6 +390,25 @@ export const creatorsView = {
 
 export const SOURCES = [['', 'Catalogue'], ['curseforge', 'CurseForge'], ['nexus', 'Nexus Mods'], ['tsr', 'The Sims Resource']];
 const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview', 'who', 'trend'];
+const SHOP_STATES = [['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon coffre'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']];
+const STATE_LABELS = Object.fromEntries(SHOP_STATES);
+// Le panneau de filtres garde son état quand l’entête est reconstruit (changement de rayon).
+let shopPanelOpen = null;
+
+// Pastilles des filtres actifs : un clic retire le filtre. Le public reste dans ses propres pastilles.
+const activeChips = (p) => {
+  const chip = (label, changes) => html`<a class="chip" href="${link(changes)}" aria-label="Retirer : ${label}">${label} <span aria-hidden="true">×</span></a>`;
+  const list = [];
+  if (p.q) list.push(chip(`« ${p.q} »`, { q: '', n: '' }));
+  if (p.category) list.push(chip(displayCategory(p.category), { category: '', subcategory: '', n: '' }));
+  if (p.subcategory) list.push(chip(displaySubcategory(p.subcategory), { subcategory: '', n: '' }));
+  if (p.kind) list.push(chip(KINDS[p.kind] || p.kind, { kind: '', n: '' }));
+  if (p.creator) list.push(chip(p.creator, { creator: '', n: '' }));
+  if (p.state) list.push(chip(STATE_LABELS[p.state] || p.state, { state: '', n: '' }));
+  if (p.preview) list.push(chip('Avec une image', { preview: '', n: '' }));
+  if (p.trend) list.push(chip('Tendance', { trend: '', n: '' }));
+  return list.length ? html`<nav class="chips active-filters" aria-label="Filtres actifs">${list}${list.length > 1 ? html`<a class="chip danger" href="#/boutique">Tout effacer</a>` : ''}</nav>` : '';
+};
 
 export const shop = (remote) => ({
   title: 'Boutique',
@@ -402,19 +421,19 @@ export const shop = (remote) => ({
     const scoped = p.category ? items.filter((i) => i.category === p.category) : items;
     return html`<header class="page-head"><h1>Boutique</h1><p id="shopCount" role="status"></p></header>${tabs}
       <div class="shop">
-        <details class="filters" ${matchMedia('(min-width: 860px)').matches ? 'open' : ''}><summary>Filtrer et trier</summary><div class="filter-row">
+        <details class="filters" ${(shopPanelOpen ?? matchMedia('(min-width: 860px)').matches) ? 'open' : ''}><summary>Filtrer et trier</summary><div class="filter-row">
           <label>Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label>
-          <label>Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category'), p.category, 'Tous les rayons')}</select></label>
-          <label>Sous-rayon<select data-param="subcategory">${options(unique(scoped, 'subcategory'), p.subcategory, 'Tous les sous-rayons')}</select></label>
+          <label>Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category').filter(isUserCategory), p.category, 'Tous les rayons')}</select></label>
+          <label>Sous-rayon<select data-param="subcategory">${options(unique(scoped, 'subcategory').filter(isUserSubcategory), p.subcategory, 'Tous les sous-rayons')}</select></label>
           <label>Type de pièce<select data-param="kind">${options(Object.entries(KINDS), p.kind, 'Tous les types')}</select></label>
           <label>Créateur<select data-param="creator">${options(unique(items, 'creator'), p.creator, 'Tous les créateurs')}</select></label>
-          <label>Où elle en est<select data-param="state">${options([['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon coffre'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']], p.state, 'Peu importe')}</select></label>
+          <label>Où elle en est<select data-param="state">${options(SHOP_STATES, p.state, 'Peu importe')}</select></label>
           <label>Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Images d’abord')}</select></label>
           <label class="check"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''}> Avec une image</label>
-          <label class="check" title="Une pièce par créateur parmi les plus présents, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''}> Tendance</label>
-          <a class="clear" href="#/boutique">Effacer les filtres</a>
+          <label class="check" title="Les créateurs les plus présents d’abord, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''}> Tendance</label>
+          <a class="clear" href="#/boutique" hidden>Effacer les filtres</a>
         </div></details>
-        <div><div id="who"></div><div id="results"></div></div>
+        <div><div id="shopActive"></div><div id="who"></div><div id="results"></div></div>
       </div>`;
   },
   update(p) {
@@ -424,10 +443,22 @@ export const shop = (remote) => ({
       if (el === document.activeElement) continue;
       if (el.type === 'checkbox') el.checked = !!p[el.dataset.param]; else el.value = p[el.dataset.param] || '';
     }
+    // Sur mobile le panneau est replié : le résumé dit combien de réglages sont actifs.
+    const activeFilters = filterKeys.filter((k) => p[k]).length + (p.sort ? 1 : 0);
+    const summary = $('.filters summary');
+    if (summary) summary.textContent = activeFilters ? `Filtrer et trier (${activeFilters})` : 'Filtrer et trier';
+    const clear = $('.filters .clear');
+    if (clear) clear.hidden = !activeFilters;
+    const panel = $('details.filters');
+    if (panel && !panel.dataset.shopPanel) {
+      panel.dataset.shopPanel = '1';
+      panel.addEventListener('toggle', () => { shopPanelOpen = panel.open; });
+    }
+    set($('#shopActive'), activeChips(p));
     const items = catalogueItems();
     const params = { ...p };
     if (params.subcategory && params.category) {
-      const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory');
+      const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory').filter(isUserSubcategory);
       if (!allowed.includes(params.subcategory)) params.subcategory = '';
     }
     let rows = query(items, params);
@@ -440,7 +471,8 @@ export const shop = (remote) => ({
     $('#shopCount').textContent = (rows.fuzzy ? `Résultats proches de « ${p.q} » : ` : '') + plural(rows.length, 'pièce');
     set($('#results'), rows.length
       ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}`
-      : empty('Rien dans ce rayon', 'Aucune pièce ne correspond à ces filtres.', filterKeys.some((k) => p[k]) ? html`<a class="btn primary" href="#/boutique">Effacer les filtres</a>` : '', 'filter'));
+      : p.q ? empty('Aucun résultat', 'Essaie un autre mot ou efface la recherche.', html`<a class="btn primary" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`, 'searching')
+        : empty('Rien dans ce rayon', 'Aucune pièce ne correspond à ces filtres.', filterKeys.some((k) => p[k]) ? html`<a class="btn primary" href="#/boutique">Effacer les filtres</a>` : '', 'filter'));
   },
 });
 

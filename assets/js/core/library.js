@@ -7,6 +7,13 @@ import { kindOf, audienceOf } from './kind.js';
 export const norm = (v) => String(v || '').normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
 export const collator = new Intl.Collator('fr-FR', { sensitivity: 'base', numeric: true });
 const UNKNOWN = 'Non identifié';
+/* Libellés internes de tri : jamais proposés comme filtre ni affichés sur une fiche. */
+export const HIDDEN_CATEGORIES = new Set(['À examiner']);
+export const HIDDEN_SUBCATEGORIES = new Set(['Catégorie à confirmer', 'Collection — type à préciser']);
+export const isUserCategory = (c) => !!c && !HIDDEN_CATEGORIES.has(c);
+export const isUserSubcategory = (s) => !!s && !HIDDEN_SUBCATEGORIES.has(s);
+export const displayCategory = (c) => (isUserCategory(c) ? c : '');
+export const displaySubcategory = (s) => (isUserSubcategory(s) ? s : '');
 const PROFILE_KINDS = ['creator-profile', 'creator-shop', 'creator-downloads'];
 const creatorKeys = new Map();
 const creatorKey = (v) => {
@@ -110,7 +117,10 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
       pageUrl: cleanUrl(pageOf(c.links)), creatorAvatar: cleanUrl(c.creatorAvatar) || '',
     });
     const own = localImage(c.previewUrl);
-    if (own) it.images.push({ url: own, credit: c.previewCredit || '' });
+    if (own) {
+      const remote = cleanUrl(c.previewUrl);
+      it.images.push({ url: own, credit: c.previewCredit || '', ...(remote && remote !== own ? { remoteUrl: remote } : {}) });
+    }
     if (it.pageUrl) { it.platform = platformOf(it.pageUrl); byPage.set(key(it.pageUrl), it); }
     items.set(it.id, it);
     byName.set(norm(c.filename), it);
@@ -180,7 +190,8 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     }
     const cover = localImage(e.coverUrl);
     if (cover && !it.images.some((i) => i.url === cover)) {
-      it.images.push({ url: cover, credit: e.pinUrl ? 'Pinterest' : '' });
+      const remoteCover = cleanUrl(e.coverUrl);
+      it.images.push({ url: cover, credit: e.pinUrl ? 'Pinterest' : '', ...(remoteCover && remoteCover !== cover ? { remoteUrl: remoteCover } : {}) });
     }
     items.set(it.id, it);
   }
