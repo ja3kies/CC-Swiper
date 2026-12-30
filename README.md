@@ -68,9 +68,11 @@ python3 scripts/build_seo.py --check
 # Test de fumée navigateur (Playwright + Chromium) : accueil, aperçu local, recherche, fiche, créateurs, service worker.
 npm install --no-save playwright && npx playwright install chromium
 node tests/smoke.mjs
+# Contrôle de contraste du thème sombre (WCAG AA) : texte 4,5:1 ; icônes, bordures et focus 3:1.
+node tests/contrast.mjs
 ```
 
-Au 30 décembre 2026 : 278 tests Node et 94 tests Python. La CI (`.github/workflows/validate.yml`) lance aussi ce test de fumée dans un job `smoke`. Il crée son propre serveur local et bloque les requêtes externes. Chromium sans tête (`--only-shell`, 303 Mo au lieu de 739 Mo) est gardé en cache entre deux passages (`actions/cache` v4.3.0, clé liée à la version de Playwright) ; sur un cache trouvé, seul `--with-deps` réinstalle les bibliothèques système. Le dépôt est public : les minutes Actions sont gratuites. Le job reste sur chaque poussée et chaque PR, car les changements arrivent surtout par poussée directe sur `main`.
+Au 30 décembre 2026 : 297 tests Node et 94 tests Python. La CI (`.github/workflows/validate.yml`) lance aussi ce test de fumée et le contrôle de contraste dans un job `smoke`. Ils créent leur propre serveur local et bloquent les requêtes externes. Chromium sans tête (`--only-shell`, 303 Mo au lieu de 739 Mo) est gardé en cache entre deux passages (`actions/cache` v4.3.0, clé liée à la version de Playwright) ; sur un cache trouvé, seul `--with-deps` réinstalle les bibliothèques système. Le dépôt est public : les minutes Actions sont gratuites. Le job reste sur chaque poussée et chaque PR, car les changements arrivent surtout par poussée directe sur `main`.
 
 Après chaque poussée sur `main`, le workflow `Site en ligne` (`.github/workflows/live-check.yml`) attend le déploiement de GitHub Pages et de Cloudflare (`python3 scripts/check_live.py --wait 180`, trois essais en suivant le dernier `main`), puis lance `node tests/live.mjs` sur le site public : versions, cache du service worker, catalogue complet, préchargements inutiles, erreurs de console, fiche et créateurs. En local : `node tests/live.mjs` (Playwright + Chromium requis, `LIVE_URL` pour viser une autre adresse).
 

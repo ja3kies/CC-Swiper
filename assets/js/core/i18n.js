@@ -6,6 +6,59 @@ const STORAGE_KEY = 'oobega.lang';
 const SKIP = 'script, style, noscript, textarea, code, .card-title, .poster-name, .path, .byline-creator, #detailTitle, [data-i18n-skip]';
 const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
 
+/* Règle typographique unique des textes courts : majuscule au début de chaque mot, sauf les
+   prépositions et les conjonctions de coordination (FR et EN) ; le premier mot garde sa majuscule.
+   Elle s’applique en JS, car le CSS ne peut pas sauter de mots (`text-transform: capitalize`
+   mettait une majuscule à « sur », « et », « de »…). Les sélecteurs reprennent l’ancienne règle CSS. */
+const TITLE_SEL = 'h1, h2, h3, h4, th, legend, summary, select, option, .btn, button, label, .chip, .pill, .quiet, .tabs a, .tabs button, .main-nav a, .connect-link, .nav-menu a, .setting-name, .rayon-name, .quickstart strong, .card-state, .cue-img, .footer h2, .footer-nav a, .state-legend-title, .state-legend-item, .detail .states li, .discover-eyebrow, .discover-stats span, .shop-filter-group h3';
+const KEEP_SEL = '.card-title, .poster-name, .poster-by, .card-meta, #detailTitle, #remoteTitle, .byline-creator, #makerHead h1, .catalog-name, .catalog-title, .catalog-tile strong, .discover-intro h1, .suggest, .batch-list label, .batch-list strong, .batch-list small, .creator-cell, .casting-card, .source-form label, label small, label p, .legal p, .quickstart span, .loge-item, input, textarea, select[data-param="creator"], select[data-param="creator"] option, [data-keep-case], .initial, .portrait';
+/* Prépositions (y compris « au », « aux », « du », « des », « d’ », « jusqu’ ») et conjonctions de coordination. */
+const SMALL_WORDS = new Set([
+  // français
+  'à', 'de', 'en', 'sur', 'sous', 'dans', 'par', 'pour', 'avec', 'sans', 'chez', 'vers', 'entre', 'contre',
+  'avant', 'après', 'depuis', 'pendant', 'durant', 'selon', 'malgré', 'parmi', 'sauf', 'hors', 'jusque',
+  'dès', 'via', 'outre', 'au', 'aux', 'du', 'des',
+  'et', 'ou', 'mais', 'donc', 'or', 'ni', 'car',
+  // anglais
+  'about', 'above', 'across', 'after', 'against', 'along', 'among', 'around', 'as', 'at', 'before', 'behind',
+  'below', 'beneath', 'beside', 'between', 'beyond', 'by', 'down', 'during', 'except', 'for', 'from', 'in',
+  'inside', 'into', 'like', 'near', 'of', 'off', 'on', 'onto', 'out', 'outside', 'over', 'past', 'since',
+  'through', 'throughout', 'till', 'to', 'toward', 'towards', 'under', 'underneath', 'until', 'up', 'upon',
+  'with', 'within', 'without', 'and', 'nor', 'but', 'yet', 'so',
+]);
+const SMALL_ELIDED = /^(?:d|jusqu)['’]/;
+const LETTER = /\p{L}/u;
+const WORD_START = /(^|[^\p{L}\p{M}'’])(\p{L})/gu;
+const isSmall = (word) => SMALL_WORDS.has(word) || SMALL_ELIDED.test(word);
+
+/* Met un texte court selon la règle : majuscule à chaque mot, petits mots en minuscules.
+   Même découpage que `text-transform: capitalize` : le tiret et le point séparent les mots,
+   l’apostrophe non (« l’application » → « L’application », « peut-être » → « Peut-Être »). */
+export function titleCase(text) {
+  let first = true;
+  return String(text).replace(/\S+/g, (token) => {
+    if (!LETTER.test(token)) return token;
+    const lead = token.match(/^[^\p{L}]*/u)[0];
+    const tail = token.match(/[^\p{L}]*$/u)[0];
+    const core = token.slice(lead.length, token.length - tail.length);
+    const isFirst = first;
+    first = false;
+    const lower = core.toLocaleLowerCase();
+    if (!isFirst && isSmall(lower)) return lead + lower + tail;
+    return lead + core.replace(WORD_START, (m, beforeLetter, letter) => beforeLetter + letter.toLocaleUpperCase()) + tail;
+  });
+}
+
+/* Vrai si le texte de cet élément suit la règle : le premier ancêtre qui pose la règle
+   (texte court ou exception) gagne, comme l’héritage CSS. */
+function wantsTitle(el) {
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    if (n.matches(KEEP_SEL)) return false;
+    if (n.matches(TITLE_SEL)) return true;
+  }
+  return false;
+}
+
 export function detectLanguage(languages) {
   const list = Array.isArray(languages) ? languages : [languages];
   for (const tag of list) {
@@ -30,11 +83,15 @@ const EN = {
   'Passer au thème clair': 'Switch to light theme',
   'Découvrir': 'Discover',
   'Boutique': 'Shop',
+  'Le catalogue public : aperçus, créateurs et liens vers les pages d’origine.': 'The public catalogue: previews, creators and links to the original pages.',
   'Cabine': 'Fitting room',
   'La cabine': 'Fitting room',
   'Créateurs': 'Creators',
+  'Chaque créateur du catalogue, ses CC et ses pages.': 'Every creator in the catalogue, their CC and their pages.',
   'Mon coffre': 'My vault',
+  'Tes liens, tes favoris et tes fichiers, gardés au même endroit.': 'Your links, favorites and files, kept in one place.',
   'Mes Mods': 'My Mods',
+  'Installe, désactive ou retire tes fichiers sans quitter le navigateur.': 'Install, disable or remove your files without leaving the browser.',
   'Connexions': 'Connections',
   'Réglages': 'Settings',
   'Mode sombre': 'Dark mode',
@@ -42,6 +99,7 @@ const EN = {
   'Navigation principale': 'Main navigation',
   'Chercher un CC…': 'Search for CC…',
   'Chercher dans le catalogue': 'Search the catalogue',
+  'Chercher': 'Search',
   'Suggestions': 'Suggestions',
   'Ouvrir le panier': 'Open cart',
   'Connexions et réglages': 'Connections and settings',
@@ -50,7 +108,7 @@ const EN = {
   'Créer un Sim': 'Create a Sim',
   'Ouverture du coffre…': 'Opening your vault…',
   'Toujours rien ? Recharge la page. Si tu as ouvert le fichier par double-clic, passe par le site en ligne : un navigateur ne lance pas l’application depuis un dossier.': 'Still nothing? Reload the page. If you opened the file by double-clicking, use the online site: a browser cannot start the app from a folder.',
-  'Tes CC Sims 4 à retrouver, ranger et installer. Tout reste dans ton navigateur.': 'Your Sims 4 CC to find, sort and install. Everything stays in your browser.',
+  'Trouve, range et installe tes CC Sims 4. Tout reste dans ton navigateur.': 'Find, sort and install your Sims 4 CC. Everything stays in your browser.',
   'Liens de pied de page': 'Footer links',
   'Explorer': 'Explore',
   'Catalogue complet': 'Full catalogue',
@@ -94,12 +152,12 @@ const EN = {
   'Mon panier': 'My cart',
   'Fermer le panier': 'Close cart',
   // Accueil / Découvrir
-  'Habille tes Sims.': 'Dress your Sims.',
-  'On range le reste.': 'We sort the rest.',
-  'Retrouve les pièces que tu as repérées, celles que tu as téléchargées et celles qui sont vraiment dans ton jeu.': 'Find the items you spotted, the ones you downloaded and the ones truly in your game.',
-  'Parcourir la boutique': 'Browse the shop',
+  'Trouve tes CC.': 'Find your CC.',
+  'Range-les. Installe-les.': 'Sort them. Install them.',
+  'Parcours le catalogue, ouvre la page du créateur et télécharge ce qui te plaît. Oobega retient tes liens et installe tes fichiers dans le dossier Mods. Tout reste sur ton appareil.': 'Browse the catalogue, open the creator’s page and download what you like. Oobega keeps your links and installs your files into the Mods folder. Everything stays on your device.',
+  'Trouver un CC': 'Find a CC',
   'Recherches courantes': 'Common searches',
-  'La loge Oobega': 'The Oobega Lodge',
+  'CC Sims 4 · La loge Oobega': 'Sims 4 CC · The Oobega Lodge',
   'Le catalogue en chiffres': 'The catalogue in numbers',
   'Nouvelle sélection toutes les 6 s': 'New selection every 6 s',
   'créateurs': 'creators',
@@ -113,7 +171,7 @@ const EN = {
   'Voir le catalogue': 'See the catalogue',
   'Raccourcis': 'Shortcuts',
   'Ouvrir Mes Mods': 'Open My Mods',
-  'Vois ce qui est installé, avec les vignettes du jeu.': 'See what is installed, with the game thumbnails.',
+  'Vois ce qui est vraiment installé, avec les vignettes du jeu.': 'See what is really installed, with the game thumbnails.',
   'Importer tes favoris Raindrop': 'Import your Raindrop favorites',
   'Transforme tes épingles Pinterest en liste à retrouver.': 'Turn your Pinterest pins into a list to find again.',
   'Ajouter un lien repéré': 'Add a link you spotted',
@@ -420,7 +478,7 @@ const EN = {
   'Tirer une autre tenue': 'Draw another outfit',
   'Mettre la tenue au panier': 'Add the outfit to cart',
   'Garder cette tenue en collection': 'Keep this outfit as a collection',
-  'Compose un look pièce par pièce, ou laisse le hasard choisir.': 'Build a look item by item, or let chance choose.',
+  'Tire un look complet en un clic, ou compose-le pièce par pièce.': 'Draw a full look in one click, or build it piece by piece.',
   'Le type de chaque pièce est deviné d’après son nom : une erreur reste possible.': 'Each item type is guessed from its name: a mistake is still possible.',
   'Aucune pièce marquée': 'No item marked',
   'ici.': 'here.',
@@ -601,17 +659,23 @@ function skipped(el) {
   return !!(el && el.closest && el.closest(SKIP));
 }
 
+/* Traduction (en anglais) puis règle typographique des textes courts (dans les deux langues). */
 function localizeText(node) {
   const raw = node.nodeValue;
-  const out = translate(raw);
-  if (out == null) return;
-  const m = raw.match(/^(\s*)[\s\S]*?(\s*)$/);
-  const next = (m?.[1] || '') + out + (m?.[2] || '');
-  if (raw !== next) node.nodeValue = next;
+  let out = raw;
+  if (lang === 'en' && !skipped(node.parentElement)) {
+    const tr = translate(raw);
+    if (tr != null) {
+      const m = raw.match(/^(\s*)[\s\S]*?(\s*)$/);
+      out = (m?.[1] || '') + tr + (m?.[2] || '');
+    }
+  }
+  if (wantsTitle(node.parentElement)) out = titleCase(out);
+  if (raw !== out) node.nodeValue = out;
 }
 
 function localizeAttr(el, name) {
-  if (!el.getAttribute || skipped(el)) return;
+  if (lang !== 'en' || !el.getAttribute || skipped(el)) return;
   const value = el.getAttribute(name);
   const out = translate(value);
   if (out != null && out !== value) el.setAttribute(name, out);
@@ -619,13 +683,11 @@ function localizeAttr(el, name) {
 
 function localizeNode(node) {
   if (node.nodeType === 1) localize(node);
-  else if (node.nodeType === 3) {
-    if (!skipped(node.parentElement)) localizeText(node);
-  }
+  else if (node.nodeType === 3) localizeText(node);
 }
 
 export function localize(root = document) {
-  if (lang !== 'en' || !root) return;
+  if (!root) return;
   if (root.nodeType === 3) { localizeNode(root); return; }
   if (root.nodeType !== 1 && root.nodeType !== 9) return;
   if (root.nodeType === 1) {
@@ -636,9 +698,8 @@ export function localize(root = document) {
   const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
-  for (const node of nodes) if (!skipped(node.parentElement)) localizeText(node);
-  const scope = root.nodeType === 9 ? root : root;
-  for (const el of scope.querySelectorAll('[placeholder], [aria-label], [title], [alt]')) {
+  for (const node of nodes) localizeText(node);
+  for (const el of root.querySelectorAll('[placeholder], [aria-label], [title], [alt]')) {
     for (const name of ATTRS) if (el.hasAttribute(name)) localizeAttr(el, name);
   }
 }
@@ -680,7 +741,7 @@ export function startI18n(win = globalThis) {
   lang = chosen;
   if (!win.document) return lang;
   languageUi(win);
-  if (lang !== 'en') return lang;
+  // Le guetteur sert dans les deux langues : traduction en anglais, règle typographique toujours.
   localize(win.document);
   const observer = new win.MutationObserver((records) => {
     for (const record of records) {
