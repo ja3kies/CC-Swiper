@@ -186,9 +186,18 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 - Lecture des compteurs : `scripts/analytics_report.py` (API SQL Cloudflare, mode Markdown) et workflow `Audience agrégée` (à la main) ; jeton avec la permission « Account Analytics: Read » requis.
 - Pipeline : `validate_catalogue.py` vérifie types, longueurs, caractères de contrôle, identifiants, libellés, adresses sans identifiants, doublons d’index ; `build_seo.py --check` dans la CI ; `enrich_creator_profiles.py` et `apply_cc_pages.py` refusent les entrées invalides au lieu de les ignorer ; `cache_previews.py` vérifie l’en-tête WebP et sort en erreur au-delà d’un budget d’échecs (`--allow-failures` pour passer outre) ; `check_live.py` compte un hébergeur injoignable comme un échec.
 - Workflows : `timeout-minutes` partout, concurrence sur `Validate`, `Cache des aperçus` et `Aperçus depuis Tumblr`, étape de contrôle des pages générées.
-- Tests : 270 tests Node (8 ajoutés), 94 tests Python (8 ajoutés).
+- Tests : 265 tests Node (1 ajouté), 94 tests Python (8 ajoutés).
 
-## V19 — Langues et décisions produit (30/12/2026)
+## V19 — Boutique : filtres actifs et panneau stable (30/12/2026)
+- Boutique : une rangée de pastilles au-dessus du public montre les filtres actifs (recherche, rayon, sous-rayon, type, créateur, état, image, tendance). Un clic retire le filtre ; « Tout effacer » apparaît dès deux filtres. Détail : `docs/PLAN-OOBEGA-V19.md`.
+- Le panneau « Filtrer et trier » garde son état ouvert ou fermé quand l’entête est reconstruit (changement de rayon), y compris sous 860 px.
+- La liste « Où elle en est » est partagée entre le menu et les pastilles.
+- Relais (`worker.js`) : le délai de `describe` passe par un minuteur explicite, effacé à la fin. Sous Node 22 (CI), `AbortSignal.timeout` laissait la boucle d’événements se vider et six tests de relais échouaient ; ils passent maintenant sous Node 22 et Node 24.
+- Un test ajouté. Cache service worker incrémenté.
+
+- Tests : 271 tests Node (9 ajoutés), 94 tests Python (8 ajoutés).
+
+## V20 — Langues et décisions produit (30/12/2026)
 - Interface multilingue : `assets/js/core/i18n.js` suit la langue du navigateur (français ou anglais), avec choix manuel dans l’en-tête (`#langSelect`) et `?lang=en` dans l’adresse ; langue du document mise à jour (`<html lang>`). Dictionnaire français → anglais et règles pour les nombres, pluriels et libellés d’accessibilité ; les titres et noms des CC ne sont pas traduits. Les pages `confidentialite.html` et `signaler.html` restent en français.
 - Nombres et dates : formatage dans la locale du navigateur (`Intl.NumberFormat()` et `toLocaleDateString()` sans locale forcée).
 - PRD : l’hypothèse « surtout francophones » est remplacée par la langue du navigateur ; décision du 30/12/2026 : les aperçus sont hébergés localement, les archives CC des créateurs ne sont pas réhébergées.

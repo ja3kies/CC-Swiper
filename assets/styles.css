@@ -108,6 +108,9 @@ main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; bor
 .chip[aria-current='true'], .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--white); }
 .chip.add { border-style: dashed; background: transparent; }
 .chip.danger { color: var(--danger); }
+.active-filters { margin-bottom: var(--s3); }
+.active-filters .chip { border-color: var(--ink); }
+.active-filters .chip span { opacity: .55; font-weight: 400; }
 
 /* Fiches : la pièce d’abord */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 45vw), 1fr)); gap: var(--s6) var(--s4); }
