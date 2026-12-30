@@ -18,6 +18,8 @@ Thème sombre (`:root[data-theme='dark']`) : fond `#0D0924`, surfaces `#1A1439`,
 
 Mouvement : mascotte qui flotte, cœur qui éclate, fiche qui se soulève, losange qui tourne, tirage de la cabine, plumbob de l’émoticône d’erreur et boucle du chargement qui tournent sur eux-mêmes (`assets/brand/emotes/*-spin.svg`). Tout s’arrête avec « réduire les animations ».
 
+Mouvement (V26) : quatre courbes partagées dans `assets/styles.css` (`--ease-out`, `--ease-in`, `--ease-spring`, `--ease-snap`), jamais de `linear`. En-tête : capsule, marque, liens puis outils entrent en cascade ; les menus s’ouvrent en ressort avec liens échelonnés et se ferment plus vite ; la bascule de thème croise les icônes lune/soleil ; la capsule s’efface après 140 px de descente et revient dès que l’on remonte (désactivé sur mobile, avec un menu ouvert, dans la recherche ou si les animations sont réduites). Loge Découvrir : repère, titre, texte, actions, puces, chiffres (comptés en JS) puis cartes entrent en cascade ; une fois posée, elle respire (losange, cadre des cartes au survol) ; le tirage suivant entre en .62 s et sort en .36 s.
+
 Fiche d’un CC : une seule action principale pleine cobalt (52 px de haut, pleine largeur de la colonne), des groupes secondaires séparés par un filet et un titre court (règle des majuscules, comme les groupes de la colonne de rayons), les quatre états en losanges colorés, et « Du même créateur » en pleine largeur sous les deux colonnes.
 
 ## Typographie des textes courts (règle unique, FR et EN)
