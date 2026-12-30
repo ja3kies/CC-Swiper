@@ -13,6 +13,17 @@ class Seo(unittest.TestCase):
         self.assertNotIn("javascript:", files[path])
         self.assertIn(path, files["sitemap.xml"])
 
+    def test_thousands_use_space(self):
+        records = [{"id": f"{i:016x}", "creator": "Créateur", "title": f"Pièce {i}"} for i in range(1234)]
+        files = build_seo.build(records)
+        self.assertIn("1 234 pièces, 1 créateurs.", files["catalogue/index.html"])
+        self.assertIn("1 234 CC Sims 4 classés", files["catalogue/index.html"])
+        self.assertNotIn("1234", files["catalogue/index.html"])
+        creator_page = next(text for path, text in files.items()
+                            if path.startswith("catalogue/") and not path.endswith("index.html"))
+        self.assertIn("1 234 CC Sims 4", creator_page)
+        self.assertIn("pages d’origine", files["llms.txt"])
+
 
 if __name__ == "__main__":
     unittest.main()

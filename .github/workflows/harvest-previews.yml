@@ -31,7 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -A -- assets sw.js catalogue sitemap.xml llms.txt
+          git add -A -- assets sw.js catalogue sitemap.xml llms.txt docs/NOMS-A-VERIFIER.md
           git diff --cached --quiet && exit 0
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
