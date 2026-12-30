@@ -110,6 +110,18 @@ function bindRails() {
       e.preventDefault();
       rail.scrollLeft = next;
     }, { passive: false });
+    // Navigation au clavier : flèches gauche/droite pour faire défiler l’étagère.
+    if (!rail._kbBound) {
+      rail._kbBound = true;
+      rail.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const max = rail.scrollWidth - rail.clientWidth;
+        if (max <= 0) return;
+        e.preventDefault();
+        const step = rail.clientWidth * 0.8;
+        rail.scrollBy({ left: e.key === 'ArrowRight' ? step : -step, behavior: 'smooth' });
+      });
+    }
   }
 }
 if (typeof document !== 'undefined') {
@@ -192,8 +204,24 @@ export const discover = {
     heroController.heroMounted = true;
     bindReveal();
     bindRails();
+    bindHeroKeyboard();
   },
 };
+
+/* Navigation au clavier du héros : flèches gauche/droite pour changer de tirage. */
+function bindHeroKeyboard() {
+  const hero = document.querySelector('#discover .discover-hero');
+  if (!hero || hero._kbBound) return;
+  hero._kbBound = true;
+  hero.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    // Ne pas intercepter si le focus est dans un champ de saisie.
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    e.preventDefault();
+    if (e.key === 'ArrowLeft') prevHero(); else nextHero();
+  });
+}
 
 const creatorProfileUrls = (c) => [...new Set([...c.links.keys(), ...pagesOf(state.creatorPages, c.name)])];
 const avatarOf = (c) => c.avatar || state.avatars.get(c.name) || creatorProfileUrls(c).map(tumblrAvatar).find(Boolean);
@@ -227,6 +255,15 @@ function whoChips(p, items) {
 }
 
 const moreButton = (total, shown) => total > shown ? html`<p class="more"><button type="button" class="btn" data-action="more" data-n="${shown + PAGE}">Voir ${Math.min(PAGE, total - shown)} de plus</button></p>` : '';
+
+/* Quand une vue est vide, on place le clavier sur son action principale si le focus est perdu. */
+function focusEmptyAction(root) {
+  const emptyEl = root?.querySelector?.('.empty');
+  if (!emptyEl) return;
+  if (document.activeElement && document.activeElement !== document.body && document.activeElement.isConnected) return;
+  const primary = emptyEl.querySelector('.btn.primary, button.btn, a.btn.primary');
+  primary?.focus({ preventScroll: true });
+}
 
 const SITE_FILTERS = [['Patreon', 'Sur Patreon'], ['Tumblr', 'Sur Tumblr'], ['CurseForge', 'Sur CurseForge'], ['none', 'Sans page connue']];
 const creatorPageShell = (p) => html`<p class="back"><a href="#/createurs">Tous les créateurs</a></p>
@@ -429,6 +466,7 @@ export const shop = (remote) => ({
       ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}`
       : p.q ? empty('Aucun résultat', 'Essaie un autre mot ou efface la recherche.', html`<a class="btn primary" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`, 'searching')
         : empty('Rien dans ce rayon', 'Aucune pièce ne correspond à ces filtres.', filterKeys.some((k) => p[k]) ? html`<a class="btn primary" href="#/boutique">Effacer les filtres</a>` : '', 'filter'));
+    focusEmptyAction($('#results'));
   },
 });
 
@@ -485,5 +523,6 @@ export const vault = {
       : collection ? empty('Collection vide', 'Ouvre une pièce et ajoute-la à cette collection.', html`<a class="btn primary" href="#/boutique">Trouver un CC</a>`, 'bookmark')
         : p.q ? empty('Aucun résultat', 'Rien dans cette vue ne correspond à ta recherche.', html`<a class="btn" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`, 'searching')
           : empty(...emptyVault[view], view === 'installed' || view === 'downloaded' ? html`<a class="btn primary" href="#/mods">Ouvrir Mes Mods</a>` : html`<button type="button" class="btn primary" data-action="add-link">Ajouter un lien</button>`, emptyFace[view]));
+    focusEmptyAction($('#results'));
   },
 };

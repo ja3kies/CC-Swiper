@@ -80,7 +80,7 @@ form .row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center;
 form .row > * { flex: 1 1 auto; }
 
 /* En-tête : capsule flottante en verre, rayons dans la barre */
-.masthead { position: sticky; top: 10px; z-index: 10; display: flex; align-items: center; gap: var(--s2); width: min(1560px, calc(100% - 2 * var(--gutter))); height: 60px; margin: 10px auto 0; padding: 0 var(--s4) 0 var(--s3); border: 1px solid rgba(255, 255, 255, .16); border-bottom: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; background: linear-gradient(100deg, rgba(23, 11, 66, .84) 45%, rgba(50, 32, 143, .78)); -webkit-backdrop-filter: blur(22px) saturate(175%); backdrop-filter: blur(22px) saturate(175%); box-shadow: 0 10px 30px rgba(15, 7, 48, .24), 0 1px 0 rgba(255, 255, 255, .14) inset; color: var(--white); transition: box-shadow .25s, background-color .25s; }
+.masthead { position: relative; top: 0; z-index: auto; display: flex; align-items: center; gap: var(--s2); width: min(1560px, calc(100% - 2 * var(--gutter))); height: 60px; margin: 10px auto 0; padding: 0 var(--s4) 0 var(--s3); border: 1px solid rgba(255, 255, 255, .16); border-bottom: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; background: linear-gradient(100deg, rgba(23, 11, 66, .84) 45%, rgba(50, 32, 143, .78)); -webkit-backdrop-filter: blur(22px) saturate(175%); backdrop-filter: blur(22px) saturate(175%); box-shadow: 0 10px 30px rgba(15, 7, 48, .24), 0 1px 0 rgba(255, 255, 255, .14) inset; color: var(--white); transition: box-shadow .25s, background-color .25s; }
 .masthead.is-scrolled { box-shadow: 0 16px 40px rgba(15, 7, 48, .36), 0 1px 0 rgba(255, 255, 255, .14) inset; }
 .wordmark { display: flex; align-items: center; gap: 6px; font: 700 21px/1 var(--display); color: var(--white); text-decoration: none; white-space: nowrap; transition: scale .12s; }
 .wordmark img { width: 36px; height: 36px; }
@@ -145,8 +145,13 @@ main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; bor
 .footer :focus-visible { outline-color: var(--gem); }
 .footer p { color: #c9d0ee; }
 .footer > p, .footer-inner, .footer-bottom { position: relative; z-index: 1; }
-.footer a { color: var(--white); text-decoration: none; }
-.footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.footer a { color: var(--white); text-decoration: none; transition: color .16s, transform .16s; }
+.footer a:hover { text-decoration: underline; text-underline-offset: 3px; color: var(--gem); }
+.footer-mark:hover img { transform: scale(1.08) rotate(-4deg); transition: transform .2s cubic-bezier(.2, .8, .2, 1.3); }
+.footer-top { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: var(--white); cursor: pointer; transition: background-color .16s, transform .16s, color .16s; }
+.footer-top:hover { background: var(--gem); color: var(--ink); transform: translateY(-3px); }
+.footer-top .icon { transform: rotate(180deg); }
+.footer-top:focus-visible { outline: 3px solid var(--gem); outline-offset: 3px; }
 .footer-inner { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s7); max-width: 1464px; margin: 0 auto var(--s6); }
 .footer-mark { display: inline-flex; align-items: center; gap: 10px; font: 700 26px/1 var(--display); color: var(--white); }
 .footer-mark img { width: 40px; height: 40px; }
@@ -154,8 +159,8 @@ main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; bor
 .footer-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); }
 .footer-nav > div { display: flex; flex-direction: column; align-items: flex-start; }
 .footer h2 { margin: 0 0 var(--s3); font: 600 13px/1.2 var(--body); letter-spacing: 0; color: var(--white); }
-.footer-nav a { display: inline-flex; align-items: center; min-height: 44px; color: #d8dcf5; font-size: 14px; }
-.footer-nav a:hover { color: var(--white); }
+.footer-nav a { display: inline-flex; align-items: center; min-height: 44px; color: #d8dcf5; font-size: 14px; transition: color .16s, transform .16s; }
+.footer-nav a:hover { color: var(--white); transform: translateX(4px); }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s3); max-width: 1464px; margin: 0 auto; padding-top: var(--s5); border-top: 1px solid #ffffff1f; }
 .footer-bottom p { margin: 0; max-width: none; font-size: 12px; color: #b9bfe0; }
 
@@ -1627,4 +1632,59 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
   .discover-hero .discover-lead { margin-bottom: var(--s5); }
   .discover-hero .discover-actions { margin-bottom: var(--s6); }
   .discover-hero .discover-quick { margin-bottom: 0; }
+}
+
+/* ——— V32 : polish d’attractivité (Découvrir, Boutique, Coffre) ——— */
+/* Cartes : élévation douce au survol pour donner de la profondeur. */
+.card {
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1.3), box-shadow .2s cubic-bezier(.2, .8, .2, 1.3);
+}
+.card:hover {
+  box-shadow: 0 12px 28px rgba(23, 11, 66, .12);
+}
+/* Héro Découvrir : les cartes de la vitrine grandissent un peu au survol. */
+.discover .loge-item {
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1.2);
+}
+.discover .loge-item:hover {
+  transform: translateY(-3px);
+}
+.discover .loge-item:hover .loge-frame img {
+  transform: scale(1.06);
+}
+/* États vides : centrés, mascotte en vedette. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--s4);
+  max-width: 560px;
+  margin-inline: auto;
+  padding: var(--s7) var(--s5);
+}
+.empty .state-emote { width: 96px; height: 96px; opacity: .9; }
+.empty h2 { margin: 0; }
+.empty p { margin: 0; max-width: 44ch; }
+.empty .row { justify-content: center; }
+/* Boutique : les rayons et les cartes créateurs gagnent un peu de hauteur au survol. */
+.rayon, .casting-card {
+  transition: transform .18s ease, box-shadow .18s ease, scale .12s ease;
+}
+.rayon:hover, .casting-card:hover {
+  box-shadow: 0 10px 24px rgba(23, 11, 66, .10);
+}
+/* Boutons d'action principaux : légère élévation au survol. */
+.btn.primary {
+  transition: background-color .16s, color .16s, transform .16s, box-shadow .16s;
+}
+.btn.primary:hover {
+  box-shadow: 0 6px 18px rgba(107, 43, 236, .28);
+}
+.btn.go:hover {
+  box-shadow: 0 6px 18px rgba(155, 255, 10, .35);
+}
+/* Pastilles de recherche rapide : légère mise en avant. */
+.discover-quick .chip:hover {
+  box-shadow: 0 4px 12px rgba(23, 11, 66, .12);
 }

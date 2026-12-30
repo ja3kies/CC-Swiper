@@ -63,4 +63,4 @@ const emoteImg = (name, cls, size) => html`<img class="state-emote ${cls}" src="
 const emotePicture = (name, cls, size) => html`<picture><source srcset="./assets/brand/emotes/emote-${name}-spin.svg" media="(prefers-reduced-motion: no-preference)">${emoteImg(name, cls, size)}</picture>`;
 export const emote = (name, cls = '') => (name === 'error' ? emotePicture(name, cls, 128) : emoteImg(name, cls, 128));
 export const loadingState = (label) => html`<p class="loading-state" role="status">${emotePicture('refresh', 'refresh', 96)}<span>${label}</span></p>`;
-export const empty = (title, text, actions = '', face = 'upload') => html`<div class="empty">${emote(face)}<h2>${title}</h2><p>${text}</p><div class="row">${actions}</div></div>`;
+export const empty = (title, text, actions = '', face = 'upload') => html`<div class="empty" role="status" aria-live="polite">${emote(face)}<h2>${title}</h2><p>${text}</p><div class="row">${actions}</div></div>`;

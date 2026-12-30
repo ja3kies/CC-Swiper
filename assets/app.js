@@ -284,6 +284,7 @@ const actions = {
   'identity-dismiss': (el) => reviewIdentity(el.dataset.id, 'dismiss'),
   'hero-next': () => nextHero(),
   'hero-prev': () => prevHero(),
+  'scroll-top': () => { window.scrollTo({ top: 0, behavior: 'smooth' }); return Promise.resolve(); },
   'add-link': () => {
     const form = $('#linkForm');
     form.reset(); $('#linkFromOutside').hidden = true;
