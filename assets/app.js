@@ -320,6 +320,14 @@ const actions = {
     // L’aperçu est l’image sans classe .from-game ; la vignette du jeu reste en dessous.
     const img = $('#bigImage img:not(.from-game)') || $('#bigImage img');
     if (img) {
+      const box = img.closest('#bigImage');
+      if (box) {
+        // Squelette discret pendant le chargement, puis fondu de la nouvelle image.
+        box.classList.add('is-swapping');
+        const settle = () => box.classList.remove('is-swapping');
+        img.addEventListener('load', settle, { once: true });
+        img.addEventListener('error', settle, { once: true });
+      }
       img.removeAttribute('data-fallback-used');
       if (el.dataset.fallback) img.dataset.fallback = el.dataset.fallback; else img.removeAttribute('data-fallback');
       img.src = el.dataset.url;
@@ -327,6 +335,8 @@ const actions = {
     const credit = $('#imageCredit');
     if (credit) credit.textContent = el.dataset.credit ? `Image : ${el.dataset.credit}` : '';
     for (const b of el.parentElement.children) b.setAttribute('aria-pressed', String(b === el));
+    // La pastille glisse jusqu’à la vignette choisie.
+    el.parentElement.style.setProperty('--thumb-x', `${el.offsetLeft}px`);
   },
   'save-remote': (el) => saveRemote(el.dataset.id),
   retry: () => render(),
@@ -384,6 +394,25 @@ async function onFiles(input) {
   input.value = '';
 }
 
+/* La fiche se referme en 150 ms, échelle 0.96 (transitions.dev). Les autres boîtes se ferment tout de suite. */
+function closeDialog(dialog) {
+  if (dialog.id !== 'detailDialog' || !dialog.open || dialog.classList.contains('is-closing')) {
+    if (dialog.id !== 'detailDialog') dialog.close();
+    return;
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { dialog.close(); return; }
+  dialog.classList.add('is-closing');
+  let closed = false;
+  const done = () => {
+    if (closed) return;
+    closed = true;
+    dialog.classList.remove('is-closing');
+    dialog.close();
+  };
+  dialog.addEventListener('animationend', done, { once: true });
+  setTimeout(done, 220);
+}
+
 function bindEvents() {
   addEventListener('hashchange', render);
   document.addEventListener('click', (e) => {
@@ -395,10 +424,17 @@ function bindEvents() {
         if (pending && typeof pending.catch === 'function') pending.catch((err) => toast(err?.message || String(err)));
       } catch (err) { toast(err?.message || String(err)); }
     }
-    if (e.target.closest('[data-close]')) e.target.closest('dialog').close();
+    const closer = e.target.closest('[data-close]')?.closest('dialog');
+    if (closer) closeDialog(closer);
     // Clic sur le fond d’une boîte de dialogue : on ferme.
-    if (e.target instanceof HTMLDialogElement) e.target.close();
+    if (e.target instanceof HTMLDialogElement) closeDialog(e.target);
   });
+  // Échap : même fermeture animée que la croix.
+  document.addEventListener('cancel', (e) => {
+    if (!(e.target instanceof HTMLDialogElement)) return;
+    e.preventDefault();
+    closeDialog(e.target);
+  }, true);
   document.addEventListener('contextmenu', (e) => {
     const cell = e.target.closest('.creator-cell');
     const name = cell?.dataset.name;
