@@ -975,6 +975,7 @@ h1, h2, h3, h4, th, legend, summary, select, option, .btn, button, label, .chip,
 .shop-filter-group h3 { text-transform: capitalize; letter-spacing: 0; }
 /* Exceptions : titres de CC, noms de créateurs, contenus saisis et phrases gardent leur casse. */
 .card-title, .poster-name, .poster-by, .card-meta, #detailTitle, #remoteTitle, .byline-creator, #makerHead h1,
+.catalog h1, .catalog-title, .catalog-tile strong,
 .discover-intro h1, .suggest, .batch-list label, .batch-list strong, .batch-list small, .creator-cell, .casting-card,
 .source-form label, label small, label p, .legal p, .quickstart span, .loge-item, input, textarea,
 select[data-param="creator"], select[data-param="creator"] option, [data-keep-case] { text-transform: none; }
@@ -1018,4 +1019,35 @@ select[data-param="creator"], select[data-param="creator"] option, [data-keep-ca
   .detail-top { grid-template-columns: 1fr; gap: var(--s3); }
   .detail-gallery { max-width: none; margin: 0; }
   .detail-foot .remove-entry { margin-left: 0; }
+}
+
+/* ——— Pages catalogue : listes par créateur, thème clair/sombre et deux langues. ——— */
+.catalog { max-width: 1080px; margin: 0 auto; padding: clamp(28px, 5vw, 52px) var(--gutter) var(--s7); }
+.catalog-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-bottom: var(--s5); font-size: 13px; color: var(--ink-soft); }
+.catalog-crumbs a { color: var(--ink-soft); font-weight: 600; text-decoration: none; }
+.catalog-crumbs a:hover { color: var(--cobalt); text-decoration: underline; }
+.catalog-crumbs span[aria-hidden] { opacity: .5; }
+.catalog-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s4) var(--s5); margin-bottom: var(--s6); padding-bottom: var(--s5); border-bottom: 1px solid var(--line); }
+.catalog-head h1 { overflow-wrap: anywhere; }
+.catalog-count { margin: var(--s2) 0 0; color: var(--ink-soft); }
+.catalog-list { list-style: none; margin: 0; padding: 0; }
+.catalog-list li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s2) var(--s4); padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.catalog-list li:first-child { padding-top: 0; }
+.catalog-title { font-weight: 600; overflow-wrap: anywhere; }
+a.catalog-title { text-decoration: none; }
+a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.catalog-kind { flex: none; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); font-size: 12px; color: var(--ink-soft); }
+.catalog-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 216px), 1fr)); gap: var(--s3); }
+.catalog-tile { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); min-height: 58px; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: 14px; background: var(--white); color: var(--ink); text-decoration: none; font-weight: 600; overflow-wrap: anywhere; transition: border-color .16s, box-shadow .16s, transform .16s; }
+.catalog-tile:hover { border-color: var(--cobalt); box-shadow: 0 8px 20px rgba(23, 11, 66, .08); transform: translateY(-2px); }
+.catalog-tile:active { transform: scale(.98); }
+.catalog-tile small { flex: none; font-weight: 500; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+:root[data-theme='dark'] .catalog-tile { color: var(--ink); }
+:root[data-theme='dark'] .catalog-tile:hover { box-shadow: 0 8px 20px rgba(0, 0, 0, .35); }
+.catalog-tools { display: flex; align-items: center; gap: var(--s2); margin-left: auto; }
+.catalog-lang { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 999px; color: #e6e9ff; font-size: 13px; font-weight: 600; text-decoration: none; transition: background-color .2s, color .2s; }
+.catalog-lang:hover { background: rgba(255, 255, 255, .14); color: #fff; }
+@media (max-width: 640px) {
+  .catalog-head .catalog-app { width: 100%; }
+  .catalog-kind { white-space: normal; }
 }
