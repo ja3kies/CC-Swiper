@@ -39,7 +39,7 @@ Aucun cookie, aucun traceur tiers, aucune bannière. Le site envoie au Worker (`
 
 ## Ce que ça fait
 
-- **Découvrir / Boutique / Créateurs** : catalogue public de 5 084 fiches (488 avec image), rayons, filtres, liens vers les pages d’origine.
+- **Découvrir / Boutique / Créateurs** : catalogue public de 5 084 fiches (488 avec image), rayons, filtres, liens vers les pages d’origine. Le sélecteur « Portée de la recherche » du haut de page choisit le périmètre : « All CC », « Build & Buy », « CAS & Poses » ou « Poses ». « Poses » ajoute le sous-rayon « Poses & animations » au rayon CAS : l’adresse ressemble à `#/boutique?category=CAS&subcategory=Poses+%26+animations` (le mot exact est `Poses & animations`, les espaces et le `&` sont encodés dans l’URL). Une URL déjà ouverte avec ce sous-rayon remet la portée sur « Poses ».
 - **La cabine** : haut, bas, coiffure, bijoux… pièce par pièce ou au hasard ; type deviné d’après le nom.
 - **Panier**, liste de liens à partager, jusqu’à 3 pages par CC, jetons chiffrables par mot de passe.
 - **[Extension](./extension/)** « Garder dans Oobega » (ne télécharge rien).
