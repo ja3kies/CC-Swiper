@@ -189,7 +189,7 @@ export const discover = {
     set($('#discover'), html`
       <section class="discover-hero hero-cascade">
         <div class="discover-intro">
-          <h1><span>Moins de</span> <span>fouille,</span> <span>plus de style.</span></h1>
+          <h1><span>Moins de fouille,</span> <span>plus de style.</span></h1>
           <p class="discover-lead">Tes liens et tes fichiers restent sur ton appareil.</p>
           <div class="row discover-actions"><a class="btn go" href="#/boutique">Trouver un CC</a>
             <a class="btn" href="${secondary[1]}">${secondary[0]}</a></div>
