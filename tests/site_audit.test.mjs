@@ -181,6 +181,25 @@ test('actions : chaque data-action du site a un gestionnaire', () => {
 test('aperçus : le site ne charge plus l’index des aperçus au démarrage', () => {
   assert.equal(read('assets/app.js').includes('preview-index.ndjson'), false, 'app.js charge encore preview-index.ndjson');
   assert.equal(read('sw.js').includes('preview-index.ndjson'), false, 'sw.js précache encore preview-index.ndjson');
+  assert.equal(read('index.html').includes('preview-index.ndjson'), false, 'index.html précharge encore preview-index.ndjson');
+});
+
+test('aperçus : le workflow du cache ouvre sa PR sans faire échouer le travail', () => {
+  const wf = read('.github/workflows/cache-previews.yml');
+  assert.ok(wf.includes('gh pr create --fill --head previews/cache || echo "::notice::'), 'échec de création de PR non toléré');
+});
+
+test('catalogue : aucun titre ni nom de fichier ne garde une entité HTML échappée', () => {
+  for (const file of ['01', '02', '03', '04', '05', '06']) {
+    for (const line of read(`assets/catalogue-${file}.ndjson`).split('\n')) {
+      if (!line.trim()) continue;
+      const record = JSON.parse(line);
+      for (const field of ['title', 'filename', 'creator', 'description']) {
+        const value = String(record[field] || '');
+        assert.equal(/&(amp|lt|gt|quot|#\d+|#x[0-9a-f]+);/i.test(value), false, `catalogue-${file} ${record.id} ${field} : ${value}`);
+      }
+    }
+  }
 });
 
 test('ramassage : la PR hebdomadaire range aussi les images locales', () => {
