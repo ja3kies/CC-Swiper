@@ -27,6 +27,12 @@ Points mobiles vus pendant la refonte de l'onglet Découvrir, à reprendre aprè
 3. **Aperçus chargés pour rien sur mobile.**
    Depuis le 29/12/2026, les images d’aperçu ne se chargent plus qu’au premier survol ou focus. Sur téléphone, aucun chargement ne devrait donc avoir lieu. À confirmer sur un vrai appareil : la règle `@media (hover: none)` n’a pas pu être testée (le navigateur de test avait une souris).
 
+## Corrigé le 30/12/2026 (V12, 360 px et 1366 px)
+- Champ de recherche trop étroit sur téléphone : le texte indicatif ne dépasse plus sur la loupe.
+- Liens de navigation de 39 px portés à 44 px.
+- Erreur « Transition was aborted » quand la fenêtre change de taille pendant un changement d’onglet.
+- Liens de créateur sans `https://` acceptés.
+
 ## Vérifié sans défaut (29/12/2026, 390 px)
 
 - Annuaire : deux colonnes alignées, pas de débordement horizontal.
@@ -34,6 +40,8 @@ Points mobiles vus pendant la refonte de l'onglet Découvrir, à reprendre aprè
 - « Modifier la fiche » et « Corriger la graphie du nom » sont accessibles au doigt (pas de clic droit nécessaire).
 
 ## Non vérifié sur mobile
+
+- Les corrections V12 et le pied de page du 30/12 : vérifiés dans Chromium à 360 px et 1366 px, pas sur un vrai téléphone.
 
 - La nouvelle recherche et le tri dans « Ses CC » d’une fiche.
 - Le filtre « Dans ton jeu » de l’annuaire.
