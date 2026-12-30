@@ -25,6 +25,8 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="apple-touch-icon" href="./assets/brand/oobega-apple-180.png">
   <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" as="font" type="font/woff" href="./assets/fonts/dmsans.woff" crossorigin>
+  <link rel="preload" as="font" type="font/woff" href="./assets/fonts/poppins.woff" crossorigin>
   <link rel="stylesheet" href="./assets/styles.css">
   <link rel="preload" as="fetch" href="./assets/preview-index.ndjson" crossorigin>
   <link rel="preload" as="fetch" href="./assets/preview-cache.json" crossorigin>
@@ -66,7 +68,7 @@
 <body>
   <a class="skip-link" href="#view">Aller au contenu</a>
   <header class="masthead">
-    <a class="wordmark" href="#/decouvrir"><img src="./assets/brand/oobega-mark.svg" alt="" width="44" height="44">Oobega</a>
+    <a class="wordmark" href="#/decouvrir"><img src="./assets/brand/oobega-mark.svg" alt="" width="44" height="44" fetchpriority="high" decoding="async">Oobega</a>
     <nav class="main-nav" aria-label="Navigation principale"><a href="#/decouvrir" data-nav="decouvrir">Découvrir</a><a href="#/boutique" data-nav="boutique">Boutique</a><a href="#/cabine" data-nav="cabine">Cabine</a><a href="#/createurs" data-nav="createurs">Créateurs</a><a href="#/vault" data-nav="vault">Mon coffre</a><a href="#/mods" data-nav="mods">Mes Mods</a></nav>
     <form id="searchForm" class="search" role="search">
       <svg class="icon" aria-hidden="true"><use href="#i-search-01"></use></svg>

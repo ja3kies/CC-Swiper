@@ -111,6 +111,8 @@ main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; bor
 
 /* Fiches : la pièce d’abord */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 45vw), 1fr)); gap: var(--s6) var(--s4); }
+/* Les cartes loin de l’écran sont sautées au rendu, sans changer la hauteur de la grille. */
+.grid > .card { content-visibility: auto; contain-intrinsic-size: auto 310px; }
 .card { position: relative; min-width: 0; display: flex; flex-direction: column; }
 .card-link { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
 .card-media { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 2px; background: var(--white); container-type: inline-size; }
@@ -299,6 +301,8 @@ body:is([data-page=mods], [data-page=connexions], [data-page=cabine]) .aisle-bar
 .card-media { border-radius: 16px; }
 .card { transition: transform .2s cubic-bezier(.2, .8, .2, 1.3); }
 .card:hover { transform: translateY(-4px); }
+/* Le survol ne réveille le compositeur que lorsque la carte est touchée. */
+.card:hover, .btn:hover, .rayon:hover, .casting-card:hover, .quickstart > *:hover { will-change: transform; }
 .card-media img { transition: transform .35s; }
 .fav { transition: transform .15s; }
 .fav:hover { transform: scale(1.12); }
@@ -397,7 +401,9 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .search-status:not(:empty)::before { animation-iteration-count: 1; }
 @keyframes spin { to { transform: rotate(360deg); } }
 #results { transition: opacity .2s; } #results.searching { opacity: .4; animation: searchPulse 1.2s ease-in-out infinite; }
-@keyframes searchPulse { 0%, 100% { opacity: .4; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+@keyframes searchPulse { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+/* Les sections hors écran ne sont peintes qu’à leur approche : premier affichage plus rapide. */
+.discover .shelf, .rayons, .casting, .quickstart { content-visibility: auto; contain-intrinsic-size: auto 420px; }
 .suggest { position: absolute; top: calc(100% + 8px); right: 0; width: min(420px, 92vw); padding: var(--s2); background: var(--white); color: var(--ink); border-radius: 16px; box-shadow: 0 18px 50px #170B4240; animation: rise .2s ease-out; }
 .suggest a { display: flex; gap: var(--s3); align-items: center; padding: var(--s2); border-radius: 10px; color: inherit; text-decoration: none; }
 .suggest a:hover, .suggest a:focus-visible, .suggest a[aria-selected='true'] { background: var(--paper); }
@@ -535,8 +541,9 @@ body:not([data-page=decouvrir]):not([data-page=boutique]) .aisle-bar { display: 
 .static small { color: var(--ink-soft); }
 
 /* ——— Chargement : squelettes sur tout le site ——— */
-.sk { display: block; background: linear-gradient(90deg, #e8e5f7 25%, #f7f6ff 40%, #e8e5f7 55%); background-size: 400% 100%; border-radius: 8px; animation: sk-shimmer 1.5s ease-in-out infinite; }
-@keyframes sk-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.sk { display: block; background: linear-gradient(90deg, #e8e5f7 25%, #f7f6ff 40%, #e8e5f7 55%); background-size: 400% 100%; border-radius: 8px; animation: sk-shimmer 1.3s ease-in-out infinite alternate; }
+/* Opacité seule : l’animation reste sur le compositeur et ne repeint pas la page. */
+@keyframes sk-shimmer { from { opacity: .55; } to { opacity: 1; } }
 .sk-card { display: flex; flex-direction: column; }
 .sk-media { aspect-ratio: 4 / 5; border-radius: 16px; }
 .sk-line { width: 85%; height: 12px; margin-top: 10px; border-radius: 999px; }

@@ -15,7 +15,7 @@ const wearable = () => forWho(all(), who);
 const worn = () => slotsFor(mode).map(([slot]) => !off.has(slot) && outfit[slot]).filter(Boolean);
 
 /* La tenue reste d’une visite à l’autre : seuls les identifiants sont gardés. */
-const save = () => db.setPref('cabine', { mode, who, locked: [...locked], off: [...off],
+const save = () => store.save('cabine', { mode, who, locked: [...locked], off: [...off],
   outfit: Object.entries(outfit).filter(([, it]) => it).map(([slot, it]) => [slot, it.id]) }).catch(() => {});
 async function restore() {
   const saved = await db.pref('cabine').catch(() => null);

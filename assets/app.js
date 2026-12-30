@@ -423,6 +423,14 @@ function bindEvents() {
       if (status?.isConnected && status.textContent === 'Enregistrement…') status.textContent = 'Note enregistrée.';
     } catch { toast('Note non enregistrée.'); }
   });
+  // Fermeture ou onglet caché : la note en attente part tout de suite.
+  const flushPendingNote = () => {
+    if (!store.pendingNotes()) return;
+    clearTimeout(noting);
+    store.flushNotes().catch(() => {});
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushPendingNote(); });
+  addEventListener('pagehide', flushPendingNote);
   document.addEventListener('change', async (e) => {
     const el = e.target;
     if (el.matches('[data-files]')) onFiles(el);
