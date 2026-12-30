@@ -426,7 +426,6 @@ export default {
   'Sans source': '无来源',
   'Téléchargé': '已下载',
   'Téléchargée': '已下载',
-  'Installé': '已安装',
   'Installée': '已安装',
   'Impossible de joindre Nexus Mods. Le service est indisponible, ou il refuse les appels directs depuis un navigateur (CORS).': '无法连接 Nexus Mods。服务不可用，或拒绝来自浏览器的直接调用 (CORS)。',
   'Cheveux': '头发',

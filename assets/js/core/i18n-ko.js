@@ -425,7 +425,6 @@ export default {
   'Sans source': '출처 없음',
   'Téléchargé': '다운로드됨',
   'Téléchargée': '다운로드됨',
-  'Installé': '설치됨',
   'Installée': '설치됨',
   'Impossible de joindre Nexus Mods. Le service est indisponible, ou il refuse les appels directs depuis un navigateur (CORS).': 'Nexus Mods에 연결할 수 없습니다. 서비스를 사용할 수 없거나 브라우저에서 직접 호출을 거부합니다 (CORS).',
   'Cheveux': '머리',
