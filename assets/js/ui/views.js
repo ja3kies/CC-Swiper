@@ -24,18 +24,9 @@ function shelf(title, items, href, more = 'Tout voir', sub = '') {
   return html`<section class="shelf reveal" aria-labelledby="${id}"><header><div><h2 id="${id}">${title}</h2>${sub ? html`<p class="shelf-sub">${sub}</p>` : ''}</div><a href="${href}">${more}</a></header><div class="rail-wrap"><div class="rail" role="region" aria-label="${title}" tabindex="0">${items.map(card)}</div></div></section>`;
 }
 
-/* La loge : trois pièces, rotation toutes les 4 s, chevrons pour avancer ou reculer. */
-const HERO_DELAY = 6000;
-const HERO_RESUME = 10000;
+/* La loge : trois pièces, chevrons pour avancer ou reculer. */
 let turn = 0;
 let heroMounted = false;
-let heroTimer = null;
-let heroPausedUntil = 0;
-let heroHover = false;
-let heroFocus = false;
-let heroVisible = true;
-let heroStage = null;
-let heroObserver = null;
 
 const noMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const heroConnected = () => state.handles.has('mods') || state.files.length || state.matches.length;
@@ -66,16 +57,6 @@ function countUp(root) {
   }
 }
 
-function stopHero() { clearTimeout(heroTimer); heroTimer = null; }
-function heroBlocked() { return heroHover || heroFocus || document.hidden || !heroVisible || noMotion(); }
-
-function scheduleHero() {
-  stopHero();
-  const stage = $('#discover .discover-stage');
-  if (!stage || !stage.querySelector('.loge-slide') || heroBlocked()) return;
-  const wait = Math.max(HERO_DELAY, heroPausedUntil - performance.now());
-  heroTimer = setTimeout(() => { heroTimer = null; if (heroBlocked()) return; stepHero(1); scheduleHero(); }, wait);
-}
 
 /* Les cartes sortantes glissent à gauche et s'effacent dans le blanc ; les entrantes viennent de la droite. */
 function swapHero(picked, dir) {
@@ -108,7 +89,7 @@ function swapHero(picked, dir) {
   setTimeout(done, 1200);
 }
 
-function stepHero(dir, manual = false) {
+function stepHero(dir) {
   if (!$('#discover .discover-collage')) return;
   const before = heroPicked(turn).map((it) => it.id).join();
   const nextTurn = turn + dir;
@@ -116,35 +97,10 @@ function stepHero(dir, manual = false) {
   if (!picked.length || picked.map((it) => it.id).join() === before) return;
   turn = nextTurn;
   swapHero(picked, dir);
-  if (manual) heroPausedUntil = performance.now() + HERO_RESUME;
-  scheduleHero();
 }
-export function nextHero() { stepHero(1, true); }
-export function prevHero() { stepHero(-1, true); }
+export function nextHero() { stepHero(1); }
+export function prevHero() { stepHero(-1); }
 
-function bindHero() {
-  const stage = $('#discover .discover-stage');
-  if (stage !== heroStage) {
-    heroObserver?.disconnect();
-    heroObserver = null;
-    heroStage = stage;
-    heroVisible = true;
-    if (stage) {
-      stage.addEventListener('mouseenter', () => { heroHover = true; stopHero(); });
-      stage.addEventListener('mouseleave', () => { heroHover = false; scheduleHero(); });
-      stage.addEventListener('focusin', (e) => { if (e.target.matches?.(':focus-visible')) { heroFocus = true; stopHero(); } });
-      stage.addEventListener('focusout', (e) => { if (heroFocus && !stage.contains(e.relatedTarget)) { heroFocus = false; scheduleHero(); } });
-      if (typeof IntersectionObserver === 'function') {
-        heroObserver = new IntersectionObserver(([entry]) => {
-          heroVisible = entry.isIntersecting;
-          if (heroVisible) scheduleHero(); else stopHero();
-        });
-        heroObserver.observe(stage);
-      }
-    }
-  }
-  scheduleHero();
-}
 /* Les sections apparaissent une fois au défilement ; celles déjà visibles s'affichent tout de suite. */
 let revealObserver = null;
 function bindReveal() {
@@ -194,10 +150,6 @@ function bindRails() {
   }
 }
 if (typeof document !== 'undefined') {
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopHero();
-    else if (heroStage?.isConnected) scheduleHero();
-  });
   addEventListener('resize', () => {
     for (const rail of document.querySelectorAll('#discover .shelf .rail')) railEdges(rail);
   }, { passive: true });
@@ -209,7 +161,8 @@ export const discover = {
   update() {
     const items = all();
     const connected = state.handles.has('mods') || state.files.length || state.matches.length;
-    const { picked, mine, todoAll, recent, quick, rays, trend, topCreators, secondary } = discoverModel({ items, turn, connected });
+    const { picked, mine, todoAll, recent, quick, rays, trend: trendAll, topCreators, secondary } = discoverModel({ items, turn, connected });
+    const trend = trendAll.filter((i) => i.source || i.creatorSource);
     const todo = todoAll.slice(0, 12);
     const catalogue = items.filter((it) => it.inCatalogue);
     const creatorTotal = unique(catalogue, 'creator').length;
@@ -238,7 +191,6 @@ export const discover = {
         ${picked.length ? html`<div class="discover-stage">
           <div class="discover-collage">${heroSlide(picked)}</div>
           <div class="discover-stage-foot">
-            <p class="hero-note">Nouvelle sélection toutes les 6 s</p>
             <div class="hero-arrows">
               <button type="button" class="hero-arrow" data-action="hero-prev" aria-label="Pièces précédentes" title="Pièces précédentes">${icon('chevron-left')}</button>
               <button type="button" class="hero-arrow" data-action="hero-next" aria-label="Pièces suivantes" title="Pièces suivantes">${icon('chevron-right')}</button>
@@ -248,7 +200,7 @@ export const discover = {
       </section>
       ${mine.length ? '' : html`<section class="quickstart reveal" aria-label="Raccourcis">
         ${secondary[1] === '#/mods' ? '' : html`<a href="#/mods"><strong>Ouvrir Mes Mods</strong><span>Vois ce qui est vraiment installé, avec les vignettes du jeu.</span></a>`}
-        <a href="#/connexions"><strong>Importer tes favoris Raindrop</strong><span>Transforme tes épingles Pinterest en liste à retrouver.</span></a>
+        <a href="#/connexions"><strong>Importer tes pins Pinterest via Raindrop</strong><span>Tes pins Pinterest, unies dans Raindrop.</span></a>
         <button type="button" data-action="add-link"><strong>Ajouter un lien repéré</strong><span>Colle l’adresse d’une page de CC ou d’une épingle.</span></button>
       </section>`}
       ${shelf('À télécharger', todo, '#/vault?view=todo', 'Voir tout à télécharger')}
@@ -275,7 +227,6 @@ export const discover = {
       setTimeout(() => { if (hero.isConnected) hero.classList.add('hero-settled'); }, 1100);
     }
     heroMounted = true;
-    bindHero();
     bindReveal();
     bindRails();
   },
