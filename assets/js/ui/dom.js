@@ -23,7 +23,7 @@ export function toast(message, action) {
   const hide = () => {
     el.classList.remove('show');
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => { try { el.hidePopover?.(); } catch { /* ancien navigateur */ } }, 180);
+    hideTimer = setTimeout(() => { try { el.hidePopover?.(); } catch { /* ancien navigateur */ } }, 260);
   };
   if (action) $('button', el).onclick = () => { hide(); action.run(); };
   // Une fenêtre modale rend le reste de la page inerte : le message vit dans la modale ouverte.
