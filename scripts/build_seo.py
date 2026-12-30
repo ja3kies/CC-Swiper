@@ -96,6 +96,46 @@ def num(n):
     return f"{n:,}".replace(",", " ")
 
 
+# Règle typographique des textes courts, identique à `titleCase` de assets/js/core/i18n.js :
+# majuscule au début de chaque mot, sauf les prépositions et les conjonctions de coordination.
+# Les pages catalogue ne chargent que theme.js ; le recasage est donc fait ici, à la génération.
+SMALL_WORDS = {
+    # français (prépositions, y compris « au », « aux », « du », « des » ; conjonctions de coordination)
+    "à", "de", "en", "sur", "sous", "dans", "par", "pour", "avec", "sans", "chez", "vers", "entre", "contre",
+    "avant", "après", "depuis", "pendant", "durant", "selon", "malgré", "parmi", "sauf", "hors", "jusque",
+    "dès", "via", "outre", "au", "aux", "du", "des",
+    "et", "ou", "mais", "donc", "or", "ni", "car",
+    # anglais
+    "about", "above", "across", "after", "against", "along", "among", "around", "as", "at", "before", "behind",
+    "below", "beneath", "beside", "between", "beyond", "by", "down", "during", "except", "for", "from", "in",
+    "inside", "into", "like", "near", "of", "off", "on", "onto", "out", "outside", "over", "past", "since",
+    "through", "throughout", "till", "to", "toward", "towards", "under", "underneath", "until", "up", "upon",
+    "with", "within", "without", "and", "nor", "but", "yet", "so",
+}
+_SMALL_ELIDED = re.compile(r"^(?:d|jusqu)['’]")
+_WORD_START = re.compile(r"(^|[^\w'’])([^\W\d_])")
+
+
+def title_case(text):
+    """Majuscule au début de chaque mot, prépositions et conjonctions de coordination en minuscules."""
+    first = [True]
+
+    def word(match):
+        token = match.group(0)
+        letters = [i for i, c in enumerate(token) if c.isalpha()]
+        if not letters:
+            return token
+        start, end = letters[0], letters[-1] + 1
+        lead, core, tail = token[:start], token[start:end], token[end:]
+        is_first, first[0] = first[0], False
+        lower = core.lower()
+        if not is_first and (lower in SMALL_WORDS or _SMALL_ELIDED.match(lower)):
+            return lead + lower + tail
+        return lead + _WORD_START.sub(lambda m: m.group(1) + m.group(2).upper(), core) + tail
+
+    return re.sub(r"\S+", word, text)
+
+
 def slug(name):
     ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
     base = re.sub(r"[^a-z0-9]+", "-", ascii_name).strip("-")[:60]
@@ -193,7 +233,7 @@ def build(records):
                 f'<nav class="catalog-crumbs" aria-label="{escape(t["crumbs"])}"><a href="{home}">Oobega</a>'
                 f'<span aria-hidden="true">/</span><a href="index.html">{escape(t["all_creators"])}</a></nav>\n'
                 f'<header class="catalog-head"><div><h1 class="catalog-name">{escape(name)}</h1><p class="catalog-count">{count}</p></div>'
-                f'<a class="btn catalog-app" href="{home}#/createurs?name={quote(name)}">{escape(t["app_link"])}</a></header>\n'
+                f'<a class="btn catalog-app" href="{home}#/createurs?name={quote(name)}">{escape(title_case(t["app_link"]))}</a></header>\n'
                 '<ul class="catalog-list">\n' + "\n".join(lines) + "\n</ul>"
             )
             html = page(path, lang, t["creator_title"].format(name=name),
@@ -212,7 +252,7 @@ def build(records):
         body = (
             f'<nav class="catalog-crumbs" aria-label="{escape(t["crumbs"])}"><a href="{home}">Oobega</a>'
             f'<span aria-hidden="true">/</span><span aria-current="page">{escape(t["all_creators"])}</span></nav>\n'
-            f'<header class="catalog-head"><div><h1>{escape(t["index_h1"])}</h1>'
+            f'<header class="catalog-head"><div><h1>{escape(title_case(t["index_h1"]))}</h1>'
             f'<p class="catalog-count">{escape(t["index_count"].format(n=num(len(records)), c=num(len(creators))))}</p></div></header>\n'
             '<ul class="catalog-grid">\n' + "\n".join(rows[lang]) + "\n</ul>"
         )
