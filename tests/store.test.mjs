@@ -121,3 +121,45 @@ test('restauration : état remis si une écriture échoue', async () => {
   assert.deepEqual([...state.favorites], ['old']);
   assert.equal(state.cart.size, 0);
 });
+
+test('file d’écriture : deux favoris rapides arrivent dans l’ordre', async () => {
+  const saved = [];
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  const db = { async setPref(key, value) { if (key === 'favorites' && !saved.length) await gate; saved.push(value); } };
+  const state = { favorites: new Set(), cart: new Set(), notes: new Map(), pages: new Map(), rerender: () => {} };
+  const store = createStore({ db, state });
+  const first = store.toggleFavorite('a');
+  const second = store.toggleFavorite('b');
+  release();
+  await Promise.all([first, second]);
+  assert.deepEqual(saved, [['a'], ['a', 'b']]);
+  assert.deepEqual([...state.favorites], ['a', 'b']);
+});
+
+test('restauration : setPrefs atomique quand la base le propose', async () => {
+  let bulk = null;
+  const db = { async setPref() { throw new Error('écriture séparée interdite'); }, async setPrefs(entries) { bulk = entries; } };
+  const state = { favorites: new Set(), cart: new Set(), notes: new Map(), pages: new Map(), rerender: () => {} };
+  const store = createStore({ db, state });
+  await store.restore({ favorites: ['a'], cart: ['b'] });
+  assert.deepEqual(bulk.map(([key]) => key), ['favorites', 'notes', 'pages', 'cart']);
+});
+
+test('save : les préférences secondaires suivent la file et flush attend la fin', async () => {
+  const saved = [];
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  const db = { async setPref(key, value) { if (key === 'cabine') await gate; saved.push([key, value]); } };
+  const state = { favorites: new Set(), cart: new Set(), notes: new Map(), pages: new Map(), rerender: () => {} };
+  const store = createStore({ db, state });
+  store.save('cabine', { mode: 'duo' });
+  let done = false;
+  const wait = store.flush().then(() => { done = true; });
+  await Promise.resolve();
+  assert.equal(done, false);
+  release();
+  await wait;
+  assert.equal(done, true);
+  assert.deepEqual(saved, [['cabine', { mode: 'duo' }]]);
+});

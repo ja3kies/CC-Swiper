@@ -30,7 +30,7 @@ export async function saveEntries(incoming, { force = false } = {}) {
   }
   const writes = [...rows, ...propagated.values()];
   await db.putMany('entries', writes);
-  await db.setPref('ignoredLinks', [...ignored]);
+  await store.save('ignoredLinks', [...ignored]);
   return { added, updated, propagated: propagated.size };
 }
 /* Résolution commune aux ajouts manuels, imports et enrichissements différés.
@@ -46,7 +46,7 @@ async function resolveAndQueueIdentity(entry, existingRows = null) {
     const queue = await db.pref('identityReviewQueue', []);
     const previous = queue.find((item) => item.id === review.id && item.status === 'pending');
     const next = previous ? { ...review, createdAt: previous.createdAt } : review;
-    await db.setPref('identityReviewQueue', [...queue.filter((item) => item.id !== review.id), next].slice(-500));
+    await store.save('identityReviewQueue', [...queue.filter((item) => item.id !== review.id), next].slice(-500));
   }
   return { entry, resolution, duplicates };
 }
@@ -54,7 +54,7 @@ async function resolveAndQueueIdentity(entry, existingRows = null) {
 export async function deleteEntry(id) {
   await db.del('entries', id);
   // Une synchronisation Raindrop ne doit pas ressusciter un lien supprimé ici.
-  await db.setPref('ignoredLinks', [...new Set([...await db.pref('ignoredLinks', []), id])]);
+  await store.save('ignoredLinks', [...new Set([...await db.pref('ignoredLinks', []), id])]);
 }
 
 /* Les vignettes du jeu portent leur transparence dans un masque séparé : on la réapplique. */
@@ -140,7 +140,7 @@ export async function restoreBackup(file) {
     const clean = list(urls).map((u) => parseLink(u)?.url).filter(Boolean);
     if (typeof name === 'string' && clean.length) people.set(name.slice(0, 80), [...new Set([...(people.get(name) || []), ...clean])].slice(0, 6));
   }
-  await db.setPref('creatorPages', [...people]);
+  await store.save('creatorPages', [...people]);
   const mine = new Map(state.collections.map((c) => [c.id, c]));
   await db.putMany('collections', list(data.collections).filter((c) => c && typeof c.id === 'string' && typeof c.name === 'string').map((c) => ({
     id: c.id, name: mine.get(c.id)?.name || c.name.slice(0, 80), itemIds: [...new Set([...(mine.get(c.id)?.itemIds || []), ...list(c.itemIds).filter((i) => typeof i === 'string')])] })));
@@ -243,7 +243,7 @@ export async function fetchAvatars(people) {
   };
   await Promise.all(Array.from({ length: Math.min(3, todo.length) }, worker));
   if (!news) return;
-  await db.setPref('avatars', [...state.avatars]);
+  await store.save('avatars', [...state.avatars]);
   // Mise à jour sur place : la liste garde son défilement, le clavier et les aperçus déjà chargés.
   for (const slot of document.querySelectorAll('[data-avatar]')) {
     const url = state.avatars.get(slot.dataset.avatar);
@@ -416,7 +416,7 @@ export async function syncRaindrop() {
     say('Lecture de tes favoris…');
     const bookmarks = await raindrop.bookmarks(token, collection, (n, total) => say(`${nf.format(n)} favoris lus${total ? ` sur ${nf.format(total)}` : ''}`));
     const { added, updated } = await saveEntries(bookmarks.map((b) => enrichEntryFromCatalog(entryFromBookmark(b), state.catalog)));
-    await db.setPref('raindropSyncedAt', Date.now());
+    await store.save('raindropSyncedAt', Date.now());
     syncStatus = '';
     await changed();
     enrichPending();

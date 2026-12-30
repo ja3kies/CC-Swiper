@@ -1,6 +1,6 @@
 // Liens d’une fiche créateur (Patreon, Tumblr…), gardés sur cet appareil.
 import { html, set, $, toast } from './dom.js';
-import { state, changed } from './state.js';
+import { state, changed, store } from './state.js';
 import { creatorProfileUrl, normalizeCreatorName } from '../core/links.js';
 import { siteOf } from '../core/sites.js';
 import * as db from '../core/db.js';
@@ -30,7 +30,7 @@ async function save(name, urls) {
   forget(name);
   if (urls.length) state.creatorPages.set(name, urls);
   // Les nouveaux logos de profil sont affichés à côté de l’avatar existant ; ne pas l’effacer.
-  await db.setPref('creatorPages', [...state.creatorPages]);
+  await store.save('creatorPages', [...state.creatorPages]);
   await changed();
   paint(name);
 }
@@ -59,7 +59,7 @@ export async function renameCreator(oldName, newName) {
   if (!oldKey || !newKey) { toast('Nom de créateur invalide.'); return false; }
   if (oldKey !== newKey) { toast('Pour éviter de fusionner deux créateurs différents, cette correction ne peut modifier que la graphie du même nom.'); return false; }
   state.creatorNameOverrides.set(oldKey, name);
-  await db.setPref('creatorNameOverrides', [...state.creatorNameOverrides]);
+  await store.save('creatorNameOverrides', [...state.creatorNameOverrides]);
   const rows = await db.getAll('entries');
   const updates = rows.filter((row) => normalizeCreatorName(row.creator) === oldKey && !row.userCreator)
     .map((row) => ({ ...row, creator: name, userCreator: true }));
@@ -68,12 +68,12 @@ export async function renameCreator(oldName, newName) {
   if (pages.length) {
     forget(oldName);
     state.creatorPages.set(name, pages.slice(0, 6));
-    await db.setPref('creatorPages', [...state.creatorPages]);
+    await store.save('creatorPages', [...state.creatorPages]);
   }
   const oldAvatar = state.avatars.get(oldName);
   if (oldAvatar && !state.avatars.has(name)) {
     state.avatars.set(name, oldAvatar);
-    await db.setPref('avatars', [...state.avatars]);
+    await store.save('avatars', [...state.avatars]);
   }
   await changed();
   toast(`Nom corrigé sur ${updates.length} fiche(s).`);

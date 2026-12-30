@@ -28,8 +28,8 @@ function shelf(title, items, href, more = 'Tout voir', sub = '') {
 let turn = 0;
 let heroMounted = false;
 export function nextHero() { turn++; discover.update(); $('[data-action="hero-next"]')?.focus({ preventScroll: true }); }
-const lookCard = (it, cls) => html`<a class="loge-item ${cls}" href="${link({ item: it.id })}" title="${it.title}">
-  <span class="card-media loge-frame">${media(it, { eager: true })}</span>
+const lookCard = (it, cls, eager = false) => html`<a class="loge-item ${cls}" href="${link({ item: it.id })}" title="${it.title}">
+  <span class="card-media loge-frame">${media(it, { eager })}</span>
   <span class="loge-info"><strong>${it.title}</strong><small>${it.creator || it.category || 'Sans créateur'}</small></span></a>`;
 
 export const discover = {
@@ -59,7 +59,7 @@ export const discover = {
         </div>
         ${picked.length ? html`<div class="discover-stage">
           <div class="discover-collage">
-            ${main ? lookCard(main, 'loge-main') : ''}
+            ${main ? lookCard(main, 'loge-main', true) : ''}
             <div class="loge-minis">${minis.map((it) => lookCard(it, 'loge-mini'))}</div>
           </div>
           <div class="discover-stage-foot">

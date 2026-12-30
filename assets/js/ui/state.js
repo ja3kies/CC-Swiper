@@ -31,8 +31,10 @@ export const store = createStore({ db, state, rebuild, redraw: () => state.reren
 
 export async function reload() {
   // Une note en cours d’écriture ne doit pas être écrasée par l’ancienne valeur relue.
+  if (store.pendingNotes()) { try { await store.flushNotes(); } catch { /* on garde les notes en mémoire */ } }
   const pendingNotes = store.pendingNotes();
-  if (pendingNotes) { try { await store.flushNotes(); } catch { /* on garde les notes en mémoire */ } }
+  // Les favoris, le panier et les pages en cours d’écriture sont finis avant de relire la base.
+  await store.flush().catch(() => {});
   const [thumbs, matches, entries, files, collections, handles, favorites, notes, blobs, pages, cart, avatars, creatorPages, creatorNameOverrides] = await Promise.all([
     db.getAll('thumbs'), db.getAll('matches'), db.getAll('entries'), db.getAll('files'), db.getAll('collections'),
     db.getAll('handles'), db.pref('favorites', []), db.pref('notes', []), db.getAll('blobs'), db.pref('pages', []), db.pref('cart', []), db.pref('avatars', []), db.pref('creatorPages', []), db.pref('creatorNameOverrides', []),
@@ -59,7 +61,7 @@ async function repairLinks() {
     fixed++;
   }
   if (!fixed) return;
-  await db.setPref('pages', [...state.pages]);
+  await store.save('pages', [...state.pages]);
   rebuild();
 }
 
