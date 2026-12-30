@@ -1527,3 +1527,8 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
   .shop-filters details[open] { padding-bottom: var(--s3); }
 }
 @media (max-width: 859px) { #who .chips, #who.chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #who .chip { flex: none; } }
+@media (max-width: 600px) {
+  .page-head .row:has([data-action='spin']) { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); width: 100%; }
+  .page-head .row .btn[data-action='spin'] { grid-column: 1 / -1; }
+  .page-head .row:has([data-action='spin']) .btn:not(.go) { min-width: 0; padding: 8px 10px; font-size: 13px; line-height: 1.25; white-space: normal; text-align: center; }
+}
