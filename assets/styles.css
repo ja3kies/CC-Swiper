@@ -1532,3 +1532,15 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
   .page-head .row .btn[data-action='spin'] { grid-column: 1 / -1; }
   .page-head .row:has([data-action='spin']) .btn:not(.go) { min-width: 0; padding: 8px 10px; font-size: 13px; line-height: 1.25; white-space: normal; text-align: center; }
 }
+/* V29 mobile : un créateur par ligne. */
+@media (max-width: 600px) {
+  .maker-grid:has(.creator-cell) { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+  .creator-cell { flex-direction: row; padding: var(--s2) var(--s3); text-align: left; border-radius: 16px; }
+  .creator-cell .maker { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: var(--s3); align-content: center; justify-items: start; flex: 1; min-width: 0; }
+  .creator-cell .maker-visual { grid-row: 1 / span 3; width: 56px; height: 56px; margin: 0; }
+  .creator-cell .portrait { width: 56px; height: 56px; border-radius: 18px; font-size: 22px; }
+  .creator-cell .maker strong { min-height: 0; align-self: end; }
+  .creator-cell .maker small { align-self: start; }
+  .creator-cell .creator-links { margin: 0; flex: none; flex-wrap: nowrap; }
+  .creator-cell .creator-links .note { max-width: 9ch; font-size: 11px; text-align: right; }
+}
