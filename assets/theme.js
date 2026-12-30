@@ -25,6 +25,11 @@
   }
 
   function label(theme) {
+    // Un bouton peut fournir ses libellés (pages anglaises) ; sinon, texte français par défaut.
+    if (button && button.dataset) {
+      var custom = theme === 'dark' ? button.dataset.labelLight : button.dataset.labelDark;
+      if (custom) return custom;
+    }
     return theme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre';
   }
 

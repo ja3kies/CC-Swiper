@@ -47,5 +47,7 @@ export const replaceWhere = (name, predicate, rows) => tx(name, 'readwrite', (s)
 });
 export const pref = async (key, fallback) => (await get('prefs', key))?.value ?? fallback;
 export const setPref = (key, value) => put('prefs', { key, value });
+/* Plusieurs préférences dans une seule transaction : tout passe ou rien. */
+export const setPrefs = (entries) => tx('prefs', 'readwrite', (s) => { for (const [key, value] of entries) s.put({ key, value }); });
 /* Vide chaque magasin : plus sûr que supprimer la base, qui attend les autres onglets. */
 export const wipe = () => Promise.all(Object.keys(STORES).map((name) => tx(name, 'readwrite', (s) => s.clear())));
