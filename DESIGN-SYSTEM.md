@@ -18,9 +18,13 @@ Thème sombre (`:root[data-theme='dark']`) : fond `#0D0924`, surfaces `#1A1439`,
 
 Mouvement : mascotte qui flotte, cœur qui éclate, fiche qui se soulève, losange qui tourne, tirage de la cabine, plumbob de l’émoticône d’erreur et boucle du chargement qui tournent sur eux-mêmes (`assets/brand/emotes/*-spin.svg`). Tout s’arrête avec « réduire les animations ».
 
-Mouvement emprunté aux références validées (`transitions.dev`, `beui.dev`, `affectui`, `bencho.dev`), en CSS simple, sans React ni dépendance : pages catalogue en fondu croisé d’une page à l’autre (`@view-transition`), entrée en cascade des douze premiers éléments d’une liste, titre de CC qui se souligne du bord gauche, pastille d’onglet qui glisse sur la vignette active de la galerie, squelette discret puis fondu quand la grande image change, losanges d’état qui éclosent, secousse courte du champ d’adresse en erreur, boîte de la fiche qui s’ouvre en douceur. Tout obéit à « réduire les animations ».
+Mouvement (V26) : quatre courbes partagées dans `assets/styles.css` (`--ease-out`, `--ease-in`, `--ease-spring`, `--ease-snap`), jamais de `linear`. En-tête : capsule, marque, liens puis outils entrent en cascade ; les menus s’ouvrent en ressort avec liens échelonnés et se ferment plus vite ; la bascule de thème croise les icônes lune/soleil ; la capsule s’efface après 140 px de descente et revient dès que l’on remonte (désactivé sur mobile, avec un menu ouvert, dans la recherche ou si les animations sont réduites). Loge Découvrir : repère, titre, texte, actions, puces, chiffres (comptés en JS) puis cartes entrent en cascade ; une fois posée, elle respire (losange, cadre des cartes au survol) ; le tirage suivant entre en .62 s et sort en .36 s.
+
+Menu Boutique (V27b) : reprend les codes du prototype B. Panneau blanc (`var(--white)`, bord 16 px, ombre douce, min 248 px), liens encre avec flèche `→` qui avance au survol, fond `--paper` au survol, rayon actif en cobalt clair. Ouverture depuis le déclencheur : fondu + `translateY(-6px)` + `scale(.97)` en .28 s, liens échelonnés de .035 s (opacité + translation), fermeture plus rapide. En thème sombre, panneau indigo profond cohérent avec la capsule (mêmes liens clairs, actif gem). Sur mobile, le panneau s’ouvre au-dessus de la barre du bas.
 
 Fiche d’un CC : une seule action principale pleine cobalt (52 px de haut, pleine largeur de la colonne), des groupes secondaires séparés par un filet et un titre court (règle des majuscules, comme les groupes de la colonne de rayons), les quatre états en losanges colorés, et « Du même créateur » en pleine largeur sous les deux colonnes. Le coffre vide le dit en une ligne (« Aucun fichier rangé ici pour ce CC. ») au lieu de laisser un vide.
+
+Mouvement emprunté aux références validées (`transitions.dev`, `beui.dev`, `affectui`, `bencho.dev`), en CSS simple, sans React ni dépendance : pages catalogue en fondu croisé d’une page à l’autre (`@view-transition`), entrée en cascade des douze premiers éléments d’une liste, titre de CC qui se souligne du bord gauche, pastille d’onglet qui glisse sur la vignette active de la galerie, squelette discret puis fondu quand la grande image change, losanges d’état qui éclosent, secousse courte du champ d’adresse en erreur, boîte de la fiche qui s’ouvre en douceur. Tout obéit à « réduire les animations ».
 
 ## Typographie des textes courts (règle unique, FR et EN)
 
@@ -31,3 +35,17 @@ Tous les textes courts de l’interface prennent une majuscule au début de chaq
 - **Les titres de CC et les noms de créateurs ne changent jamais** : ils sont exclus de la règle (`.card-title`, `.poster-name`, `.poster-by`, `.card-meta`, `#detailTitle`, `#remoteTitle`, `.byline-creator`, `#makerHead h1`, `.creator-cell`, `.casting-card`, `.suggest`, `.batch-list`, `.loge-item`) ou marqués `data-keep-case` quand ils sont dynamiques (pseudo dans une pastille de filtre actif, nom de collection, titre saisi, question longue).
 - **Un mot composé ou un nom propre s’écrit toujours pareil** (ex. « CC », « Sims 4 », « CurseForge ») : la règle ne change jamais les autres lettres, seulement la première de chaque mot.
 - **Pour ajouter un texte court** : utiliser l’un des sélecteurs de la règle. Pour un contenu dynamique ou une phrase, ajouter l’élément aux exceptions ou poser `data-keep-case`.
+
+
+## Références d’interface validées (à consulter avant tout nouveau design)
+
+Jan a validé ces bibliothèques comme références de mouvement et de style. Le site reste en JavaScript simple : on reprend les idées, les rythmes et les styles, jamais le code React.
+
+- **Transitions.dev — https://transitions.dev/library.html** : transitions prêtes à copier (menu qui s’ouvre depuis son déclencheur, pastille d’onglet qui glisse, squelette qui se fond dans le contenu, nombre qui roule, secousse d’erreur).
+- **beui.dev — https://beui.dev/** : composants animés gratuits, règles de mouvement, respect de « réduire les animations ».
+- **Bencho — https://bencho.dev/blocks** : blocs interactifs gratuits (carrousel au glissement, carte qui s’incline, accordéon d’images).
+- **Affect UI — https://www.affectui.com/components** : dropdown-menu, segmented-control, hover-card, badge, skeleton, kbd.
+- **HorizonX — https://horizonx.so/explore** : catalogues de kits animés.
+- **Motion Sites — https://www.motionsites.ai/templates/all** : catalogues de templates animés.
+
+Règles communes à garder : une seule idée de mouvement par élément, entrée en 2 ou 3 propriétés ensemble, sortie plus rapide que l’entrée, échelonnement court (30 à 60 ms), courbes non linéaires, et arrêt complet avec `prefers-reduced-motion: reduce`. Les menus s’ouvrent depuis leur déclencheur (origine en haut, près du bouton).
