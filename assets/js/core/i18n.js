@@ -10,7 +10,7 @@ const ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
    prépositions et les conjonctions de coordination (FR et EN) ; le premier mot garde sa majuscule.
    Elle s’applique en JS, car le CSS ne peut pas sauter de mots (`text-transform: capitalize`
    mettait une majuscule à « sur », « et », « de »…). Les sélecteurs reprennent l’ancienne règle CSS. */
-const TITLE_SEL = 'h1, h2, h3, h4, th, legend, summary, select, option, .btn, button, label, .chip, .pill, .quiet, .tabs a, .tabs button, .main-nav a, .connect-link, .nav-menu a, .setting-name, .rayon-name, .quickstart strong, .card-state, .cue-img, .footer h2, .footer-nav a, .state-legend-title, .state-legend-item, .detail .states li, .discover-eyebrow, .discover-stats span, .shop-filter-group h3';
+const TITLE_SEL = 'h1, h2, h3, h4, th, legend, summary, select, option, .btn, button, label, .chip, .pill, .quiet, .tabs a, .tabs button, .main-nav a, .connect-link, .nav-menu a, .setting-name, .rayon-name, .quickstart strong, .card-state, .cue-img, .footer h2, .footer-nav a, .state-legend-title, .state-legend-item, .detail .states li, .discover-stats span, .shop-filter-group h3';
 const KEEP_SEL = '.card-title, .poster-name, .poster-by, .card-meta, #detailTitle, #remoteTitle, .byline-creator, #makerHead h1, .catalog-name, .catalog-title, .catalog-tile strong, .discover-intro h1, .suggest, .batch-list label, .batch-list strong, .batch-list small, .creator-cell, .casting-card, .source-form label, label small, label p, .legal p, .quickstart span, .loge-item, input, textarea, select[data-param="creator"], select[data-param="creator"] option, [data-keep-case], .initial, .portrait';
 /* Prépositions (y compris « au », « aux », « du », « des », « d’ », « jusqu’ ») et conjonctions de coordination. */
 const SMALL_WORDS = new Set([
@@ -153,7 +153,9 @@ const EN = {
   'Fermer le panier': 'Close cart',
   // Accueil / Découvrir
   'Trouve tes CC.': 'Find your CC.',
-  'Range-les. Installe-les.': 'Sort them. Install them.',
+  'Range-les.': 'Sort them.',
+  'Installe-les.': 'Install them.',
+  'Tes liens et tes fichiers restent sur ton appareil.': 'Your links and files stay on your device.',
   'Parcours le catalogue, ouvre la page du créateur et télécharge ce qui te plaît. Oobega retient tes liens et installe tes fichiers dans le dossier Mods. Tout reste sur ton appareil.': 'Browse the catalogue, open the creator’s page and download what you like. Oobega keeps your links and installs your files into the Mods folder. Everything stays on your device.',
   'Trouver un CC': 'Find a CC',
   'Recherches courantes': 'Common searches',

@@ -801,20 +801,19 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
 @keyframes cascade-in { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
 /* Rotation de la loge : glissement latéral ; les cartes qui sortent à gauche s'effacent dans le blanc. */
 .loge-slide { position: absolute; inset: 0; }
-.loge-ghost { z-index: 4; pointer-events: none; }
-.loge-slide.enter-next { animation: loge-next-in .5s cubic-bezier(.2, .8, .2, 1) both; }
-.loge-slide.enter-prev { animation: loge-prev-in .5s cubic-bezier(.2, .8, .2, 1) both; }
-.loge-slide.leave-next { animation: loge-next-out .5s cubic-bezier(.4, 0, .7, 1) both;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 55%); mask-image: linear-gradient(to right, transparent 0%, #000 55%);
-  -webkit-mask-size: 200% 100%; mask-size: 200% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.loge-ghost { pointer-events: none; }
+.loge-slide.enter-next { animation: loge-next-in .7s cubic-bezier(.2, .8, .2, 1) .35s both; }
+.loge-slide.enter-prev { animation: loge-prev-in .7s cubic-bezier(.2, .8, .2, 1) .2s both; }
+.loge-lane { --reach: min(46vw, 720px); position: absolute; z-index: 4; pointer-events: none; inset: -40px -14px -40px calc(-1 * var(--reach));
+  -webkit-mask-image: linear-gradient(to right, transparent 8%, #000 calc(var(--reach) + 40px)); mask-image: linear-gradient(to right, transparent 8%, #000 calc(var(--reach) + 40px)); }
+.loge-lane .loge-slide { inset: 40px 14px 40px var(--reach); }
+.loge-slide.leave-next { animation: loge-next-out .95s cubic-bezier(.4, .1, .5, 1) both; }
 .loge-slide.leave-prev { animation: loge-prev-out .5s cubic-bezier(.4, 0, .7, 1) both; }
-@keyframes loge-next-in { from { opacity: 0; translate: 56px 0; } to { opacity: 1; translate: 0 0; } }
-@keyframes loge-next-out {
-  from { opacity: 1; translate: 0 0; -webkit-mask-position: 100% 0; mask-position: 100% 0; }
-  to { opacity: 0; translate: -84px 0; -webkit-mask-position: 0% 0; mask-position: 0% 0; }
-}
+@keyframes loge-next-in { from { opacity: 0; translate: 90px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes loge-next-out { 0% { opacity: 1; translate: 0 0; } 65% { opacity: 1; } 100% { opacity: 0; translate: calc(-100% - 120px) 0; } }
 @keyframes loge-prev-in { from { opacity: 0; translate: -84px 0; } to { opacity: 1; translate: 0 0; } }
-@keyframes loge-prev-out { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 56px 0; } }
+@keyframes loge-prev-out { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 90px 0; } }
+@media (max-width: 859px) { .loge-lane { --reach: 40px; } }
 @media (max-width: 1400px) {
   .discover-hero.hero-cascade .discover-collage { min-height: 600px; }
 }
@@ -1307,21 +1306,6 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 .hero-cascade.hero-settled .loge-item:hover .loge-frame, .hero-cascade.hero-settled .loge-item:focus-visible .loge-frame { animation-play-state: paused; }
 @keyframes hero-frame-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 
-/* Tirage de la loge : entrée ample, sortie plus rapide et plus courte */
-.loge-slide.enter-next { animation: loge-next-in .62s var(--ease-out) both; }
-.loge-slide.enter-prev { animation: loge-prev-in .62s var(--ease-out) both; }
-.loge-slide.leave-next { animation: loge-next-out .36s var(--ease-in) both;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 55%); mask-image: linear-gradient(to right, transparent 0%, #000 55%);
-  -webkit-mask-size: 200% 100%; mask-size: 200% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-.loge-slide.leave-prev { animation: loge-prev-out .36s var(--ease-in) both; }
-@keyframes loge-next-in { from { opacity: 0; translate: 86px 0; scale: .94; rotate: 1.6deg; } to { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; } }
-@keyframes loge-next-out {
-  from { opacity: 1; translate: 0 0; scale: 1; -webkit-mask-position: 100% 0; mask-position: 100% 0; }
-  to { opacity: 0; translate: -72px 0; scale: .95; -webkit-mask-position: 0% 0; mask-position: 0% 0; }
-}
-@keyframes loge-prev-in { from { opacity: 0; translate: -86px 0; scale: .94; rotate: -1.6deg; } to { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; } }
-@keyframes loge-prev-out { from { opacity: 1; translate: 0 0; scale: 1; } to { opacity: 0; translate: 86px 0; scale: .95; } }
-
 /* ——— V27 — Menu Boutique : codes du prototype B (panneau blanc, entrée douce et légère) ——— */
 .nav-item.has-menu > .nav-menu {
   left: 50%; width: max-content; min-width: 248px; margin-top: 12px; padding: 8px; gap: 2px;
@@ -1423,3 +1407,22 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 @media (min-width: 860px) { .masthead .main-nav { align-items: center; } .masthead .main-nav a[data-nav] { display: flex; align-items: center; justify-content: center; } }
 .discover-quick .quick-tile .poster-by { display: none; }
 .discover-quick .quick-tile .poster-name { font-size: 10px; line-height: 1.2; }
+
+/* V27 : un grand titre, une action principale, le reste en retrait. Le texte passe devant la vitrine qui sort. */
+.discover-intro { position: relative; z-index: 2; }
+.discover-stage { position: relative; z-index: 1; }
+.discover-intro h1 { font-size: clamp(44px, 5.6vw, 92px); line-height: .98; letter-spacing: -.045em; margin-bottom: var(--s5); }
+.discover-intro h1 span { display: block; }
+.discover-lead { font-size: 18px; margin-bottom: var(--s5); }
+.discover-actions { align-items: center; gap: var(--s5); margin-bottom: 0; }
+.discover-actions .btn.go { min-height: 56px; padding: 0 34px; font-size: 17px; }
+.discover-actions .btn:not(.go) { min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-decoration: underline; text-underline-offset: 5px; }
+.discover-stats { border-top: 0; margin-top: var(--s2); }
+.discover-stats li { flex-direction: row; align-items: baseline; gap: 5px; min-width: 0; }
+.discover-stats strong { font-size: 16px; }
+@media (min-width: 860px) {
+  .masthead .main-nav { margin-inline: auto; gap: clamp(0px, 1vw, 16px); }
+  .masthead .search { margin-left: 0; }
+}
+@media (max-width: 859px) { .discover-intro h1 { font-size: clamp(38px, 11.6vw, 60px); } }
+@media (max-width: 859px) { .discover-intro-foot { padding-top: var(--s5); } }

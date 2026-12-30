@@ -86,7 +86,7 @@ function swapHero(picked, dir) {
   set(box, heroSlide(picked));
   const next = box.firstElementChild;
   if (!next) return;
-  collage.querySelector('.loge-ghost')?.remove();
+  collage.querySelector('.loge-lane')?.remove();
   if (noMotion()) { current.replaceWith(next); return; }
   const ghost = current.cloneNode(true);
   ghost.classList.remove('enter-next', 'enter-prev');
@@ -95,13 +95,17 @@ function swapHero(picked, dir) {
   for (const el of ghost.querySelectorAll('a, button')) el.tabIndex = -1;
   next.classList.add(dir > 0 ? 'enter-next' : 'enter-prev');
   const settle = () => next.classList.remove('enter-next', 'enter-prev');
-  next.addEventListener('animationend', settle, { once: true });
-  setTimeout(settle, 700);
+  next.addEventListener('animationend', (e) => { if (e.target === next) settle(); });
+  setTimeout(settle, 1100);
   current.replaceWith(next);
-  collage.append(ghost);
-  const done = () => ghost.remove();
-  ghost.addEventListener('animationend', done, { once: true });
-  setTimeout(done, 700);
+  // Couloir fixe et masqué : la carte glisse dedans, le fondu ne bouge pas avec elle.
+  const lane = document.createElement('div');
+  lane.className = 'loge-lane';
+  lane.append(ghost);
+  collage.append(lane);
+  const done = () => lane.remove();
+  ghost.addEventListener('animationend', (e) => { if (e.target === ghost) done(); });
+  setTimeout(done, 1200);
 }
 
 function stepHero(dir, manual = false) {
@@ -221,9 +225,8 @@ export const discover = {
     set($('#discover'), html`
       <section class="discover-hero hero-cascade">
         <div class="discover-intro">
-          <p class="discover-eyebrow"><span class="discover-eyebrow-gem" aria-hidden="true"></span>CC Sims 4 · La loge Oobega</p>
-          <h1>Trouve tes CC.<br>Range-les. Installe-les.</h1>
-          <p class="discover-lead">Parcours le catalogue, ouvre la page du créateur et télécharge ce qui te plaît. Oobega retient tes liens et installe tes fichiers dans le dossier Mods. Tout reste sur ton appareil.</p>
+          <h1><span>Trouve tes CC.</span> <span>Range-les.</span> <span>Installe-les.</span></h1>
+          <p class="discover-lead">Tes liens et tes fichiers restent sur ton appareil.</p>
           <div class="row discover-actions"><a class="btn go" href="#/boutique">Trouver un CC</a>
             <a class="btn" href="${secondary[1]}">${secondary[0]}</a></div>
           <div class="discover-intro-foot">
