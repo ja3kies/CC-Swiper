@@ -12,3 +12,7 @@ Tests (248 + 78), validation du catalogue, CI, fiche CC, favoris, panier, « Voi
 
 ## Non traité (chantiers, pas des pannes)
 Créateurs inconnus, aperçus manquants, aperçus au doigt, domaine propre.
+
+## Résultat
+- Les 5 défauts corrigés et revérifiés à 360 px et 1366 px.
+- Non vérifié : Safari, Firefox, vrai téléphone, lecteur d’écran, dossier Mods réel.

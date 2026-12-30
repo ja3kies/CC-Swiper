@@ -24,7 +24,9 @@ let mounted = '';
 function render() {
   const { path } = route();
   const moving = mounted && !mounted.startsWith(`${path}:`) && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  moving ? document.startViewTransition(paint) : paint();
+  if (!moving) return paint();
+  // La transition peut être annulée (fenêtre redimensionnée) : la page est quand même peinte.
+  document.startViewTransition(paint).ready.catch(() => {});
 }
 function paint() {
   let { path, params } = route();
