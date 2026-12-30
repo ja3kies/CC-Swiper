@@ -344,6 +344,20 @@ test('boutique : variante Rayons, repères de filtres et de cartes', () => {
   }
 });
 
+test('fiche CC : une action principale, des groupes et le créateur en pleine largeur', () => {
+  const d = read('assets/js/ui/detail.js');
+  const css = read('assets/styles.css');
+  assert.ok(d.includes('class="detail-get"'), 'detail.js : bloc d’action principal absent');
+  assert.ok(d.includes('pageButton(url, !main && i === 0)'), 'detail.js : première page non mise en avant');
+  assert.ok(d.includes('class="detail-group"'), 'detail.js : groupes secondaires absents');
+  assert.ok(d.includes('class="detail-more"'), 'detail.js : section Du même créateur absente');
+  assert.ok(d.includes('class="detail-foot"'), 'detail.js : pied de fiche absent');
+  assert.ok(d.includes('class="gem"'), 'detail.js : losanges d’état absents');
+  for (const cls of ['.detail-get', '.detail-group', '.detail-more', '.detail-foot']) {
+    assert.ok(css.includes(cls), `styles.css : style ${cls} absent`);
+  }
+});
+
 test('textes : pages de retrait et de confidentialité alignées sur le site réel', () => {
   const report = read('signaler.html');
   assert.equal(report.includes('ne stocke aucune image'), false, 'signaler.html nie encore les images rangées sur le site');

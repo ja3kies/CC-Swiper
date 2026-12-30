@@ -332,6 +332,7 @@ const EN = {
   'Mes notes': 'My notes',
   'Version, pack requis, idée de tenue': 'Version, required pack, outfit idea',
   'Du même créateur': 'More from this creator',
+  'Pages et liens': 'Pages and links',
   'Supprimer ce lien du coffre': 'Delete this link from the vault',
   'Aucune image disponible': 'No image available',
   // Mes Mods

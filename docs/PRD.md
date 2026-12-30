@@ -368,4 +368,8 @@ Répondre en français simple. Lire ce document et `README.md`.
 - Créateurs : les noms suivent l’écriture du catalogue (variante la plus fréquente). Un nom lu sur une page publique remplace le nom du catalogue seulement s’il est plus complet (majuscules, accents en plus) et sans caractère spécial (tirets, points, apostrophes, « & » admis) ; les titres de page restent utilisés.
 - Prototype : la préversion publique a été dépubliée et les fichiers jetables retirés ; variante B retenue après revue, A et C écartées.
 - Anglais : nouveaux libellés traduits. Cache service worker incrémenté. Garde ajoutée (`tests/site_audit.test.mjs`), test de fumée mis à jour.
-- Tests : 280 tests Node, 94 tests Python.
+- Tests : 281 tests Node, 94 tests Python.
+
+### V25 — Fiche CC : la pièce d’abord (30/12/2026)
+- Fiche d’un CC : une seule action principale (première page d’obtention ou bouton coffre/Mods en plein cobalt, 52 px), états en losanges sur une ligne, « Fiche non vérifiée » en pastille sous le créateur, groupes secondaires (Coffre, Collections, Fichiers, Mes notes, Pages et liens) séparés par un filet et un titre court, « Du même créateur » en pleine largeur, « Signaler » et « Supprimer ce lien » dans un pied discret. Galerie collante sur ordinateur ; image limitée à 46 % de la hauteur sur mobile. Direction et approches : `docs/superpowers/specs/2026-12-30-fiche-cc-design.md`, détail : `docs/PLAN-OOBEGA-V25.md`.
+- Anglais : « Pages et liens » traduit. Cache service worker incrémenté. Garde ajoutée (`tests/site_audit.test.mjs`).
