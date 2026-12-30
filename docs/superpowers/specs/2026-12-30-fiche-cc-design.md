@@ -9,7 +9,7 @@ La fiche d’un CC (fenêtre `?item=…`) sert à répondre à trois questions, 
 - **Une seule action principale** : le premier bouton d’obtention (téléchargement local, coffre ou page du créateur) est plein cobalt, large, plus grand (52 px). Les autres pages restent en contour.
 - **Trois temps de lecture** : en-tête (titre, créateur, catégorie, étiquette « Fiche non vérifiée » en pastille) ; bloc d’action (bouton principal, favoris, panier) ; groupes secondaires calmes (Coffre, Collections, Fichiers, Mes notes, Pages et liens) séparés par un filet et un titre court (règle des majuscules), comme les groupes de la colonne de rayons de la Boutique.
 - **Les états parlent le même langage que les cartes** : quatre losanges colorés (Enregistré, Source connue, Téléchargé, Installé) avec leur libellé, sur une ligne.
-- **L’image reste en place** : galerie collante à gauche sur ordinateur ; sur mobile, image limitée à 46 % de la hauteur d’écran pour voir le titre et le bouton plus tôt.
+- **L’image reste en place** : galerie collante à gauche sur ordinateur, bornée au bloc en deux colonnes ; sur mobile, l’image garde toute la largeur et le titre suit sans marge haute.
 - **Le créateur en pleine largeur** : « Du même créateur » passe sous les deux colonnes ; « Signaler cette fiche » et « Supprimer ce lien du coffre » rejoignent un pied discret.
 
 ## Ce qui ne change pas
