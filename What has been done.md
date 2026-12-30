@@ -192,4 +192,5 @@ Répondre en français simple. Lire ce fichier et `README.md`.
 - Boutique : une rangée de pastilles au-dessus du public montre les filtres actifs (recherche, rayon, sous-rayon, type, créateur, état, image, tendance). Un clic retire le filtre ; « Tout effacer » apparaît dès deux filtres. Détail : `docs/PLAN-OOBEGA-V19.md`.
 - Le panneau « Filtrer et trier » garde son état ouvert ou fermé quand l’entête est reconstruit (changement de rayon), y compris sous 860 px.
 - La liste « Où elle en est » est partagée entre le menu et les pastilles.
+- Relais (`worker.js`) : le délai de `describe` passe par un minuteur explicite, effacé à la fin. Sous Node 22 (CI), `AbortSignal.timeout` laissait la boucle d’événements se vider et six tests de relais échouaient ; ils passent maintenant sous Node 22 et Node 24.
 - Un test ajouté (265 tests Node). Cache service worker incrémenté.

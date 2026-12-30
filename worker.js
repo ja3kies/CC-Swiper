@@ -66,23 +66,29 @@ async function readPage(target, fetcher, signal) {
 
 /* Un seul délai pour toute la lecture (redirections et seconde page comprises). */
 export async function describe(target, fetcher = fetch, { signal, budgetMs = REQUEST_BUDGET_MS } = {}) {
-  const deadline = AbortSignal.timeout(budgetMs);
-  const total = signal ? AbortSignal.any([signal, deadline]) : deadline;
-  const page = await readPage(target, fetcher, total);
-  if (!page) return null;
-  const meta = parsePageMetadata(page.html, page.url);
-  if (parseLink(page.url)?.platform !== 'pinterest') return meta;
-  // Une épingle : on suit le lien vers la page du CC, une seule fois.
-  const json = page.html.match(/"link"\s*:\s*("https?:(?:[^"\\]|\\.){0,2000}")/);
-  let linked = meta.sourceUrl;
-  if (!linked && json) { try { linked = JSON.parse(json[1]); } catch { /* pas de lien */ } }
-  const next = linked && allowedTarget(linked);
-  if (!next || parseLink(next.href).platform === 'pinterest') return { ...meta, creator: '', sourceUrl: safeUrl(linked) };
-  const cc = await readPage(next, fetcher, total).catch(() => null);
-  const found = cc ? parsePageMetadata(cc.html, cc.url) : null;
-  return found
-    ? { ...found, url: meta.url, title: found.title === 'Sans titre' ? meta.title : found.title, cover: found.cover || meta.cover, sourceUrl: next.href }
-    : { ...meta, creator: '', sourceUrl: next.href };
+  // Minuteur explicite : il garde la boucle d’événements occupée pendant l’attente (Node 22 laisse filer AbortSignal.timeout).
+  const timer = new AbortController();
+  const deadline = setTimeout(() => timer.abort(new DOMException('délai dépassé', 'TimeoutError')), budgetMs);
+  const total = signal ? AbortSignal.any([signal, timer.signal]) : timer.signal;
+  try {
+    const page = await readPage(target, fetcher, total);
+    if (!page) return null;
+    const meta = parsePageMetadata(page.html, page.url);
+    if (parseLink(page.url)?.platform !== 'pinterest') return meta;
+    // Une épingle : on suit le lien vers la page du CC, une seule fois.
+    const json = page.html.match(/"link"\s*:\s*("https?:(?:[^"\\]|\\.){0,2000}")/);
+    let linked = meta.sourceUrl;
+    if (!linked && json) { try { linked = JSON.parse(json[1]); } catch { /* pas de lien */ } }
+    const next = linked && allowedTarget(linked);
+    if (!next || parseLink(next.href).platform === 'pinterest') return { ...meta, creator: '', sourceUrl: safeUrl(linked) };
+    const cc = await readPage(next, fetcher, total).catch(() => null);
+    const found = cc ? parsePageMetadata(cc.html, cc.url) : null;
+    return found
+      ? { ...found, url: meta.url, title: found.title === 'Sans titre' ? meta.title : found.title, cover: found.cover || meta.cover, sourceUrl: next.href }
+      : { ...meta, creator: '', sourceUrl: next.href };
+  } finally {
+    clearTimeout(deadline);
+  }
 }
 
 async function readTextLimited(request, maxBytes) {
