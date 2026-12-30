@@ -8,6 +8,7 @@ import { entryFromBookmark, mergeEntry, parseLink, withScheme, enrichEntryFromCa
 import { fetchPageMetadata } from '../core/page-meta.js';
 import * as secrets from '../core/secrets.js';
 import * as raindrop from '../connectors/raindrop.js';
+import { getLang } from '../core/i18n.js';
 
 export async function saveEntries(incoming, { force = false } = {}) {
   const existing = new Map((await db.getAll('entries')).map((e) => [e.id, e]));
@@ -464,6 +465,10 @@ export const connections = {
     if (!body || body.contains(document.activeElement) && document.activeElement.matches('input:not([type=file]), select')) return;
     const pill = (on) => html`<span class="pill ${on ? 'on' : ''}">${on ? 'Connecté' : 'Non connecté'}</span>`;
     set(body, html`
+      <section class="conn"><div><h2>Langue</h2></div><div>
+        <p>Choisis la langue de l’interface. Les titres et noms des CC ne sont pas traduits.</p>
+        <select data-lang-select aria-label="Langue"><option value="fr" ${getLang() === 'fr' ? 'selected' : ''}>Français</option><option value="en" ${getLang() === 'en' ? 'selected' : ''}>English</option></select></div></section>
+
       <section class="conn"><div><h2>Raindrop.io</h2>${pill(token)}</div><div>
         <p>Enregistre tes épingles Pinterest dans une collection Raindrop, puis importe-les. Une épingle reste une inspiration tant que la page du CC n’est pas connue. Pour qu’elle soit reliée automatiquement, colle l’adresse de la page dans la note du favori.</p>
         ${token ? html`<div class="row"><select data-pref="raindropCollection" aria-label="Collection à importer">${(raindropCollections || [{ id: chosen, title: chosen ? 'Collection choisie' : 'Tous les favoris' }]).map((c) => html`<option value="${c.id}" ${c.id === chosen ? 'selected' : ''}>${c.title}</option>`)}</select>

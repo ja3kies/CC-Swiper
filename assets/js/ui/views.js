@@ -281,7 +281,7 @@ export const shop = (remote) => ({
           <label>Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Images d’abord')}</select></label>
           <label class="check"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''}> Avec une image</label>
           <label class="check" title="Les créateurs les plus présents d’abord, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''}> Tendance</label>
-          <a class="clear" href="#/boutique">Effacer les filtres</a>
+          <a class="clear" href="#/boutique" hidden>Effacer les filtres</a>
         </div></details>
         <div><div id="shopActive"></div><div id="who"></div><div id="results"></div></div>
       </div>`;
@@ -297,6 +297,8 @@ export const shop = (remote) => ({
     const activeFilters = filterKeys.filter((k) => p[k]).length + (p.sort ? 1 : 0);
     const summary = $('.filters summary');
     if (summary) summary.textContent = activeFilters ? `Filtrer et trier (${activeFilters})` : 'Filtrer et trier';
+    const clear = $('.filters .clear');
+    if (clear) clear.hidden = !activeFilters;
     const panel = $('details.filters');
     if (panel && !panel.dataset.shopPanel) {
       panel.dataset.shopPanel = '1';
@@ -319,7 +321,8 @@ export const shop = (remote) => ({
     $('#shopCount').textContent = (rows.fuzzy ? `Résultats proches de « ${p.q} » : ` : '') + plural(rows.length, 'pièce');
     set($('#results'), rows.length
       ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}`
-      : empty('Rien dans ce rayon', 'Aucune pièce ne correspond à ces filtres.', filterKeys.some((k) => p[k]) ? html`<a class="btn primary" href="#/boutique">Effacer les filtres</a>` : '', 'filter'));
+      : p.q ? empty('Aucun résultat', 'Essaie un autre mot ou efface la recherche.', html`<a class="btn primary" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`, 'searching')
+        : empty('Rien dans ce rayon', 'Aucune pièce ne correspond à ces filtres.', filterKeys.some((k) => p[k]) ? html`<a class="btn primary" href="#/boutique">Effacer les filtres</a>` : '', 'filter'));
   },
 });
 
