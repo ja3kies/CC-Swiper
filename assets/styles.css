@@ -117,6 +117,9 @@ form .row > * { flex: 1 1 auto; }
   .masthead .search:focus-within { flex-basis: 250px; }
   .masthead .search:focus-within input[type=search] { padding: 0 44px 0 38px; cursor: text; color: var(--ink); }
   .masthead .search:focus-within input::placeholder { color: var(--ink-soft); }
+  /* La portée de recherche ne tient pas dans la barre repliée : elle reste cachée, puis revient quand la barre s’ouvre. */
+  .masthead .search select#searchScope { display: none; }
+  .masthead .search:focus-within select#searchScope { display: inline-block; }
 }
 @media (max-width: 1399px) {
   .masthead .connect-link { font-size: 13.5px; padding: 8px 8px; }
