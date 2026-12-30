@@ -355,3 +355,9 @@ Répondre en français simple. Lire ce document et `README.md`.
 - `docs/SPEC-APERCUS-TUMBLR.md` et `docs/OOBEGA-TUMBLR-AUDIT.md` sont fusionnés dans `docs/APERCUS-TUMBLR.md`.
 - Restent séparés : les plans datés `docs/PLAN-OOBEGA-V2.md` à `V19.md` (un plan par version), l’étude `docs/OOBEGA-RESEARCH-REFERENCES.md`, la conception d’origine `docs/superpowers/specs/`, les listes de travail `docs/NOMS-A-VERIFIER.md` (écrite par le workflow d’aperçus) et `docs/PAGES-CC-A-VERIFIER.md`, et l’image `docs/oobega-catalogue.png`.
 - Références mises à jour dans `README.md` et les plans datés ; aucun test, script ni workflow ne dépendait des anciens fichiers (sauf `docs/NOMS-A-VERIFIER.md`, conservé).
+
+### V23 — Revue d’utilisabilité (heuristiques de Nielsen) (30/12/2026)
+- Revue des pages réelles (Découvrir, Boutique, fiche, Créateurs, panier, Mes Mods, Connexions) sur ordinateur et mobile, en français et en anglais.
+- Corrigé : icône de recherche invisible dans le champ mobile ; langue accessible sur mobile dans Connexions et réglages ; crédit « aperçu officiel » traduit en anglais ; lien « Effacer les filtres » masqué quand aucun filtre n’est actif ; message « Aucun résultat » avec bouton « Effacer la recherche » ; boutons favori et panier des cartes à 44 px ; onglets de la Boutique sur plusieurs lignes sur mobile ; texte « oui/non » des états agrandi.
+- Laissé à décider : barre de navigation mobile à 6 entrées (texte à 11 px), actions destructrices sans annulation, aide à compléter, pages légales en français seulement.
+- Tests : 278 tests Node, 94 tests Python, test de fumée.

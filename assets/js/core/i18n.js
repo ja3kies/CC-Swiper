@@ -25,6 +25,7 @@ const EN = {
   // En-tête, navigation, pied de page
   'Aller au contenu': 'Skip to content',
   'Langue': 'Language',
+  'Choisis la langue de l’interface. Les titres et noms des CC ne sont pas traduits.': 'Choose the language of the interface. CC titles and creator names are not translated.',
   'Passer au thème sombre': 'Switch to dark theme',
   'Passer au thème clair': 'Switch to light theme',
   'Découvrir': 'Discover',
@@ -517,6 +518,7 @@ const RULES = [
   [/^(.+?) résultats? pour « (.+) »$/, (m, n, q) => `${plural(n, 'result', 'results')} for “${q}”`],
   [/^Résultats proches de « (.+) » : (.+)$/, (m, q, rest) => `Close matches for “${q}”: ${rest}`],
   [/^Image : (.+)$/, (m, credit) => `Image: ${credit}`],
+  [/^(.+?) — aperçu officiel$/, (m, who) => `${who} — official preview`],
   [/^Ouvrir le panier \(.+\)$/, () => 'Open cart'],
   [/^Ajouter aux favoris : (.+)$/, (m, t) => `Add to favorites: ${t}`],
   [/^Retirer des favoris : (.+)$/, (m, t) => `Remove from favorites: ${t}`],
@@ -623,17 +625,24 @@ export function localize(root = document) {
 function languageUi(win) {
   const doc = win.document;
   doc.documentElement.lang = lang;
-  const select = doc.getElementById('langSelect');
-  if (!select) return;
   const options = [['fr', 'Français'], ['en', 'English']];
-  select.replaceChildren(...options.map(([value, label]) => {
-    const option = doc.createElement('option');
-    option.value = value;
-    option.textContent = label;
-    return option;
-  }));
-  select.value = lang;
-  select.addEventListener('change', () => {
+  const fill = (select) => {
+    if (select.options.length !== options.length) {
+      select.replaceChildren(...options.map(([value, label]) => {
+        const option = doc.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        return option;
+      }));
+    }
+    select.value = lang;
+  };
+  const selects = doc.querySelectorAll('#langSelect, [data-lang-select]');
+  for (const select of selects) fill(select);
+  if (!selects.length && !doc.addEventListener) return;
+  doc.addEventListener('change', (event) => {
+    const select = event.target?.closest?.('#langSelect, [data-lang-select]');
+    if (!select) return;
     try { win.localStorage.setItem(STORAGE_KEY, select.value); } catch { /* navigation privée */ }
     win.location.reload();
   });
