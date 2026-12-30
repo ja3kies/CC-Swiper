@@ -3,7 +3,7 @@ import { fetchAvatars } from './connections.js';
 import { html, set, $, icon, nf, plural } from './dom.js';
 import { card, grid, empty, media, tint, skeleton } from './card.js';
 import { state, route, link, thumbUrl, shownCount } from './state.js';
-import { query, VIEWS, creators, inVault, collator, norm, pagesOf, isUserCategory, isUserSubcategory, displayCategory } from '../core/library.js';
+import { query, VIEWS, creators, inVault, collator, norm, pagesOf, STATES, isUserCategory, isUserSubcategory, displayCategory, displaySubcategory } from '../core/library.js';
 import { discoverModel, trendList, RAYON_LABELS } from '../core/discover.js';
 import { KINDS, AUDIENCES } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
@@ -240,44 +240,73 @@ export const creatorsView = {
 
 export const SOURCES = [['', 'Catalogue'], ['curseforge', 'CurseForge'], ['nexus', 'Nexus Mods'], ['tsr', 'The Sims Resource']];
 const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview', 'who', 'trend'];
+const SHOP_STATES = [['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon coffre'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']];
+const STATE_LABELS = Object.fromEntries(SHOP_STATES);
+// Légende des losanges d’état, sous les filtres de la Boutique.
+const legend = () => html`<p class="state-legend" aria-label="Légende des losanges d’état"><span class="state-legend-title">Losanges d’état :</span>${STATES.map((s) => html`<span class="state-legend-item"><i class="lg ${s.key}" aria-hidden="true"></i>${s.label}</span>`)}</p>`;
+
+// Pastilles des filtres actifs : un clic retire le filtre. Le public reste dans ses propres pastilles.
+const activeChips = (p) => {
+  const chip = (label, changes) => html`<a class="chip" href="${link(changes)}" aria-label="Retirer : ${label}">${label} <span aria-hidden="true">×</span></a>`;
+  const list = [];
+  if (p.q) list.push(chip(`« ${p.q} »`, { q: '', n: '' }));
+  if (p.category) list.push(chip(displayCategory(p.category), { category: '', subcategory: '', n: '' }));
+  if (p.subcategory) list.push(chip(displaySubcategory(p.subcategory), { subcategory: '', n: '' }));
+  if (p.kind) list.push(chip(KINDS[p.kind] || p.kind, { kind: '', n: '' }));
+  if (p.creator) list.push(chip(p.creator, { creator: '', n: '' }));
+  if (p.state) list.push(chip(STATE_LABELS[p.state] || p.state, { state: '', n: '' }));
+  if (p.preview) list.push(chip('Avec une image', { preview: '', n: '' }));
+  if (p.trend) list.push(chip('Tendance', { trend: '', n: '' }));
+  return list.length ? html`<nav class="chips active-filters" aria-label="Filtres actifs">${list}${list.length > 1 ? html`<a class="chip danger" href="#/boutique">Tout effacer</a>` : ''}</nav>` : '';
+};
 
 export const shop = (remote) => ({
   title: 'Boutique',
-  // Le sous-rayon dépend du rayon : on reconstruit l’entête quand le rayon change.
+  // Le sous-rayon dépend du rayon : la colonne de filtres est reconstruite quand le rayon change.
   key: (p) => p.source || `catalogue:${p.category || ''}`,
   shell(p) {
-    const tabs = html`<nav class="tabs" aria-label="Sources">${SOURCES.map(([id, label]) => html`<a href="${`#/boutique${id ? '?source=' + id : ''}`}" aria-current="${(p.source || '') === id}">${label}</a>`)}</nav>`;
-    if (p.source) return html`<header class="page-head"><h1>Boutique</h1></header>${tabs}${remote.shell(p)}`;
     const items = catalogueItems();
+    const tabs = html`<nav class="tabs" aria-label="Sources">${SOURCES.map(([id, label]) => html`<a href="${`#/boutique${id ? '?source=' + id : ''}`}" aria-current="${(p.source || '') === id}">${label}${id === '' ? html` <span>${nf.format(items.length)}</span>` : ''}</a>`)}</nav>`;
+    if (p.source) return html`<header class="page-head"><h1>Boutique</h1></header>${tabs}${remote.shell(p)}`;
     const scoped = p.category ? items.filter((i) => i.category === p.category) : items;
-    return html`<header class="page-head"><h1>Boutique</h1><p id="shopCount" role="status"></p></header>${tabs}
+    const isSet = (key) => (p[key] ? 'is-set' : '');
+    return html`<header class="page-head"><h1>Boutique</h1></header>${tabs}
       <div class="shop">
-        <details class="filters" ${matchMedia('(min-width: 860px)').matches ? 'open' : ''}><summary>Filtrer et trier</summary><div class="filter-row">
-          <label>Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label>
-          <label>Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category').filter(isUserCategory), p.category, 'Tous les rayons')}</select></label>
-          <label>Sous-rayon<select data-param="subcategory">${options(unique(scoped, 'subcategory').filter(isUserSubcategory), p.subcategory, 'Tous les sous-rayons')}</select></label>
-          <label>Type de pièce<select data-param="kind">${options(Object.entries(KINDS), p.kind, 'Tous les types')}</select></label>
-          <label>Créateur<select data-param="creator">${options(unique(items, 'creator'), p.creator, 'Tous les créateurs')}</select></label>
-          <label>Où elle en est<select data-param="state">${options([['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon coffre'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']], p.state, 'Peu importe')}</select></label>
-          <label>Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Images d’abord')}</select></label>
-          <label class="check"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''}> Avec une image</label>
-          <label class="check" title="Les créateurs les plus présents d’abord, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''}> Tendance</label>
-          <a class="clear" href="#/boutique">Effacer les filtres</a>
-        </div></details>
-        <div><div id="who"></div><div id="results"></div></div>
+        <aside class="shop-filters" aria-label="Filtres et tri">
+          <h2 class="shop-filters-title">Filtres</h2>
+          <div class="shop-filter-group"><label class="${isSet('q')}">Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label></div>
+          <div class="shop-filter-group"><h3>Rayon</h3>
+            <label class="${isSet('category')}">Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category').filter(isUserCategory), p.category, 'Tous les rayons')}</select></label>
+            <label class="${isSet('subcategory')}">Sous-rayon<select data-param="subcategory">${options(unique(scoped, 'subcategory').filter(isUserSubcategory), p.subcategory, 'Tous les sous-rayons')}</select></label></div>
+          <div class="shop-filter-group"><h3>Pièce et créateur</h3>
+            <label class="${isSet('kind')}">Type de pièce<select data-param="kind">${options(Object.entries(KINDS), p.kind, 'Tous les types')}</select></label>
+            <label class="${isSet('creator')}">Créateur<select data-param="creator">${options(unique(items, 'creator'), p.creator, 'Tous les créateurs')}</select></label></div>
+          <div class="shop-filter-group"><h3>État et tri</h3>
+            <label class="${isSet('state')}">Où elle en est<select data-param="state">${options(SHOP_STATES, p.state, 'Peu importe')}</select></label>
+            <label class="${isSet('sort')}">Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Images d’abord')}</select></label>
+            <label class="check ${isSet('preview')}"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''}> Avec une image</label>
+            <label class="check ${isSet('trend')}" title="Les créateurs les plus présents d’abord, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''}> Tendance</label></div>
+          <a class="btn small shop-reset" href="#/boutique">Tout effacer</a>
+          ${legend()}
+        </aside>
+        <div class="shop-main">
+          <div class="shop-result-head"><strong id="shopCount" role="status"></strong><span class="note" id="shopContext"></span></div>
+          <div id="shopActive"></div><div id="who"></div><div id="results"></div>
+        </div>
       </div>`;
   },
   update(p) {
     if (p.source) return remote.update(p);
     // Les champs suivent l’adresse (retour arrière, liens), sauf celui en cours de saisie.
-    for (const el of document.querySelectorAll('.filters [data-param]')) {
-      if (el === document.activeElement) continue;
-      if (el.type === 'checkbox') el.checked = !!p[el.dataset.param]; else el.value = p[el.dataset.param] || '';
+    // Un filtre réglé se voit : son libellé et son champ prennent l’accent.
+    for (const el of document.querySelectorAll('.shop-filters [data-param]')) {
+      if (el !== document.activeElement) {
+        if (el.type === 'checkbox') el.checked = !!p[el.dataset.param]; else el.value = p[el.dataset.param] || '';
+      }
+      const active = el.type === 'checkbox' ? el.checked : !!p[el.dataset.param];
+      el.closest('label')?.classList.toggle('is-set', active);
     }
-    // Sur mobile le panneau est replié : le résumé dit combien de réglages sont actifs.
-    const activeFilters = filterKeys.filter((k) => p[k]).length + (p.sort ? 1 : 0);
-    const summary = $('.filters summary');
-    if (summary) summary.textContent = activeFilters ? `Filtrer et trier (${activeFilters})` : 'Filtrer et trier';
+    set($('#shopActive'), activeChips(p));
     const items = catalogueItems();
     const params = { ...p };
     if (params.subcategory && params.category) {
@@ -292,9 +321,12 @@ export const shop = (remote) => ({
     set($('#who'), whoChips(p, query(items, { ...params, who: '' })));
     const shown = shownCount(p.n, PAGE);
     $('#shopCount').textContent = (rows.fuzzy ? `Résultats proches de « ${p.q} » : ` : '') + plural(rows.length, 'pièce');
+    const where = params.category ? `dans ${displayCategory(params.category)}` : 'dans tout le catalogue';
+    $('#shopContext').textContent = `${where} · ${p.sort ? `tri : ${p.sort === 'title' ? 'nom' : 'créateur'}` : 'images d’abord'}`;
     set($('#results'), rows.length
       ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}`
-      : empty('Rien dans ce rayon', 'Aucune pièce ne correspond à ces filtres.', filterKeys.some((k) => p[k]) ? html`<a class="btn primary" href="#/boutique">Effacer les filtres</a>` : '', 'filter'));
+      : p.q ? empty('Aucun résultat', 'Essaie un autre mot ou efface la recherche.', html`<a class="btn primary" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`, 'searching')
+        : empty('Rien dans ce rayon', 'Aucune pièce ne correspond à ces filtres.', filterKeys.some((k) => p[k]) ? html`<a class="btn primary" href="#/boutique">Effacer les filtres</a>` : '', 'filter'));
   },
 });
 

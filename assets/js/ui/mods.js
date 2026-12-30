@@ -240,7 +240,7 @@ export const mods = {
       ${downloads.length ? html`<section class="downloads"><h2>Dans les téléchargements</h2><ul class="files">${downloads.slice(0, 40).map((f) => html`<li><span class="path">${f.path}</span><small>${fileSize(f.size)}</small>
         ${connected ? html`<button type="button" class="btn small" data-action="install-download" data-key="${f.key}">Installer dans Mods</button>` : ''}</li>`)}</ul></section>` : ''}
       ${journal.length ? html`<section class="journal"><h2>Dernières actions</h2><ul class="files">${journal.map((j) => { const label = { install: 'Installé', disable: 'Désactivé', enable: 'Réactivé', remove: 'Retiré' }[j.type] || j.type; return html`<li><span class="path">${label} : ${j.to}</span>
-        <small>${new Date(j.at).toLocaleString('fr-FR')}</small>${j.undone ? html`<small>annulé</small>` : connected ? html`<button type="button" class="btn small" data-action="undo" data-id="${j.id}" aria-label="Annuler : ${label} ${j.to}" title="Annuler cette action">Annuler</button>` : ''}</li>`; })}</ul></section>` : ''}`);
+        <small>${new Date(j.at).toLocaleString()}</small>${j.undone ? html`<small>annulé</small>` : connected ? html`<button type="button" class="btn small" data-action="undo" data-id="${j.id}" aria-label="Annuler : ${label} ${j.to}" title="Annuler cette action">Annuler</button>` : ''}</li>`; })}</ul></section>` : ''}`);
     if (selected.size) paintSelection();
   },
 };

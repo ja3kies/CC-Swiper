@@ -1,15 +1,27 @@
-# Oobega — Audit des profils Tumblr des créateurs
+# Aperçus Tumblr — spec et audit des profils
+
+Ce document rassemble la spec de repli et l’audit des profils Tumblr (28/12/2026). Il remplace `docs/SPEC-APERCUS-TUMBLR.md` et `docs/OOBEGA-TUMBLR-AUDIT.md`.
+
+## Spec : aperçu de repli depuis le Tumblr du créateur
+
+**Quand** : au build (GitHub Actions), jamais dans le navigateur.
+**Entrée** : fiches sans `previewUrl` dont un lien `creator-profile` est un blog Tumblr.
+**Traitement** : lire les posts originaux du blog (pas les reblogs), si `robots.txt` l’autorise ; chercher le nom du CC en mots entiers dans titre, slug et tags.
+**Sortie** : première image du post → `previewUrl`, crédit, lien `preview-source`, entrée dans `preview-index.ndjson`.
+**Sécurité** : aucun aperçu existant remplacé ; aucune correspondance, aucune image ; résultat proposé en PR, jamais poussé sur `main`.
+
+## Audit des profils Tumblr des créateurs — 28/12/2026
 
 **Date de l'audit :** 28 décembre 2026  
 **Catalogue examiné :** 5 084 fiches, 137 noms de créateurs distincts.
 
-## Résultat
+### Résultat
 
 - **81 créateurs** disposent maintenant d'au moins un lien Tumblr dans le catalogue.
 - **56 créateurs** n'ont pas encore de Tumblr vérifié dans cette passe de recherche. Cela ne signifie pas qu'ils n'en possèdent pas : certains pseudonymes sont ambigus, les pages peuvent être privées/supprimées, ou les moteurs ne remontent pas leur profil.
 - Les liens ont été centralisés dans `scripts/creator-profiles.json` et propagés dans les entrées `assets/catalogue-*.ndjson`.
 
-## Créateurs avec Tumblr trouvé ou déjà renseigné
+### Créateurs avec Tumblr trouvé ou déjà renseigné
 
 - **148DAZED** — https://148dazed.tumblr.com/
 - **adrienpastel** — https://its-adrienpastel.tumblr.com/
@@ -93,7 +105,7 @@
 - **wotunciba** — https://wotunciba.tumblr.com/
 - **XiaoFuuu** — https://xiaofuuu.tumblr.com/
 
-## Créateurs sans Tumblr vérifié à ce stade
+### Créateurs sans Tumblr vérifié à ce stade
 
 - 317wounds
 - 77SUSHI
@@ -152,7 +164,7 @@
 - 三宫六院大侠周DogangJe
 - 大侠周DogangJe
 
-## Règles de vérification et limites
+### Règles de vérification et limites
 
 - Priorité aux profils Tumblr directs, aux pages officielles de créateurs (TSR/Patreon/Linktree) qui citent explicitement Tumblr, et aux blogs Tumblr où le créateur publie lui-même du CC Sims 4.
 - Les pseudonymes ambigus, homonymes et collaborations n'ont pas été reliés par simple ressemblance de nom.
@@ -160,7 +172,7 @@
 - Les noms génériques (ex. « S », « KAT », « MB ») et les variantes linguistiques/collaboratives doivent être rapprochés d'un identifiant de créateur avant d'ajouter un compte.
 - Cet inventaire est un état de recherche, pas une preuve d'absence. Une deuxième passe manuelle est nécessaire pour les 56 créateurs non confirmés.
 
-## Références publiques consultées
+### Références publiques consultées
 
 - The Sims Resource — Camuflaje : https://www.thesimsresource.com/members/Camuflaje
 - The Sims Resource — KatVerseCC : https://www.thesimsresource.com/members/KatVerseCC/
@@ -179,14 +191,14 @@
 - Tumgik — Wisteria : https://www.tumgik.com/simsofwisteria
 - Tumgik — Frxsk0 : https://www.tumgik.com/frxsk0simsccfinds
 
-## Fichiers modifiés
+### Fichiers modifiés
 
 - `scripts/creator-profiles.json`
 - `assets/catalogue-01.ndjson` à `assets/catalogue-06.ndjson`
 - `assets/catalogue-manifest.json`
 
 
-## Deuxième passe — vérification par correspondance de publications (28 décembre 2026)
+### Deuxième passe — vérification par correspondance de publications (28 décembre 2026)
 
 La méthode a été renforcée : recherche du créateur sur le web, repérage de pages Tumblr candidates, examen des publications et comparaison des titres des CC avec le catalogue Oobega.
 
@@ -211,7 +223,7 @@ Ces deux profils ont été ajoutés à scripts/creator-profiles.json puis propag
 Les 137 noms distincts du catalogue restent la population à examiner. La couverture actuelle est de 92 créateurs avec au moins un lien Tumblr dans le catalogue (45 sans correspondance encore confirmée). Cette deuxième passe ajoute deux correspondances documentées ; elle ne permet pas encore de conclure que les autres créateurs n'ont pas de Tumblr.
 
 
-## Troisième passe — nouveaux profils recoupés (28 décembre 2026)
+### Troisième passe — nouveaux profils recoupés (28 décembre 2026)
 
 ### Ajouts validés
 

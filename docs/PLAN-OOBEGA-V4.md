@@ -2,7 +2,7 @@
 
 ## Demande
 1. Recherche web « nom du CC + créateur » et ajout des liens `cc-page` sur des sites vérifiés.
-2. Faire ce qui reste dans les `.md` (surtout `AUDIT-2-SUIVI.md`).
+2. Faire ce qui reste dans les `.md` (surtout `docs/PRD.md` (section « Suivi de l’audit n°2 »)).
 3. Toujours mettre le plan à jour avant de commencer.
 
 ## 1. Liens de CC
