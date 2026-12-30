@@ -74,7 +74,7 @@ Au 30 décembre 2026 : 278 tests Node et 94 tests Python. La CI (`.github/workfl
 
 Après chaque poussée sur `main`, le workflow `Site en ligne` (`.github/workflows/live-check.yml`) attend le déploiement de GitHub Pages et de Cloudflare (`python3 scripts/check_live.py --wait 180`, trois essais en suivant le dernier `main`), puis lance `node tests/live.mjs` sur le site public : versions, cache du service worker, catalogue complet, préchargements inutiles, erreurs de console, fiche et créateurs. En local : `node tests/live.mjs` (Playwright + Chromium requis, `LIVE_URL` pour viser une autre adresse).
 
-Sans dépendance ni build. Documents : [déploiement et mise à jour](./docs/DEPLOIEMENT.md), [plan v3](./docs/PLAN-OOBEGA-V3.md), [plan v2](./docs/PLAN-OOBEGA-V2.md), [conception](./docs/superpowers/specs/), [système visuel](./DESIGN-SYSTEM.md).
+Sans dépendance ni build. Documents : [PRD, état et historique](./docs/PRD.md), [déploiement et lancement](./docs/DEPLOIEMENT.md), [sécurité](./docs/SECURITE.md), [aperçus Tumblr](./docs/APERCUS-TUMBLR.md), [plan v3](./docs/PLAN-OOBEGA-V3.md), [plan v2](./docs/PLAN-OOBEGA-V2.md), [conception](./docs/superpowers/specs/), [système visuel](./DESIGN-SYSTEM.md).
 
 ## Droits
 
