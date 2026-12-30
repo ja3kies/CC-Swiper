@@ -12,7 +12,7 @@ Date : 30 décembre 2026. Suite de V24 (Boutique en rayons).
 1. **Une action principale** : la première page d’obtention (ou le bouton coffre/Mods/installation) devient le bouton plein cobalt, large et haut (52 px). Les autres pages restent en contour.
 2. **En-tête** : titre, créateur (lien), catégorie ; « Fiche non vérifiée » devient une pastille sous le créateur au lieu d’une note au milieu de la fiche.
 3. **États en losanges** : les quatre états (Enregistré, Source connue, Téléchargé, Installé) tiennent sur une ligne avec leur losange coloré, comme sur les cartes. Les mots oui/non restent lisibles.
-4. **Groupes secondaires** : Coffre, Collections, Fichiers, Mes notes, Pages et liens sont séparés par un filet et un titre court en petites capitales (même convention que les groupes de la Boutique). Dans « Pages et liens » : pages ajoutées, liens, formulaire d’ajout, suggestions.
+4. **Groupes secondaires** : Coffre, Collections, Fichiers, Mes notes, Pages et liens sont séparés par un filet et un titre court (règle des majuscules, même convention que les groupes de la Boutique). Dans « Pages et liens » : pages ajoutées, liens, formulaire d’ajout, suggestions.
 5. **Pleine largeur** : « Du même créateur » passe sous les deux colonnes ; « Signaler cette fiche » et « Supprimer ce lien du coffre » forment un pied discret.
 6. **Galerie collante** à gauche sur ordinateur ; sur mobile, image limitée à 46 % de la hauteur d’écran.
 7. **Anglais** : « Pages et liens » traduit. **Cache** : version du service worker incrémentée.

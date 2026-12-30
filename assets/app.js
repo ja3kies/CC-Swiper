@@ -1,8 +1,8 @@
 // Oobega : démarrage, routage et délégation des événements.
 import { openCreator, addCreatorLink, removeCreatorLink, renameCreator, reviewIdentity } from './js/ui/creator.js';
-import { nextHero, PAGE } from './js/ui/views.js';
+import { nextHero, prevHero, PAGE } from './js/ui/views.js';
 import { html, set, $, toast, policy } from './js/ui/dom.js';
-import { state, reload, rebuild, route, link, go, changed, setNote, flushNotes } from './js/ui/state.js';
+import { state, reload, route, link, go, changed, store } from './js/ui/state.js';
 import { discover, shop, creatorsView, vault } from './js/ui/views.js';
 import { remote, saveRemote, previewRemote } from './js/ui/remote.js';
 import { syncDetail, linkSource, unlinkSource, restoreDetailFocus } from './js/ui/detail.js';
@@ -13,6 +13,7 @@ import * as coffre from './js/ui/coffre.js';
 import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart } from './js/ui/cabine.js';
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
 import { bindSuggest } from './js/ui/suggest.js';
+import { bindHeader } from './js/ui/header.js';
 import { track, routeName } from './js/core/analytics.js';
 import { startI18n } from './js/core/i18n.js';
 import * as secrets from './js/core/secrets.js';
@@ -237,10 +238,7 @@ state.rerender = render;
 startI18n();
 
 async function toggleFavorite(id) {
-  state.favorites.has(id) ? state.favorites.delete(id) : state.favorites.add(id);
-  await db.setPref('favorites', [...state.favorites]);
-  rebuild();
-  render();
+  await store.toggleFavorite(id);
 }
 function trackFavorite() {
   const { path, params } = route();
@@ -260,6 +258,7 @@ const actions = {
   'identity-accept': (el) => reviewIdentity(el.dataset.id, 'accept', el.dataset.creator),
   'identity-dismiss': (el) => reviewIdentity(el.dataset.id, 'dismiss'),
   'hero-next': () => nextHero(),
+  'hero-prev': () => prevHero(),
   'add-link': () => {
     const form = $('#linkForm');
     form.reset(); $('#linkFromOutside').hidden = true;
@@ -426,13 +425,13 @@ function bindEvents() {
       }, vaultSearch ? 450 : el.type === 'search' ? 150 : 0);
     }
     if (el.matches('[data-note]')) {
-      setNote(el.dataset.note, el.value);
+      store.setNote(el.dataset.note, el.value);
       clearTimeout(noting);
       const status = $('#noteStatus');
       if (status) status.textContent = 'Enregistrement…';
       noting = setTimeout(async () => {
         try {
-          await flushNotes();
+          await store.flushNotes();
           if (status?.isConnected) status.textContent = 'Note enregistrée.';
         } catch {
           if (status?.isConnected) status.textContent = '';
@@ -446,10 +445,18 @@ function bindEvents() {
     clearTimeout(noting);
     const status = $('#noteStatus');
     try {
-      await flushNotes();
+      await store.flushNotes();
       if (status?.isConnected && status.textContent === 'Enregistrement…') status.textContent = 'Note enregistrée.';
     } catch { toast('Note non enregistrée.'); }
   });
+  // Fermeture ou onglet caché : la note en attente part tout de suite.
+  const flushPendingNote = () => {
+    if (!store.pendingNotes()) return;
+    clearTimeout(noting);
+    store.flushNotes().catch(() => {});
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushPendingNote(); });
+  addEventListener('pagehide', flushPendingNote);
   document.addEventListener('change', async (e) => {
     const el = e.target;
     if (el.matches('[data-files]')) onFiles(el);
@@ -552,6 +559,7 @@ function bindEvents() {
   document.addEventListener('load', (e) => { if (e.target instanceof HTMLImageElement && e.target.matches('.portrait img, .initial img')) e.target.classList.add('loaded'); }, true);
   $('#cartDialog').addEventListener('click', (e) => { if (e.target.closest('[data-close-cart]')) $('#cartDialog').close(); });
   bindSuggest();
+  bindHeader();
   $('#detailDialog').addEventListener('close', () => {
     if (route().params.item) history.replaceState(null, '', link({ item: '' }));
     render();
