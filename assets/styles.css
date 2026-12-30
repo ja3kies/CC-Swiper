@@ -1387,10 +1387,6 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 
 /* V26 : tuiles de rayons avec vraie image (entière) et pastille élastique sous l'onglet actif. */
 .discover-intro h1 { font-size: clamp(38px, 3.7vw, 62px); }
-.discover-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: var(--s2); }
-.discover-quick .chip.quick-tile { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; padding: 6px 6px 10px; border-radius: 18px; text-align: center; white-space: normal; line-height: 1.2; }
-.discover-quick .quick-tile .card-media { display: block; aspect-ratio: 1; border-radius: 13px; overflow: hidden; }
-.discover-quick .quick-tile .card-media img { width: 100%; height: 100%; object-fit: contain; }
 .nav-ink { position: absolute; z-index: 0; border-radius: 999px; background: var(--white); transition: left .34s cubic-bezier(.3, .9, .3, 1), right .34s cubic-bezier(.3, .9, .3, 1), opacity .2s; }
 .nav-ink[data-dir='right'] { transition-delay: .09s, 0s, 0s; }
 .nav-ink[data-dir='left'] { transition-delay: 0s, .09s, 0s; }
@@ -1398,15 +1394,10 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 .masthead .main-nav a[data-nav][aria-current='true'] { background: transparent; color: var(--ink); transition: color .2s .15s; }
 @media (min-width: 860px) { .nav-ink { background: var(--gem); } }
 @media (max-width: 859px) {
-  .discover-quick { display: flex; overflow-x: auto; }
-  .discover-quick .chip.quick-tile { flex: 0 0 92px; }
+  .discover-quick { flex-wrap: nowrap; overflow-x: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .nav-ink { transition: none; } }
-.discover-quick .quick-tile .card-media:has(img) .poster { visibility: hidden; }
-.discover-quick .quick-tile .card-media { position: relative; }
 @media (min-width: 860px) { .masthead .main-nav { align-items: center; } .masthead .main-nav a[data-nav] { display: flex; align-items: center; justify-content: center; } }
-.discover-quick .quick-tile .poster-by { display: none; }
-.discover-quick .quick-tile .poster-name { font-size: 10px; line-height: 1.2; }
 
 /* V27 : un grand titre, une action principale, le reste en retrait. Le texte passe devant la vitrine qui sort. */
 .discover-intro { position: relative; z-index: 2; }
@@ -1426,3 +1417,10 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 }
 @media (max-width: 859px) { .discover-intro h1 { font-size: clamp(38px, 11.6vw, 60px); } }
 @media (max-width: 859px) { .discover-intro-foot { padding-top: var(--s5); } }
+/* Rayons du hero (prototype A retenu) : pastille avec vignette ronde. */
+.discover-quick { gap: 10px; }
+.discover-quick .chip.quick-tile { flex: none; display: flex; align-items: center; gap: 10px; padding: 5px 18px 5px 5px; border-radius: 999px; }
+.quick-tile .card-media { position: relative; display: block; width: 40px; height: 40px; flex: none; border-radius: 50%; overflow: hidden; }
+.quick-tile .card-media img { width: 100%; height: 100%; object-fit: contain; }
+.quick-tile .card-media:has(img) .poster { visibility: hidden; }
+.quick-tile .poster-by, .quick-tile .poster-name { display: none; }

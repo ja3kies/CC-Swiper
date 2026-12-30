@@ -8,3 +8,7 @@
 4. Onglets : centrés dans la barre et espacés.
 5. Rayons : trois variantes en prototype sur la branche `prototype/rayons`. `main` garde les tuiles
    tant que le choix n'est pas fait.
+
+## Suite
+- Rayons : variante A retenue (pastilles à vignette), reportée dans `main`.
+- Vitrine : essai interactif à valider avant de retoucher l'animation.
