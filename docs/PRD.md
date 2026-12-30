@@ -361,3 +361,10 @@ Répondre en français simple. Lire ce document et `README.md`.
 - Corrigé : icône de recherche invisible dans le champ mobile ; langue accessible sur mobile dans Connexions et réglages ; crédit « aperçu officiel » traduit en anglais ; lien « Effacer les filtres » masqué quand aucun filtre n’est actif ; message « Aucun résultat » avec bouton « Effacer la recherche » ; boutons favori et panier des cartes à 44 px ; onglets de la Boutique sur plusieurs lignes sur mobile ; texte « oui/non » des états agrandi.
 - Laissé à décider : barre de navigation mobile à 6 entrées (texte à 11 px), actions destructrices sans annulation, aide à compléter, pages légales en français seulement.
 - Tests : 278 tests Node, 94 tests Python, test de fumée.
+
+### V24 — Contraste du thème sombre (WCAG AA) (30/12/2026)
+- Revue de la palette sombre et de tous les composants (texte, texte secondaire, liens, désactivé, bordures, champs, placeholders, anneaux de focus, survol et actif, cartes, pastilles, squelettes, dialogues, messages, panier, Mes Mods, Connexions, Cabine) sur les pages réelles, bureau et mobile, en français et en anglais.
+- Corrigé : bordures `--line` `#6A63A0` (3:1 sur le fond et les surfaces), liens `--cobalt` `#A98BFF` et suppression de la règle sombre qui écrasait la couleur des pastilles actives ; titres du pied de page lisibles ; bordures et fonds de la recherche, du sélecteur de langue et du bouton de thème ; placeholders avec `--ink-soft` ; survol des liens de l’en-tête et onglet actif ; bouton panier pressé (fond gem, icône sombre) ; squelettes plus contrastés ; bouton principal `#7246EE` (survol `#7850F0`) et bordure visible sur les dialogues ; lignes désactivées et filtres actifs à 75 %.
+- Thème clair inchangé (mêmes jetons) ; seuls les placeholders passent à `--ink-soft`.
+- Contrôle réutilisable : `node tests/contrast.mjs` (Playwright : pages et états en sombre, palette, composants isolés, survols, focus clavier, mobile) ; lancé dans le job `smoke` de la CI. Vérifié sans échec.
+- Tests : 278 tests Node, 94 tests Python, test de fumée et contrôle de contraste.
