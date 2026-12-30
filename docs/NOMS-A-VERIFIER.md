@@ -1,1 +1,42 @@
 # Noms à vérifier à la main
+
+- CC « Adidas Samba × Wales Bonner — femme » → « SIMS4 CC // 2024 #017 - SEOULSOUL » : https://seoul-soul.com/sims4-cc-2024-017/
+- CC « Pantalon — collection 2025 n°130 » → « SIMS4 CC // 2025 #130 - SEOULSOUL » : https://seoul-soul.com/sims4-cc-2025-130/
+- CC « AJ Adult Hair » → « AJ Hair | Cecesims Xo » : https://www.cecesimsxo.com/product-page/aj-hair
+- CC « 2024 #09 Beret » → « SIMS4 CC // 2024 #009 - SEOULSOUL » : https://seoul-soul.com/sims4-cc-2024-009/
+- CC « 2024 #15 Socks » → « SIMS4 CC // 2024 #015 - SEOULSOUL » : https://seoul-soul.com/sims4-cc-2024-015/
+- CC « 2024 #32 Pants » → « SIMS4 Blender ver // 2024 #032 - SEOULSOUL » : https://seoul-soul.com/sims4-blender-ver-2024-032/
+- CC « 2024 #49 Jorts V1 » → « SIMS4 CC // 2024 #049 - SEOULSOUL » : https://seoul-soul.com/sims4-cc-2024-049/
+- CC « 2025 #134 V3 » → « SIMS4 CC // 2025 #134 - SEOULSOUL » : https://seoul-soul.com/sims4-cc-2025-134/
+- CC « 2025 #73 Fur Boots » → « SIMS4 CC // 2025 #073 - SEOULSOUL » : https://seoul-soul.com/sims4-cc-2025-073/
+- Créateur « 77SUSHI » : titre du blog « SUSHI77 » : https://sushi--77.tumblr.com/
+- Créateur « AH00B » : titre du blog « AHarris00Britney » : https://aharris00britney.tumblr.com/
+- Créateur « AZHARMOONN X SENSASIMS » : titre du blog « AzharMoonn » : https://azharmoonn.tumblr.com/
+- Créateur « AlisaSour » : titre du blog « Untitled » : https://alisasour.tumblr.com/
+- Créateur « Andirz » : titre du blog « Sims 4 Mods by Andirz » : https://andirz-mods.tumblr.com/
+- Créateur « BYDIV_STUDIOS » : titre du blog « BYDIV. » : https://byxdiv.tumblr.com/
+- Créateur « FRZRBUNNY » : titre du blog « bri !!! » : https://frzrbunny.tumblr.com/
+- Créateur « FenixFox » : titre du blog « FenixFoxSims » : https://fenixfoxsims.tumblr.com/
+- Créateur « HARDSWAE » : titre du blog « SWAE. ᝰ.ᐟ » : https://hardswae.tumblr.com/
+- Créateur « JNY » : titre du blog « JNYSIMS » : https://jny-sims.tumblr.com/
+- Créateur « JOSH JO_SE_OH » : titre du blog « joshseoh » : https://joshseoh.tumblr.com/
+- Créateur « LVAN » : titre du blog « lvansims4 » : https://sims4lvan.tumblr.com/
+- Créateur « NICKNAME » : titre du blog « NICKNAME_sims4 » : https://nickname-sims4.tumblr.com/
+- Créateur « PEACHYFAERIE » : titre du blog « Igor Ledochowski » : https://thepeachyfaerie.tumblr.com/
+- Créateur « POYOPOYO » : titre du blog « POYO » : https://poyopoyosim.tumblr.com/
+- Créateur « RONA » : titre du blog « RONA_SIMS » : https://rona-sims.tumblr.com/
+- Créateur « SUNBERRY » : titre du blog « SUNBERRY_sims4 » : https://sunberry-sims4.tumblr.com/
+- Créateur « Stamsim » : titre du blog « Stam » : https://stamsim.tumblr.com/
+- Créateur « TAUVE » : titre du blog « Taüve sims » : https://tauvesims.tumblr.com/
+- Créateur « Uh0htaj » : titre du blog « Taj ✰ » : https://uh0htaj.tumblr.com/
+- Créateur « XiaoFuuu » : titre du blog « XiaoFuuu-Sims4 » : https://xiaofuuu.tumblr.com/
+- Créateur « YAKFARM » : titre du blog « Bugs n Lags » : https://yakfarm.tumblr.com/
+- Créateur « arethabee » : titre du blog « aretha » : https://arethabee.tumblr.com/
+- Créateur « butterflytrait » : titre du blog « clutter wh0re » : https://buttterflytrait.tumblr.com/
+- Créateur « dem0nyo » : titre du blog « ⋆༺𓆩☠︎︎𓆪༻⋆ » : https://dem0nyo.tumblr.com/
+- Créateur « dogsill » : titre du blog « paul rudd's #1 fan » : https://dogsill.tumblr.com/
+- Créateur « jo_se_oh » : titre du blog « joshseoh » : https://joshseoh.tumblr.com/
+- Créateur « magbay » : titre du blog « ⋆˚✿˖° closer to you 𐙚 ₊ ⊹ ♡ » : https://magbay.tumblr.com/
+- Créateur « thatonegreenleaf » : titre du blog « leaf (she/any) » : https://thatonegreenleaf.tumblr.com/
+- Créateur « topanga999 » : titre du blog « ToPanGAisHoToniGht » : https://topanga999.tumblr.com/
+- Créateur « vegantrait » : titre du blog « the sims ruined my life » : https://vegantrait.tumblr.com/
