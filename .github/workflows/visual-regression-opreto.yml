@@ -49,8 +49,21 @@ jobs:
 
       - name: Compare with main baseline
         if: github.event_name == 'pull_request'
+        continue-on-error: true
         run: |
           "$VR_DIR/node_modules/.bin/visual-regression" compare --config ./visual-regression.config.js
+
+      - name: Detect first run
+        if: github.event_name == 'pull_request'
+        id: first_run
+        run: |
+          if [ -f output/report.json ] && grep -q '"firstRun": true' output/report.json; then
+            echo "first_run=true" >> "$GITHUB_OUTPUT"
+            echo "[first-run] no baseline found — treating as first run"
+          else
+            echo "first_run=false" >> "$GITHUB_OUTPUT"
+            echo "[first-run] baseline found — normal enforcement"
+          fi
 
       - name: Post pull request comment
         if: github.event_name == 'pull_request'
@@ -58,7 +71,7 @@ jobs:
           "$VR_DIR/node_modules/.bin/visual-regression" comment --config ./visual-regression.config.js
 
       - name: Enforce visual regression gate
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.first_run.outputs.first_run != 'true'
         run: |
           "$VR_DIR/node_modules/.bin/visual-regression" enforce --config ./visual-regression.config.js
 
