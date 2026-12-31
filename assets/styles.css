@@ -1043,8 +1043,9 @@ input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: 1; 
 :root[data-theme='dark'] .toast-warning { background: var(--color-warning); color: #170B42; }
 :root[data-theme='dark'] .toast-error { background: var(--color-danger); color: #170B42; }
 :root[data-theme='dark'] .toast-info { background: var(--color-info); color: #F2EFFF; }
-:root[data-theme='dark'] .btn.primary { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
-:root[data-theme='dark'] .btn.primary:hover { background: var(--cobalt-dark); border-color: var(--cobalt-dark); }
+:root[data-theme='dark'] .btn.primary { background: var(--cobalt); border-color: var(--cobalt); color: #170B42; }
+:root[data-theme='dark'] .btn.primary:hover { background: var(--cobalt-dark); border-color: var(--cobalt-dark); color: #170B42; }
+:root[data-theme='dark'][data-accent='violet'] .btn.primary:hover { color: #FFFFFF; }
 :root[data-theme='dark'] .btn.go { background: var(--gem); border-color: var(--gem); color: #170B42; }
 :root[data-theme='dark'] .btn.go:hover { background: var(--ink); border-color: var(--ink); color: #170B42; }
 :root[data-theme='dark'] .cart-open span:not(:empty) { color: #170B42; }
