@@ -38,7 +38,7 @@ Oobega est un site **statique** : pas de serveur, pas de compte, pas de base SQL
 | 1 | Connexion + hachage | Aucun compte | Rien | Seulement si tu veux des comptes (il faut un serveur) |
 | 2 | Clés API côté serveur | Aucune clé à toi ; chaque utilisateur saisit la sienne, gardée chez lui | PBKDF2 porté à 600 000 tours pour le chiffrement facultatif | — |
 | 3 | Base cloisonnée | IndexedDB, propre à chaque navigateur | Rien | Domaine à toi : sur `github.io` l'origine est partagée avec tes autres pages |
-| 4 | HTTPS | Aucune adresse `http://` dans le code | `upgrade-insecure-requests`, HSTS dans `_headers` | Fait : `http://ja3kies.github.io/CC-Swiper/` renvoie 301 vers https (vérifié le 30/12/2026) |
+| 4 | HTTPS | Aucune adresse `http://` dans le code | `upgrade-insecure-requests`, HSTS dans `_headers` | Fait : `http://ja3kies.github.io/Oobega/` renvoie 301 vers https (vérifié le 30/12/2026) |
 | 5 | Validation serveur | Pas de serveur ; données validées à l'entrée (liens, sauvegarde) | Longueurs max ; avertissement sur formulaire prérempli de l'extérieur | — |
 | 6 | XSS | Gabarits échappés, Trusted Types, CSP | Essais d'attaque : aucun code exécuté | — |
 | 7 | Injection SQL | Pas de SQL | Rien | — |

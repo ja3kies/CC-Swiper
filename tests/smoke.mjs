@@ -14,7 +14,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.ndjson': 'application/x-ndjson',
   '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png',
-  '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
+  '.woff': 'font/woff', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
 };
 const TIMEOUT = 60_000;
 const steps = [];
@@ -136,25 +136,43 @@ try {
     assert.notEqual(active, 'délai', 'service worker non prêt après 30 s (un fichier cité dans sw.js manque ?)');
   });
 
-  await step('boutique : sur mobile, la portée reste dans la barre ouverte, sans chevaucher le panier', async () => {
+  await step('boutique : sur mobile, la barre de recherche ouverte reste dans le header', async () => {
     // Contexte séparé : ce test ne doit pas perturber la page d’accueil ni ses erreurs.
     const mobContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR' });
     const mob = await mobContext.newPage();
     await mob.goto(`${origin}/#/boutique?category=CAS`, { waitUntil: 'networkidle', timeout: TIMEOUT });
     await mob.waitForSelector('#results .card', { timeout: TIMEOUT });
-    const collapsed = await mob.evaluate(() => {
-      const s = document.querySelector('#searchScope');
-      const f = document.querySelector('.search').getBoundingClientRect();
-      const sr = s.getBoundingClientRect();
-      return { display: getComputedStyle(s).display, overlap: sr.right > f.right + 1 };
-    });
-    assert.equal(collapsed.display, 'none', 'la portée apparaît dans la barre repliée et chevauche le panier');
-    assert.equal(collapsed.overlap, false, 'la portée sort de la barre de recherche');
     await mob.locator('#globalSearch').focus();
-    await mob.waitForTimeout(300);
-    const expanded = await mob.evaluate(() => getComputedStyle(document.querySelector('#searchScope')).display);
-    assert.equal(expanded, 'block', 'la portée reste invisible quand la barre est ouverte');
+    await mob.waitForTimeout(400);
+    const out = await mob.evaluate(() => {
+      const f = document.querySelector('.search').getBoundingClientRect();
+      const m = document.querySelector('.masthead').getBoundingClientRect();
+      return f.left < m.left - 1 || f.right > m.right + 1;
+    });
+    assert.equal(out, false, 'la barre ouverte sort du header');
     await mobContext.close();
+  });
+
+  await step('header : la recherche ouverte ne recouvre ni le panier ni les Réglages', async () => {
+    for (const width of [900, 1200, 1366, 1600]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 700 }, locale: 'fr-FR', serviceWorkers: 'block' });
+      const p = await ctx.newPage();
+      await p.goto(`${origin}/#/boutique`, { waitUntil: 'networkidle', timeout: TIMEOUT });
+      const cartLeft = () => p.evaluate(() => Math.round(document.querySelector('.cart-open').getBoundingClientRect().left));
+      const before = await cartLeft();
+      await p.locator('#globalSearch').focus();
+      await p.waitForTimeout(600);
+      assert.equal(await cartLeft(), before, `${width}px : le panier bouge quand la recherche s’ouvre`);
+      const bad = await p.evaluate(() => {
+        const s = document.querySelector('.search').getBoundingClientRect();
+        const nav = document.querySelector('.main-nav');
+        const covers = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && s.left < r.right - 1 && s.right > r.left + 1; };
+        return covers(document.querySelector('.cart-open')) || covers(document.querySelector('.nav-item.settings'))
+          || (covers(nav) && getComputedStyle(nav).opacity !== '0');
+      });
+      assert.equal(bad, false, `${width}px : la recherche chevauche un élément visible du header`);
+      await ctx.close();
+    }
   });
 
   await step('boutique : un sous-rayon absent du rayon est retiré, sans casser l’affichage', async () => {
@@ -180,7 +198,6 @@ try {
   await step('boutique : un sous-rayon qui commence par Poses mais n’est pas le bon reste dans son rayon', async () => {
     await page.goto(`${origin}/#/boutique?category=Gameplay&subcategory=Poses+XYZ`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
     await page.waitForSelector('#results .card', { timeout: TIMEOUT });
-    assert.equal((await page.locator('#searchScope').inputValue()), 'all', 'la portée doit rester « all », pas « poses »');
     const context = (await page.locator('#shopContext').textContent()) || '';
     assert.ok(context.includes('dans Gameplay'), `contexte de rayon absent : ${context}`);
   });
@@ -215,7 +232,6 @@ try {
     await es.goto(`${origin}/?lang=es-ES`, { waitUntil: 'networkidle', timeout: TIMEOUT });
     await es.waitForTimeout(500);
     assert.equal((await es.locator('.main-nav').innerText()).split('\n')[0], 'Descubrir', 'navigation espagnole absente');
-    assert.equal((await es.locator('#searchScope').getAttribute('aria-label')), 'Ámbito de búsqueda', 'libellé d’accessibilité non traduit');
     await esContext.close();
     const ruContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU', serviceWorkers: 'block' });
     const ru = await ruContext.newPage();
