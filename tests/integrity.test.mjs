@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { execSync } from 'node:child_process';
+import { extname } from 'node:path';
 
 const read = (p) => readFileSync(p, 'utf-8');
 const readBytes = (p) => readFileSync(p);
@@ -183,4 +185,27 @@ test('views.js: coffre vide masque filtres', () => {
   const v = read('assets/js/ui/views.js');
   assert.ok(v.includes("$('#vaultTabs').hidden = bare;"));
   assert.ok(v.includes("$('.vault-tools').hidden = bare;"));
+});
+
+
+test('aucun marqueur de conflit dans les fichiers texte suivis', () => {
+  const lsFiles = execSync('git ls-files', { encoding: 'utf-8' });
+  const trackedFiles = lsFiles.split('\n').filter((f) => f && !f.startsWith('.') && !f.includes('node_modules') && f !== 'tests/integrity.test.mjs');
+  const textExtensions = ['.html', '.js', '.css', '.mjs'];
+  let conflictFound = false;
+  for (const file of trackedFiles) {
+    const ext = extname(file);
+    if (textExtensions.includes(ext)) {
+      try {
+        const content = readFileSync(file, 'utf-8');
+        if (content.includes('<<<<<<<') || content.includes('>>>>>>>')) {
+          conflictFound = true;
+          console.error('Conflit détecté dans ' + file);
+        }
+      } catch (e) {
+        // fichier ignorable
+      }
+    }
+  }
+  assert.ok(!conflictFound, 'Des marqueurs de conflit ont été détectés dans des fichiers texte suivis');
 });
