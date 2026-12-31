@@ -1,6 +1,6 @@
 # AGENTS.md — contrat de travail
 
-Oobega (dépôt CC-Swiper) est un site statique : catalogue de CC Sims 4, coffre local, sans compte ni serveur. Une personne le tient. Les documents sont courts et font foi dans cet ordre :
+Oobega (dépôt Oobega) est un site statique : catalogue de CC Sims 4, coffre local, sans compte ni serveur. Une personne le tient. Les documents sont courts et font foi dans cet ordre :
 
 1. `AGENTS.md` (ce fichier) : contrat de travail.
 2. `RULES.md` : règles de conception et de casse.
