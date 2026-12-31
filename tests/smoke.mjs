@@ -128,6 +128,19 @@ try {
     assert.ok((await page.locator('.creator-cell').count()) > 0, 'aucun créateur');
   });
 
+  await step('recherche du haut : MiniSearch charge et affiche des suggestions', async () => {
+    // Contexte séparé : vérifie Trusted Types et le chargement réel de l’index MiniSearch.
+    const sctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+    const sp = await sctx.newPage();
+    await sp.goto(`${origin}/#/decouvrir`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+    await sp.waitForSelector('.card', { timeout: TIMEOUT });
+    await sp.fill('#globalSearch', 'hair');
+    await sp.waitForFunction(() => globalThis.MiniSearch && document.querySelectorAll('#suggest a').length > 0, null, { timeout: TIMEOUT });
+    const links = await sp.locator('#suggest a').count();
+    assert.ok(links > 0, 'aucune suggestion affichée pour « hair »');
+    await sctx.close();
+  });
+
   await step('service worker : installation terminée', async () => {
     const active = await page.evaluate(() => Promise.race([
       navigator.serviceWorker?.ready.then((reg) => Boolean(reg.active)),
