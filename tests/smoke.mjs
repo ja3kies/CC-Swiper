@@ -153,6 +153,28 @@ try {
     await mobContext.close();
   });
 
+  await step('header : la recherche ouverte ne recouvre ni le panier ni les Réglages', async () => {
+    for (const width of [900, 1200, 1366, 1600]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 700 }, locale: 'fr-FR', serviceWorkers: 'block' });
+      const p = await ctx.newPage();
+      await p.goto(`${origin}/#/boutique`, { waitUntil: 'networkidle', timeout: TIMEOUT });
+      const cartLeft = () => p.evaluate(() => Math.round(document.querySelector('.cart-open').getBoundingClientRect().left));
+      const before = await cartLeft();
+      await p.locator('#globalSearch').focus();
+      await p.waitForTimeout(600);
+      assert.equal(await cartLeft(), before, `${width}px : le panier bouge quand la recherche s’ouvre`);
+      const bad = await p.evaluate(() => {
+        const s = document.querySelector('.search').getBoundingClientRect();
+        const nav = document.querySelector('.main-nav');
+        const covers = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && s.left < r.right - 1 && s.right > r.left + 1; };
+        return covers(document.querySelector('.cart-open')) || covers(document.querySelector('.nav-item.settings'))
+          || (covers(nav) && getComputedStyle(nav).opacity !== '0');
+      });
+      assert.equal(bad, false, `${width}px : la recherche chevauche un élément visible du header`);
+      await ctx.close();
+    }
+  });
+
   await step('boutique : un sous-rayon absent du rayon est retiré, sans casser l’affichage', async () => {
     await page.goto(`${origin}/#/boutique?category=Gameplay&subcategory=Ongles`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
     await page.waitForSelector('#results .card', { timeout: TIMEOUT });

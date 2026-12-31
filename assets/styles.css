@@ -1667,10 +1667,15 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 .suggest a.suggest-all { justify-content: space-between; color: var(--cobalt); font-weight: 700; }
 .suggest a.suggest-all > span:last-child, .suggest a.suggest-all small { flex: none; }
 @media (min-width: 1200px) { .masthead .search { flex-basis: 236px; } }
-/* Sous 1560 px le champ ouvert passe au-dessus du header : les onglets ne sont jamais poussés hors cadre. */
+/* Sous 1560 px le champ grandit vers la gauche : marge négative = place au repos inchangée, donc panier et
+   Réglages ne bougent pas. Les onglets s'effacent en entier (toujours atteignables au clavier). */
 @media (min-width: 860px) and (max-width: 1559px) {
-  .masthead .search:focus-within { position: absolute; right: var(--s3); top: 50%; translate: 0 -50%; width: 380px; z-index: 12; }
+  .masthead .search { --rest: 236px; transition: flex-basis .25s ease, margin-left .25s ease; }
+  .masthead .search:focus-within { flex: 0 0 380px; margin-left: calc(var(--rest) - 380px); position: relative; z-index: 12; }
+  .masthead .main-nav { transition: opacity .15s; }
+  .masthead:has(.search:focus-within) .main-nav { opacity: 0; pointer-events: none; }
 }
+@media (min-width: 860px) and (max-width: 1199px) { .masthead .search { --rest: 44px; } }
 @media (min-width: 1560px) { .masthead .search:focus-within { flex-basis: 380px; } }
 @media (min-width: 860px) {
   .masthead .main-nav { gap: clamp(0px, calc((100vw - 1100px) * .06), 20px); }
