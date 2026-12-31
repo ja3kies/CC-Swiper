@@ -21,6 +21,7 @@ export function bindHeader() {
     const trigger = item.querySelector('[aria-haspopup]');
     if (!trigger) continue;
     const settings = item.dataset.menu === 'settings';
+
     if (settings) {
       // Réglages : un clic ou un appui ouvre le menu, sur ordinateur comme sur mobile.
       trigger.addEventListener('click', () => {
@@ -32,23 +33,53 @@ export function bindHeader() {
         if (item.dataset.open === 'true' && !item.contains(event.target)) setOpen(item, false);
       });
     } else {
-      // Boutique : le menu suit le survol et le focus sur ordinateur (voir CSS) ; aria-expanded suit l'état.
-      item.addEventListener('pointerenter', () => { closeAll(item); setOpen(item, true); });
-      item.addEventListener('pointerleave', () => { if (!item.matches(':focus-within')) setOpen(item, false); });
+      // Boutique : le menu est piloté par data-open (JS). Plus de :hover/:focus-within en CSS.
+      // Un clic verrouille la réouverture jusqu'au prochain pointerleave.
+      let locked = false;
+
+      // Survol sur ordinateur : ouvre (sauf si verrouillé par un clic récent).
+      item.addEventListener('pointerenter', () => {
+        if (locked) return;
+        if (!wide()) return;
+        closeAll(item);
+        setOpen(item, true);
+      });
+      // Sortie du pointeur : déverrouille et ferme.
+      item.addEventListener('pointerleave', () => {
+        locked = false;
+        setOpen(item, false);
+      });
+
+      // Focus clavier seul (pas un clic souris) peut ouvrir le menu.
+      let mouseDown = false;
+      item.addEventListener('pointerdown', () => { mouseDown = true; }, true);
+      item.addEventListener('focusin', () => {
+        if (mouseDown) { mouseDown = false; return; }
+        if (!wide()) return;
+        closeAll(item);
+        setOpen(item, true);
+      });
+      item.addEventListener('focusout', (event) => {
+        if (item.contains(event.relatedTarget)) return;
+        setOpen(item, false);
+      });
+
+      // Clic sur la pastille : verrouille, ferme, enlève le focus.
+      trigger.addEventListener('click', () => {
+        locked = true;
+        setOpen(item, false);
+        trigger.blur();
+      });
+      // Clic sur un lien du menu : verrouille, ferme, enlève le focus.
+      item.addEventListener('click', (event) => {
+        const link = event.target && event.target.closest && event.target.closest('.nav-menu a');
+        if (!link) return;
+        locked = true;
+        setOpen(item, false);
+        link.blur();
+      });
     }
-    item.addEventListener('focusin', () => {
-      if (settings) {
-        if (item.dataset.open === 'true') closeAll(item);
-        return;
-      }
-      if (!wide()) return;
-      closeAll(item);
-      setOpen(item, true);
-    });
-    item.addEventListener('focusout', (event) => {
-      if (item.contains(event.relatedTarget)) return;
-      if (!settings || item.dataset.open === 'true') setOpen(item, false);
-    });
+
     item.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowDown') {
         if (!settings && !wide()) return;
