@@ -16,8 +16,17 @@ concurrency:
 jobs:
   site-checks:
     name: Static site checks
-    uses: alexharper24/site-checks/.github/workflows/site-checks.yml@main
-    with:
-      site-path: .
-      warnings-as-errors: false
-      continue-on-error: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - name: Run static-site checks
+        run: python3 scripts/site_checks/check_site.py .
+
+      - name: Summarise
+        if: always()
+        run: |
+          echo "Static-site checks finished."
+        shell: bash
