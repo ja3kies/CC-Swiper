@@ -222,7 +222,7 @@ const focusInfo = () => {
 };
 
 const contextFor = async (viewport, mobile = false, theme = 'dark', accent = 'violet') => {
-  const ctx = await browser.newContext({ viewport, locale: 'fr-FR', reducedMotion: 'reduce', isMobile: mobile, hasTouch: mobile });
+  const ctx = await browser.newContext({ viewport, locale: 'fr-FR', reducedMotion: 'reduce', isMobile: mobile, hasTouch: mobile, bypassCSP: true }); // la sonde injecte du HTML ; la CSP est vérifiée par smoke.mjs
   await ctx.addInitScript(({ theme, accent }) => { try { localStorage.setItem('oobega.theme', theme); localStorage.setItem('oobega.accent', accent); } catch { /* navigation privée */ } }, { theme, accent });
   await ctx.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
   return ctx;
