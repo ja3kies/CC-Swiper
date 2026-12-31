@@ -1,4 +1,4 @@
-// Contraste du thème sombre (WCAG AA) : texte 4.5:1, grands textes 3:1, icônes, bordures et anneaux de focus 3:1.
+// Contraste (WCAG AA), thème sombre complet et accents en clair : texte 4.5:1, grands textes 3:1, icônes, bordures et anneaux de focus 3:1.
 // Lancement : node tests/contrast.mjs (Playwright + Chromium requis, comme tests/smoke.mjs ; PLAYWRIGHT_DIR possible).
 import { createServer } from 'node:http';
 import { stat, readFile } from 'node:fs/promises';
@@ -10,7 +10,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.ndjson': 'application/x-ndjson',
-  '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff': 'font/woff',
+  '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff': 'font/woff', '.woff2': 'font/woff2',
 };
 const server = createServer(async (req, res) => {
   try {
@@ -332,8 +332,14 @@ for (const theme of ['light', 'dark']) {
     const actx = await contextFor({ width: 1440, height: 900 }, false, theme, accent);
     const apage = await actx.newPage();
     await go(apage, '#/connexions');
-    for (const f of await apage.evaluate(checks)) fail(`Accent ${accent} ${theme}`, `${f.label} ${f.ratio}:1 (min ${f.need})`);
-    await scan(apage, `Accent ${accent} ${theme} — Connexions`);
+    // En clair, seuls les éléments réellement affichés ou imposés par WCAG comptent : les jetons isolés,
+    // le squelette (décor), le désactivé (exempté) et le dégradé sombre du header ne s'appliquent pas.
+    const optional = /^--|squelette|désactivé|sur dégradé/;
+    for (const f of await apage.evaluate(checks)) if (theme === 'dark' || !optional.test(f.label)) fail(`Accent ${accent} ${theme}`, `${f.label} ${f.ratio}:1 (min ${f.need})`);
+    for (const f of await apage.evaluate(audit)) {
+      if (theme === 'light' && f.kind === 'bordure' && f.el.startsWith('span.')) continue; // pastille d'état : pas un contrôle
+      fail(`Accent ${accent} ${theme} — Connexions`, `${f.kind} ${f.ratio}:1 (min ${f.need}) ${f.el} ${f.fg} sur ${f.bg} « ${f.text} »`);
+    }
     await actx.close();
   }
 }

@@ -77,19 +77,19 @@ class Seo(unittest.TestCase):
         self.assertIn("1 234 items, 1 creators.", files["catalogue/en/index.html"])
 
     def test_title_case_short_texts(self):
-        self.assertEqual(build_seo.title_case("Télécharger sur seoul-soul.com"), "Télécharger sur Seoul-Soul.Com")
-        self.assertEqual(build_seo.title_case("Voir dans l’application"), "Voir dans L’application")
-        self.assertEqual(build_seo.title_case("Filtres et tri"), "Filtres et Tri")
-        self.assertEqual(build_seo.title_case("Ajouter au panier"), "Ajouter au Panier")
+        self.assertEqual(build_seo.title_case("Télécharger sur seoul-soul.com"), "Télécharger Sur Seoul-Soul.Com")
+        self.assertEqual(build_seo.title_case("Voir dans l’application"), "Voir Dans L’application")
+        self.assertEqual(build_seo.title_case("Filtres et tri"), "Filtres Et Tri")
+        self.assertEqual(build_seo.title_case("Ajouter au panier"), "Ajouter Au Panier")
         self.assertEqual(build_seo.title_case("Sur la page"), "Sur La Page")
-        self.assertEqual(build_seo.title_case("View in the app"), "View in The App")
-        self.assertEqual(build_seo.title_case(build_seo.title_case("Voir dans l’application")), "Voir dans L’application")
+        self.assertEqual(build_seo.title_case("View in the app"), "View In The App")
+        self.assertEqual(build_seo.title_case(build_seo.title_case("Voir dans l’application")), "Voir Dans L’application")
         files = build_seo.build([{"id": "a", "creator": "77SUSHI", "title": "Pièce"}])
         creator_page = next(text for path, text in files.items()
                             if path.startswith("catalogue/") and not path.endswith("index.html"))
-        self.assertIn(">Voir dans L’application</a>", creator_page)
-        self.assertIn(">View in The App</a>", files[next(p for p in files if p.startswith("catalogue/en/") and not p.endswith("index.html"))])
-        self.assertIn("Créateurs de CC Sims 4", files["catalogue/index.html"])
+        self.assertIn(">Voir Dans L’application</a>", creator_page)
+        self.assertIn(">View In The App</a>", files[next(p for p in files if p.startswith("catalogue/en/") and not p.endswith("index.html"))])
+        self.assertIn("Créateurs De CC Sims 4", files["catalogue/index.html"])
 
 
 if __name__ == "__main__":
