@@ -20,7 +20,8 @@ export function detectLanguage(languages) {
   return FALLBACK;
 }
 
-export const isSupported = (code) => SUPPORTED.includes(String(code || '').toLowerCase());
+// « fr-FR » et « fr » désignent la même langue : on garde la principale.
+export const isSupported = (code) => SUPPORTED.includes(String(code || '').toLowerCase().split('-')[0]);
 
 let lang = 'fr';
 export const getLang = () => lang;
@@ -53,11 +54,15 @@ const EN = {
   'Chercher dans le catalogue': 'Search the catalogue',
   'Chercher': 'Search',
   'Suggestions': 'Suggestions',
+  'Recherches récentes': 'Recent searches',
+  'Effacer': 'Clear',
+  'Voir tous les résultats': 'See all results',
   'Ouvrir le panier': 'Open cart',
   'Connexions et réglages': 'Connections and settings',
   'Créer un Sim': 'Create a Sim',
   'Construire et acheter': 'Build & Buy',
-  'Créer un Sim': 'Create a Sim',
+  'Tous les CC': 'All CC',
+  'CAS et poses': 'CAS & Poses',
   'Ouverture du coffre…': 'Opening your vault…',
   'Toujours rien ? Recharge la page. Si tu as ouvert le fichier par double-clic, passe par le site en ligne : un navigateur ne lance pas l’application depuis un dossier.': 'Still nothing? Reload the page. If you opened the file by double-clicking, use the online site: a browser cannot start the app from a folder.',
   'Trouve, range et installe tes CC Sims 4. Tout reste dans ton navigateur.': 'Find, sort and install your Sims 4 CC. Everything stays in your browser.',
@@ -104,6 +109,7 @@ const EN = {
   'Mon panier': 'My cart',
   'Fermer le panier': 'Close cart',
   // Accueil / Découvrir
+  'Moins de fouille,': 'Less digging,',
   'Moins de': 'Less',
   'fouille,': 'digging,',
   'plus de style.': 'more style.',
@@ -169,13 +175,10 @@ const EN = {
   'Tous les sous-rayons': 'All subsections',
   'Type de pièce': 'Item type',
   'Tous les types': 'All types',
-  'Tous les créateurs': 'All creators',
   'Où elle en est': 'Where it stands',
   'Peu importe': 'Any',
   'Trier par': 'Sort by',
   'Images d’abord': 'Images first',
-  'Nom': 'Name',
-  'Créateur': 'Creator',
   'Avec une image': 'With an image',
   'Les créateurs les plus présents d’abord, avec aperçu': 'Most present creators first, with a preview',
   'Effacer les filtres': 'Clear filters',
@@ -260,7 +263,6 @@ const EN = {
   'Choisis « Tous » pour voir toutes ses pièces.': 'Choose “All” to see all their items.',
   'Voir toutes ses pièces': 'See all their items',
   // Coffre
-  'Ajouter un lien': 'Add a link',
   'Importer depuis Raindrop': 'Import from Raindrop',
   'Vues': 'Views',
   'Chercher dans mon coffre': 'Search my vault',
@@ -293,14 +295,11 @@ const EN = {
   'Touche le cœur d’une pièce pour la garder sous la main.': 'Tap the heart on an item to keep it handy.',
   'Collection vide': 'Empty collection',
   'Ouvre une pièce et ajoute-la à cette collection.': 'Open an item and add it to this collection.',
-  'Aucun résultat': 'No result',
   'Rien dans cette vue ne correspond à ta recherche.': 'Nothing in this view matches your search.',
   'Voir la suite': 'Show more',
   'Recherche…': 'Searching…',
-  'Chargement des créateurs…': 'Loading creators…',
   // Fiche détail
   'Page du CC': 'CC page',
-  'Profil du créateur': 'Creator profile',
   'Boutique du créateur': 'Creator shop',
   'Téléchargements du créateur': 'Creator downloads',
   'Source de l’image': 'Image source',
@@ -311,7 +310,6 @@ const EN = {
   'Installer dans mes Mods': 'Install in my Mods',
   'Image : ': 'Image: ',
   'Pas d’image disponible pour cette pièce.': 'No image available for this item.',
-  'Créateur inconnu': 'Unknown creator',
   'oui': 'yes',
   'non': 'no',
   'Ce CC est désactivé : le jeu ne le charge pas.': 'This CC is disabled: the game does not load it.',
@@ -340,12 +338,10 @@ const EN = {
   'Désactiver': 'Disable',
   'Retirer de Mods': 'Remove from Mods',
   'Plusieurs copies de ce nom sont dans tes Mods.': 'Several copies of this name are in your Mods.',
-  'Dans ton coffre': 'In your vault',
   'Télécharger ce fichier': 'Download this file',
   'Retirer du coffre': 'Remove from vault',
   'Ajouter un fichier au coffre': 'Add a file to the vault',
   'Collections': 'Collections',
-  'Créer une collection': 'Create a collection',
   'Signaler cette fiche (lien mort, erreur, retrait)': 'Report this entry (dead link, error, removal)',
   'Mes notes': 'My notes',
   'Version, pack requis, idée de tenue': 'Version, required pack, outfit idea',
@@ -392,14 +388,12 @@ const EN = {
   'Dossier': 'Folder',
   'fichier sélectionné': 'file selected',
   'fichiers sélectionnés': 'files selected',
-  'Réactiver': 'Enable',
   'Aucun fichier ici': 'No file here',
   'Aucun fichier ne correspond.': 'No file matches.',
   'Ce dossier ne contient ni .package ni .ts4script.': 'This folder contains neither .package nor .ts4script.',
   'Dans les téléchargements': 'In Downloads',
   'Installer dans Mods': 'Install in Mods',
   'Dernières actions': 'Latest actions',
-  'Annuler': 'Undo',
   'annulé': 'undone',
   'Installé': 'Installed',
   'Réactivé': 'Enabled',
@@ -477,7 +471,6 @@ const EN = {
   'Sans source': 'No source',
   'Téléchargé': 'Downloaded',
   'Téléchargée': 'Downloaded',
-  'Installé': 'Installed',
   'Installée': 'Installed',
   'Impossible de joindre Nexus Mods. Le service est indisponible, ou il refuse les appels directs depuis un navigateur (CORS).': 'Cannot reach Nexus Mods. The service is down, or it refuses direct calls from a browser (CORS).',
   // Catégories, sous-rayons, types, publics
@@ -530,12 +523,17 @@ const EN = {
   // Divers
   'Page introuvable : retour à l’accueil.': 'Page not found: back to home.',
   'Cette pièce n’existe plus dans le catalogue.': 'This item is no longer in the catalogue.',
+  'Portée de la recherche': 'Search scope',
+  'Portée de la recherche : tous les CC, Build & Buy, CAS et poses, ou poses seules': 'Search scope: all CC, Build & Buy, CAS and poses, or poses only',
+  'Légende des losanges d’état': 'State diamond legend',
+  'Aucun fichier rangé ici pour ce CC.': 'No file stored here for this CC.',
 };
 
 const DICTS = { en: EN, ko: KO, ru: RU, zh: ZH, es: ES };
 
-const num = (raw) => Number(String(raw).replace(/[\u00a0\u202f\s,]/g, ''));
-const plural = (raw, one, other) => `${raw.trim()} ${num(raw) > 1 ? other : one}`;
+const num = (raw) => Number(String(raw).replace(/[\u00a0\u202f\s,.]/g, ''));
+// Zéro prend le pluriel en anglais (« 0 items ») : seul 1 est au singulier.
+const plural = (raw, one, other) => `${raw.trim()} ${num(raw) === 1 ? one : other}`;
 const ruPlural3 = (raw, one, few, many) => {
   const nn = num(raw);
   if (nn % 10 === 1 && nn % 100 !== 11) return one;
@@ -546,16 +544,16 @@ const ruPlural = (n) => ruPlural3(n, 'предмет', 'предмета', 'пр
 
 /* Règles pour les textes qui contiennent un nombre, un nom ou une variable. */
 const RULES_EN = [
-  [/^([\d\u00a0\u202f ,]+) pièces?$/, (m, n) => plural(n, 'item', 'items')],
-  [/^([\d\u00a0\u202f ,]+) créateurs?$/, (m, n) => plural(n, 'creator', 'creators')],
-  [/^([\d\u00a0\u202f ,]+) fichiers?$/, (m, n) => plural(n, 'file', 'files')],
-  [/^([\d\u00a0\u202f ,]+) résultats?$/, (m, n) => plural(n, 'result', 'results')],
-  [/^([\d\u00a0\u202f ,]+) téléchargements?$/, (m, n) => plural(n, 'download', 'downloads')],
-  [/^([\d\u00a0\u202f ,]+) choix$/, (m, n) => `${n.trim()} choices`],
-  [/^([\d\u00a0\u202f ,]+) dans ton jeu$/, (m, n) => `${n.trim()} in your game`],
-  [/^([\d\u00a0\u202f ,]+) pièces? dans ton coffre$/, (m, n) => `${plural(n, 'item', 'items')} in your vault`],
-  [/^, ([\d\u00a0\u202f ,]+) pièces? à télécharger\.$/, (m, n) => `, ${plural(n, 'item', 'items')} to download.`],
-  [/^Voir ([\d\u00a0\u202f ,]+) de plus$/, (m, n) => `Show ${n.trim()} more`],
+  [/^([\d\u00a0\u202f ,.]+) pièces?$/, (m, n) => plural(n, 'item', 'items')],
+  [/^([\d\u00a0\u202f ,.]+) créateurs?$/, (m, n) => plural(n, 'creator', 'creators')],
+  [/^([\d\u00a0\u202f ,.]+) fichiers?$/, (m, n) => plural(n, 'file', 'files')],
+  [/^([\d\u00a0\u202f ,.]+) résultats?$/, (m, n) => plural(n, 'result', 'results')],
+  [/^([\d\u00a0\u202f ,.]+) téléchargements?$/, (m, n) => plural(n, 'download', 'downloads')],
+  [/^([\d\u00a0\u202f ,.]+) choix$/, (m, n) => `${n.trim()} choices`],
+  [/^([\d\u00a0\u202f ,.]+) dans ton jeu$/, (m, n) => `${n.trim()} in your game`],
+  [/^([\d\u00a0\u202f ,.]+) pièces? dans ton coffre$/, (m, n) => `${plural(n, 'item', 'items')} in your vault`],
+  [/^, ([\d\u00a0\u202f ,.]+) pièces? à télécharger\.$/, (m, n) => `, ${plural(n, 'item', 'items')} to download.`],
+  [/^Voir ([\d\u00a0\u202f ,.]+) de plus$/, (m, n) => `Show ${n.trim()} more`],
   [/^Filtrer et trier \((\d+)\)$/, (m, n) => `Filter and sort (${n})`],
   [/^(.+?) résultats? pour « (.+) »$/, (m, n, q) => `${plural(n, 'result', 'results')} for “${q}”`],
   [/^Résultats proches de « (.+) » : (.+)$/, (m, q, rest) => `Close matches for “${q}”: ${rest}`],
@@ -605,18 +603,18 @@ RULES_EN.pop();
 
 /* Règles espagnol. */
 const RULES_ES = [
-  [/^([\d\u00a0\u202f ,]+) pièces?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'piezas' : 'pieza'}`],
-  [/^([\d\u00a0\u202f ,]+) créateurs?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'creadores' : 'creador'}`],
-  [/^([\d\u00a0\u202f ,]+) fichiers?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'archivos' : 'archivo'}`],
-  [/^([\d\u00a0\u202f ,]+) résultats?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'resultados' : 'resultado'}`],
-  [/^([\d\u00a0\u202f ,]+) téléchargements?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'descargas' : 'descarga'}`],
-  [/^([\d\u00a0\u202f ,]+) choix$/, (m, n) => `${n.trim()} opciones`],
-  [/^([\d\u00a0\u202f ,]+) dans ton jeu$/, (m, n) => `${n.trim()} en tu juego`],
-  [/^([\d\u00a0\u202f ,]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'piezas' : 'pieza'} en tu baúl`],
-  [/^, ([\d\u00a0\u202f ,]+) pièces? à télécharger\.$/, (m, n) => `, ${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'piezas' : 'pieza'} para descargar.`],
-  [/^Voir ([\d\u00a0\u202f ,]+) de plus$/, (m, n) => `Ver ${n.trim()} más`],
+  [/^([\d\u00a0\u202f ,.]+) pièces?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'pieza' : 'piezas'}`],
+  [/^([\d\u00a0\u202f ,.]+) créateurs?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'creador' : 'creadores'}`],
+  [/^([\d\u00a0\u202f ,.]+) fichiers?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'archivo' : 'archivos'}`],
+  [/^([\d\u00a0\u202f ,.]+) résultats?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'resultado' : 'resultados'}`],
+  [/^([\d\u00a0\u202f ,.]+) téléchargements?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'descarga' : 'descargas'}`],
+  [/^([\d\u00a0\u202f ,.]+) choix$/, (m, n) => `${n.trim()} opciones`],
+  [/^([\d\u00a0\u202f ,.]+) dans ton jeu$/, (m, n) => `${n.trim()} en tu juego`],
+  [/^([\d\u00a0\u202f ,.]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'pieza' : 'piezas'} en tu baúl`],
+  [/^, ([\d\u00a0\u202f ,.]+) pièces? à télécharger\.$/, (m, n) => `, ${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'pieza' : 'piezas'} para descargar.`],
+  [/^Voir ([\d\u00a0\u202f ,.]+) de plus$/, (m, n) => `Ver ${n.trim()} más`],
   [/^Filtrer et trier \((\d+)\)$/, (m, n) => `Filtrar y ordenar (${n})`],
-  [/^(.+?) résultats? pour « (.+) »$/, (m, n, q) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'resultados' : 'resultado'} para “${q}”`],
+  [/^(.+?) résultats? pour « (.+) »$/, (m, n, q) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'resultado' : 'resultados'} para “${q}”`],
   [/^Résultats proches de « (.+) » : (.+)$/, (m, q, rest) => `Resultados cercanos a “${q}”: ${rest}`],
   [/^dans (.+)$/, (m, where) => `en ${where}`],
   [/^Image : (.+)$/, (m, credit) => `Imagen: ${credit}`],
@@ -664,16 +662,16 @@ RULES_ES.pop();
 
 /* Règles coréen. */
 const RULES_KO = [
-  [/^([\d\u00a0\u202f ,]+) pièces?$/, (m, n) => `${n.trim()} 아이템`],
-  [/^([\d\u00a0\u202f ,]+) créateurs?$/, (m, n) => `${n.trim()} 제작자`],
-  [/^([\d\u00a0\u202f ,]+) fichiers?$/, (m, n) => `${n.trim()} 파일`],
-  [/^([\d\u00a0\u202f ,]+) résultats?$/, (m, n) => `${n.trim()} 결과`],
-  [/^([\d\u00a0\u202f ,]+) téléchargements?$/, (m, n) => `${n.trim()} 다운로드`],
-  [/^([\d\u00a0\u202f ,]+) choix$/, (m, n) => `${n.trim()} 선택`],
-  [/^([\d\u00a0\u202f ,]+) dans ton jeu$/, (m, n) => `${n.trim()} 게임에`],
-  [/^([\d\u00a0\u202f ,]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} 아이템 보관함에`],
-  [/^, ([\d\u00a0\u202f ,]+) pièces? à télécharger\.$/, (m, n) => `, ${n.trim()} 아이템 다운로드.`],
-  [/^Voir ([\d\u00a0\u202f ,]+) de plus$/, (m, n) => `${n.trim()}개 더 보기`],
+  [/^([\d\u00a0\u202f ,.]+) pièces?$/, (m, n) => `${n.trim()} 아이템`],
+  [/^([\d\u00a0\u202f ,.]+) créateurs?$/, (m, n) => `${n.trim()} 제작자`],
+  [/^([\d\u00a0\u202f ,.]+) fichiers?$/, (m, n) => `${n.trim()} 파일`],
+  [/^([\d\u00a0\u202f ,.]+) résultats?$/, (m, n) => `${n.trim()} 결과`],
+  [/^([\d\u00a0\u202f ,.]+) téléchargements?$/, (m, n) => `${n.trim()} 다운로드`],
+  [/^([\d\u00a0\u202f ,.]+) choix$/, (m, n) => `${n.trim()} 선택`],
+  [/^([\d\u00a0\u202f ,.]+) dans ton jeu$/, (m, n) => `${n.trim()} 게임에`],
+  [/^([\d\u00a0\u202f ,.]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} 아이템 보관함에`],
+  [/^, ([\d\u00a0\u202f ,.]+) pièces? à télécharger\.$/, (m, n) => `, ${n.trim()} 아이템 다운로드.`],
+  [/^Voir ([\d\u00a0\u202f ,.]+) de plus$/, (m, n) => `${n.trim()}개 더 보기`],
   [/^Filtrer et trier \((\d+)\)$/, (m, n) => `필터 및 정렬 (${n})`],
   [/^(.+?) résultats? pour « (.+) »$/, (m, n, q) => `${n.trim()} “${q}” 결과`],
   [/^Résultats proches de « (.+) » : (.+)$/, (m, q, rest) => `“${q}”에 가까운 결과: ${rest}`],
@@ -723,16 +721,16 @@ RULES_KO.pop();
 
 /* Règles russe. */
 const RULES_RU = [
-  [/^([\d\u00a0\u202f ,]+) pièces?$/, (m, n) => `${n.trim()} ${ruPlural(n)}`],
-  [/^([\d\u00a0\u202f ,]+) créateurs?$/, (m, n) => `${n.trim()} ${ruPlural3(n, 'создатель', 'создателя', 'создателей')}`],
-  [/^([\d\u00a0\u202f ,]+) fichiers?$/, (m, n) => `${n.trim()} ${ruPlural3(n, 'файл', 'файла', 'файлов')}`],
-  [/^([\d\u00a0\u202f ,]+) résultats?$/, (m, n) => `${n.trim()} ${ruPlural3(n, 'результат', 'результата', 'результатов')}`],
-  [/^([\d\u00a0\u202f ,]+) téléchargements?$/, (m, n) => `${n.trim()} ${ruPlural3(n, 'загрузка', 'загрузки', 'загрузок')}`],
-  [/^([\d\u00a0\u202f ,]+) choix$/, (m, n) => `${n.trim()} вариантов`],
-  [/^([\d\u00a0\u202f ,]+) dans ton jeu$/, (m, n) => `${n.trim()} в игре`],
-  [/^([\d\u00a0\u202f ,]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} ${ruPlural(n)} в сундуке`],
-  [/^, ([\d\u00a0\u202f ,]+) pièces? à télécharger\.$/, (m, n) => `, ${n.trim()} ${ruPlural(n)} для скачивания.`],
-  [/^Voir ([\d\u00a0\u202f ,]+) de plus$/, (m, n) => `Показать ещё ${n.trim()}`],
+  [/^([\d\u00a0\u202f ,.]+) pièces?$/, (m, n) => `${n.trim()} ${ruPlural(n)}`],
+  [/^([\d\u00a0\u202f ,.]+) créateurs?$/, (m, n) => `${n.trim()} ${ruPlural3(n, 'создатель', 'создателя', 'создателей')}`],
+  [/^([\d\u00a0\u202f ,.]+) fichiers?$/, (m, n) => `${n.trim()} ${ruPlural3(n, 'файл', 'файла', 'файлов')}`],
+  [/^([\d\u00a0\u202f ,.]+) résultats?$/, (m, n) => `${n.trim()} ${ruPlural3(n, 'результат', 'результата', 'результатов')}`],
+  [/^([\d\u00a0\u202f ,.]+) téléchargements?$/, (m, n) => `${n.trim()} ${ruPlural3(n, 'загрузка', 'загрузки', 'загрузок')}`],
+  [/^([\d\u00a0\u202f ,.]+) choix$/, (m, n) => `${n.trim()} вариантов`],
+  [/^([\d\u00a0\u202f ,.]+) dans ton jeu$/, (m, n) => `${n.trim()} в игре`],
+  [/^([\d\u00a0\u202f ,.]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} ${ruPlural(n)} в сундуке`],
+  [/^, ([\d\u00a0\u202f ,.]+) pièces? à télécharger\.$/, (m, n) => `, ${n.trim()} ${ruPlural(n)} для скачивания.`],
+  [/^Voir ([\d\u00a0\u202f ,.]+) de plus$/, (m, n) => `Показать ещё ${n.trim()}`],
   [/^Filtrer et trier \((\d+)\)$/, (m, n) => `Фильтр и сортировка (${n})`],
   [/^(.+?) résultats? pour « (.+) »$/, (m, n, q) => `${n.trim()} результатов для “${q}”`],
   [/^Résultats proches de « (.+) » : (.+)$/, (m, q, rest) => `Результаты, близкие к “${q}”: ${rest}`],
@@ -782,16 +780,16 @@ RULES_RU.pop();
 
 /* Règles chinois. */
 const RULES_ZH = [
-  [/^([\d\u00a0\u202f ,]+) pièces?$/, (m, n) => `${n.trim()} 个物品`],
-  [/^([\d\u00a0\u202f ,]+) créateurs?$/, (m, n) => `${n.trim()} 位创作者`],
-  [/^([\d\u00a0\u202f ,]+) fichiers?$/, (m, n) => `${n.trim()} 个文件`],
-  [/^([\d\u00a0\u202f ,]+) résultats?$/, (m, n) => `${n.trim()} 个结果`],
-  [/^([\d\u00a0\u202f ,]+) téléchargements?$/, (m, n) => `${n.trim()} 次下载`],
-  [/^([\d\u00a0\u202f ,]+) choix$/, (m, n) => `${n.trim()} 个选项`],
-  [/^([\d\u00a0\u202f ,]+) dans ton jeu$/, (m, n) => `${n.trim()} 在游戏中`],
-  [/^([\d\u00a0\u202f ,]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} 个物品在宝库中`],
-  [/^, ([\d\u00a0\u202f ,]+) pièces? à télécharger\.$/, (m, n) => `, ${n.trim()} 个物品待下载。`],
-  [/^Voir ([\d\u00a0\u202f ,]+) de plus$/, (m, n) => `查看更多 ${n.trim()} 个`],
+  [/^([\d\u00a0\u202f ,.]+) pièces?$/, (m, n) => `${n.trim()} 个物品`],
+  [/^([\d\u00a0\u202f ,.]+) créateurs?$/, (m, n) => `${n.trim()} 位创作者`],
+  [/^([\d\u00a0\u202f ,.]+) fichiers?$/, (m, n) => `${n.trim()} 个文件`],
+  [/^([\d\u00a0\u202f ,.]+) résultats?$/, (m, n) => `${n.trim()} 个结果`],
+  [/^([\d\u00a0\u202f ,.]+) téléchargements?$/, (m, n) => `${n.trim()} 次下载`],
+  [/^([\d\u00a0\u202f ,.]+) choix$/, (m, n) => `${n.trim()} 个选项`],
+  [/^([\d\u00a0\u202f ,.]+) dans ton jeu$/, (m, n) => `${n.trim()} 在游戏中`],
+  [/^([\d\u00a0\u202f ,.]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} 个物品在宝库中`],
+  [/^, ([\d\u00a0\u202f ,.]+) pièces? à télécharger\.$/, (m, n) => `, ${n.trim()} 个物品待下载。`],
+  [/^Voir ([\d\u00a0\u202f ,.]+) de plus$/, (m, n) => `查看更多 ${n.trim()} 个`],
   [/^Filtrer et trier \((\d+)\)$/, (m, n) => `筛选与排序 (${n})`],
   [/^(.+?) résultats? pour « (.+) »$/, (m, n, q) => `${n.trim()} 个“${q}”结果`],
   [/^Résultats proches de « (.+) » : (.+)$/, (m, q, rest) => `接近“${q}”的结果：${rest}`],
@@ -839,6 +837,12 @@ const RULES_ZH = [
 ];
 RULES_ZH.pop();
 
+RULES_EN.unshift([/^([\d\u00a0\u202f ,.]+) pièces?, dont ([\d\u00a0\u202f ,.]+) avec une page de téléchargement(?: · (\d+) dans ton jeu)?$/, (m, n, x, g) => `${plural(n, 'item', 'items')}, ${x.trim()} with a download page${g ? ` · ${g} in your game` : ''}`]);
+RULES_ES.unshift([/^([\d\u00a0\u202f ,.]+) pièces?, dont ([\d\u00a0\u202f ,.]+) avec une page de téléchargement(?: · (\d+) dans ton jeu)?$/, (m, n, x, g) => `${plural(n, 'pieza', 'piezas')}, ${x.trim()} con página de descarga${g ? ` · ${g} en tu juego` : ''}`]);
+RULES_KO.unshift([/^([\d\u00a0\u202f ,.]+) pièces?, dont ([\d\u00a0\u202f ,.]+) avec une page de téléchargement(?: · (\d+) dans ton jeu)?$/, (m, n, x, g) => `${n.trim()}개 아이템, ${x.trim()}개에 다운로드 페이지 있음${g ? ` · ${g}개 게임에 설치됨` : ''}`]);
+RULES_RU.unshift([/^([\d\u00a0\u202f ,.]+) pièces?, dont ([\d\u00a0\u202f ,.]+) avec une page de téléchargement(?: · (\d+) dans ton jeu)?$/, (m, n, x, g) => `${ruPlural3(n, 'вещь', 'вещи', 'вещей') }, из них ${x.trim()} со страницей загрузки${g ? ` · ${g} в вашей игре` : ''}`]);
+RULES_ZH.unshift([/^([\d\u00a0\u202f ,.]+) pièces?, dont ([\d\u00a0\u202f ,.]+) avec une page de téléchargement(?: · (\d+) dans ton jeu)?$/, (m, n, x, g) => `${n.trim()} 件单品，其中 ${x.trim()} 件有下载页面${g ? ` · ${g} 件在你的游戏中` : ''}`]);
+RULES_RU.unshift([/^([\d\u00a0\u202f ,.]+) rayons?$/, (m, n) => `${n.trim()} ${ruPlural3(n, 'раздел', 'раздела', 'разделов')}`]);
 const RULES_BY_LANG = { en: RULES_EN, es: RULES_ES, ko: RULES_KO, ru: RULES_RU, zh: RULES_ZH };
 
 const normalize = (text) => String(text).replace(/\s+/g, ' ').trim();
@@ -868,8 +872,10 @@ function skipped(el) {
 function localizeText(node) {
   const raw = node.nodeValue;
   let out = raw;
-  if (lang === 'en' && !skipped(node.parentElement)) {
-    const tr = translate(raw);
+  if (lang !== 'fr' && !skipped(node.parentElement)) {
+    const of = lang === 'ru' && node.parentElement?.previousElementSibling?.dataset?.count;
+    const counted = of ? translate(`${of} ${raw.trim()}`) : null;
+    const tr = counted ? counted.slice(counted.indexOf(' ') + 1) : translate(raw);
     if (tr != null) {
       const m = raw.match(/^(\s*)[\s\S]*?(\s*)$/);
       out = (m?.[1] || '') + tr + (m?.[2] || '');
@@ -879,7 +885,7 @@ function localizeText(node) {
 }
 
 function localizeAttr(el, name) {
-  if (lang !== 'en' || !el.getAttribute || skipped(el)) return;
+  if (lang === 'fr' || !el.getAttribute || skipped(el.tagName === 'TEXTAREA' ? el.parentElement : el)) return;
   const value = el.getAttribute(name);
   const out = translate(value);
   if (out != null && out !== value) el.setAttribute(name, out);
@@ -947,7 +953,9 @@ export function startI18n(win = globalThis) {
   const query = new URLSearchParams(win.location?.search || '').get('lang');
   let stored = '';
   try { stored = win.localStorage?.getItem(STORAGE_KEY) || ''; } catch { /* navigation privée */ }
-  const chosen = isSupported(query) ? query.toLowerCase() : isSupported(stored) ? stored.toLowerCase()
+  // On garde la langue principale (« fr-FR » → « fr ») : le dictionnaire et le pluriel en ont besoin.
+  const primary = (code) => String(code || '').toLowerCase().split('-')[0];
+  const chosen = isSupported(query) ? primary(query) : isSupported(stored) ? primary(stored)
     : detectLanguage(nav.languages && nav.languages.length ? [...nav.languages] : [nav.language || '']);
   lang = chosen;
   if (!win.document) return lang;

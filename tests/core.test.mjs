@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { deflateRawSync, deflateSync } from 'node:zlib';
 import { analyzePackage, alfaMask, readIndex, readResource, TYPE } from '../assets/js/core/dbpf.js';
 import { parseLink, entryFromBookmark, mergeEntry, extractUrls } from '../assets/js/core/links.js';
-import { buildLibrary, query, VIEWS, creators } from '../assets/js/core/library.js';
+import { buildLibrary, query, VIEWS, creators, scopeOf, POSES_SUBCATEGORY } from '../assets/js/core/library.js';
 import * as fs from '../assets/js/core/files.js';
 import { unzipMods, crc32 } from '../assets/js/core/zip.js';
 import { Dir, dbpf } from './helpers.mjs';
@@ -65,6 +65,19 @@ test('Bibliothèque : fusion par page source et par nom de fichier', () => {
   assert.equal(query(items, { subcategory: 'Cheveux' }).length, 0);
   assert.equal(query(items, { state: 'none' }).length, 0);
   assert.equal(creators(items)[0].installed, 1);
+});
+
+test('Portée : seulement le sous-rayon exact ouvre « Poses », pas un préfixe', () => {
+  assert.equal(POSES_SUBCATEGORY, 'Poses & animations');
+  assert.equal(scopeOf({ category: 'CAS', subcategory: POSES_SUBCATEGORY }), 'poses');
+  // Un nom qui commence par « Poses » mais n’est pas le bon ne doit pas ouvrir la portée poses.
+  assert.equal(scopeOf({ category: 'Gameplay', subcategory: 'Poses XYZ' }), 'all');
+  assert.equal(scopeOf({ category: 'Interface', subcategory: 'Poses & animations bis' }), 'all');
+  assert.equal(scopeOf({ category: 'Build & Buy', subcategory: POSES_SUBCATEGORY }), 'buildbuy');
+  assert.equal(scopeOf({ category: 'CAS', subcategory: 'Ongles' }), 'cascat');
+  assert.equal(scopeOf({ category: 'CAS' }), 'cascat');
+  assert.equal(scopeOf({ category: 'Gameplay' }), 'all');
+  assert.equal(scopeOf({}), 'all');
 });
 
 test('Filtre « Poses » : le sous-rayon CAS reste valide sans liste de catégorie', () => {

@@ -16,7 +16,6 @@ export function bindHeader() {
     for (const item of items) if (item !== except) setOpen(item, false);
   };
   const wide = () => window.matchMedia('(min-width: 860px)').matches;
-  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   for (const item of items) {
     const trigger = item.querySelector('[aria-haspopup]');
@@ -94,13 +93,11 @@ export function bindHeader() {
   mark();
 
   // Défilement : ombre au-delà de 6 px ; le header reste visible en permanence.
-  let lastY = 0;
   let ticking = false;
   const applyScroll = () => {
     ticking = false;
     const y = Math.max(0, window.scrollY);
     header.classList.toggle('is-scrolled', y > 6);
-    lastY = y;
   };
   const onScroll = () => {
     if (ticking) return;
