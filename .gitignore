@@ -5,3 +5,4 @@ Mods/
 localthumbcache.package
 cc-vault-sauvegarde.json
 scripts/__pycache__/
+.visual-regression/

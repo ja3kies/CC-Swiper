@@ -80,6 +80,17 @@ node tests/smoke.mjs
 node tests/contrast.mjs
 ```
 
+Pour capturer les pages clés avant une modification puis comparer après :
+
+```bash
+npm install --prefix /tmp/cc-swiper-playwright --no-save --no-audit --no-fund playwright@1.66.1
+/tmp/cc-swiper-playwright/node_modules/.bin/playwright install --only-shell chromium
+PLAYWRIGHT_DIR=/tmp/cc-swiper-playwright node scripts/visual_regression.mjs capture
+PLAYWRIGHT_DIR=/tmp/cc-swiper-playwright node scripts/visual_regression.mjs compare
+```
+
+La première commande crée les références locales ; la seconde enregistre les nouvelles captures, le pourcentage de pixels modifiés, les images de diff et un rapport dans `.visual-regression/`. Les captures couvrent l’accueil, Découvrir, Boutique, une fiche CC, une page créateur et la page Confidentialité, chacune en mobile 390 px et bureau 1440 px avec thèmes clair et sombre. Playwright et Chromium sont requis ; la variable `PLAYWRIGHT_DIR` est facultative si Playwright est résolvable directement par Node. Le dossier reste ignoré par Git : chaque personne crée ses propres références sur l’état qu’elle veut comparer.
+
 Au 30 décembre 2026 : 297 tests Node et 94 tests Python. La CI (`.github/workflows/validate.yml`) lance aussi ce test de fumée et le contrôle de contraste dans un job `smoke`. Ils créent leur propre serveur local et bloquent les requêtes externes. Chromium sans tête (`--only-shell`, 303 Mo au lieu de 739 Mo) est gardé en cache entre deux passages (`actions/cache` v4.3.0, clé liée à la version de Playwright) ; sur un cache trouvé, seul `--with-deps` réinstalle les bibliothèques système. Le dépôt est public : les minutes Actions sont gratuites. Le job reste sur chaque poussée et chaque PR, car les changements arrivent surtout par poussée directe sur `main`.
 
 Après chaque poussée sur `main`, le workflow `Site en ligne` (`.github/workflows/live-check.yml`) attend le déploiement de GitHub Pages et de Cloudflare (`python3 scripts/check_live.py --wait 180`, trois essais en suivant le dernier `main`), puis lance `node tests/live.mjs` sur le site public : versions, cache du service worker, catalogue complet, préchargements inutiles, erreurs de console, fiche et créateurs. En local : `node tests/live.mjs` (Playwright + Chromium requis, `LIVE_URL` pour viser une autre adresse).
