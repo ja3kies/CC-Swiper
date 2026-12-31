@@ -12,13 +12,13 @@ import * as db from './js/core/db.js';
 import * as coffre from './js/ui/coffre.js';
 import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart } from './js/ui/cabine.js';
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
-import { bindSuggest, scopeFilters } from './js/ui/suggest.js';
+import { bindSuggest } from './js/ui/suggest.js';
 import { bindHeader } from './js/ui/header.js';
 import { track, routeName } from './js/core/analytics.js';
 import { startI18n } from './js/core/i18n.js';
 import * as secrets from './js/core/secrets.js';
 import { extractUrls, parseLink, withScheme, entryFromBookmark } from './js/core/links.js';
-import { scopeOf } from './js/core/library.js';
+
 import { parseLines } from './js/core/ndjson.js';
 
 const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine };
@@ -91,15 +91,7 @@ function render() {
     const want = path === 'boutique' && !params.source ? (params.q || '') : '';
     if (globalSearch.value !== want) globalSearch.value = want;
   }
-  const scopeSelect = $('#searchScope');
-  if (scopeSelect && path === 'boutique' && !params.source) {
-    // La portée suit l'adresse, avec la même règle que la boutique : un sous-rayon doit être exact.
-    const scope = scopeOf(params);
-    if (scopeSelect.value !== scope) {
-      scopeSelect.value = scope;
-      history.replaceState(history.state, '', link({}, 'boutique'));
-    }
-  }
+
   if (action && !before.isConnected) {
     const match = id ? `[data-id="${CSS.escape(id)}"]` : btnKey ? `[data-key="${CSS.escape(btnKey)}"]` : '';
     const same = (document.querySelector('dialog[open]') || document).querySelector(`[data-action="${CSS.escape(action)}"]${match}`);
@@ -540,7 +532,7 @@ function bindEvents() {
       });
       return;
     }
-    if (form.id === 'searchForm') { track('search', 'boutique'); const fd = new FormData(form); const scope = fd.get('scope') || $('#searchScope')?.value || 'all'; const params = new URLSearchParams({ q: fd.get('q') || '', ...scopeFilters(scope) });
+    if (form.id === 'searchForm') { track('search', 'boutique'); const fd = new FormData(form); const params = new URLSearchParams({ q: fd.get('q') || '' });
       location.hash = `#/boutique?${params}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();
