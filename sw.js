@@ -10,9 +10,9 @@ const ASSETS = ['./', './index.html', './confidentialite.html', './signaler.html
   ...['bookmark', 'error', 'filter', 'refresh', 'searching', 'settings', 'success', 'upload'].map((n) => `./assets/brand/emotes/emote-${n}.svg`),
   './assets/brand/emotes/emote-error-spin.svg', './assets/brand/emotes/emote-refresh-spin.svg',
   './assets/search-index.json', './assets/js/lib/minisearch.js',
-  ...['analytics', 'i18n', 'i18n-ko', 'i18n-ru', 'i18n-zh', 'i18n-es', 'coffre', 'discover', 'kind', 'sites', 'secrets', 'outfit', 'dbpf', 'db', 'files', 'library', 'links', 'ndjson', 'page-meta', 'zip', 'creator-canon', 'catalog-index', 'entry-enrich', 'mod-inventory'].map((n) => `./assets/js/core/${n}.js`),
+  ...['analytics', 'i18n', 'i18n-ko', 'i18n-ru', 'i18n-zh', 'i18n-es', 'coffre', 'discover', 'kind', 'sites', 'secrets', 'outfit', 'dbpf', 'db', 'files', 'library', 'links', 'ndjson', 'page-meta', 'zip', 'creator-canon', 'catalog-index', 'entry-enrich', 'mod-inventory', 'share'].map((n) => `./assets/js/core/${n}.js`),
   ...['curseforge', 'http', 'nexus', 'raindrop'].map((n) => `./assets/js/connectors/${n}.js`),
-  ...['cabine', 'cart', 'suggest', 'header', 'coffre', 'card', 'connections', 'detail', 'creator', 'dom', 'hero-controller', 'migrations', 'mods', 'remote', 'state', 'store', 'views', 'visual-review'].map((n) => `./assets/js/ui/${n}.js`)];
+  ...['cabine', 'cart', 'suggest', 'header', 'coffre', 'card', 'connections', 'detail', 'creator', 'dom', 'hero-controller', 'migrations', 'mods', 'remote', 'share', 'state', 'store', 'views', 'visual-review'].map((n) => `./assets/js/ui/${n}.js`)];
 
 // Adresse versionnée : un fichier sous ./assets/ avec ?v=…, ou une image d’aperçu (nom = empreinte).
 const versioned = (url) => url.pathname.startsWith(ASSETS_DIR) && url.searchParams.has('v');
