@@ -1,0 +1,76 @@
+name: Visual regression (Opreto)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/**'
+      - 'styles/**'
+      - '**/*.css'
+      - '*.html'
+      - 'visual-regression.config.js'
+      - '.github/workflows/visual-regression-opreto.yml'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: opreto-visual-regression-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual-regression:
+    name: Render and compare pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      VR_DIR: ${{ runner.temp }}/opreto-vr
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+
+      - name: Install Opreto visual regression
+        run: npm install --prefix "$VR_DIR" --no-save --no-audit --no-fund "git+https://github.com/opreto/visual-regression.git"
+
+      - name: Install Chromium and system dependencies
+        working-directory: ${{ runner.temp }}/opreto-vr
+        run: npx playwright install --with-deps chromium
+
+      - name: Check internal links
+        run: |
+          "$VR_DIR/node_modules/.bin/visual-regression" links --config ./visual-regression.config.js
+
+      - name: Capture screenshots
+        run: |
+          "$VR_DIR/node_modules/.bin/visual-regression" shots --config ./visual-regression.config.js
+
+      - name: Compare with main baseline
+        if: github.event_name == 'pull_request'
+        run: |
+          "$VR_DIR/node_modules/.bin/visual-regression" compare --config ./visual-regression.config.js
+
+      - name: Post pull request comment
+        if: github.event_name == 'pull_request'
+        run: |
+          "$VR_DIR/node_modules/.bin/visual-regression" comment --config ./visual-regression.config.js
+
+      - name: Enforce visual regression gate
+        if: github.event_name == 'pull_request'
+        run: |
+          "$VR_DIR/node_modules/.bin/visual-regression" enforce --config ./visual-regression.config.js
+
+      - name: Publish baseline on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          "$VR_DIR/node_modules/.bin/visual-regression" baseline --config ./visual-regression.config.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
