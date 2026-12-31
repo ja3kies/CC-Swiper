@@ -319,7 +319,11 @@ function openPanel() {
     sendSingle(readPage());
     status.textContent = 'Oobega s’ouvre dans un nouvel onglet. Vérifie puis ajoute au coffre.';
   });
+  const detected = (page.title && page.title !== 'Sans titre') || page.creator || page.cover;
   const parts = [head, preview, keepPage];
+  if (!detected) {
+    parts.splice(2, 0, el('p', { class: 'status', role: 'status' }, 'Métadonnées non détectées sur cette page : seule l’URL sera envoyée. Tu pourras compléter dans Oobega.'));
+  }
   if (found.length) {
     parts.push(el('hr', { class: 'sep' }));
     const boxes = [];
