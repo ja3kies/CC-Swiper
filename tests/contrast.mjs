@@ -221,9 +221,9 @@ const focusInfo = () => {
   return { label: el.tagName.toLowerCase() + '.' + String(el.className).split(' ').slice(0, 2).join('.'), width: ow, ratio: Math.round(Math.min(...bgs.map((b) => ratio(oc, typeof b === 'string' ? parse(b) : b))) * 100) / 100 };
 };
 
-const contextFor = async (viewport, mobile = false) => {
+const contextFor = async (viewport, mobile = false, theme = 'dark', accent = 'violet') => {
   const ctx = await browser.newContext({ viewport, locale: 'fr-FR', reducedMotion: 'reduce', isMobile: mobile, hasTouch: mobile });
-  await ctx.addInitScript(() => { try { localStorage.setItem('oobega.theme', 'dark'); } catch { /* navigation privée */ } });
+  await ctx.addInitScript(({ theme, accent }) => { try { localStorage.setItem('oobega.theme', theme); localStorage.setItem('oobega.accent', accent); } catch { /* navigation privée */ } }, { theme, accent });
   await ctx.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
   return ctx;
 };
@@ -316,6 +316,18 @@ for (const [name, hash] of [['Découvrir mobile', '#/decouvrir'], ['Boutique mob
   await go(mobile, hash); await scan(mobile, name);
 }
 await mctx.close();
+
+/* Couleur d'accent : les 3 combos en clair et en sombre. */
+for (const theme of ['light', 'dark']) {
+  for (const accent of ['violet', 'blue', 'raspberry']) {
+    const actx = await contextFor({ width: 1440, height: 900 }, false, theme, accent);
+    const apage = await actx.newPage();
+    await go(apage, '#/connexions');
+    for (const f of await apage.evaluate(checks)) fail(`Accent ${accent} ${theme}`, `${f.label} ${f.ratio}:1 (min ${f.need})`);
+    await scan(apage, `Accent ${accent} ${theme} — Connexions`);
+    await actx.close();
+  }
+}
 
 await browser.close(); server.close();
 if (failures.length) {
