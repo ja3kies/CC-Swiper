@@ -20,6 +20,15 @@
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px; --s7: 64px;
   --gutter: clamp(16px, 4vw, 48px);
 }
+/* Couleur d'accent : surcharge des variables selon data-accent (défaut violet). */
+:root[data-accent='blue'] {
+  --cobalt: #1E40AF; --cobalt-dark: #1E3A8A; --gem: #F59E0B;
+  --color-trust: var(--cobalt); --color-info: var(--cobalt); --color-energy: var(--gem);
+}
+:root[data-accent='raspberry'] {
+  --cobalt: #BE185D; --cobalt-dark: #9D174D; --gem: #10B981;
+  --color-trust: var(--cobalt); --color-info: var(--cobalt); --color-energy: var(--gem);
+}
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-padding-top: 80px; }
@@ -295,6 +304,18 @@ main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; bor
 .conn h2 { font-size: 24px; margin-bottom: var(--s2); }
 .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; border: 1.5px solid var(--line); }
 .pill.on { background: var(--live); border-color: var(--live); color: var(--white); }
+
+/* Sélecteur d'accent (Apparence). */
+.accent-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
+.accent-card { display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding: var(--s4); border: 2px solid var(--line); border-radius: var(--radius-lg); background: var(--white); color: var(--ink); cursor: pointer; transition: border-color .16s, transform .16s; }
+.accent-card:hover { transform: translateY(-2px); }
+.accent-card[aria-checked='true'] { border-color: var(--cobalt); box-shadow: 0 0 0 2px var(--cobalt); }
+.accent-card:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+.accent-dots { display: flex; gap: 6px; }
+.accent-dots span { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); }
+.accent-preview { display: flex; gap: var(--s2); align-items: center; }
+.accent-label { font-weight: 600; font-size: 13px; }
+@media (max-width: 600px) { .accent-picker { grid-template-columns: 1fr; } }
 
 /* Dialogues */
 dialog { border: 0; padding: 0; color: var(--ink); background: var(--white); border-radius: 8px; box-shadow: 0 2px 8px #111c4724, 0 24px 80px #111c4740; overscroll-behavior: contain; }
@@ -985,6 +1006,15 @@ html { background: var(--paper); }
   --color-calm: var(--teal);
   --color-info: var(--cobalt);
 }
+/* Couleur d'accent en thème sombre. */
+:root[data-theme='dark'][data-accent='blue'] {
+  --cobalt: #60A5FA; --cobalt-dark: #3B82F6; --gem: #FBBF24;
+  --color-trust: var(--cobalt); --color-info: var(--cobalt); --color-energy: var(--gem);
+}
+:root[data-theme='dark'][data-accent='raspberry'] {
+  --cobalt: #F472B6; --cobalt-dark: #EC4899; --gem: #34D399;
+  --color-trust: var(--cobalt); --color-info: var(--cobalt); --color-energy: var(--gem);
+}
 :root[data-theme='dark'] body { background: var(--paper); color: var(--ink); }
 input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: 1; }
 :root[data-theme='dark'] .masthead { color: #fff; }
@@ -1011,8 +1041,8 @@ input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: 1; 
 :root[data-theme='dark'] .toast-warning { background: var(--color-warning); color: #170B42; }
 :root[data-theme='dark'] .toast-error { background: var(--color-danger); color: #170B42; }
 :root[data-theme='dark'] .toast-info { background: var(--color-info); color: #F2EFFF; }
-:root[data-theme='dark'] .btn.primary { background: #7246EE; border-color: #7246EE; color: #fff; }
-:root[data-theme='dark'] .btn.primary:hover { background: #7850F0; border-color: #7850F0; }
+:root[data-theme='dark'] .btn.primary { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+:root[data-theme='dark'] .btn.primary:hover { background: var(--cobalt-dark); border-color: var(--cobalt-dark); }
 :root[data-theme='dark'] .btn.go { background: var(--gem); border-color: var(--gem); color: #170B42; }
 :root[data-theme='dark'] .btn.go:hover { background: var(--ink); border-color: var(--ink); color: #170B42; }
 :root[data-theme='dark'] .cart-open span:not(:empty) { color: #170B42; }
@@ -1105,7 +1135,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: 1; 
 }
 :root[data-theme='dark'] .shop-filters label.is-set { color: var(--cobalt); }
 :root[data-theme='dark'] .shop-filters label.is-set > select,
-:root[data-theme='dark'] .shop-filters label.is-set > input[type=search] { background-color: var(--raised); color: var(--ink); box-shadow: 0 0 0 3px #A98BFF33; }
+:root[data-theme='dark'] .shop-filters label.is-set > input[type=search] { background-color: var(--raised); color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cobalt) 20%, transparent); }
 
 /* Règle typographique unique (textes courts) : elle s’applique en JS (assets/js/core/i18n.js, `titleCase`)
    pour laisser les prépositions et les conjonctions de coordination en minuscules ; le CSS ne peut pas

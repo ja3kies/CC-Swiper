@@ -310,6 +310,18 @@ const actions = {
   unlink: (el) => unlinkSource(el.dataset.id, el.dataset.url),
   'link-suggestion': (el) => linkSource(el.dataset.id, el.dataset.url),
   'clear-thumbs': () => conn.clearThumbs(),
+  'set-accent': (el) => {
+    const accent = el.dataset.accent;
+    if (!window.oobegaTheme || window.oobegaTheme.VALID_ACCENTS.indexOf(accent) < 0) return;
+    window.oobegaTheme.saveAccent(accent);
+    window.oobegaTheme.applyAccent(accent);
+    // Met à jour l'état visuel des cartes sans recharger la page.
+    for (const card of document.querySelectorAll('.accent-card')) {
+      const on = card.dataset.accent === accent;
+      card.setAttribute('aria-checked', String(on));
+      card.tabIndex = on ? 0 : -1;
+    }
+  },
   'lock-secrets': () => { secrets.lock(); render(); },
   'outfit-step': (el) => turn(el.dataset.slot, Number(el.dataset.dir)),
   'outfit-who': (el) => setWho(el.dataset.who),
