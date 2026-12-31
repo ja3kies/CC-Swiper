@@ -1,5 +1,7 @@
 // Oobega : démarrage, routage et délégation des événements.
 import { openCreator, addCreatorLink, removeCreatorLink, renameCreator, reviewIdentity } from './js/ui/creator.js';
+import { shareView, toggleShareKind, confirmShare } from './js/ui/share.js';
+import { sharedLinkFromSearch } from './js/core/share.js';
 import { nextHero, prevHero, PAGE } from './js/ui/views.js';
 import { html, set, $, toast, policy } from './js/ui/dom.js';
 import { state, reload, route, link, go, changed, store } from './js/ui/state.js';
@@ -22,7 +24,7 @@ import { extractUrls, parseLink, withScheme, entryFromBookmark } from './js/core
 import { parseLines } from './js/core/ndjson.js';
 import { startVisualReview } from './js/ui/visual-review.js';
 
-const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine };
+const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine, partager: shareView };
 let mounted = '';
 
 /* La pastille glisse sous l’onglet actif, bord avant en premier ; le texte ne bouge pas. */
@@ -45,7 +47,18 @@ const inkWatch = new ResizeObserver(() => moveInk());
 for (const el of document.querySelectorAll('.main-nav, .main-nav a')) inkWatch.observe(el);
 addEventListener('load', moveInk);
 
+/* Partage Android : les paramètres d’arrivée (url, text, title) deviennent la page d’ajout. */
+function takeSharedLink() {
+  if (!location.search) return;
+  const params = new URLSearchParams(location.search);
+  if (!['url', 'text', 'title'].some((key) => params.has(key))) return;
+  const shared = sharedLinkFromSearch(location.search);
+  const query = shared?.url ? `?${new URLSearchParams({ url: shared.url, ...(shared.title ? { title: shared.title } : {}) })}` : '';
+  history.replaceState(null, '', `${location.pathname}#/partager${query}`);
+}
+
 function render() {
+  takeSharedLink();
   let { path, params } = route();
   if (path === 'ajouter') { incoming(params); ({ path, params } = route()); }
   if (path && !VIEWS[path]) { history.replaceState(null, '', '#/decouvrir'); toast('Page introuvable : retour à l’accueil.'); path = 'decouvrir'; }
@@ -272,6 +285,7 @@ const actions = {
   favorite: (el) => { trackFavorite(); return toggleFavorite(el.dataset.id); },
   more: (el) => go({ n: el.dataset.n }, undefined, true),
   'creator-edit': (el) => openCreator(el.dataset.name),
+  'creator-add-page': (el) => openCreator(el.dataset.name, { addPage: true }),
   'creator-unlink': (el) => removeCreatorLink(el.dataset.url, el.dataset.name),
   'identity-accept': (el) => reviewIdentity(el.dataset.id, 'accept', el.dataset.creator),
   'identity-dismiss': (el) => reviewIdentity(el.dataset.id, 'dismiss'),
@@ -528,6 +542,7 @@ function bindEvents() {
   document.addEventListener('change', async (e) => {
     const el = e.target;
     if (el.matches('[data-files]')) onFiles(el);
+    if (el.matches('[data-share-form] [name="kind"]')) toggleShareKind(el.form);
     if (el.matches('#linkForm [name="creatorPage"]')) conn.tidyLinkForm(el.form);
     if (el.matches('#linkForm [name="url"]')) { clearTimeout(linkTyping); conn.tidyLinkForm(el.form); conn.prefillLinkForm(el.form); }
     if (el.matches('[data-select]')) mods.toggleSelect(el.dataset.select, el.checked);
@@ -540,6 +555,7 @@ function bindEvents() {
     if (form.id === 'linkForm') return conn.submitLink(form);
     if (form.matches('[data-mod-inventory-form]')) return mods.importInventory(new FormData(form).get('names') || '');
     if (form.matches('[data-creator-form]')) return addCreatorLink(form);
+    if (form.matches('[data-share-form]')) return confirmShare(form);
     if (form.matches('[data-rename-form]')) {
       const old = form.dataset.name, next = new FormData(form).get('name');
       $('#creatorDialog').close();

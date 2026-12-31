@@ -316,6 +316,127 @@ try {
     await enContext.close();
   });
 
+  await step('partage Android : page d’arrivée, créateur ou CC, ajout d’un bouton sur mobile et bureau', async () => {
+    const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2nWQAAAAASUVORK5CYII=', 'base64');
+    const metaFor = (target) => {
+      if (target.includes('patreon.com/ada')) {
+        return { url: target, title: 'Ada, créatrice de CC', cover: 'https://oobega.ja3kies.workers.dev/avatar.png', creator: 'Ada', creatorPage: 'https://www.patreon.com/ada', creatorAvatar: 'https://oobega.ja3kies.workers.dev/avatar.png', description: '', category: '', sourceUrl: '' };
+      }
+      return { url: target, title: 'Robe fleurie', cover: 'https://oobega.ja3kies.workers.dev/avatar.png', creator: 'Ada', creatorPage: 'https://ada.tumblr.com/', creatorAvatar: '', description: 'Une robe de test.', category: '', sourceUrl: '' };
+    };
+    const openShare = async (viewport, theme, query) => {
+      const mobile = viewport.width < 600;
+      const ctx = await browser.newContext({ viewport, locale: 'fr-FR', isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });
+      await ctx.addInitScript((t) => { try { localStorage.setItem('oobega.theme', t); } catch { /* navigation privée */ } }, theme);
+      await ctx.route('**/*', (route) => {
+        const reqUrl = route.request().url();
+        if (reqUrl.startsWith(origin)) return route.continue();
+        if (reqUrl.startsWith('https://oobega.ja3kies.workers.dev/api/meta')) {
+          const target = new URL(reqUrl).searchParams.get('url') || '';
+          return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(metaFor(target)) });
+        }
+        if (reqUrl.startsWith('https://oobega.ja3kies.workers.dev/')) {
+          return route.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: PNG });
+        }
+        return route.abort();
+      });
+      const pg = await ctx.newPage();
+      const pageErrors = [];
+      pg.on('pageerror', (err) => pageErrors.push(err.message));
+      await pg.goto(`${origin}/${query}`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+      return { ctx, pg, pageErrors };
+    };
+
+    // 1. Lien de créatrice partagé, sur mobile en clair : le relais remplit titre, créateur et photo.
+    {
+      const { ctx, pg, pageErrors } = await openShare({ width: 390, height: 844 }, 'light', `?text=${encodeURIComponent('Regarde https://www.patreon.com/ada')}&title=Ada`);
+      await pg.waitForSelector('.share-form .share-meta', { timeout: TIMEOUT });
+      assert.ok(await pg.evaluate(() => location.hash.startsWith('#/partager?url=')), 'adresse de partage inattendue');
+      assert.equal(await pg.evaluate(() => location.search), '', 'paramètres de partage laissés dans l’adresse');
+      assert.match(await pg.locator('.share-meta strong').textContent(), /Ada, créatrice de CC/, 'titre lu par le relais absent');
+      assert.match(await pg.locator('.share-meta small').textContent(), /Ada/, 'créateur lu par le relais absent');
+      assert.ok(await pg.locator('.share-photo img').getAttribute('src'), 'photo absente');
+      assert.equal(await pg.locator('[data-share-form] [name="kind"][value="creator"]').isChecked(), true, 'type créateur non présélectionné');
+      assert.equal(await pg.locator('.share-name').isVisible(), true, 'champ du nom masqué');
+      // Le choix CC masque le nom et change le bouton ; on revient sur Créateur.
+      await pg.locator('[data-share-form] [name="kind"][value="cc"]').check();
+      await pg.waitForFunction(() => document.querySelector('.share-name')?.hidden === true, null, { timeout: TIMEOUT });
+      assert.equal((await pg.locator('[data-share-form] button[type="submit"]').textContent()).trim(), 'Ajouter ce CC à mon coffre');
+      await pg.locator('[data-share-form] [name="kind"][value="creator"]').check();
+      await pg.waitForFunction(() => document.querySelector('.share-name')?.hidden === false, null, { timeout: TIMEOUT });
+      await pg.getByRole('button', { name: 'Ajouter cette page' }).click();
+      await pg.waitForFunction(() => location.hash.startsWith('#/createurs'), null, { timeout: TIMEOUT });
+      const saved = await pg.evaluate(async () => {
+        const db = await import('/assets/js/core/db.js');
+        return db.pref('creatorPages', []);
+      });
+      assert.ok(saved.some(([name, urls]) => name === 'Ada' && urls.includes('https://www.patreon.com/ada')), `page créateur non enregistrée : ${JSON.stringify(saved)}`);
+      assert.deepEqual(pageErrors, [], 'erreur de page (partage créateur)');
+      await ctx.close();
+    }
+
+    // 2. Lien de CC partagé, sur bureau en sombre : ajout au coffre d’un bouton.
+    {
+      const { ctx, pg, pageErrors } = await openShare({ width: 1440, height: 900 }, 'dark', `?url=${encodeURIComponent('https://ada.tumblr.com/post/123456789')}&text=${encodeURIComponent('Robe fleurie')}`);
+      await pg.waitForSelector('.share-form .share-meta', { timeout: TIMEOUT });
+      assert.match(await pg.locator('.share-meta strong').textContent(), /Robe fleurie/, 'titre du CC absent');
+      assert.equal(await pg.locator('[data-share-form] [name="kind"][value="cc"]').isChecked(), true, 'type CC non présélectionné');
+      assert.equal(await pg.locator('.share-name').isVisible(), false, 'champ du nom visible pour un CC');
+      await pg.getByRole('button', { name: 'Ajouter ce CC à mon coffre' }).click();
+      await pg.waitForFunction(() => location.hash.startsWith('#/vault'), null, { timeout: TIMEOUT });
+      const entries = await pg.evaluate(async () => {
+        const db = await import('/assets/js/core/db.js');
+        return db.getAll('entries');
+      });
+      const found = entries.find((e) => e.url === 'https://ada.tumblr.com/post/123456789');
+      assert.ok(found, 'CC partagé absent du coffre');
+      assert.equal(found.title, 'Robe fleurie');
+      assert.equal(found.creator, 'Ada');
+      assert.deepEqual(pageErrors, [], 'erreur de page (partage CC)');
+      await ctx.close();
+    }
+
+    // 3. Partage sans lien : message clair et bouton d’ajout manuel.
+    {
+      const { ctx, pg } = await openShare({ width: 390, height: 844 }, 'light', `?text=${encodeURIComponent('bonjour sans lien')}`);
+      await pg.waitForSelector('.share-card', { timeout: TIMEOUT });
+      assert.match(await pg.locator('.share-card').textContent(), /Aucun lien trouvé dans ce partage/);
+      assert.equal(await pg.getByRole('button', { name: 'Ajouter un lien' }).isVisible(), true);
+      await ctx.close();
+    }
+  });
+
+  await step('créateur : bouton « Ajouter sa page » visible sur mobile, sans passer par Modifier', async () => {
+    const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    await mobile.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
+    const pg = await mobile.newPage();
+    const pageErrors = [];
+    pg.on('pageerror', (err) => pageErrors.push(err.message));
+    await pg.goto(`${origin}/#/createurs`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+    await pg.waitForSelector('.creator-cell .maker', { timeout: TIMEOUT });
+    await pg.locator('.creator-cell .maker').first().click();
+    await pg.waitForSelector('.maker-head', { timeout: TIMEOUT });
+    const button = pg.getByRole('button', { name: 'Ajouter sa page' });
+    assert.equal(await button.isVisible(), true, 'bouton « Ajouter sa page » absent');
+    const box = await button.boundingBox();
+    assert.ok(box && box.height >= 44 && box.width >= 44, `cible tactile trop petite : ${JSON.stringify(box)}`);
+    await button.click();
+    await pg.waitForSelector('#creatorDialog[open]', { timeout: TIMEOUT });
+    assert.equal(await pg.evaluate(() => document.activeElement?.id), 'creatorUrl', 'curseur absent du champ du lien');
+    const name = await pg.locator('#creatorDialog').getAttribute('data-name');
+    await pg.fill('#creatorUrl', 'https://www.tumblr.com/ada-mobile');
+    await pg.getByRole('button', { name: 'Ajouter la page' }).click();
+    await pg.waitForFunction(() => !document.querySelector('#creatorDialog')?.open, null, { timeout: TIMEOUT });
+    const saved = await pg.evaluate(async () => {
+      const db = await import('/assets/js/core/db.js');
+      return db.pref('creatorPages', []);
+    });
+    assert.ok(saved.some(([key, urls]) => key === name && urls.includes('https://ada-mobile.tumblr.com/')), `page absente : ${JSON.stringify(saved)}`);
+    assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), true, 'débordement horizontal sur mobile');
+    assert.deepEqual(pageErrors, [], 'erreur de page (page créateur)');
+    await mobile.close();
+  });
+
   await step('aucune erreur de page ni de console', async () => {
     assert.deepEqual(problems, []);
   });

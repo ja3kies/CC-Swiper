@@ -350,6 +350,25 @@ export async function siteItem(url) {
   };
 }
 
+/* Contrôles d’identité puis fusion avec le coffre : commun à l’ajout manuel et au partage. */
+async function saveNewEntry(entry) {
+  const existingRows = await db.getAll('entries');
+  const { entry: resolved, duplicates } = await resolveAndQueueIdentity(entry, existingRows);
+  const { added } = await saveEntries([resolved], { force: true });
+  return { added, entry: resolved, duplicates };
+}
+
+/* Lien partagé depuis le téléphone : mêmes contrôles et même fusion que l’ajout manuel. */
+export async function addSharedEntry({ url, meta = null }) {
+  const clean = parseLink(withScheme(url));
+  if (!clean) return { ok: false, message: 'Cette adresse n’est pas valide. Elle doit commencer par https://' };
+  const entry = enrichEntryFromCatalog(entryFromBookmark(meta ? { link: clean.url, ...meta } : { link: clean.url }), state.catalog);
+  if (!entry) return { ok: false, message: 'Cette adresse n’est pas valide. Elle doit commencer par https://' };
+  const saved = await saveNewEntry(entry);
+  await changed();
+  return { ok: true, ...saved };
+}
+
 export async function submitLink(form) {
   tidyLinkForm(form);
   const first = new FormData(form);
@@ -369,9 +388,7 @@ export async function submitLink(form) {
     const value = String(data.get(field) || '').trim();
     if (value && auto[field] !== value) entry[flag] = true;
   }
-  const existingRows = await db.getAll('entries');
-  const { entry: resolved, duplicates } = await resolveAndQueueIdentity(entry, existingRows);
-  const { added } = await saveEntries([resolved], { force: true });
+  const { added, duplicates } = await saveNewEntry(entry);
   form.reset();
   delete form.dataset.auto;
   delete form.dataset.fetchedUrl;
