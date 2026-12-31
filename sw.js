@@ -3,7 +3,7 @@
 // Exception : une adresse d’asset avec ?v=empreinte (morceaux du catalogue) ou une image d’aperçu
 // au nom empreinté ne change jamais de contenu → cache d’abord (à la demande, sans préchargement en bloc).
 
-const CACHE = 'oobega-v227287302983913';
+const CACHE = 'oobega-v74522816484115';
 
 const ASSETS_DIR = new URL('./assets/', self.registration.scope).pathname;
 const ASSETS = ['./', './index.html', './confidentialite.html', './signaler.html', './manifest.webmanifest', './assets/styles.css', './assets/theme.js', './assets/app.js', './assets/icon.svg', './assets/signaler.js', './assets/catalogue-manifest.json',
