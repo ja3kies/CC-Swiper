@@ -764,7 +764,8 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
   padding: clamp(16px, 2.4vw, 28px); border-radius: 32px; overflow: hidden;
   background: radial-gradient(120% 90% at 78% 12%, #7a4bf0 0%, var(--cobalt) 34%, #2a1a7c 68%, var(--ink) 100%);
   box-shadow: 0 24px 60px #170B4230; }
-.discover-collage :focus-visible { outline-color: var(--gem); }
+.discover-collage :focus-visible { outline-color: var(--cobalt); }
+:root[data-theme='dark'] .discover-collage :focus-visible { outline-color: #1A1A2E; }
 .loge-item { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; color: var(--white); text-decoration: none; }
 .loge-frame.card-media { aspect-ratio: 1 / 1; border-radius: 24px; border: 5px solid var(--white); background: var(--white); box-shadow: 0 16px 36px #0b0a2e4d; }
 .discover .loge-frame:has(img) { aspect-ratio: 1 / 1; background: var(--white); }
@@ -784,7 +785,8 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
 .discover-stage-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); margin-top: var(--s4); }
 .hero-arrow { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: var(--white); color: var(--ink); box-shadow: 0 8px 20px #170b421f; cursor: pointer; transition: background-color .16s, color .16s, transform .16s, scale .12s ease; }
 .hero-arrow:hover { background: var(--ink); color: var(--white); transform: translateY(-2px); }
-.hero-arrow:focus-visible { outline: 3px solid var(--gem); outline-offset: 3px; }
+.hero-arrow:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+:root[data-theme='dark'] .hero-arrow:focus-visible { outline-color: var(--gem); }
 .hero-arrow .icon { width: 22px; height: 22px; }
 .discover-stage-empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); padding: var(--s5); background: var(--white); border-radius: 24px; }
 
@@ -944,7 +946,8 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
 .hero-cascade .loge-main:hover { transform: rotate(0deg) translateY(-7px); box-shadow: 0 36px 68px #0b0a2e66, 0 5px 12px #0b0a2e29; }
 .hero-cascade .loge-mini:first-child:hover { transform: rotate(0.5deg) translateY(-6px); box-shadow: 0 26px 48px #0b0a2e59, 0 4px 10px #0b0a2e29; }
 .hero-cascade .loge-mini:last-child:hover { transform: rotate(0deg) translate(4px, -6px); box-shadow: 0 26px 48px #0b0a2e59, 0 4px 10px #0b0a2e29; }
-.hero-cascade .loge-item:focus-visible { outline: 3px solid var(--gem); outline-offset: 4px; box-shadow: 0 0 0 8px var(--ink), 0 24px 50px #0b0a2e4d; }
+.hero-cascade .loge-item:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 4px; box-shadow: 0 0 0 8px var(--white), 0 24px 50px #0b0a2e4d; }
+:root[data-theme='dark'] .hero-cascade .loge-item:focus-visible { outline-color: #1A1A2E; box-shadow: 0 0 0 8px var(--ink), 0 24px 50px #0b0a2e4d; }
 .hero-cascade .discover-stage-foot { margin-top: var(--s4); }
 @keyframes cascade-in { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
 /* Rotation de la loge : glissement latéral ; les cartes qui sortent à gauche s'effacent dans le blanc. */
