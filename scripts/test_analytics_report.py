@@ -27,7 +27,8 @@ class AnalyticsReportTest(unittest.TestCase):
         sql = report.build_sql(500)
         self.assertIn("oobega_events", sql)
         self.assertIn("INTERVAL '90' DAY", sql)
-        self.assertIn("GROUP BY event, route", sql)
+        self.assertIn("blob3 AS lang", sql)
+        self.assertIn("GROUP BY event, route, lang", sql)
 
     def test_lit_les_lignes_et_trie(self):
         seen = {}
@@ -37,14 +38,14 @@ class AnalyticsReportTest(unittest.TestCase):
             seen["auth"] = request.headers.get("Authorization")
             seen["data"] = request.data.decode("utf-8")
             return FakeResponse({"data": [
-                {"event": "page_view", "route": "boutique", "hits": "12.0"},
-                {"event": "search", "route": "boutique", "hits": 3},
+                {"event": "page_view", "route": "boutique", "lang": "ru", "hits": "12.0"},
+                {"event": "search", "route": "boutique", "lang": "fr", "hits": 3},
             ], "meta": []})
 
         rows = report.query(7, account="acc", token="tok", opener=opener)
         self.assertEqual(rows, [
-            {"event": "page_view", "route": "boutique", "hits": 12},
-            {"event": "search", "route": "boutique", "hits": 3},
+            {"event": "page_view", "route": "boutique", "lang": "ru", "hits": 12},
+            {"event": "search", "route": "boutique", "lang": "fr", "hits": 3},
         ])
         self.assertIn("/accounts/acc/analytics_engine/sql", seen["url"])
         self.assertEqual(seen["auth"], "Bearer tok")
@@ -59,9 +60,9 @@ class AnalyticsReportTest(unittest.TestCase):
             report.query(7, account="acc", token="tok", opener=lambda request, timeout: FakeResponse({"result": []}))
 
     def test_markdown_et_sortie(self):
-        rows = [{"event": "page_view", "route": "vault", "hits": 5}]
+        rows = [{"event": "page_view", "route": "vault", "lang": "ko", "hits": 5}]
         text = report.markdown(rows, 7)
-        self.assertIn("| page_view | vault | 5 |", text)
+        self.assertIn("| page_view | vault | ko | 5 |", text)
         self.assertIn("sans cookie", text)
         self.assertIn("Aucun événement", report.markdown([], 7))
         with patch.dict("os.environ", {}, clear=True), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
@@ -69,7 +70,7 @@ class AnalyticsReportTest(unittest.TestCase):
         buffer = io.StringIO()
         with patch.object(report, "query", return_value=rows), redirect_stdout(buffer):
             self.assertEqual(report.main(["--days", "7", "--markdown"]), 0)
-        self.assertIn("| page_view | vault | 5 |", buffer.getvalue())
+        self.assertIn("| page_view | vault | ko | 5 |", buffer.getvalue())
 
 
 if __name__ == "__main__":

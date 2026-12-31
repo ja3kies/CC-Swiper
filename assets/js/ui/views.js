@@ -186,15 +186,6 @@ export const discover = {
       if (id && rail) rails.set(id, rail.scrollLeft);
     }
     set($('#discover'), html`
-      <section class="discover-browse" aria-label="Parcourir le catalogue">
-        <form id="discoverSearch" role="search">
-          <label for="discoverQuery">Chercher une pièce ou un créateur</label>
-          <div class="discover-search-row"><input id="discoverQuery" type="search" name="q" placeholder="Robe, cheveux, créateur" autocomplete="off">
-            <button class="btn primary" type="submit">Chercher</button></div>
-        </form>
-        ${quick.length ? html`<nav class="discover-browse-shortcuts" aria-label="Raccourcis catalogue">${quick.slice(0, 2).map(([label, sub]) => html`<a class="chip" href="${`#/boutique?category=CAS&subcategory=${encodeURIComponent(sub)}`}">${label}</a>`)}</nav>` : ''}
-        <a class="discover-refine" href="#/boutique">Affiner <span aria-hidden="true">→</span></a>
-      </section>
       <section class="discover-hero hero-cascade">
         <div class="discover-intro">
           <h1><span>Moins de fouille,</span> <span>plus de style.</span></h1>

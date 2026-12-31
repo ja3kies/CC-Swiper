@@ -546,7 +546,60 @@ const EN = {
   'Portée de la recherche : tous les CC, Build & Buy, CAS et poses, ou poses seules': 'Search scope: all CC, Build & Buy, CAS and poses, or poses only',
   'Légende des losanges d’état': 'State diamond legend',
   'Aucun fichier rangé ici pour ce CC.': 'No file stored here for this CC.',
-};
+  // Mon Mods : comparaison du dossier
+  "Comparer mon dossier Mods": "Compare my Mods folder",
+  "Colle les noms de tes fichiers .package ou choisis-les. Seuls les noms sont lus et gardés dans ce navigateur.": "Paste the names of your .package files or choose them. Only the names are read and kept in this browser.",
+  "Noms des fichiers, un par ligne": "File names, one per line",
+  "Ex. creator_hair.package creator_dress.package": "E.g. creator_hair.package creator_dress.package",
+  "Comparer la liste": "Compare the list",
+  "Choisir plusieurs fichiers": "Choose several files",
+  "ou dépose tes fichiers .package ici": "or drop your .package files here",
+  "Retirer l’import et recommencer": "Remove the import and start again",
+  "Voir le post officiel": "See the official post",
+  "Possédée": "Owned",
+  "Manquante": "Missing",
+  "Aucune fiche catalogue reconnue.": "No catalogue entry found.",
+  "Toutes les fiches du catalogue sont dans cet import.": "All catalogue entries are in this import.",
+  "Aucun nom de fichier en double.": "No duplicate file name.",
+  "Aucun kit identifié dans les fiches du catalogue.": "No kit found in catalogue entries.",
+  "Pas de fiche correspondante dans le catalogue": "No matching catalogue entry",
+  "Tous les fichiers ont une fiche correspondante.": "Every file has a matching entry.",
+  "Aucun import. Tes fichiers restent sur ton appareil.": "No import. Your files stay on your device.",
+  "Aucun nom de fichier .package dans cet import.": "No .package file name in this import.",
+  "Import retiré de ce navigateur.": "Import removed from this browser.",
+  'Revue locale': 'Local review',
+  'Élément à corriger': 'Element to review',
+  'Outil de revue visuelle': 'Visual review tool',
+  'Outils de revue': 'Review tools',
+  'Élément sélectionné': 'Selected element',
+  'Notes enregistrées sur cette page': 'Notes saved on this page',
+  'Fermer la revue visuelle': 'Close visual review',
+  'Clique ou tabule vers un élément pour le sélectionner. Alt + Maj + R active ou ferme cet outil.': 'Click or tab to select an element. Alt + Shift + R opens or closes this tool.',
+  'Sélectionner': 'Select',
+  'Entourer': 'Circle',
+  'Pointer': 'Point',
+  'Sélecteur CSS': 'CSS selector',
+  'Décris le changement souhaité…': 'Describe the change you want…',
+  'Enregistrer la note': 'Save note',
+  'Copier pour l’agent': 'Copy for the agent',
+  'Notes de cette page': 'Notes on this page',
+  'Aucune note enregistrée sur cette page.': 'No notes saved on this page.',
+  'Sélectionne un élément avant d’enregistrer.': 'Select an element before saving.',
+  'Ajoute une note avant de l’enregistrer.': 'Add a note before saving it.',
+  'Le stockage local est indisponible.': 'Local storage is unavailable.',
+  'Note enregistrée dans ce navigateur.': 'Note saved in this browser.',
+  'Bloc Markdown copié.': 'Markdown copied.',
+  'Copie refusée par le navigateur.': 'The browser blocked copying.',
+  'Note supprimée.': 'Note deleted.',
+  'Repère ajouté.': 'Marker added.',
+  'Capturer la zone': 'Capture this area',
+  'Télécharger la capture de zone': 'Download area capture',
+  'La capture d’écran n’est pas disponible dans ce navigateur.': 'Screen capture is not available in this browser.',
+  'Choisis l’onglet du site pour capturer la zone.': 'Choose the site tab to capture the area.',
+  'Capture prête. Enregistre la note pour la garder sur cette page.': 'Capture ready. Save the note to keep it on this page.',
+  'Capture refusée par le navigateur.': 'The browser denied screen capture.',
+  'La capture a échoué.': 'Capture failed.',
+  'Dessine le repère. Flèches pour déplacer le point, Entrée pour choisir le début puis la fin.': 'Draw the marker. Use arrow keys to move the point, then Enter to choose its start and end.',};
 
 const DICTS = { en: EN, ko: KO, ru: RU, zh: ZH, es: ES };
 
@@ -867,7 +920,86 @@ RULES_KO.unshift([/^([\d\u00a0\u202f ,.]+) pièces?, dont ([\d\u00a0\u202f ,.]+)
 RULES_RU.unshift([/^([\d\u00a0\u202f ,.]+) pièces?, dont ([\d\u00a0\u202f ,.]+) avec une page de téléchargement(?: · (\d+) dans ton jeu)?$/, (m, n, x, g) => `${ruPlural3(n, 'вещь', 'вещи', 'вещей') }, из них ${x.trim()} со страницей загрузки${g ? ` · ${g} в вашей игре` : ''}`]);
 RULES_ZH.unshift([/^([\d\u00a0\u202f ,.]+) pièces?, dont ([\d\u00a0\u202f ,.]+) avec une page de téléchargement(?: · (\d+) dans ton jeu)?$/, (m, n, x, g) => `${n.trim()} 件单品，其中 ${x.trim()} 件有下载页面${g ? ` · ${g} 件在你的游戏中` : ''}`]);
 RULES_RU.unshift([/^([\d\u00a0\u202f ,.]+) rayons?$/, (m, n) => `${n.trim()} ${ruPlural3(n, 'раздел', 'раздела', 'разделов')}`]);
-const RULES_BY_LANG = { en: RULES_EN, es: RULES_ES, ko: RULES_KO, ru: RULES_RU, zh: RULES_ZH };
+RULES_EN.unshift([/^([\d\u00a0\u202f ,.]+) fichiers?, ([\d\u00a0\u202f ,.]+) reconnus?, ([\d\u00a0\u202f ,.]+) inconnus?$/, (m, a, b, c) => `${plural(a, 'file', 'files')}, ${plural(b, 'recognised', 'recognised')}, ${plural(c, 'unknown', 'unknown')}`]);
+RULES_EN.unshift([/^Possédés · ([\d\u00a0\u202f ,.]+) fiches? catalogue$/, (m, n) => `Owned · ${plural(n, 'catalogue entry', 'catalogue entries')}`]);
+RULES_EN.unshift([/^Manquants · ([\d\u00a0\u202f ,.]+) fiches? catalogue$/, (m, n) => `Missing · ${plural(n, 'catalogue entry', 'catalogue entries')}`]);
+RULES_EN.unshift([/^Doublons entre fichiers · ([\d\u00a0\u202f ,.]+) groupes?$/, (m, n) => `Duplicates between files · ${plural(n, 'group', 'groups')}`]);
+RULES_EN.unshift([/^Kits · ([\d\u00a0\u202f ,.]+)$/, (m, n) => `Kits · ${n.trim()}`]);
+RULES_EN.unshift([/^Fichiers inconnus · ([\d\u00a0\u202f ,.]+)$/, (m, n) => `Unknown files · ${n.trim()}`]);
+RULES_EN.unshift([/^([\d\u00a0\u202f ,.]+) copies? de (.+)$/, (m, n, name) => `${plural(n, 'copy', 'copies')} of ${name}`]);
+RULES_EN.unshift([/^([\d\u00a0\u202f ,.]+) \/ ([\d\u00a0\u202f ,.]+) pièces?$/, (m, a, b) => `${a.trim()} / ${plural(b, 'item', 'items')}`]);
+RULES_EN.unshift([/^([\d\u00a0\u202f ,.]+) noms? de fichiers? importés?\.$/, (m, n) => `${plural(n, 'file name', 'file names')} imported.`]);
+RULES_ES.unshift([/^([\d\u00a0\u202f ,.]+) fichiers?, ([\d\u00a0\u202f ,.]+) reconnus?, ([\d\u00a0\u202f ,.]+) inconnus?$/, (m, a, b, c) => `${plural(a, 'archivo', 'archivos')}, ${plural(b, 'reconocido', 'reconocidos')}, ${plural(c, 'desconocido', 'desconocidos')}`]);
+RULES_ES.unshift([/^Possédés · ([\d\u00a0\u202f ,.]+) fiches? catalogue$/, (m, n) => `Poseídas · ${plural(n, 'ficha del catálogo', 'fichas del catálogo')}`]);
+RULES_ES.unshift([/^Manquants · ([\d\u00a0\u202f ,.]+) fiches? catalogue$/, (m, n) => `Faltan · ${plural(n, 'ficha del catálogo', 'fichas del catálogo')}`]);
+RULES_ES.unshift([/^Doublons entre fichiers · ([\d\u00a0\u202f ,.]+) groupes?$/, (m, n) => `Duplicados entre archivos · ${plural(n, 'grupo', 'grupos')}`]);
+RULES_ES.unshift([/^Kits · ([\d\u00a0\u202f ,.]+)$/, (m, n) => `Kits · ${n.trim()}`]);
+RULES_ES.unshift([/^Fichiers inconnus · ([\d\u00a0\u202f ,.]+)$/, (m, n) => `Archivos desconocidos · ${n.trim()}`]);
+RULES_ES.unshift([/^([\d\u00a0\u202f ,.]+) copies? de (.+)$/, (m, n, name) => `${plural(n, 'copia', 'copias')} de ${name}`]);
+RULES_ES.unshift([/^([\d\u00a0\u202f ,.]+) \/ ([\d\u00a0\u202f ,.]+) pièces?$/, (m, a, b) => `${a.trim()} / ${plural(b, 'pieza', 'piezas')}`]);
+RULES_ES.unshift([/^([\d\u00a0\u202f ,.]+) noms? de fichiers? importés?\.$/, (m, n) => `${plural(n, 'nombre de archivo importado', 'nombres de archivo importados')}.`]);
+RULES_KO.unshift([/^([\d\u00a0\u202f ,.]+) fichiers?, ([\d\u00a0\u202f ,.]+) reconnus?, ([\d\u00a0\u202f ,.]+) inconnus?$/, (m, a, b, c) => `${a.trim()}개 파일, ${b.trim()}개 인식됨, ${c.trim()}개 알 수 없음`]);
+RULES_KO.unshift([/^Possédés · ([\d\u00a0\u202f ,.]+) fiches? catalogue$/, (m, n) => `보유 · 카탈로그 항목 ${n.trim()}개`]);
+RULES_KO.unshift([/^Manquants · ([\d\u00a0\u202f ,.]+) fiches? catalogue$/, (m, n) => `미보유 · 카탈로그 항목 ${n.trim()}개`]);
+RULES_KO.unshift([/^Doublons entre fichiers · ([\d\u00a0\u202f ,.]+) groupes?$/, (m, n) => `파일 간 중복 · ${n.trim()}개 그룹`]);
+RULES_KO.unshift([/^Kits · ([\d\u00a0\u202f ,.]+)$/, (m, n) => `키트 · ${n.trim()}`]);
+RULES_KO.unshift([/^Fichiers inconnus · ([\d\u00a0\u202f ,.]+)$/, (m, n) => `알 수 없는 파일 · ${n.trim()}`]);
+RULES_KO.unshift([/^([\d\u00a0\u202f ,.]+) copies? de (.+)$/, (m, n, name) => `${name} 복사본 ${n.trim()}개`]);
+RULES_KO.unshift([/^([\d\u00a0\u202f ,.]+) \/ ([\d\u00a0\u202f ,.]+) pièces?$/, (m, a, b) => `${a.trim()} / ${b.trim()}개 아이템`]);
+RULES_KO.unshift([/^([\d\u00a0\u202f ,.]+) noms? de fichiers? importés?\.$/, (m, n) => `파일 이름 ${n.trim()}개를 가져왔습니다.`]);
+RULES_RU.unshift([/^([\d\u00a0\u202f ,.]+) fichiers?, ([\d\u00a0\u202f ,.]+) reconnus?, ([\d\u00a0\u202f ,.]+) inconnus?$/, (m, a, b, c) => `${a.trim()} ${ruPlural3(a, 'файл', 'файла', 'файлов')}, ${b.trim()} распознано, ${c.trim()} неизвестно`]);
+RULES_RU.unshift([/^Possédés · ([\d\u00a0\u202f ,.]+) fiches? catalogue$/, (m, n) => `Есть · ${n.trim()} ${ruPlural3(n, 'карточка каталога', 'карточки каталога', 'карточек каталога')}`]);
+RULES_RU.unshift([/^Manquants · ([\d\u00a0\u202f ,.]+) fiches? catalogue$/, (m, n) => `Нет · ${n.trim()} ${ruPlural3(n, 'карточка каталога', 'карточки каталога', 'карточек каталога')}`]);
+RULES_RU.unshift([/^Doublons entre fichiers · ([\d\u00a0\u202f ,.]+) groupes?$/, (m, n) => `Дубликаты между файлами · ${n.trim()} ${ruPlural3(n, 'группа', 'группы', 'групп')}`]);
+RULES_RU.unshift([/^Kits · ([\d\u00a0\u202f ,.]+)$/, (m, n) => `Наборы · ${n.trim()}`]);
+RULES_RU.unshift([/^Fichiers inconnus · ([\d\u00a0\u202f ,.]+)$/, (m, n) => `Неизвестные файлы · ${n.trim()}`]);
+RULES_RU.unshift([/^([\d\u00a0\u202f ,.]+) copies? de (.+)$/, (m, n, name) => `${n.trim()} ${ruPlural3(n, 'копия', 'копии', 'копий')} ${name}`]);
+RULES_RU.unshift([/^([\d\u00a0\u202f ,.]+) \/ ([\d\u00a0\u202f ,.]+) pièces?$/, (m, a, b) => `${a.trim()} / ${b.trim()} ${ruPlural3(b, 'вещь', 'вещи', 'вещей')}`]);
+RULES_RU.unshift([/^([\d\u00a0\u202f ,.]+) noms? de fichiers? importés?\.$/, (m, n) => `Импортировано имён файлов: ${n.trim()}.`]);
+RULES_ZH.unshift([/^([\d\u00a0\u202f ,.]+) fichiers?, ([\d\u00a0\u202f ,.]+) reconnus?, ([\d\u00a0\u202f ,.]+) inconnus?$/, (m, a, b, c) => `${a.trim()} 个文件，${b.trim()} 个已识别，${c.trim()} 个未知`]);
+RULES_ZH.unshift([/^Possédés · ([\d\u00a0\u202f ,.]+) fiches? catalogue$/, (m, n) => `已拥有 · ${n.trim()} 个目录条目`]);
+RULES_ZH.unshift([/^Manquants · ([\d\u00a0\u202f ,.]+) fiches? catalogue$/, (m, n) => `缺少 · ${n.trim()} 个目录条目`]);
+RULES_ZH.unshift([/^Doublons entre fichiers · ([\d\u00a0\u202f ,.]+) groupes?$/, (m, n) => `文件间重复 · ${n.trim()} 组`]);
+RULES_ZH.unshift([/^Kits · ([\d\u00a0\u202f ,.]+)$/, (m, n) => `套装 · ${n.trim()}`]);
+RULES_ZH.unshift([/^Fichiers inconnus · ([\d\u00a0\u202f ,.]+)$/, (m, n) => `未知文件 · ${n.trim()}`]);
+RULES_ZH.unshift([/^([\d\u00a0\u202f ,.]+) copies? de (.+)$/, (m, n, name) => `${name} 的 ${n.trim()} 个副本`]);
+RULES_ZH.unshift([/^([\d\u00a0\u202f ,.]+) \/ ([\d\u00a0\u202f ,.]+) pièces?$/, (m, a, b) => `${a.trim()} / ${b.trim()} 件单品`]);
+RULES_ZH.unshift([/^([\d\u00a0\u202f ,.]+) noms? de fichiers? importés?\.$/, (m, n) => `已导入 ${n.trim()} 个文件名。`]);
+RULES_EN.unshift(
+  [/^([\d]+) notes? sur cette page$/, (m, n) => `${n} note${n === '1' ? '' : 's'} on this page`],
+  [/^Supprimer la note (\d+)$/, (m, n) => `Delete note ${n}`],
+  [/^Zone entourée : (.+)$/, (m, where) => `Circled area: ${where}`],
+  [/^Pointe : (.+)$/, (m, where) => `Pointer: ${where}`],
+  [/^Début du repère choisi\. Déplace le point puis appuie sur Entrée\.$/, () => 'Marker start selected. Move the point and press Enter.'],
+);
+RULES_ES.unshift(
+  [/^([\d]+) notes? sur cette page$/, (m, n) => `${n} nota${n === '1' ? '' : 's'} en esta página`],
+  [/^Supprimer la note (\d+)$/, (m, n) => `Eliminar la nota ${n}`],
+  [/^Zone entourée : (.+)$/, (m, where) => `Zona rodeada: ${where}`],
+  [/^Pointe : (.+)$/, (m, where) => `Señalado: ${where}`],
+  [/^Début du repère choisi\. Déplace le point puis appuie sur Entrée\.$/, () => 'Inicio marcado. Mueve el punto y pulsa Intro.'],
+);
+RULES_KO.unshift(
+  [/^([\d]+) notes? sur cette page$/, (m, n) => `이 페이지의 메모 ${n}개`],
+  [/^Supprimer la note (\d+)$/, (m, n) => `메모 ${n} 삭제`],
+  [/^Zone entourée : (.+)$/, (m, where) => `둘러 표시한 영역: ${where}`],
+  [/^Pointe : (.+)$/, (m, where) => `가리킨 위치: ${where}`],
+  [/^Début du repère choisi\. Déplace le point puis appuie sur Entrée\.$/, () => '시작점을 정했습니다. 점을 움직이고 Enter를 누르세요.'],
+);
+RULES_RU.unshift(
+  [/^([\d]+) notes? sur cette page$/, (m, n) => `Заметок на странице: ${n}`],
+  [/^Supprimer la note (\d+)$/, (m, n) => `Удалить заметку ${n}`],
+  [/^Zone entourée : (.+)$/, (m, where) => `Обведённая область: ${where}`],
+  [/^Pointe : (.+)$/, (m, where) => `Указатель: ${where}`],
+  [/^Début du repère choisi\. Déplace le point puis appuie sur Entrée\.$/, () => 'Начало метки выбрано. Переместите точку и нажмите Enter.'],
+);
+RULES_ZH.unshift(
+  [/^([\d]+) notes? sur cette page$/, (m, n) => `此页面备注：${n} 条`],
+  [/^Supprimer la note (\d+)$/, (m, n) => `删除备注 ${n}`],
+  [/^Zone entourée : (.+)$/, (m, where) => `圈选区域：${where}`],
+  [/^Pointe : (.+)$/, (m, where) => `指向位置：${where}`],
+  [/^Début du repère choisi\. Déplace le point puis appuie sur Entrée\.$/, () => '已选择标记起点。移动光标并按 Enter。'],
+);const RULES_BY_LANG = { en: RULES_EN, es: RULES_ES, ko: RULES_KO, ru: RULES_RU, zh: RULES_ZH };
 
 const normalize = (text) => String(text).replace(/\s+/g, ' ').trim();
 
