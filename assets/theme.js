@@ -1,31 +1,45 @@
-// Thème clair / sombre. Script bloquant placé dans <head> : le thème est posé avant le premier rendu.
-// Par défaut, suit le réglage du système ; un choix manuel est gardé dans localStorage.
+// Thème clair / sombre et couleur d'accent. Script bloquant placé dans <head> :
+// le thème et l'accent sont posés avant le premier rendu.
 (function () {
   'use strict';
-  var KEY = 'oobega.theme';
+  var THEME_KEY = 'oobega.theme';
+  var ACCENT_KEY = 'oobega.accent';
+  var VALID_ACCENTS = ['violet', 'blue', 'raspberry'];
   var root = document.documentElement;
   var media = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   var button = null;
 
-  function saved() {
+  function savedTheme() {
     try {
-      var value = window.localStorage.getItem(KEY);
+      var value = window.localStorage.getItem(THEME_KEY);
       return value === 'light' || value === 'dark' ? value : '';
     } catch (error) {
       return '';
     }
   }
 
-  function system() {
+  function savedAccent() {
+    try {
+      var value = window.localStorage.getItem(ACCENT_KEY);
+      return VALID_ACCENTS.indexOf(value) >= 0 ? value : '';
+    } catch (error) {
+      return '';
+    }
+  }
+
+  function systemTheme() {
     return media && media.matches ? 'dark' : 'light';
   }
 
-  function current() {
-    return saved() || system();
+  function currentTheme() {
+    return savedTheme() || systemTheme();
+  }
+
+  function currentAccent() {
+    return savedAccent() || 'violet';
   }
 
   function label(theme) {
-    // Un bouton peut fournir ses libellés (pages anglaises) ; sinon, texte français par défaut.
     if (button && button.dataset) {
       var custom = theme === 'dark' ? button.dataset.labelLight : button.dataset.labelDark;
       if (custom) return custom;
@@ -42,14 +56,20 @@
     button.setAttribute('title', text);
   }
 
-  function apply(theme) {
+  function applyTheme(theme) {
     root.dataset.theme = theme;
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#0D0924' : '#170B42');
     paintButton();
   }
 
-  apply(current());
+  function applyAccent(accent) {
+    if (VALID_ACCENTS.indexOf(accent) < 0) accent = 'violet';
+    root.dataset.accent = accent;
+  }
+
+  applyTheme(currentTheme());
+  applyAccent(currentAccent());
 
   function bind() {
     button = document.getElementById('themeToggle');
@@ -58,17 +78,16 @@
       button.addEventListener('click', function () {
         var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
         try {
-          window.localStorage.setItem(KEY, next);
+          window.localStorage.setItem(THEME_KEY, next);
         } catch (error) {
           // Navigation privée : le choix s’applique pour cette page, sans être gardé.
         }
-        apply(next);
+        applyTheme(next);
       });
     }
     if (media) {
-      // Sans choix manuel, un changement de thème du système s’applique tout de suite.
       var onChange = function () {
-        if (!saved()) apply(system());
+        if (!savedTheme()) applyTheme(systemTheme());
       };
       if (media.addEventListener) media.addEventListener('change', onChange);
       else if (media.addListener) media.addListener(onChange);
@@ -77,4 +96,15 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
   else bind();
+
+  // Expose pour les autres modules (réglages, etc.)
+  window.oobegaTheme = {
+    applyTheme: applyTheme,
+    applyAccent: applyAccent,
+    currentTheme: currentTheme,
+    currentAccent: currentAccent,
+    saveTheme: function (value) { try { window.localStorage.setItem(THEME_KEY, value); } catch (e) {} },
+    saveAccent: function (value) { try { window.localStorage.setItem(ACCENT_KEY, value); } catch (e) {} },
+    VALID_ACCENTS: VALID_ACCENTS,
+  };
 })();
