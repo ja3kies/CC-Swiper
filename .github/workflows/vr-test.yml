@@ -20,10 +20,10 @@ jobs:
     name: VR Test Job
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      VR_DIR: ${{ runner.temp }}/opreto-vr
     steps:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
       - name: Echo
-        run: echo "hello"
+        env:
+          VR_DIR: ${{ runner.temp }}/opreto-vr
+        run: echo "$VR_DIR"
