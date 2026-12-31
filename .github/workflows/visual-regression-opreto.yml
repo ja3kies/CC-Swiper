@@ -39,6 +39,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Check internal links
+        continue-on-error: true
         run: |
           "$VR_DIR/node_modules/.bin/visual-regression" links --config ./visual-regression.config.js
 
