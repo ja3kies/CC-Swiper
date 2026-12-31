@@ -1,0 +1,18 @@
+{
+  "extName": { "message": "Garder dans Oobega" },
+  "extDescription": { "message": "Envoie la page de CC (et ses métadonnées) dans ton coffre Oobega. Lot possible. Ne télécharge rien." },
+  "launcher": { "message": "Garder dans Oobega" },
+  "panelAriaLabel": { "message": "Garder dans Oobega" },
+  "close": { "message": "Fermer" },
+  "creatorUnknown": { "message": "Créateur non détecté" },
+  "keepPage": { "message": "Garder cette page" },
+  "statusOpening": { "message": "Oobega s'ouvre dans un nouvel onglet. Vérifie puis ajoute au coffre." },
+  "metadataMissing": { "message": "Métadonnées non détectées sur cette page : seule l'URL sera envoyée. Tu pourras compléter dans Oobega." },
+  "linksFound": { "message": "Liens trouvés sur cette page ($1)" },
+  "keepLinks": { "message": "Garder les $1 liens" },
+  "keepLink": { "message": "Garder le lien" },
+  "batchSentOne": { "message": "1 lien envoyé à Oobega. Confirme dans le nouvel onglet." },
+  "batchSentMany": { "message": "$1 liens envoyés à Oobega. Confirme dans le nouvel onglet." },
+  "popupBlocked": { "message": "Autorise les fenêtres pop-up pour Oobega, puis réessaie." },
+  "noResponse": { "message": "Oobega n'a pas répondu. Vérifie que le nouvel onglet est ouvert, puis réessaie." }
+}
