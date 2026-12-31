@@ -6,6 +6,7 @@ import * as db from '../core/db.js';
 import * as fs from '../core/files.js';
 import { unzipMods } from '../core/zip.js';
 import { norm } from '../core/library.js';
+import { compareInventory, parseInventoryNames } from '../core/mod-inventory.js';
 
 export const canWrite = 'showDirectoryPicker' in window;
 const PAGE = 60;
@@ -160,6 +161,53 @@ export function toggleSelect(key, on) {
 }
 export const selection = () => [...selected];
 
+export async function importInventory(input) {
+  const names = parseInventoryNames(input);
+  if (!names.length) { toast('Aucun nom de fichier .package dans cet import.'); return; }
+  await db.setPref('modsInventory', names);
+  await changed();
+  toast(`${plural(names.length, 'nom de fichier importé', 'noms de fichiers importés')}.`);
+}
+
+export async function clearInventory() {
+  await db.setPref('modsInventory', []);
+  await changed();
+  toast('Import retiré de ce navigateur.');
+}
+
+function inventorySection(catalog, names) {
+  const result = names.length ? compareInventory(catalog, names) : null;
+  const kits = result?.kits || [];
+  const ownedIds = new Set((result?.owned || []).map((item) => item.id));
+  return html`<section class="mods-inventory" aria-labelledby="modsInventoryTitle">
+    <header><div><h2 id="modsInventoryTitle">Comparer mon dossier Mods</h2><p>Colle les noms de tes fichiers .package ou choisis-les. Seuls les noms sont lus et gardés dans ce navigateur.</p></div></header>
+    <form class="mods-inventory-form" data-mod-inventory-form>
+      <label for="modsInventoryNames">Noms des fichiers, un par ligne</label>
+      <textarea id="modsInventoryNames" name="names" rows="4" placeholder="Ex. creator_hair.package&#10;creator_dress.package"></textarea>
+      <div class="mods-inventory-actions"><button class="btn primary" type="submit">Comparer la liste</button>
+        <label class="btn mods-inventory-file">Choisir plusieurs fichiers<input type="file" data-files="inventory" accept=".package,.package.disabled,.package.off" multiple class="visually-hidden"></label>
+        <span class="mods-inventory-drop" data-inventory-drop>ou dépose tes fichiers .package ici</span></div>
+    </form>
+    ${result ? html`<div class="mods-inventory-status" role="status"><p>${plural(result.files.length, 'fichier', 'fichiers')}, ${plural(result.recognized.length, 'reconnu', 'reconnus')}, ${plural(result.unknown.length, 'inconnu', 'inconnus')}</p>
+      <button type="button" class="btn small" data-action="inventory-clear">Retirer l’import et recommencer</button></div>
+      <div class="mods-inventory-results">
+        <details class="mods-inventory-group" open><summary>Possédés · ${plural(result.owned.length, 'fiche catalogue', 'fiches catalogue')}</summary>
+          ${result.owned.length ? html`<ul>${result.owned.map((item) => html`<li><span>${item.title}</span><small>${item.filename}</small></li>`)}</ul>` : html`<p class="note">Aucune fiche catalogue reconnue.</p>`}</details>
+        <details class="mods-inventory-group"><summary>Manquants · ${plural(result.missing.length, 'fiche catalogue', 'fiches catalogue')}</summary>
+          ${result.missing.length ? html`<ul>${result.missing.map((item) => html`<li><span>${item.title}</span><small>${item.filename}</small></li>`)}</ul>` : html`<p class="note">Toutes les fiches du catalogue sont dans cet import.</p>`}</details>
+        <details class="mods-inventory-group"><summary>Doublons entre fichiers · ${plural(result.duplicates.length, 'groupe', 'groupes')}</summary>
+          ${result.duplicates.length ? html`<ul>${result.duplicates.map((group) => html`<li><span>${plural(group.length, 'copie', 'copies')} de ${group[0].name}</span><small>${group.map((file) => file.name).join(' · ')}</small></li>`)}</ul>` : html`<p class="note">Aucun nom de fichier en double.</p>`}</details>
+        <details class="mods-inventory-group"><summary>Kits · ${nf.format(kits.length)}</summary>
+          ${kits.length ? html`<div class="mods-inventory-kits">${kits.map((kit) => html`<details class="mods-inventory-kit"><summary><span>${kit.title}</span><strong>${nf.format(kit.owned)} / ${plural(kit.items.length, 'pièce', 'pièces')}</strong></summary>
+            ${kit.officialUrl ? html`<a class="btn small" href="${kit.officialUrl}" target="_blank" rel="noopener noreferrer">Voir le post officiel</a>` : ''}
+            <ul>${kit.items.map((item) => html`<li class="${ownedIds.has(item.id) ? 'is-owned' : 'is-missing'}"><span>${item.title}</span><small>${ownedIds.has(item.id) ? 'Possédée' : 'Manquante'}</small></li>`)}</ul>
+          </details>`)}</div>` : html`<p class="note">Aucun kit identifié dans les fiches du catalogue.</p>`}</details>
+        <details class="mods-inventory-group"><summary>Fichiers inconnus · ${nf.format(result.unknown.length)}</summary>
+          ${result.unknown.length ? html`<ul>${result.unknown.map((file) => html`<li><span>${file.name}</span><small>Pas de fiche correspondante dans le catalogue</small></li>`)}</ul>` : html`<p class="note">Tous les fichiers ont une fiche correspondante.</p>`}</details>
+      </div>` : html`<div class="mods-inventory-empty"><p class="note">Aucun import. Tes fichiers restent sur ton appareil.</p></div>`}
+  </section>`;
+}
+
 const paths = html`<p class="note">Windows : <code>Documents\\Electronic Arts\\Les Sims 4\\Mods</code><br>macOS : <code>Documents/Electronic Arts/The Sims 4/Mods</code><br>Le navigateur ne peut pas le trouver seul : tu le choisis une fois.</p>`;
 
 export const mods = {
@@ -169,13 +217,15 @@ export const mods = {
   async update(p) {
     const files = state.files.filter((f) => f.root === 'mods');
     const downloads = state.files.filter((f) => f.root === 'downloads');
+    const inventoryNames = await db.pref('modsInventory', []);
+    const inventory = inventorySection(state.catalog, Array.isArray(inventoryNames) ? inventoryNames : []);
     const connected = state.handles.has('mods');
     const journal = (await db.getAll('journal')).sort((a, b) => b.id - a.id).slice(0, 12);
     if (route().path !== 'mods') return;
     $('#modsStatus').textContent = status;
     const body = $('#modsBody');
     if (!files.length && !connected) {
-      return set(body, html`${empty('Montre-nous ton dossier Mods', canWrite
+      return set(body, html`${inventory}${empty('Montre-nous ton dossier Mods', canWrite
         ? 'Oobega lit tes fichiers sur cet ordinateur et n’envoie rien. Il ne modifie un fichier que si tu le demandes.'
         : 'Ce navigateur permet seulement de lire le dossier. Pour installer ou désactiver, utilise Chrome ou Edge sur ordinateur.',
         canWrite ? html`<button type="button" class="btn primary" data-action="connect" data-root="mods">Choisir mon dossier Mods</button>`
@@ -199,7 +249,7 @@ export const mods = {
     for (const it of state.items.values()) for (const f of it.files) itemByKey.set(f.key, it);
     const issues = { disabled: files.filter((f) => f.disabled && !f.removed).length, deep: files.filter(fs.tooDeep).length, broken: files.filter((f) => f.error && !f.removed).length };
     const crumbs = (p.folder || '').split('/').filter(Boolean);
-    set(body, html`
+    set(body, html`${inventory}
       <div class="mods-tools">
         ${connected ? html`<label class="drop" data-drop><strong>Installer des fichiers</strong><span>Dépose des .package, .ts4script ou .zip ici, ou choisis-les. Ils vont dans Mods/${fs.INSTALL_DIR}.</span><span class="btn primary">Choisir des fichiers</span><input class="visually-hidden" type="file" data-files="install" multiple accept=".package,.ts4script,.zip"></label>`
           : html`<p class="warn">Lecture seule. ${canWrite ? html`<button type="button" class="btn small" data-action="connect" data-root="mods">Autoriser les modifications</button>` : 'Utilise Chrome ou Edge sur ordinateur pour modifier.'}</p>`}

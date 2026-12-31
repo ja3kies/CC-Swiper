@@ -3,7 +3,8 @@
 export const PLATFORMS = {
   curseforge: 'CurseForge', tsr: 'The Sims Resource', nexus: 'Nexus Mods', patreon: 'Patreon', tumblr: 'Tumblr',
   modthesims: 'Mod The Sims', simfileshare: 'SimFileShare', pinterest: 'Pinterest', simsfinds: 'SimsFinds',
-  sims4finds: 'Sims 4 Finds', sims4mods: 'Sims4Mods', boosty: 'Boosty', blogspot: 'Blogspot', wordpress: 'WordPress', web: 'Web',
+  sims4finds: 'Sims 4 Finds', sims4mods: 'Sims4Mods', boosty: 'Boosty', blogspot: 'Blogspot', wordpress: 'WordPress',
+  modshost: 'ModsHost', web: 'Web',
 };
 const TRACKING = /^(utm_|fbclid|gclid|igsh|ref$|ref_|amp$|source$|si$)/i;
 const words = (slug) => {
@@ -25,6 +26,7 @@ const SITE_NAMES = [
   'Tumblr',
   'CurseForge',
   'Nexus Mods',
+  'ModsHost',
 ];
 // Construction du suffixe de site depuis la liste SITE_NAMES (pas de chaîne codée en dur dans le regex)
 const SITE_PATTERNS = SITE_NAMES.map((name) =>
@@ -168,6 +170,15 @@ export function parseLink(input) {
       out.isItemPage = true; out.title = words(seg[1]); out.url = `https://sims4mods.cc${path}`;
     } else if (seg[0] === 'creators' && seg[1]) {
       out.isCreatorPage = true; out.creator = seg[1]; out.url = `https://sims4mods.cc${path}`;
+    }
+  } else if (isHost(host, 'modshost.co')) {
+    out.platform = 'modshost';
+    // modshost.co/sims4/<catégorie>/<slug>/ : une fiche de CC.
+    if (seg[0] === 'sims4' && seg.length >= 3 && seg[1] !== 'search' && seg[1] !== 'page') {
+      out.isItemPage = true;
+      const split = splitCreator(words(seg[2]));
+      out.title = split.title; out.creator = split.creator;
+      out.url = `https://modshost.co${path}/`;
     }
   }
   return out;

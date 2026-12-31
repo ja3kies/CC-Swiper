@@ -1,6 +1,6 @@
 # Oobega — Product, UX, visual design & technical research
 
-> Étude d’origine (avant la v2). Pour l’état actuel : [plan v2](./PLAN-OOBEGA-V2.md).
+> Étude d’origine (avant la v2). Pour l’état actuel : [plan v2](./archive/PLAN-OOBEGA-V2.md).
 
 **Research snapshot:** 24 December 2026  
 **Project:** Oobega — public Sims 4 CC catalogue with browser-local collection tools  

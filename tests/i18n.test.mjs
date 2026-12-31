@@ -72,6 +72,14 @@ test('langue : un texte inconnu ou déjà traduit n’est pas retouché', () => 
   assert.equal(translate(translate('Ajouter au panier : Robe rouge', 'en'), 'en'), null);
 });
 
+test('langue : l’outil de revue traduit ses contrôles et ses comptes', () => {
+  assert.equal(translate('Capturer la zone', 'en'), 'Capture this area');
+  assert.equal(translate('Copier pour l’agent', 'es'), 'Copiar para el agente');
+  assert.equal(translate('0 notes sur cette page', 'ko'), '이 페이지의 메모 0개');
+  assert.equal(translate('2 notes sur cette page', 'ru'), 'Заметок на странице: 2');
+  assert.equal(translate('Notes de cette page', 'zh'), '此页面的备注');
+});
+
 
 
 test('langue : la phrase de la page créateur est traduite dans les cinq langues', () => {
@@ -85,4 +93,19 @@ test('langue : « Annuler » veut dire annuler, et « rayons » s’accorde en r
   assert.equal(translate('Annuler', 'en'), 'Cancel');
   assert.equal(translate('4 rayons', 'ru'), '4 раздела');
   assert.equal(translate('5 rayons', 'ru'), '5 разделов');
+});
+
+test('mon mods : la comparaison du dossier se traduit dans les cinq langues', () => {
+  for (const lang of ['en', 'es', 'ko', 'ru', 'zh']) {
+    for (const source of ['Comparer mon dossier Mods', 'Comparer la liste', 'Retirer l’import et recommencer', 'Aucun import. Tes fichiers restent sur ton appareil.']) {
+      const out = translate(source, lang);
+      assert.ok(out && out !== source, `${lang}: ${source}`);
+    }
+    for (const source of ['5 fichiers, 3 reconnus, 2 inconnus', '3 / 8 pièces', '2 copies de hair.package', '1 nom de fichier importé.', 'Possédés · 3 fiches catalogue', 'Doublons entre fichiers · 1 groupe']) {
+      const out = translate(source, lang);
+      assert.ok(out && !/fichiers?|pièces?|copies? de|fiches? catalogue|groupes?/i.test(out), `${lang}: ${source} → ${out}`);
+    }
+  }
+  assert.equal(translate('5 fichiers, 3 reconnus, 2 inconnus', 'en'), '5 files, 3 recognised, 2 unknown');
+  assert.equal(translate('3 / 8 pièces', 'es'), '3 / 8 piezas');
 });
