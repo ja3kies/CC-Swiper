@@ -14,7 +14,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.ndjson': 'application/x-ndjson',
   '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png',
-  '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
+  '.woff': 'font/woff', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
 };
 const TIMEOUT = 60_000;
 const steps = [];
@@ -134,6 +134,186 @@ try {
       new Promise((resolve) => setTimeout(() => resolve('délai'), 30_000)),
     ]));
     assert.notEqual(active, 'délai', 'service worker non prêt après 30 s (un fichier cité dans sw.js manque ?)');
+  });
+
+  await step('boutique : sur mobile, la barre de recherche ouverte reste dans le header', async () => {
+    // Contexte séparé : ce test ne doit pas perturber la page d’accueil ni ses erreurs.
+    const mobContext = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR' });
+    const mob = await mobContext.newPage();
+    await mob.goto(`${origin}/#/boutique?category=CAS`, { waitUntil: 'networkidle', timeout: TIMEOUT });
+    await mob.waitForSelector('#results .card', { timeout: TIMEOUT });
+    await mob.locator('#globalSearch').focus();
+    await mob.waitForTimeout(400);
+    const out = await mob.evaluate(() => {
+      const f = document.querySelector('.search').getBoundingClientRect();
+      const m = document.querySelector('.masthead').getBoundingClientRect();
+      return f.left < m.left - 1 || f.right > m.right + 1;
+    });
+    assert.equal(out, false, 'la barre ouverte sort du header');
+    await mobContext.close();
+  });
+
+  await step('header : la recherche ouverte ne recouvre ni le panier ni les Réglages', async () => {
+    for (const width of [900, 1200, 1366, 1600]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 700 }, locale: 'fr-FR', serviceWorkers: 'block' });
+      const p = await ctx.newPage();
+      await p.goto(`${origin}/#/boutique`, { waitUntil: 'networkidle', timeout: TIMEOUT });
+      const cartLeft = () => p.evaluate(() => Math.round(document.querySelector('.cart-open').getBoundingClientRect().left));
+      const before = await cartLeft();
+      await p.locator('#globalSearch').focus();
+      await p.waitForTimeout(600);
+      assert.equal(await cartLeft(), before, `${width}px : le panier bouge quand la recherche s’ouvre`);
+      const bad = await p.evaluate(() => {
+        const s = document.querySelector('.search').getBoundingClientRect();
+        const nav = document.querySelector('.main-nav');
+        const covers = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && s.left < r.right - 1 && s.right > r.left + 1; };
+        return covers(document.querySelector('.cart-open')) || covers(document.querySelector('.nav-item.settings'))
+          || (covers(nav) && getComputedStyle(nav).opacity !== '0');
+      });
+      assert.equal(bad, false, `${width}px : la recherche chevauche un élément visible du header`);
+      await ctx.close();
+    }
+  });
+
+  await step('boutique : un sous-rayon absent du rayon est retiré, sans casser l’affichage', async () => {
+    await page.goto(`${origin}/#/boutique?category=Gameplay&subcategory=Ongles`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+    await page.waitForSelector('#results .card', { timeout: TIMEOUT });
+    const hash = await page.evaluate(() => location.hash);
+    assert.ok(!hash.includes('subcategory'), `sous-rayon oublié dans l’adresse : ${hash}`);
+    assert.equal((await page.locator('.shop-filters [data-param="subcategory"]').inputValue()), '', 'le sous-rayon reste affiché alors qu’il est absent');
+    const chips = (await page.locator('#shopActive .chip').allTextContents()).join(' ');
+    assert.ok(!chips.includes('Ongles'), `pastille d’un filtre absent : ${chips}`);
+    const context = (await page.locator('#shopContext').textContent()) || '';
+    assert.ok(context.includes('dans Gameplay'), `contexte de rayon absent : ${context}`);
+  });
+
+  await step('boutique : la portée « Poses » garde son sous-rayon dans l’adresse', async () => {
+    await page.goto(`${origin}/#/boutique?category=CAS&subcategory=Poses+%26+animations`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+    await page.waitForSelector('#results .card', { timeout: TIMEOUT });
+    assert.match((await page.locator('#shopCount').textContent()).replace(/\s+/g, ' ').trim(), /^12 pièces$/, 'nombre de pièces inattendu');
+    assert.equal((await page.locator('.shop-filters [data-param="subcategory"]').inputValue()), 'Poses & animations');
+    assert.ok((await page.locator('#shopActive .chip').allTextContents()).join(' ').includes('Poses & animations'));
+  });
+
+  await step('boutique : un sous-rayon qui commence par Poses mais n’est pas le bon reste dans son rayon', async () => {
+    await page.goto(`${origin}/#/boutique?category=Gameplay&subcategory=Poses+XYZ`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+    await page.waitForSelector('#results .card', { timeout: TIMEOUT });
+    const context = (await page.locator('#shopContext').textContent()) || '';
+    assert.ok(context.includes('dans Gameplay'), `contexte de rayon absent : ${context}`);
+  });
+
+  await step('boutique : zéro prend le bon singulier ou pluriel selon la langue', async () => {
+    // Contexte séparé : changer de langue ici ne doit pas relancer la page d’accueil.
+    const langContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+    const langPage = await langContext.newPage();
+    await langPage.goto(`${origin}/#/boutique?category=CAS`, { waitUntil: 'networkidle', timeout: TIMEOUT });
+    const inFr = await langPage.evaluate(async () => {
+      const { plural } = await import('/assets/js/ui/dom.js');
+      return [plural(0, 'pièce'), plural(1, 'pièce'), plural(2, 'pièce')];
+    });
+    assert.deepEqual(inFr, ['0 pièce', '1 pièce', '2 pièces'], `plural français inattendu : ${inFr.join(' | ')}`);
+    await langContext.close();
+    const enContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US' });
+    const enPage = await enContext.newPage();
+    await enPage.goto(`${origin}/#/boutique?category=CAS`, { waitUntil: 'networkidle', timeout: TIMEOUT });
+    const inEn = await enPage.evaluate(async () => {
+      const { plural } = await import('/assets/js/ui/dom.js');
+      return [plural(0, 'item'), plural(1, 'item'), plural(2, 'item')];
+    });
+    assert.deepEqual(inEn, ['0 items', '1 item', '2 items'], `plural anglais inattendu : ${inEn.join(' | ')}`);
+    await enContext.close();
+  });
+
+
+  await step('boutique : la page se traduit en espagnol, pas seulement en anglais', async () => {
+    // Le guetteur ne doit pas se limiter à l’anglais : espagnol, russe, coréen et chinois aussi.
+    const esContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'es-ES', serviceWorkers: 'block' });
+    const es = await esContext.newPage();
+    await es.goto(`${origin}/?lang=es-ES`, { waitUntil: 'networkidle', timeout: TIMEOUT });
+    await es.waitForTimeout(500);
+    assert.equal((await es.locator('.main-nav').innerText()).split('\n')[0], 'Descubrir', 'navigation espagnole absente');
+    await esContext.close();
+    const ruContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU', serviceWorkers: 'block' });
+    const ru = await ruContext.newPage();
+    await ru.goto(`${origin}/?lang=ru-RU`, { waitUntil: 'networkidle', timeout: TIMEOUT });
+    await ru.waitForTimeout(500);
+    assert.equal((await ru.locator('.main-nav').innerText()).split('\n')[0], 'Обзор', 'navigation russe absente');
+    await ruContext.close();
+  });
+
+
+  await step('mon mods : import collé, fichiers et dépôt, compteur et retrait sur bureau et mobile, clair et sombre', async () => {
+    for (const [label, viewport, theme] of [
+      ['bureau clair', { width: 1440, height: 900 }, 'light'],
+      ['bureau sombre', { width: 1440, height: 900 }, 'dark'],
+      ['mobile clair', { width: 390, height: 844 }, 'light'],
+      ['mobile sombre', { width: 390, height: 844 }, 'dark'],
+    ]) {
+      const mobile = viewport.width < 600;
+      const ctx = await browser.newContext({ viewport, locale: 'fr-FR', isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });
+      await ctx.addInitScript((t) => { try { localStorage.setItem('oobega.theme', t); } catch { /* navigation privée */ } }, theme);
+      await ctx.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
+      const pg = await ctx.newPage();
+      const pageErrors = [];
+      pg.on('pageerror', (err) => pageErrors.push(err.message));
+      await pg.goto(`${origin}/#/mods`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+      await pg.waitForSelector('.mods-inventory', { timeout: TIMEOUT });
+      assert.equal(await pg.locator('#modsInventoryNames').isVisible(), true, `${label} : formulaire absent`);
+      assert.match(await pg.locator('.mods-inventory-empty').textContent(), /Aucun import/, `${label} : état vide absent`);
+      // 1. Noms collés : un doublon et un fichier non .package ignoré.
+      await pg.fill('#modsInventoryNames', 'fichier_inconnu.package\nDossier\\FICHIER_INCONNU.package\nlire_moi.txt');
+      await pg.getByRole('button', { name: 'Comparer la liste' }).click();
+      await pg.waitForSelector('.mods-inventory-status', { timeout: TIMEOUT });
+      assert.equal((await pg.locator('.mods-inventory-status p').textContent()).trim(), '2 fichiers, 0 reconnu, 2 inconnus', `${label} : compteur après collage`);
+      assert.match((await pg.locator('.mods-inventory-group summary').nth(2).textContent()), /^Doublons entre fichiers · 1 groupe$/, `${label} : doublon non signalé`);
+      // 2. Retrait de l’import.
+      await pg.click('[data-action="inventory-clear"]');
+      await pg.waitForSelector('.mods-inventory-status', { state: 'detached', timeout: TIMEOUT });
+      assert.match(await pg.locator('.mods-inventory-empty').textContent(), /Aucun import/, `${label} : retrait incomplet`);
+      // 3. Choix de fichiers : seuls les noms comptent.
+      await pg.setInputFiles('input[data-files="inventory"]', [
+        { name: 'alpha.package', mimeType: 'application/octet-stream', buffer: Buffer.from('x') },
+        { name: 'beta.package', mimeType: 'application/octet-stream', buffer: Buffer.from('x') },
+        { name: 'gamma.package', mimeType: 'application/octet-stream', buffer: Buffer.from('x') },
+      ]);
+      await pg.waitForSelector('.mods-inventory-status', { timeout: TIMEOUT });
+      assert.equal((await pg.locator('.mods-inventory-status p').textContent()).trim(), '3 fichiers, 0 reconnu, 3 inconnus', `${label} : compteur après choix de fichiers`);
+      await pg.click('[data-action="inventory-clear"]');
+      await pg.waitForSelector('.mods-inventory-status', { state: 'detached', timeout: TIMEOUT });
+      // 4. Dépôt de fichiers sur la zone prévue.
+      await pg.evaluate(() => {
+        const dt = new DataTransfer();
+        dt.items.add(new File(['x'], 'depose_un.package', { type: 'application/octet-stream' }));
+        dt.items.add(new File(['x'], 'depose_deux.package', { type: 'application/octet-stream' }));
+        document.querySelector('[data-inventory-drop]').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      });
+      await pg.waitForSelector('.mods-inventory-status', { timeout: TIMEOUT });
+      assert.equal((await pg.locator('.mods-inventory-status p').textContent()).trim(), '2 fichiers, 0 reconnu, 2 inconnus', `${label} : compteur après dépôt`);
+      // 5. Le retrait est gardé après rechargement.
+      await pg.click('[data-action="inventory-clear"]');
+      await pg.waitForSelector('.mods-inventory-status', { state: 'detached', timeout: TIMEOUT });
+      await pg.reload({ waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+      await pg.waitForSelector('.mods-inventory-empty', { timeout: TIMEOUT });
+      assert.equal(await pg.locator('.mods-inventory-status').count(), 0, `${label} : import revenu après rechargement`);
+      if (mobile) {
+        const overflow = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        assert.ok(overflow <= 1, `${label} : débordement horizontal de ${overflow} px`);
+      }
+      assert.deepEqual(pageErrors, [], `${label} : erreur de page`);
+      await ctx.close();
+    }
+    // La section suit aussi la langue choisie.
+    const enContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', serviceWorkers: 'block' });
+    const en = await enContext.newPage();
+    await en.goto(`${origin}/?lang=en-US#/mods`, { waitUntil: 'networkidle', timeout: TIMEOUT });
+    await en.waitForSelector('.mods-inventory', { timeout: TIMEOUT });
+    await en.waitForTimeout(400);
+    assert.equal((await en.locator('#modsInventoryTitle').textContent()).trim(), 'Compare my Mods folder', 'titre anglais absent');
+    await en.fill('#modsInventoryNames', 'inconnu_en.package');
+    await en.getByRole('button', { name: 'Compare the list' }).click();
+    await en.waitForSelector('.mods-inventory-status', { timeout: TIMEOUT });
+    assert.equal((await en.locator('.mods-inventory-status p').textContent()).trim(), '1 file, 0 recognised, 1 unknown', 'compteur anglais inattendu');
+    await enContext.close();
   });
 
   await step('aucune erreur de page ni de console', async () => {

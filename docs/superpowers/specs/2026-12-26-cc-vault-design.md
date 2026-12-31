@@ -1,6 +1,6 @@
 # CC Vault : conception produit et technique
 
-> Mise à jour du 27/12/2026 : le produit s’appelle de nouveau Oobega et l’interface a changé ; voir [PLAN-OOBEGA-V2](../../PLAN-OOBEGA-V2.md). Ce document reste la trace de la première version.
+> Mise à jour du 27/12/2026 : le produit s’appelle de nouveau Oobega et l’interface a changé ; voir [PLAN-OOBEGA-V2](../../archive/PLAN-OOBEGA-V2.md). Ce document reste la trace de la première version.
 
 Date : 26 décembre 2026. Base : Oobega (`main`, 8d479a2).
 

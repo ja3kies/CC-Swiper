@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ja3kies.github.io/CC-Swiper/sitemap.xml
+Sitemap: https://ja3kies.github.io/Oobega/sitemap.xml

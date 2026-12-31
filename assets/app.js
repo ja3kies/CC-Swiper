@@ -12,13 +12,15 @@ import * as db from './js/core/db.js';
 import * as coffre from './js/ui/coffre.js';
 import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart } from './js/ui/cabine.js';
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
-import { bindSuggest, scopeFilters } from './js/ui/suggest.js';
+import { bindSuggest } from './js/ui/suggest.js';
 import { bindHeader } from './js/ui/header.js';
 import { track, routeName } from './js/core/analytics.js';
 import { startI18n } from './js/core/i18n.js';
 import * as secrets from './js/core/secrets.js';
 import { extractUrls, parseLink, withScheme, entryFromBookmark } from './js/core/links.js';
+
 import { parseLines } from './js/core/ndjson.js';
+import { startVisualReview } from './js/ui/visual-review.js';
 
 const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine };
 let mounted = '';
@@ -90,17 +92,7 @@ function render() {
     const want = path === 'boutique' && !params.source ? (params.q || '') : '';
     if (globalSearch.value !== want) globalSearch.value = want;
   }
-  const scopeSelect = $('#searchScope');
-  if (scopeSelect && path === 'boutique' && !params.source) {
-    const scope = params.category === 'Build & Buy' ? 'buildbuy'
-      : params.subcategory && params.subcategory.startsWith('Poses') ? 'poses'
-      : params.category === 'CAS' ? 'cascat' : 'all';
-    if (scopeSelect.value !== scope) {
-      scopeSelect.value = scope;
-      if (!params.subcategory?.startsWith('Poses')) delete params.subcategory;
-      history.replaceState(history.state, '', link({}, 'boutique'));
-    }
-  }
+
   if (action && !before.isConnected) {
     const match = id ? `[data-id="${CSS.escape(id)}"]` : btnKey ? `[data-key="${CSS.escape(btnKey)}"]` : '';
     const same = (document.querySelector('dialog[open]') || document).querySelector(`[data-action="${CSS.escape(action)}"]${match}`);
@@ -261,6 +253,7 @@ function startSiteBatch(urls) {
 }
 state.rerender = render;
 startI18n();
+startVisualReview();
 
 async function toggleFavorite(id) {
   await store.toggleFavorite(id);
@@ -310,6 +303,18 @@ const actions = {
   unlink: (el) => unlinkSource(el.dataset.id, el.dataset.url),
   'link-suggestion': (el) => linkSource(el.dataset.id, el.dataset.url),
   'clear-thumbs': () => conn.clearThumbs(),
+  'set-accent': (el) => {
+    const accent = el.dataset.accent;
+    if (!window.oobegaTheme || window.oobegaTheme.VALID_ACCENTS.indexOf(accent) < 0) return;
+    window.oobegaTheme.saveAccent(accent);
+    window.oobegaTheme.applyAccent(accent);
+    // Met à jour l'état visuel des cartes sans recharger la page.
+    for (const card of document.querySelectorAll('.accent-card')) {
+      const on = card.dataset.accent === accent;
+      card.setAttribute('aria-checked', String(on));
+      card.tabIndex = on ? 0 : -1;
+    }
+  },
   'lock-secrets': () => { secrets.lock(); render(); },
   'outfit-step': (el) => turn(el.dataset.slot, Number(el.dataset.dir)),
   'outfit-who': (el) => setWho(el.dataset.who),
@@ -372,6 +377,7 @@ const actions = {
   bulk: (el) => mods.fileOp(el.dataset.op, mods.selection()),
   undo: (el) => mods.undoOp(Number(el.dataset.id)),
   'install-download': (el) => mods.installDownload(el.dataset.key),
+  'inventory-clear': () => mods.clearInventory(),
   sync: () => conn.syncRaindrop(),
   async 'load-collections'() {
     try { await conn.loadRaindropCollections(await secrets.get('raindropToken')); render(); toast('Collections Raindrop chargées : choisis-en une.'); }
@@ -404,6 +410,7 @@ async function onFiles(input) {
   try {
     if (kind === 'coffre') await coffre.add(input.dataset.item, files[0]);
     if (kind === 'install') await mods.installFiles(files);
+    if (kind === 'inventory') await mods.importInventory(files);
     if (kind === 'readonly') await mods.scanReadOnly(files);
     if (kind === 'cache') {
       const status = () => $('#cacheStatus');
@@ -531,6 +538,7 @@ function bindEvents() {
     if (form.method === 'dialog') return;
     e.preventDefault();
     if (form.id === 'linkForm') return conn.submitLink(form);
+    if (form.matches('[data-mod-inventory-form]')) return mods.importInventory(new FormData(form).get('names') || '');
     if (form.matches('[data-creator-form]')) return addCreatorLink(form);
     if (form.matches('[data-rename-form]')) {
       const old = form.dataset.name, next = new FormData(form).get('name');
@@ -541,7 +549,7 @@ function bindEvents() {
       });
       return;
     }
-    if (form.id === 'searchForm') { track('search', 'boutique'); const fd = new FormData(form); const scope = fd.get('scope') || $('#searchScope')?.value || 'all'; const params = new URLSearchParams({ q: fd.get('q') || '', ...scopeFilters(scope) });
+    if (form.id === 'searchForm') { track('search', 'boutique'); const fd = new FormData(form); const params = new URLSearchParams({ q: fd.get('q') || '' });
       location.hash = `#/boutique?${params}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();
@@ -579,7 +587,10 @@ function bindEvents() {
     document.addEventListener(type, (e) => {
       if (!e.dataTransfer?.types.includes('Files')) return;
       e.preventDefault();
-      if (type === 'drop' && e.target.closest('[data-drop]')) mods.installFiles([...e.dataTransfer.files]);
+      if (type === 'drop') {
+        if (e.target.closest('[data-inventory-drop]')) mods.importInventory([...e.dataTransfer.files]);
+        else if (e.target.closest('[data-drop]')) mods.installFiles([...e.dataTransfer.files]);
+      }
     });
   }
   // Les aperçus de créateurs ne se chargent qu’au premier survol ou focus de la vignette.

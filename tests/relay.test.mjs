@@ -20,7 +20,11 @@ test('compteur d’audience : accepte seulement les événements et pages de la 
   const res = await eventCall(JSON.stringify({ e: 'page_view', r: 'boutique' }), undefined, { ANALYTICS: analytics });
   assert.equal(res.status, 204);
   assert.equal(res.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(analytics.points, [{ blobs: ['page_view', 'boutique'], indexes: [new Date().toISOString().slice(0, 10)], doubles: [] }]);
+  assert.deepEqual(analytics.points, [{ blobs: ['page_view', 'boutique', 'autre'], indexes: [new Date().toISOString().slice(0, 10)], doubles: [] }]);
+  // La langue affichée est gardée si elle est connue, sinon « autre » ; le reste du corps ne change pas.
+  assert.equal((await eventCall(JSON.stringify({ e: 'page_view', r: 'boutique', l: 'ru' }), undefined, { ANALYTICS: analytics })).status, 204);
+  assert.equal((await eventCall(JSON.stringify({ e: 'page_view', r: 'boutique', l: 'de' }), undefined, { ANALYTICS: analytics })).status, 204);
+  assert.deepEqual(analytics.points.slice(1).map((p) => p.blobs), [['page_view', 'boutique', 'ru'], ['page_view', 'boutique', 'autre']]);
   for (const bad of [{ e: 'inconnu', r: 'boutique' }, { e: 'page_view', r: 'item/123' }, { e: 'page_view' }, { e: 1, r: 2 }]) {
     const response = await eventCall(JSON.stringify(bad), undefined, { ANALYTICS: analytics });
     assert.equal(response.status, 400, JSON.stringify(bad));
@@ -29,7 +33,7 @@ test('compteur d’audience : accepte seulement les événements et pages de la 
   assert.equal((await eventCall('x'.repeat(3000), { Origin: 'https://ja3kies.github.io', 'Content-Length': '3000' }, { ANALYTICS: analytics })).status, 413);
   assert.equal((await eventCall(JSON.stringify({ e: 'page_view', r: 'vault' }), { Origin: 'https://evil.example' }, { ANALYTICS: analytics })).status, 403);
   assert.equal((await eventCall('{}', { Origin: 'https://ja3kies.github.io' }, { LIMIT: { limit: async () => ({ success: false }) } })).status, 429);
-  assert.equal(analytics.points.length, 1);
+  assert.equal(analytics.points.length, 3);
 });
 
 test('compteur d’audience : méthode stricte, liaison absente ou en panne ne cassent jamais la page', async () => {

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const SCOPE = 'https://ja3kies.github.io/CC-Swiper/';
+const SCOPE = 'https://ja3kies.github.io/Oobega/';
 const CHUNK = `${SCOPE}assets/catalogue-01.ndjson`;
 const CACHE_NAME = readFileSync(new URL('../sw.js', import.meta.url), 'utf8').match(/const CACHE = '([^']+)'/)[1];
 
@@ -149,7 +149,7 @@ test('sw : autre origine et requêtes non GET ne sont pas touchées', async () =
 });
 
 test('sw : installation robuste — un fichier en échec ne bloque pas la mise à jour', async () => {
-  const failing = `${SCOPE}assets/fonts/dmsans.woff`;
+  const failing = `${SCOPE}assets/fonts/dm-sans-latin.woff2`;
   const fetchImpl = async (url) => {
     if (url.endsWith('catalogue-manifest.json')) {
       return new Response(JSON.stringify({ files: ['assets/catalogue-01.ndjson'], sha256: 'abc' }), { headers: { 'Content-Type': 'application/json' } });
@@ -162,6 +162,7 @@ test('sw : installation robuste — un fichier en échec ne bloque pas la mise �
   assert.equal(sw.stats.skipWaiting, 1);
   assert.ok(sw.calls.put.includes(`${SCOPE}assets/app.js`), 'app.js absent du cache');
   assert.ok(sw.calls.put.includes(`${SCOPE}index.html`), 'index.html absent du cache');
+  assert.ok(sw.calls.put.includes(`${SCOPE}assets/fonts/bricolage-grotesque-latin.woff2`), 'police restante absente du cache');
   assert.equal(sw.calls.put.includes(failing), false, 'fichier en échec rangé en cache');
   assert.ok(sw.calls.put.some((u) => u.includes('catalogue-01.ndjson?v=abc')), 'morceau versionné absent');
   const manifestIndex = sw.calls.fetch.findIndex((u) => u.endsWith('catalogue-manifest.json'));
