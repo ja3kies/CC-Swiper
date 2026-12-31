@@ -13,6 +13,7 @@ Théorie de conception : `docs/DESIGN-THEORIE.md` (référence, pas une liste de
 ## Règles de travail
 
 - **Une branche par chantier, une PR, pas de fusion par l'agent.** Ne pas pousser sur `main`, ne pas fusionner et ne pas ouvrir de PR sans accord explicite de Jan.
+- **Trois PR ouvertes au maximum.** Au-delà, on ferme, on fusionne ou on reporte avant d'en ouvrir une nouvelle. Les PR qui traînent sur les mêmes fichiers coûtent plus qu'elles rapportent.
 - **Ne pas toucher au code du site** quand la demande est documentaire.
 - **Pas de dépendance ajoutée** sans justification écrite. Le dépôt n'a pas de `package.json` ni de build.
 - **Les fichiers générés ne se modifient pas à la main** : `catalogue/`, `sitemap.xml`, `llms.txt`, `assets/catalogue-*.ndjson`, `assets/catalogue-manifest.json`, `assets/previews/`, `assets/preview-cache.json`, `sw.js` (version de cache). Passer par `scripts/sync.py` et les scripts de build.
