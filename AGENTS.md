@@ -21,6 +21,7 @@ Théorie de conception : `docs/DESIGN-THEORIE.md` (référence, pas une liste de
 - **Répondre en français simple, court.** Dire ce qui a été vérifié et ce qui ne l'a pas été.
 - **Changement visible** : suivre la règle prototype et préversion de `RULES.md`.
 - **Casse** : majuscule au début de chaque mot pour les libellés courts ; casse phrase pour les phrases. Règle complète dans `RULES.md`.
+- **Avis et décisions : sources d'abord.** Fonder chaque avis et chaque décision sur les communautés (Reddit, Tumblr, forums Sims 4, YouTube, GitHub, Discord publics, blogs de créateurs) et sur l'expérience de professionnels (design, accessibilité, sécurité, référencement, produit, marketing). Nommer chaque source et ce qu'elle dit, avec le lien quand il existe. Distinguer ce qui est vérifié de ce qui est supposé. Si la recherche web ne marche pas, le dire : ne pas faire passer une opinion pour un fait.
 
 ## Commandes de contrôle
 
