@@ -19,10 +19,49 @@ export const PAGE = 48;
 const all = () => [...state.items.values()];
 const catalogueItems = () => all().filter((i) => i.inCatalogue);
 const options = (values, selected, first) => html`<option value="">${first}</option>${values.map((v) => {
-  const [value, label] = Array.isArray(v) ? v : [v, v];
-  return html`<option value="${value}" ${value === selected ? 'selected' : ''}>${label}</option>`;
+  const [value, label, count, disabled] = Array.isArray(v) ? v : [v, v];
+  return html`<option value="${value}" ${value === selected ? 'selected' : ''} ${disabled && value !== selected ? 'disabled' : ''}>${label}${Number.isFinite(count) ? ` (${nf.format(count)})` : ''}</option>`;
 })}`;
 export const unique = (items, field) => [...new Set(items.map((i) => i[field]).filter(Boolean))].sort(collator.compare);
+
+function facetOptions(items, params, key, values) {
+  const base = { ...params };
+  delete base[key];
+  if (key === 'category') delete base.subcategory;
+  delete base.n;
+  let rows = query(items, base);
+  if (base.trend) {
+    const trending = new Set(trendList(items).map((item) => item.id));
+    rows = rows.filter((item) => trending.has(item.id));
+  }
+  const counts = new Map(values.map((v) => [Array.isArray(v) ? v[0] : v, 0]));
+  for (const item of rows) {
+    if (key === 'state') {
+      for (const value of counts.keys()) {
+        if (value === 'none' ? !inVault(item) : item[value]) counts.set(value, counts.get(value) + 1);
+      }
+    } else if (counts.has(item[key])) counts.set(item[key], counts.get(item[key]) + 1);
+  }
+  const available = new Set(values.map((v) => Array.isArray(v) ? v[0] : v));
+  if (params[key] && !available.has(params[key])) values = [...values, params[key]];
+  return values.map((v) => {
+    const [value, label] = Array.isArray(v) ? v : [v, v];
+    const count = counts.get(value) || 0;
+    return [value, label, count, count === 0];
+  });
+}
+
+function facetCount(items, params, key, predicate) {
+  const base = { ...params };
+  delete base[key];
+  delete base.n;
+  let rows = query(items, base);
+  if (base.trend) {
+    const trending = new Set(trendList(items).map((item) => item.id));
+    rows = rows.filter((item) => trending.has(item.id));
+  }
+  return rows.filter(predicate).length;
+}
 
 function shelf(title, items, href, more = 'Tout voir', sub = '') {
   if (!items.length) return '';
@@ -121,6 +160,9 @@ if (typeof document !== 'undefined') {
   addEventListener('resize', () => {
     for (const rail of document.querySelectorAll('#discover .shelf .rail')) railEdges(rail);
   }, { passive: true });
+  document.addEventListener('pointerdown', (e) => e.target.closest?.('#discover .discover-hero')?.classList.add('is-touching'));
+  document.addEventListener('pointerup', () => document.querySelector('#discover .discover-hero.is-touching')?.classList.remove('is-touching'));
+  document.addEventListener('pointercancel', () => document.querySelector('#discover .discover-hero.is-touching')?.classList.remove('is-touching'));
 }
 
 export const discover = {
@@ -144,6 +186,15 @@ export const discover = {
       if (id && rail) rails.set(id, rail.scrollLeft);
     }
     set($('#discover'), html`
+      <section class="discover-browse" aria-label="Parcourir le catalogue">
+        <form id="discoverSearch" role="search">
+          <label for="discoverQuery">Chercher une pièce ou un créateur</label>
+          <div class="discover-search-row"><input id="discoverQuery" type="search" name="q" placeholder="Robe, cheveux, créateur" autocomplete="off">
+            <button class="btn primary" type="submit">Chercher</button></div>
+        </form>
+        ${quick.length ? html`<nav class="discover-browse-shortcuts" aria-label="Raccourcis catalogue">${quick.slice(0, 2).map(([label, sub]) => html`<a class="chip" href="${`#/boutique?category=CAS&subcategory=${encodeURIComponent(sub)}`}">${label}</a>`)}</nav>` : ''}
+        <a class="discover-refine" href="#/boutique">Affiner <span aria-hidden="true">→</span></a>
+      </section>
       <section class="discover-hero hero-cascade">
         <div class="discover-intro">
           <h1><span>Moins de fouille,</span> <span>plus de style.</span></h1>
@@ -375,22 +426,26 @@ export const shop = (remote) => ({
     if (p.source) return html`<header class="page-head"><h1>Boutique</h1><p>Le catalogue public : aperçus, créateurs et liens vers les pages d’origine.</p></header>${tabs}${remote.shell(p)}`;
     const scoped = p.category ? items.filter((i) => i.category === p.category) : items;
     const isSet = (key) => (p[key] ? 'is-set' : '');
+    const previewCount = facetCount(items, p, 'preview', (i) => !!(i.images.length || i.thumbIds.length));
+    const trendingIds = new Set(trendList(items).map((item) => item.id));
+    const trendCount = facetCount(items, p, 'trend', (i) => trendingIds.has(i.id));
     return html`<header class="page-head"><h1>Boutique</h1><p>Le catalogue public : aperçus, créateurs et liens vers les pages d’origine.</p></header>${tabs}
       <div class="shop">
         <aside class="shop-filters" aria-label="Filtres et tri">
-          <details ${filtersOpen || !globalThis.matchMedia?.(NARROW).matches ? 'open' : ''}><summary><h2 class="shop-filters-title">Filtres</h2>${icon('chevron-down')}</summary>
-          <div class="shop-filter-group"><label class="${isSet('q')}">Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label></div>
+          <div class="shop-filter-search"><label class="${isSet('q')}">Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label></div>
+          <details ${filtersOpen || !globalThis.matchMedia?.(NARROW).matches ? 'open' : ''}><summary><h2 class="shop-filters-title">Affiner</h2>${icon('chevron-down')}</summary>
           <div class="shop-filter-group"><h3>Rayon</h3>
-            <label class="${isSet('category')}">Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category').filter(isUserCategory), p.category, 'Tous les rayons')}</select></label>
-            <label class="${isSet('subcategory')}">Sous-rayon<select data-param="subcategory">${options(unique(scoped, 'subcategory').filter(isUserSubcategory), p.subcategory, 'Tous les sous-rayons')}</select></label></div>
+            <label class="${isSet('category')}">Type de contenu<select data-param="category" data-reset="subcategory">${options(facetOptions(items, p, 'category', unique(items, 'category').filter(isUserCategory)), p.category, 'Tous les types de contenu')}</select></label>
+            <label class="${isSet('subcategory')}">Plus précis<select data-param="subcategory">${options(facetOptions(items, p, 'subcategory', unique(scoped, 'subcategory').filter(isUserSubcategory)), p.subcategory, 'Tous les styles')}</select></label></div>
           <div class="shop-filter-group"><h3>Pièce et créateur</h3>
-            <label class="${isSet('kind')}">Type de pièce<select data-param="kind">${options(Object.entries(KINDS), p.kind, 'Tous les types')}</select></label>
-            <label class="${isSet('creator')}">Créateur<select data-param="creator">${options(unique(items, 'creator'), p.creator, 'Tous les créateurs')}</select></label></div>
+            <label class="${isSet('kind')}">Pièce<select data-param="kind">${options(facetOptions(items, p, 'kind', Object.entries(KINDS)), p.kind, 'Toutes les pièces')}</select></label>
+            <label class="${isSet('creator')}">Créateur<select data-param="creator">${options(facetOptions(items, p, 'creator', unique(items, 'creator')), p.creator, 'Tous les créateurs')}</select></label></div>
           <div class="shop-filter-group"><h3>État et tri</h3>
-            <label class="${isSet('state')}">Où elle en est<select data-param="state">${options(SHOP_STATES, p.state, 'Peu importe')}</select></label>
-            <label class="${isSet('sort')}">Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Images d’abord')}</select></label>
-            <label class="check ${isSet('preview')}"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''}> Avec une image</label>
-            <label class="check ${isSet('trend')}" title="Les créateurs les plus présents d’abord, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''}> Tendance</label></div>
+            <label class="${isSet('state')}">Dans ton jeu ou ton coffre<select data-param="state">${options(facetOptions(items, p, 'state', SHOP_STATES), p.state, 'Peu importe')}</select></label>
+            <label class="${isSet('sort')}">Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Aperçus d’abord')}</select></label>
+            <p class="shop-sort-reason">Les aperçus passent devant pour comparer les pièces plus vite.</p>
+            <label class="check ${isSet('preview')}"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''} ${previewCount ? '' : 'disabled'}> Avec une image (${nf.format(previewCount)})</label>
+            <label class="check ${isSet('trend')}" title="Les créateurs les plus présents d’abord, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''} ${trendCount ? '' : 'disabled'}> Tendance (${nf.format(trendCount)})</label></div>
           <a class="btn small shop-reset" href="#/boutique">Tout effacer</a>
           ${legend()}
           </details>
@@ -429,7 +484,7 @@ export const shop = (remote) => ({
     const shown = shownCount(p.n, PAGE);
     $('#shopCount').textContent = (rows.fuzzy ? `Résultats proches de « ${p.q} » : ` : '') + plural(rows.length, 'pièce');
     const where = params.category ? `dans ${displayCategory(params.category)}` : 'dans tout le catalogue';
-    $('#shopContext').textContent = `${where} · ${p.sort ? `tri : ${p.sort === 'title' ? 'nom' : 'créateur'}` : 'images d’abord'}`;
+    $('#shopContext').textContent = `${where} · ${p.sort ? `tri : ${p.sort === 'title' ? 'nom' : 'créateur'}` : 'aperçus d’abord'}`;
     set($('#results'), rows.length
       ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}`
       : p.q ? empty('Aucun résultat', 'Essaie un autre mot ou efface la recherche.', html`<a class="btn primary" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`, 'searching')

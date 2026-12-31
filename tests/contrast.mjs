@@ -221,9 +221,9 @@ const focusInfo = () => {
   return { label: el.tagName.toLowerCase() + '.' + String(el.className).split(' ').slice(0, 2).join('.'), width: ow, ratio: Math.round(Math.min(...bgs.map((b) => ratio(oc, typeof b === 'string' ? parse(b) : b))) * 100) / 100 };
 };
 
-const contextFor = async (viewport, mobile = false) => {
+const contextFor = async (viewport, mobile = false, theme = 'dark') => {
   const ctx = await browser.newContext({ viewport, locale: 'fr-FR', reducedMotion: 'reduce', isMobile: mobile, hasTouch: mobile });
-  await ctx.addInitScript(() => { try { localStorage.setItem('oobega.theme', 'dark'); } catch { /* navigation privée */ } });
+  await ctx.addInitScript((value) => { try { localStorage.setItem('oobega.theme', value); } catch { /* navigation privée */ } }, theme);
   await ctx.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
   return ctx;
 };
@@ -281,6 +281,7 @@ await go(page, '#/boutique?category=CAS');
 await page.locator('.nav-item.has-menu').hover(); await page.waitForTimeout(350);
 menuFail('Menu Rayons (actif)', await page.evaluate(gradientElements, { selectors: ['.nav-menu a[aria-current="true"]'], bgs: menuBg }));
 await page.mouse.move(700, 500); await page.waitForTimeout(200);
+await go(page, '#/boutique?preview=1'); await scan(page, 'Boutique filtrée sombre');
 await go(page, '#/boutique?q=robe'); await page.fill('#globalSearch', 'robe'); await page.waitForTimeout(600); await scan(page, 'Boutique (recherche)');
 await page.locator('#results .card-link').first().click(); await page.waitForSelector('#detailDialog[open]'); await page.waitForTimeout(400); await scan(page, 'Fiche');
 const collection = page.locator('#detailDialog [data-action="new-collection"]').first();
@@ -309,6 +310,18 @@ for (const hash of ['#/boutique', '#/connexions']) {
 }
 await ctx.close();
 
+// Le parcours Découvrir et ses filtres sont audités aussi en thème clair.
+const lctx = await contextFor({ width: 390, height: 844 }, true, 'light');
+const light = await lctx.newPage();
+await go(light, '#/decouvrir'); await scan(light, 'Découvrir clair');
+await go(light, '#/boutique');
+if (!await light.locator('.shop-filters details').evaluate((node) => node.open)) await light.locator('.shop-filters summary').click();
+await scan(light, 'Boutique claire');
+await go(light, '#/boutique?preview=1');
+if (!await light.locator('.shop-filters details').evaluate((node) => node.open)) await light.locator('.shop-filters summary').click();
+await scan(light, 'Boutique filtrée claire');
+await lctx.close();
+
 // Mobile : pages principales.
 const mctx = await contextFor({ width: 390, height: 844 }, true);
 const mobile = await mctx.newPage();
@@ -323,4 +336,4 @@ if (failures.length) {
   for (const f of failures) console.error(`- ${f}`);
   process.exit(1);
 }
-console.log('OK : contraste du thème sombre conforme (texte 4.5:1, grands textes, icônes, bordures et focus 3:1).');
+console.log('OK : contraste clair et sombre conforme (texte 4.5:1, grands textes, icônes, bordures et focus 3:1).');
