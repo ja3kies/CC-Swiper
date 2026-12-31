@@ -1,4 +1,4 @@
-# CC Swiper — référentiel de conception de l’interface
+# Oobega — référentiel de conception de l’interface
 
 ## Priorité P0 — Règle de nommage technique (valable en permanence)
 
@@ -37,7 +37,7 @@ Cette règle s’applique à chaque session de travail sur le dépôt, pour tout
 
 ## Priorité P0 — Principes fondamentaux de conception
 
-Les principes ci-dessous constituent le cadre de référence de toute conception, refonte ou évolution de CC Swiper. Ils doivent guider l’architecture de l’information, la structure des écrans, la conception des composants, les interactions et les parcours utilisateurs.
+Les principes ci-dessous constituent le cadre de référence de toute conception, refonte ou évolution de Oobega. Ils doivent guider l’architecture de l’information, la structure des écrans, la conception des composants, les interactions et les parcours utilisateurs.
 
 Ces principes doivent se traduire par des décisions de conception observables. Ils ne doivent pas être simplement mentionnés dans les comptes rendus. Tout arbitrage significatif doit être justifié, et toute contradiction avec un principe doit être évaluée au regard du contexte fonctionnel. Leur application ne doit jamais introduire de complexité ni d’ornementation sans bénéfice utilisateur démontrable.
 
@@ -45,7 +45,7 @@ Ces principes doivent se traduire par des décisions de conception observables. 
 
 Une interface visuellement soignée est généralement perçue comme plus simple à utiliser et plus fiable. La qualité esthétique doit renforcer la lisibilité, la confiance et l’efficacité d’utilisation.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Soigner la typographie, les espacements, l'alignement, les proportions, les icônes et la cohérence des composants.
 - Donner aux cartes de CC, filtres, aperçus et actions une finition cohérente et intentionnelle.
 - Ne jamais sacrifier la lisibilité, l'accessibilité ou la clarté fonctionnelle à un effet esthétique.
@@ -55,7 +55,7 @@ Une interface visuellement soignée est généralement perçue comme plus simple
 
 La proximité spatiale conduit l’utilisateur à associer des éléments entre eux. Les espacements doivent donc rendre explicites les relations fonctionnelles et la hiérarchie de l’information.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Rapprocher chaque libellé de son champ, chaque filtre de sa valeur et chaque action de l'élément qu'elle concerne.
 - Séparer visuellement les groupes distincts : informations du CC, créateur, catégories, compatibilité et actions.
 - Utiliser des espacements cohérents pour montrer les relations ; ne pas compenser une mauvaise organisation avec des séparateurs partout.
@@ -64,7 +64,7 @@ La proximité spatiale conduit l’utilisateur à associer des éléments entre 
 
 Un élément qui se distingue nettement de son environnement est davantage remarqué et mémorisé.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Réserver l'accent visuel aux éléments qui méritent réellement l'attention : action principale, état important, alerte ou information décisive.
 - Faire ressortir un CC sélectionné, un filtre actif ou une action prioritaire sans mettre tous les éléments en concurrence.
 - Ne pas multiplier les couleurs vives, badges, contours ou boutons accentués : si tout ressort, rien ne ressort.
@@ -73,7 +73,7 @@ Un élément qui se distingue nettement de son environnement est davantage remar
 
 Les tâches interrompues restent plus facilement présentes à l’esprit. L’interface peut faciliter leur reprise en conservant le contexte et en rendant leur état d’avancement explicite.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Préserver, lorsque c'est pertinent, l'état d'une recherche, les filtres choisis, la sélection de CC ou une opération interrompue.
 - Montrer clairement la progression et ce qu'il reste à faire lors d'une installation, d'un téléchargement, d'un import ou d'une organisation.
 - Proposer une reprise explicite plutôt que faire recommencer inutilement l'utilisateur.
@@ -83,7 +83,7 @@ Les tâches interrompues restent plus facilement présentes à l’esprit. L’i
 
 Toute application possède une complexité intrinsèque. On ne peut pas toujours la supprimer, mais on peut décider si elle doit être supportée par le système ou imposée à l'utilisateur.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Automatiser les opérations répétitives et les décisions prévisibles lorsque c'est sûr.
 - Prendre en charge les détails techniques des fichiers, métadonnées, chemins, doublons et opérations de bibliothèque autant que possible.
 - Ne demander à l'utilisateur que les choix nécessitant réellement son jugement.
@@ -93,7 +93,7 @@ Toute application possède une complexité intrinsèque. On ne peut pas toujours
 
 La perception humaine tend à organiser les formes et les structures selon les configurations les plus simples, stables et ordonnées.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Préférer des structures visuelles simples, des formes reconnaissables et des regroupements faciles à comprendre.
 - Réduire les variations inutiles de cartes, de boutons, de navigation et de présentation des métadonnées.
 - Utiliser une grille et des règles d'alignement constantes pour rendre le catalogue immédiatement lisible.
@@ -103,7 +103,7 @@ La perception humaine tend à organiser les formes et les structures selon les c
 
 Les premiers et les derniers éléments d’une séquence sont généralement mieux mémorisés que ceux situés au milieu.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Placer les contenus et actions les plus importants au début ou à la fin d'une liste lorsque l'ordre le permet.
 - Dans une navigation, donner une place évidente aux destinations principales et aux actions de fin de parcours.
 - Pour les longues listes, ajouter recherche, filtres, catégories ou repères afin que les éléments du milieu ne deviennent pas difficiles à retrouver.
@@ -113,7 +113,7 @@ Les premiers et les derniers éléments d’une séquence sont généralement mi
 
 Présenter d'abord les informations et actions essentielles, puis révéler les options secondaires ou avancées lorsque l'utilisateur en a besoin.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Sur une carte de CC, montrer d'abord l'aperçu, le nom et les informations déterminantes ; placer les métadonnées secondaires et actions avancées dans une vue détaillée ou un menu contextuel.
 - Garder les filtres courants accessibles et regrouper les réglages rares dans une zone secondaire.
 - Éviter les écrans surchargés de paramètres, d'actions et de texte.
@@ -123,7 +123,7 @@ Présenter d'abord les informations et actions essentielles, puis révéler les 
 
 Les éléments placés dans une même zone délimitée sont perçus comme appartenant à un groupe.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Regrouper visuellement les informations d'un même CC, les contrôles d'un filtre ou les options d'une même opération.
 - Utiliser cartes, panneaux ou surfaces communes quand elles clarifient réellement les relations.
 - Veiller à ce que les limites d'un conteneur correspondent à un groupe logique.
@@ -133,7 +133,7 @@ Les éléments placés dans une même zone délimitée sont perçus comme appart
 
 La motivation tend à augmenter à mesure que l'utilisateur se rapproche d'un objectif identifiable.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Pour les parcours multi-étapes, montrer la progression, l'étape actuelle et les étapes restantes.
 - Donner un retour clair après chaque action réussie : CC ajouté, fichier importé, téléchargement terminé ou sélection appliquée.
 - Découper les opérations longues en étapes compréhensibles avec un résultat visible.
@@ -143,7 +143,7 @@ La motivation tend à augmenter à mesure que l'utilisateur se rapproche d'un ob
 
 Les éléments qui se ressemblent visuellement sont perçus comme ayant une fonction ou une nature similaire.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Employer les mêmes conventions visuelles pour les mêmes types d'actions, états et objets.
 - Garder les boutons d'action, filtres, badges de statut et cartes cohérents dans toute l'application.
 - Différencier clairement les actions destructives, les actions principales et les actions secondaires.
@@ -153,7 +153,7 @@ Les éléments qui se ressemblent visuellement sont perçus comme ayant une fonc
 
 La reconnaissance d’une option présentée à l’écran demande moins d’effort que le rappel de son nom, de son emplacement ou de son fonctionnement.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Montrer des aperçus, noms, miniatures, catégories et états reconnaissables plutôt que demander à l'utilisateur de mémoriser des identifiants.
 - Fournir des suggestions, historiques récents et valeurs existantes lorsque cela facilite une recherche ou une sélection.
 - Utiliser des libellés explicites et des icônes familières ; ne pas dépendre uniquement de la mémoire ou d'icônes ambiguës.
@@ -163,7 +163,7 @@ La reconnaissance d’une option présentée à l’écran demande moins d’eff
 
 Une petite partie des fonctionnalités ou des causes peut représenter une grande partie de l'usage ou des résultats.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Identifier les tâches les plus fréquentes et optimiser en priorité la découverte, la recherche, le filtrage, la consultation et la gestion des CC.
 - Donner un accès direct aux actions récurrentes sans encombrer l'interface avec toutes les possibilités.
 - Prioriser les problèmes qui affectent le plus d'utilisateurs ou bloquent les parcours essentiels.
@@ -173,7 +173,7 @@ Une petite partie des fonctionnalités ou des causes peut représenter une grand
 
 Lorsque plusieurs solutions répondent au besoin avec un niveau de qualité équivalent, privilégier celle qui repose sur le moins d’hypothèses et de complexité superflue.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Choisir le parcours, composant et modèle d'interaction les plus simples qui satisfont réellement le besoin.
 - Éviter les étapes, options, dépendances, abstractions et variantes sans bénéfice utilisateur démontrable.
 - Préférer une solution cohérente et maintenable à une accumulation de fonctionnalités.
@@ -183,7 +183,7 @@ Lorsque plusieurs solutions répondent au besoin avec un niveau de qualité équ
 
 Une tâche tend à mobiliser tout le temps et tout l’espace qui lui sont accordés.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Limiter les formulaires, panneaux, dialogues et parcours à ce qui est nécessaire à la tâche.
 - Éviter qu'une action simple exige une configuration ou une confirmation disproportionnée.
 - Donner des valeurs par défaut raisonnables et permettre les opérations rapides.
@@ -193,7 +193,7 @@ Une tâche tend à mobiliser tout le temps et tout l’espace qui lui sont accor
 
 Les éléments reliés par un même trait, fond ou autre marque visuelle sont perçus comme appartenant au même ensemble, même s'ils sont éloignés.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Utiliser lignes de progression, connecteurs, surfaces communes ou indicateurs cohérents pour montrer les relations et l'ordre des étapes.
 - Dans les opérations séquentielles, relier visuellement les étapes qui appartiennent au même parcours.
 - Pour les statuts de téléchargement ou de traitement, rendre la continuité et les dépendances compréhensibles.
@@ -203,7 +203,7 @@ Les éléments reliés par un même trait, fond ou autre marque visuelle sont pe
 
 Les utilisateurs expérimentés ou pressés ignorent souvent les instructions et veulent commencer immédiatement. Une expérience ne doit pas dépendre d'un tutoriel obligatoire.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Permettre d'effectuer directement les tâches évidentes sans imposer une visite guidée.
 - Rendre les actions principales visibles et compréhensibles dès le premier usage.
 - Fournir une aide contextuelle, facultative et accessible au moment du besoin.
@@ -214,7 +214,7 @@ Les utilisateurs expérimentés ou pressés ignorent souvent les instructions et
 
 La mémoire de travail étant limitée, chaque choix, information, étape ou élément visuel supplémentaire augmente la charge cognitive.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Réduire les décisions simultanées et présenter les informations selon leur importance.
 - Employer des libellés courts et précis, des regroupements logiques et des motifs d'interaction familiers.
 - Éviter les doublons, les filtres redondants, les notifications superflues et les écrans denses.
@@ -225,7 +225,7 @@ La mémoire de travail étant limitée, chaque choix, information, étape ou él
 
 Les utilisateurs tendent à conserver l'option présélectionnée. Les valeurs par défaut ont donc un impact réel et doivent être choisies avec soin.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Choisir des paramètres par défaut sûrs, utiles et adaptés au cas le plus courant.
 - Préserver les préférences de l'utilisateur lorsqu'elles sont connues et toujours valides.
 - Rendre les choix présélectionnés visibles, compréhensibles et modifiables.
@@ -236,7 +236,7 @@ Les utilisateurs tendent à conserver l'option présélectionnée. Les valeurs p
 
 L’évaluation globale d’une expérience est fortement influencée par ses moments les plus marquants et par la qualité de sa conclusion.
 
-**Application à CC Swiper :**
+**Application à Oobega :**
 - Soigner les moments clés : première découverte d'un CC, aperçu, ajout à la bibliothèque, téléchargement, import et confirmation de réussite.
 - Terminer les opérations avec un résultat clair et une prochaine action pertinente, sans imposer une étape supplémentaire.
 - Gérer les erreurs avec des explications utiles et un chemin de récupération, plutôt qu'un simple message d'échec.
@@ -260,7 +260,7 @@ L’évaluation globale d’une expérience est fortement influencée par ses mo
 
 Les 20 recommandations ci-dessous sont issues de la transcription fournie. La légende de la vidéo attribue 12 conseils aux publications de Dan Liu (« 10 practical tips for improving your text layout » et « 10 practical tips for choosing colors ») et 8 aux principes d’Emil Kowalski publiés sur aiforui.dev. La source ne permettant pas d’identifier l’auteur de chaque conseil individuellement, aucune attribution plus précise ne doit être ajoutée.
 
-Ces recommandations complètent les principes fondamentaux présentés précédemment. Leur application doit être vérifiée dans les écrans, composants, états et parcours de CC Swiper. Les proportions indiquées constituent des repères de conception et non des contraintes absolues ; leur pertinence doit être évaluée au regard du rendu, de la lisibilité et de l’accessibilité.
+Ces recommandations complètent les principes fondamentaux présentés précédemment. Leur application doit être vérifiée dans les écrans, composants, états et parcours de Oobega. Les proportions indiquées constituent des repères de conception et non des contraintes absolues ; leur pertinence doit être évaluée au regard du rendu, de la lisibilité et de l’accessibilité.
 
 ### Typographie et lisibilité
 
@@ -276,7 +276,7 @@ Ces recommandations complètent les principes fondamentaux présentés précéde
 
 ### Couleurs et profondeur
 
-10. **Éviter le gris parfaitement neutre lorsqu'il paraît terne.** Un gris légèrement teinté, par exemple vers le bleu, peut mieux s'intégrer à une interface froide. Choisir la teinte selon la palette réelle de CC Swiper et vérifier le contraste.
+10. **Éviter le gris parfaitement neutre lorsqu'il paraît terne.** Un gris légèrement teinté, par exemple vers le bleu, peut mieux s'intégrer à une interface froide. Choisir la teinte selon la palette réelle de Oobega et vérifier le contraste.
 11. **Teinter le texte plutôt que d'utiliser systématiquement le noir pur.** Employer des couleurs de texte légèrement teintées et adaptées au thème, tout en maintenant un contraste suffisant. Ne pas remplacer le noir par une teinte faible qui nuit à la lecture.
 12. **Conserver la même famille de teinte dans les nuances d'une couleur.** Faire varier principalement la luminosité et, si nécessaire, la saturation sans laisser chaque nuance dériver vers une autre teinte. Les palettes doivent rester cohérentes entre états et composants.
 13. **Construire les ombres avec plusieurs couches subtiles.** Éviter une ombre unique, forte et artificielle. Combiner si utile plusieurs ombres discrètes avec des flous et opacités différents ; préférer l'absence d'ombre à un effet excessif.
@@ -289,7 +289,7 @@ Ces recommandations complètent les principes fondamentaux présentés précéde
 17. **En mode sombre, donner plus d'espace au-dessus d'un titre qu'en dessous.** Utiliser une séparation supérieure plus généreuse pour distinguer le titre du contenu précédent, tout en le gardant visuellement lié au contenu qui suit. Ajuster selon la hiérarchie et le contexte, sans appliquer un ratio arbitraire.
 18. **Rendre les boutons explicites.** Ne pas utiliser des libellés génériques comme « Submit » ou « Valider » lorsqu'une action plus précise est possible. Nommer le résultat réel : « Ajouter à ma bibliothèque », « Enregistrer les filtres », « Importer les fichiers », etc.
 19. **Donner un appel à l’action utile aux états vides des pages d'accueil ou de destination.** Un état vide doit expliquer brièvement pourquoi il n'y a aucun contenu et proposer une prochaine action pertinente (rechercher, importer, ajouter, réinitialiser). Ne pas ajouter de appel à l’action artificiel si aucune action utile n'existe.
-20. **Rendre le appel à l’action principal nettement visible.** Le conseil source recommande de le rendre « way bigger than what feels normal ». Pour CC Swiper, interpréter cela comme une présence visuelle et une zone tactile suffisamment généreuses pour l'action principale, pas comme un bouton démesuré. Respecter la hiérarchie, les tailles tactiles accessibles et l'équilibre de l'écran.
+20. **Rendre le appel à l’action principal nettement visible.** Le conseil source recommande de le rendre « way bigger than what feels normal ». Pour Oobega, interpréter cela comme une présence visuelle et une zone tactile suffisamment généreuses pour l'action principale, pas comme un bouton démesuré. Respecter la hiérarchie, les tailles tactiles accessibles et l'équilibre de l'écran.
 
 ### Protocole de vérification
 

@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HOSTS = (
-    ("GitHub Pages", "https://ja3kies.github.io/CC-Swiper/"),
+    ("GitHub Pages", "https://ja3kies.github.io/Oobega/"),
     ("Cloudflare", "https://oobega.ja3kies.workers.dev/"),
 )
 TIMEOUT = 20
