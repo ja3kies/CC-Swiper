@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 
-const BASE = (process.env.LIVE_URL || 'https://ja3kies.github.io/CC-Swiper/').replace(/\/?$/, '/');
+const BASE = (process.env.LIVE_URL || 'https://ja3kies.github.io/Oobega/').replace(/\/?$/, '/');
 const ORIGIN = new URL(BASE).origin;
 const TIMEOUT = 60_000;
 const steps = [];

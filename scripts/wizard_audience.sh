@@ -3,7 +3,7 @@
 # Utilisation : bash scripts/wizard_audience.sh
 set -euo pipefail
 
-REPO_URL="https://github.com/ja3kies/CC-Swiper"
+REPO_URL="https://github.com/ja3kies/Oobega"
 WORKFLOW_URL="${REPO_URL}/actions/workflows/analytics-report.yml"
 RUNS_URL="${WORKFLOW_URL}?query=event%3Aworkflow_dispatch"
 TOKEN_URL="https://dash.cloudflare.com/profile/api-tokens"

@@ -3,7 +3,7 @@
 ## Constat
 - Les adresses `#/…` ne sont pas lues : un robot ne reçoit que la coquille.
 - Les données brutes existent déjà (`assets/catalogue-*.ndjson`).
-- `robots.txt` et `sitemap.xml` existent ; sur `ja3kies.github.io/CC-Swiper/`, `robots.txt` est ignoré (il n'est lu qu'à la racine du domaine).
+- `robots.txt` et `sitemap.xml` existent ; sur `ja3kies.github.io/Oobega/`, `robots.txt` est ignoré (il n'est lu qu'à la racine du domaine).
 
 ## Faire
 1. `scripts/build_seo.py` (bibliothèque standard) : pages HTML statiques `catalogue/` (liste des créateurs, une page par créateur avec ses CC et leurs liens), `sitemap.xml`, `llms.txt` (adresses brutes).

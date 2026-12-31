@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const SCOPE = 'https://ja3kies.github.io/CC-Swiper/';
+const SCOPE = 'https://ja3kies.github.io/Oobega/';
 const CHUNK = `${SCOPE}assets/catalogue-01.ndjson`;
 const CACHE_NAME = readFileSync(new URL('../sw.js', import.meta.url), 'utf8').match(/const CACHE = '([^']+)'/)[1];
 
