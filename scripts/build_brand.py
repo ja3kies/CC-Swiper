@@ -29,7 +29,7 @@ MARK = f"""<g>
 <g fill="{LIME}"><path d="M136 12q3 13 13 16q-10 3-13 16q-3-13-13-16q10-3 13-16Z"/><path d="M237 28q3 13 13 16q-10 3-13 16q-3-13-13-16q10-3 13-16Z"/></g>
 </g>"""
 
-FONT = TTFont(ROOT / "assets" / "fonts" / "poppins.woff")
+FONT = TTFont(ROOT / "assets" / "fonts" / "bricolage-grotesque-latin.woff2")
 
 
 def words(text, x, y, size, color, spacing=0, round_=0):
