@@ -1,5 +1,5 @@
 // Suggestions pendant la frappe dans la recherche du haut.
-import { html, set, $ } from './dom.js';
+import { html, set, $, policy } from './dom.js';
 import { media } from './card.js';
 import { state, link } from './state.js';
 import { query, displayCategory, norm } from '../core/library.js';
@@ -39,7 +39,7 @@ const loadSearch = () => {
     };
     if (globalThis.MiniSearch) { build(globalThis.MiniSearch); return; }
     const script = document.createElement('script');
-    script.src = './assets/js/lib/minisearch.js';
+    script.src = policy.createScriptURL('./assets/js/lib/minisearch.js');
     script.type = 'text/javascript';
     script.onload = () => (globalThis.MiniSearch ? build(globalThis.MiniSearch) : resolve(null));
     script.onerror = () => resolve(null);
