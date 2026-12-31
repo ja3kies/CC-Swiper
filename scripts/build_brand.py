@@ -62,7 +62,29 @@ def tile(size, background, inset, radius):
 
 
 def png(source, target, width):
-    subprocess.run(["rsvg-convert", "-w", str(width), "-o", str(target)], input=source.encode(), check=True)
+    import os, shutil
+    rsvg = shutil.which("rsvg-convert")
+    if rsvg:
+        subprocess.run([rsvg, "-w", str(width), "-o", str(target)], input=source.encode(), check=True)
+        return
+    node = shutil.which("node")
+    if node:
+        env = dict(os.environ)
+        candidates = [str(ROOT / "node_modules"), "/tmp/resvgtest/node_modules"]
+        env["NODE_PATH"] = os.pathsep.join([p for p in candidates if os.path.isdir(p)] + [env.get("NODE_PATH", "")])
+        js = (
+            "const {Resvg}=require('@resvg/resvg-js');"
+            "const fs=require('fs');"
+            "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{"
+            "const r=new Resvg(d,{fitTo:{mode:'width',value:parseInt(process.env.PNG_WIDTH,10)}});"
+            "fs.writeFileSync(process.env.PNG_TARGET,r.render().asPng());"
+            "});"
+        )
+        env["PNG_WIDTH"] = str(width)
+        env["PNG_TARGET"] = str(target)
+        subprocess.run([node, "-e", js], input=source.encode(), check=True, env=env)
+        return
+    raise RuntimeError("Ni rsvg-convert ni node+@resvg/resvg-js disponibles pour générer les PNG")
 
 
 def main():
