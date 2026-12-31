@@ -474,7 +474,7 @@ export const connections = {
             <button type="button" class="btn primary" data-action="sync">Importer maintenant</button>
             ${raindropCollections ? '' : html`<button type="button" class="btn" data-action="load-collections">Charger mes collections</button>`}
             <button type="button" class="btn" data-action="disconnect" data-key="raindropToken">Déconnecter Raindrop</button></div>
-            ${syncedAt ? html`<p class="note">Dernier import : ${new Date(syncedAt).toLocaleString('fr-FR')}</p>` : ''}`
+            ${syncedAt ? html`<p class="note">Dernier import : ${new Date(syncedAt).toLocaleString(document.documentElement.lang)}</p>` : ''}`
           : html`<form data-token="raindropToken"><label for="rdToken">Jeton de test</label><div class="row"><input id="rdToken" name="token" type="password" autocomplete="off" required><button class="btn primary">Connecter Raindrop</button></div></form>
             <p class="note">Dans <a href="https://app.raindrop.io/settings/integrations" target="_blank" rel="noopener noreferrer">les intégrations Raindrop</a>, crée une application puis copie son « test token ». Il ne donne accès qu’à ton compte.</p>`}
         <p id="raindropStatus" role="status">${syncStatus}</p></div></section>

@@ -1,5 +1,4 @@
-// En-tête : état au défilement (capsule qui s’efface vers le bas, revient vers le haut),
-// menus de la capsule (rayons de la Boutique au survol, Réglages), rayon actif, badge du panier.
+// En-tête : header visible en permanence, ombre au scroll.
 import { $ } from './dom.js';
 
 export function bindHeader() {
@@ -10,7 +9,6 @@ export function bindHeader() {
   const setOpen = (item, on) => {
     if (on) {
       item.dataset.open = 'true';
-      header.classList.remove('is-hidden');
     } else item.removeAttribute('data-open');
     item.querySelector('[aria-haspopup]')?.setAttribute('aria-expanded', String(on));
   };
@@ -18,12 +16,12 @@ export function bindHeader() {
     for (const item of items) if (item !== except) setOpen(item, false);
   };
   const wide = () => window.matchMedia('(min-width: 860px)').matches;
-  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   for (const item of items) {
     const trigger = item.querySelector('[aria-haspopup]');
     if (!trigger) continue;
     const settings = item.dataset.menu === 'settings';
+
     if (settings) {
       // Réglages : un clic ou un appui ouvre le menu, sur ordinateur comme sur mobile.
       trigger.addEventListener('click', () => {
@@ -35,23 +33,53 @@ export function bindHeader() {
         if (item.dataset.open === 'true' && !item.contains(event.target)) setOpen(item, false);
       });
     } else {
-      // Boutique : le menu suit le survol et le focus sur ordinateur (voir CSS) ; aria-expanded suit l'état.
-      item.addEventListener('pointerenter', () => { closeAll(item); setOpen(item, true); });
-      item.addEventListener('pointerleave', () => { if (!item.matches(':focus-within')) setOpen(item, false); });
+      // Boutique : le menu est piloté par data-open (JS). Plus de :hover/:focus-within en CSS.
+      // Un clic verrouille la réouverture jusqu'au prochain pointerleave.
+      let locked = false;
+
+      // Survol sur ordinateur : ouvre (sauf si verrouillé par un clic récent).
+      item.addEventListener('pointerenter', () => {
+        if (locked) return;
+        if (!wide()) return;
+        closeAll(item);
+        setOpen(item, true);
+      });
+      // Sortie du pointeur : déverrouille et ferme.
+      item.addEventListener('pointerleave', () => {
+        locked = false;
+        setOpen(item, false);
+      });
+
+      // Focus clavier seul (pas un clic souris) peut ouvrir le menu.
+      let mouseDown = false;
+      item.addEventListener('pointerdown', () => { mouseDown = true; }, true);
+      item.addEventListener('focusin', () => {
+        if (mouseDown) { mouseDown = false; return; }
+        if (!wide()) return;
+        closeAll(item);
+        setOpen(item, true);
+      });
+      item.addEventListener('focusout', (event) => {
+        if (item.contains(event.relatedTarget)) return;
+        setOpen(item, false);
+      });
+
+      // Clic sur la pastille : verrouille, ferme, enlève le focus.
+      trigger.addEventListener('click', () => {
+        locked = true;
+        setOpen(item, false);
+        trigger.blur();
+      });
+      // Clic sur un lien du menu : verrouille, ferme, enlève le focus.
+      item.addEventListener('click', (event) => {
+        const link = event.target && event.target.closest && event.target.closest('.nav-menu a');
+        if (!link) return;
+        locked = true;
+        setOpen(item, false);
+        link.blur();
+      });
     }
-    item.addEventListener('focusin', () => {
-      if (settings) {
-        if (item.dataset.open === 'true') closeAll(item);
-        return;
-      }
-      if (!wide()) return;
-      closeAll(item);
-      setOpen(item, true);
-    });
-    item.addEventListener('focusout', (event) => {
-      if (item.contains(event.relatedTarget)) return;
-      if (!settings || item.dataset.open === 'true') setOpen(item, false);
-    });
+
     item.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowDown') {
         if (!settings && !wide()) return;
@@ -95,19 +123,12 @@ export function bindHeader() {
   });
   mark();
 
-  // Défilement : ombre au-delà de 6 px ; la capsule s’efface vers le bas après 140 px et revient dès que l’on remonte.
-  // Elle reste visible si un menu est ouvert ou si le focus est dans l’en-tête.
-  let lastY = Math.max(0, window.scrollY);
+  // Défilement : ombre au-delà de 6 px ; le header reste visible en permanence.
   let ticking = false;
   const applyScroll = () => {
     ticking = false;
     const y = Math.max(0, window.scrollY);
     header.classList.toggle('is-scrolled', y > 6);
-    const busy = !!header.querySelector('.nav-item[data-open="true"]') || !!header.querySelector('.search:focus-within');
-    if (y < 140 || busy || calm() || !wide()) header.classList.remove('is-hidden');
-    else if (y > lastY + 2) header.classList.add('is-hidden');
-    else if (y < lastY - 2) header.classList.remove('is-hidden');
-    lastY = y;
   };
   const onScroll = () => {
     if (ticking) return;
