@@ -73,12 +73,21 @@ python3 -m unittest discover -s scripts -p 'test_*.py'
 python3 scripts/validate_catalogue.py
 python3 scripts/build_catalogue_manifest.py --check
 python3 scripts/build_seo.py --check
+python3 scripts/cache_previews.py --check
 # Test de fumée navigateur (Playwright + Chromium) : accueil, aperçu local, recherche, fiche, créateurs, service worker.
 npm install --no-save playwright && npx playwright install chromium
 node tests/smoke.mjs
 # Contrôle de contraste du thème sombre (WCAG AA) : texte 4,5:1 ; icônes, bordures et focus 3:1.
 node tests/contrast.mjs
 ```
+
+Pour vérifier les adresses de pages de CC (`cc-page`) et de profils (`creator-profile`) :
+
+```bash
+python3 scripts/check_cc_links.py
+```
+
+Le script vérifie une fois chaque URL unique, écrit progressivement `reports/cc-links-report.json` et reprend les résultats déjà enregistrés si on le relance. Les liens de chaque fiche restent distincts dans le rapport. HEAD est essayé d’abord, puis GET si le serveur refuse HEAD. Redirections, erreurs indéterminées et refus d’accès (par exemple 403/429) sont séparés des liens morts (404/410) ; les sites qui bloquent les robots ne sont donc pas marqués morts. Options : `--timeout 12`, `--pause 0.2`, `--report chemin.json` et `--refresh` pour refaire tous les contrôles.
 
 Au 30 décembre 2026 : 297 tests Node et 94 tests Python. La CI (`.github/workflows/validate.yml`) lance aussi ce test de fumée et le contrôle de contraste dans un job `smoke`. Ils créent leur propre serveur local et bloquent les requêtes externes. Chromium sans tête (`--only-shell`, 303 Mo au lieu de 739 Mo) est gardé en cache entre deux passages (`actions/cache` v4.3.0, clé liée à la version de Playwright) ; sur un cache trouvé, seul `--with-deps` réinstalle les bibliothèques système. Le dépôt est public : les minutes Actions sont gratuites. Le job reste sur chaque poussée et chaque PR, car les changements arrivent surtout par poussée directe sur `main`.
 
