@@ -141,11 +141,24 @@ const checks = () => {
   // Composants isolés (mêmes règles CSS que sur les pages).
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;left:-9999px;top:-9999px;display:flex;flex-direction:column;';
-  box.innerHTML = '<span class="warn">Alerte</span><span class="selection">Sélection</span><span class="pill on">Connecté</span><span class="maker-mine">Dans ton jeu</span>'
-    + '<span class="t0">t0</span><span class="t1">t1</span><span class="t2">t2</span><span class="t3">t3</span><span class="t4">t4</span><span class="t5">t5</span>'
-    + '<div class="nav-menu"><a aria-current="true" href="#">Créer</a></div><span class="toast show">Message<button type="button">Annuler</button></span><span class="sk" style="display:block;width:20px;height:8px"></span>'
-    + '<button type="button" class="btn" disabled>Désactivé</button><button type="button" class="btn primary">Principal</button>'
-    + '<ul class="shelf-files"><li class="off"><a href="#"><span><strong>Fichier</strong><small>Créateur</small></span></a></li></ul>';
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  box.append(
+    el('span', 'warn', 'Alerte'), el('span', 'selection', 'Sélection'), el('span', 'pill on', 'Connecté'), el('span', 'maker-mine', 'Dans ton jeu'),
+    ...Array.from({ length: 6 }, (_, i) => el('span', `t${i}`, `t${i}`)),
+  );
+  const nav = el('div', 'nav-menu'); const navLink = el('a', '', 'Créer'); navLink.setAttribute('aria-current', 'true'); navLink.href = '#'; nav.append(navLink);
+  const toast = el('span', 'toast show', 'Message'); toast.append(el('button', '', 'Annuler'));
+  const skeleton = el('span', 'sk'); skeleton.style.cssText = 'display:block;width:20px;height:8px;';
+  const disabled = el('button', 'btn', 'Désactivé'); disabled.type = 'button'; disabled.disabled = true;
+  const primary = el('button', 'btn primary', 'Principal'); primary.type = 'button';
+  const shelf = el('ul', 'shelf-files'); const row = el('li', 'off'); const link = el('a'); link.href = '#';
+  const file = el('span'); file.append(el('strong', '', 'Fichier'), el('small', '', 'Créateur')); link.append(file); row.append(link); shelf.append(row);
+  box.append(nav, toast, skeleton, disabled, primary, shelf);
   document.body.append(box);
   const pairs = [['.warn', '.warn'], ['.selection', '.selection'], ['.pill.on', '.pill.on'], ['.maker-mine', '.maker-mine'], ['.nav-menu a[aria-current]', '.nav-menu a[aria-current]'], ['.toast', '.toast'], ['.toast button', '.toast'], ['.btn.primary', '.btn.primary']];
   for (const [fgSel, bgSel] of pairs) {
