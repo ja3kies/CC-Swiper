@@ -555,7 +555,39 @@ const EN = {
   "Aucun import. Tes fichiers restent sur ton appareil.": "No import. Your files stay on your device.",
   "Aucun nom de fichier .package dans cet import.": "No .package file name in this import.",
   "Import retiré de ce navigateur.": "Import removed from this browser.",
-};
+  'Revue locale': 'Local review',
+  'Élément à corriger': 'Element to review',
+  'Outil de revue visuelle': 'Visual review tool',
+  'Outils de revue': 'Review tools',
+  'Élément sélectionné': 'Selected element',
+  'Notes enregistrées sur cette page': 'Notes saved on this page',
+  'Fermer la revue visuelle': 'Close visual review',
+  'Clique ou tabule vers un élément pour le sélectionner. Alt + Maj + R active ou ferme cet outil.': 'Click or tab to select an element. Alt + Shift + R opens or closes this tool.',
+  'Sélectionner': 'Select',
+  'Entourer': 'Circle',
+  'Pointer': 'Point',
+  'Sélecteur CSS': 'CSS selector',
+  'Décris le changement souhaité…': 'Describe the change you want…',
+  'Enregistrer la note': 'Save note',
+  'Copier pour l’agent': 'Copy for the agent',
+  'Notes de cette page': 'Notes on this page',
+  'Aucune note enregistrée sur cette page.': 'No notes saved on this page.',
+  'Sélectionne un élément avant d’enregistrer.': 'Select an element before saving.',
+  'Ajoute une note avant de l’enregistrer.': 'Add a note before saving it.',
+  'Le stockage local est indisponible.': 'Local storage is unavailable.',
+  'Note enregistrée dans ce navigateur.': 'Note saved in this browser.',
+  'Bloc Markdown copié.': 'Markdown copied.',
+  'Copie refusée par le navigateur.': 'The browser blocked copying.',
+  'Note supprimée.': 'Note deleted.',
+  'Repère ajouté.': 'Marker added.',
+  'Capturer la zone': 'Capture this area',
+  'Télécharger la capture de zone': 'Download area capture',
+  'La capture d’écran n’est pas disponible dans ce navigateur.': 'Screen capture is not available in this browser.',
+  'Choisis l’onglet du site pour capturer la zone.': 'Choose the site tab to capture the area.',
+  'Capture prête. Enregistre la note pour la garder sur cette page.': 'Capture ready. Save the note to keep it on this page.',
+  'Capture refusée par le navigateur.': 'The browser denied screen capture.',
+  'La capture a échoué.': 'Capture failed.',
+  'Dessine le repère. Flèches pour déplacer le point, Entrée pour choisir le début puis la fin.': 'Draw the marker. Use arrow keys to move the point, then Enter to choose its start and end.',};
 
 const DICTS = { en: EN, ko: KO, ru: RU, zh: ZH, es: ES };
 
@@ -916,7 +948,41 @@ RULES_ZH.unshift([/^Fichiers inconnus · ([\d\u00a0\u202f ,.]+)$/, (m, n) => `�
 RULES_ZH.unshift([/^([\d\u00a0\u202f ,.]+) copies? de (.+)$/, (m, n, name) => `${name} 的 ${n.trim()} 个副本`]);
 RULES_ZH.unshift([/^([\d\u00a0\u202f ,.]+) \/ ([\d\u00a0\u202f ,.]+) pièces?$/, (m, a, b) => `${a.trim()} / ${b.trim()} 件单品`]);
 RULES_ZH.unshift([/^([\d\u00a0\u202f ,.]+) noms? de fichiers? importés?\.$/, (m, n) => `已导入 ${n.trim()} 个文件名。`]);
-const RULES_BY_LANG = { en: RULES_EN, es: RULES_ES, ko: RULES_KO, ru: RULES_RU, zh: RULES_ZH };
+RULES_EN.unshift(
+  [/^([\d]+) notes? sur cette page$/, (m, n) => `${n} note${n === '1' ? '' : 's'} on this page`],
+  [/^Supprimer la note (\d+)$/, (m, n) => `Delete note ${n}`],
+  [/^Zone entourée : (.+)$/, (m, where) => `Circled area: ${where}`],
+  [/^Pointe : (.+)$/, (m, where) => `Pointer: ${where}`],
+  [/^Début du repère choisi\. Déplace le point puis appuie sur Entrée\.$/, () => 'Marker start selected. Move the point and press Enter.'],
+);
+RULES_ES.unshift(
+  [/^([\d]+) notes? sur cette page$/, (m, n) => `${n} nota${n === '1' ? '' : 's'} en esta página`],
+  [/^Supprimer la note (\d+)$/, (m, n) => `Eliminar la nota ${n}`],
+  [/^Zone entourée : (.+)$/, (m, where) => `Zona rodeada: ${where}`],
+  [/^Pointe : (.+)$/, (m, where) => `Señalado: ${where}`],
+  [/^Début du repère choisi\. Déplace le point puis appuie sur Entrée\.$/, () => 'Inicio marcado. Mueve el punto y pulsa Intro.'],
+);
+RULES_KO.unshift(
+  [/^([\d]+) notes? sur cette page$/, (m, n) => `이 페이지의 메모 ${n}개`],
+  [/^Supprimer la note (\d+)$/, (m, n) => `메모 ${n} 삭제`],
+  [/^Zone entourée : (.+)$/, (m, where) => `둘러 표시한 영역: ${where}`],
+  [/^Pointe : (.+)$/, (m, where) => `가리킨 위치: ${where}`],
+  [/^Début du repère choisi\. Déplace le point puis appuie sur Entrée\.$/, () => '시작점을 정했습니다. 점을 움직이고 Enter를 누르세요.'],
+);
+RULES_RU.unshift(
+  [/^([\d]+) notes? sur cette page$/, (m, n) => `Заметок на странице: ${n}`],
+  [/^Supprimer la note (\d+)$/, (m, n) => `Удалить заметку ${n}`],
+  [/^Zone entourée : (.+)$/, (m, where) => `Обведённая область: ${where}`],
+  [/^Pointe : (.+)$/, (m, where) => `Указатель: ${where}`],
+  [/^Début du repère choisi\. Déplace le point puis appuie sur Entrée\.$/, () => 'Начало метки выбрано. Переместите точку и нажмите Enter.'],
+);
+RULES_ZH.unshift(
+  [/^([\d]+) notes? sur cette page$/, (m, n) => `此页面备注：${n} 条`],
+  [/^Supprimer la note (\d+)$/, (m, n) => `删除备注 ${n}`],
+  [/^Zone entourée : (.+)$/, (m, where) => `圈选区域：${where}`],
+  [/^Pointe : (.+)$/, (m, where) => `指向位置：${where}`],
+  [/^Début du repère choisi\. Déplace le point puis appuie sur Entrée\.$/, () => '已选择标记起点。移动光标并按 Enter。'],
+);const RULES_BY_LANG = { en: RULES_EN, es: RULES_ES, ko: RULES_KO, ru: RULES_RU, zh: RULES_ZH };
 
 const normalize = (text) => String(text).replace(/\s+/g, ' ').trim();
 

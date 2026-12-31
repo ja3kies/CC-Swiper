@@ -72,6 +72,14 @@ test('langue : un texte inconnu ou déjà traduit n’est pas retouché', () => 
   assert.equal(translate(translate('Ajouter au panier : Robe rouge', 'en'), 'en'), null);
 });
 
+test('langue : l’outil de revue traduit ses contrôles et ses comptes', () => {
+  assert.equal(translate('Capturer la zone', 'en'), 'Capture this area');
+  assert.equal(translate('Copier pour l’agent', 'es'), 'Copiar para el agente');
+  assert.equal(translate('0 notes sur cette page', 'ko'), '이 페이지의 메모 0개');
+  assert.equal(translate('2 notes sur cette page', 'ru'), 'Заметок на странице: 2');
+  assert.equal(translate('Notes de cette page', 'zh'), '此页面的备注');
+});
+
 
 
 test('langue : la phrase de la page créateur est traduite dans les cinq langues', () => {
