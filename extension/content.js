@@ -1,7 +1,7 @@
 // Panneau « Garder dans Oobega » : envoie la page ET ses métadonnées (titre, image, créateur,
 // photo de profil, description) ou sélectionne plusieurs liens d’une page pour les envoyer en lot.
 // Rien n’est téléchargé, aucune attente ni publicité n’est contournée.
-const APP = 'https://ja3kies.github.io/CC-Swiper/';
+const APP = 'https://ja3kies.github.io/Oobega/';
 const APP_ORIGIN = new URL(APP).origin;
 
 const clean = (value) => String(value || '').replace(/\s+/g, ' ').trim();

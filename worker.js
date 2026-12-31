@@ -52,7 +52,7 @@ async function readPage(target, fetcher, signal) {
   for (let hop = 0; hop < 5; hop++) {
     const res = await fetcher(url.href, {
       redirect: 'manual', signal,
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OobegaBot/1.0; +https://ja3kies.github.io/CC-Swiper/)', Accept: 'text/html' },
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OobegaBot/1.0; +https://ja3kies.github.io/Oobega/)', Accept: 'text/html' },
     });
     if (res.status >= 300 && res.status < 400) {
       // Chaque redirection est revérifiée avec la même liste.

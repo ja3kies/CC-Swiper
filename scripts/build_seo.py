@@ -12,8 +12,8 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 # Adresse publique : une seule source, site.config.json (voir scripts/set_domain.py).
 CONFIG = ROOT / "site.config.json"
-SITE = json.loads(CONFIG.read_text(encoding="utf-8"))["url"] if CONFIG.exists() else "https://ja3kies.github.io/CC-Swiper/"
-RAW = "https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/"
+SITE = json.loads(CONFIG.read_text(encoding="utf-8"))["url"] if CONFIG.exists() else "https://ja3kies.github.io/Oobega/"
+RAW = "https://raw.githubusercontent.com/ja3kies/Oobega/main/"
 # theme.js est le seul script : même thème clair/sombre et même choix que l’application.
 CSP = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
 

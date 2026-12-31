@@ -15,7 +15,7 @@
     '',
     'Détails : ',
   ].filter((line) => line !== '');
-  const issue = 'https://github.com/ja3kies/CC-Swiper/issues/new?title='
+  const issue = 'https://github.com/ja3kies/Oobega/issues/new?title='
     + encodeURIComponent(`[Signalement] ${kind || title || 'Fiche'}`)
     + '&body=' + encodeURIComponent(lines.join('\n'));
   const link = document.getElementById('issueLink');
