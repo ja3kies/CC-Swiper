@@ -154,8 +154,10 @@ form .row > * { flex: 1 1 auto; }
   .masthead .search input[type=search] { padding: 0; cursor: pointer; color: transparent; }
   .masthead .search input::placeholder { color: transparent; }
   .masthead .search-hint { display: none; }
-  .masthead .search:focus-within { flex-basis: 250px; flex-shrink: 0; }
-  .masthead .main-nav, .masthead .nav-item.settings { flex-shrink: 0; }
+  .masthead .search:focus-within { flex-basis: 230px; flex-shrink: 0; }
+  .masthead .main-nav, .masthead .nav-item.settings { flex-shrink: 0; min-width: 0; }
+  .masthead:focus-within .main-nav { flex-shrink: 1; min-width: 0; overflow: hidden; }
+  .masthead .main-nav a { white-space: nowrap; padding: 8px 8px; font-size: 13px; }
   .masthead .search:focus-within input[type=search] { padding: 0 44px 0 38px; cursor: text; color: var(--ink); }
   .masthead .search:focus-within input::placeholder { color: var(--ink-soft); }
 }
