@@ -1661,7 +1661,6 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 }
 
 /* V32 : recherche (portée au focus, historique, voir tout) et onglets plus aérés. */
-.masthead .search:focus-within input[type=search] { padding-right: 150px; }
 .suggest-head { display: flex; justify-content: space-between; align-items: center; margin: 0; padding: 0 var(--s2); font-size: 12px; font-weight: 700; color: var(--ink-soft); }
 .suggest-head button { min-height: 44px; border: 0; background: none; color: var(--cobalt); font: inherit; cursor: pointer; }
 .suggest a[data-q] { min-height: 44px; }
