@@ -10,7 +10,7 @@
 | `emotes/emote-*.svg` | Émoticônes de la mascotte, tracées depuis les dessins de référence : `bookmark` (favoris, collection), `error` (panne), `filter` (filtre sans résultat), `refresh` (attente, chargement), `searching` (recherche sans résultat), `settings` (dossier Mods, clé CurseForge), `success` (rien à faire), `upload` (coffre vide, ajout) |
 
 Couleurs : Deep Indigo `#170B42`, Purple Hub `#6324E6`, Lime Plumbob `#96FF00`, Electric Cyan `#00E5FF`, Soft Background `#F8F9FC`.
-Texte : Poppins Bold. Le lime ne s'emploie pas en texte sur fond clair (prendre `#4C8A00`).
+Texte du logo : tracés fixes (dessinés à l'origine en Poppins Bold, inchangés). La typographie du site est Bricolage Grotesque, DM Sans et JetBrains Mono. Le lime ne s'emploie pas en texte sur fond clair (prendre `#4C8A00`).
 
 Le logo est produit par `python3 scripts/build_brand.py`. Les émoticônes viennent des SVG de référence (`oobega-emotes`) ; on ne les régénère pas. Le mouvement léger est fait en CSS (`.state-emote`), coupé par « réduire les animations ».
 

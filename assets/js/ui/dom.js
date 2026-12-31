@@ -1,3 +1,5 @@
+import { getLang } from '../core/i18n.js';
+
 // Gabarits HTML : toute valeur interpolée est échappée, sauf un autre gabarit.
 class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }
 const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' };
@@ -16,8 +18,12 @@ export const nf = { format(n) {
   const lang = globalThis.document?.documentElement?.lang || undefined;
   if (!formatters.has(lang)) formatters.set(lang, new Intl.NumberFormat(lang));
   return formatters.get(lang).format(n);
-} };
-export const plural = (n, one, many = one + 's') => `${nf.format(n)} ${n > 1 ? many : one}`;
+} }
+// En français, zéro reste au singulier (« 0 pièce ») ; en anglais, au pluriel (« 0 items »).
+export const plural = (n, one, many = one + 's') => {
+  const zeroSingular = getLang() === 'fr';
+  return `${nf.format(n)} ${n === 1 || (n === 0 && zeroSingular) ? one : many}`;
+};
 export const fileSize = (b) => b < 1024 ? `${b} o` : b < 1048576 ? `${nf.format(Math.round(b / 1024))} Ko` : `${nf.format(Math.round(b / 104857.6) / 10)} Mo`;
 
 let timer, hideTimer;

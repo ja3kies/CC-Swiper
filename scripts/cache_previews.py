@@ -32,7 +32,7 @@ MAX_HEIGHT = 640
 QUALITY = 72
 TIMEOUT = 20
 WORKERS = 6
-USER_AGENT = "Mozilla/5.0 (compatible; OobegaPreviewCache/1.0; +https://ja3kies.github.io/CC-Swiper/)"
+USER_AGENT = "Mozilla/5.0 (compatible; OobegaPreviewCache/1.0; +https://ja3kies.github.io/Oobega/)"
 LOCAL_PATH_RE = re.compile(r"^assets/previews/[0-9a-f]{16}\.webp$")
 # Wix refuse les téléchargements depuis les centres de données (403) : ces images restent distantes.
 UNCACHED_HOSTS = {"static.wixstatic.com"}

@@ -1,4 +1,4 @@
-// Contraste du thème sombre (WCAG AA) : texte 4.5:1, grands textes 3:1, icônes, bordures et anneaux de focus 3:1.
+// Contraste (WCAG AA), thème sombre complet et accents en clair : texte 4.5:1, grands textes 3:1, icônes, bordures et anneaux de focus 3:1.
 // Lancement : node tests/contrast.mjs (Playwright + Chromium requis, comme tests/smoke.mjs ; PLAYWRIGHT_DIR possible).
 import { createServer } from 'node:http';
 import { stat, readFile } from 'node:fs/promises';
@@ -10,7 +10,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.ndjson': 'application/x-ndjson',
-  '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff': 'font/woff',
+  '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff': 'font/woff', '.woff2': 'font/woff2',
 };
 const server = createServer(async (req, res) => {
   try {
@@ -221,9 +221,9 @@ const focusInfo = () => {
   return { label: el.tagName.toLowerCase() + '.' + String(el.className).split(' ').slice(0, 2).join('.'), width: ow, ratio: Math.round(Math.min(...bgs.map((b) => ratio(oc, typeof b === 'string' ? parse(b) : b))) * 100) / 100 };
 };
 
-const contextFor = async (viewport, mobile = false) => {
-  const ctx = await browser.newContext({ viewport, locale: 'fr-FR', reducedMotion: 'reduce', isMobile: mobile, hasTouch: mobile });
-  await ctx.addInitScript(() => { try { localStorage.setItem('oobega.theme', 'dark'); } catch { /* navigation privée */ } });
+const contextFor = async (viewport, mobile = false, theme = 'dark', accent = 'violet') => {
+  const ctx = await browser.newContext({ viewport, locale: 'fr-FR', reducedMotion: 'reduce', isMobile: mobile, hasTouch: mobile, bypassCSP: true }); // la sonde injecte du HTML ; la CSP est vérifiée par smoke.mjs
+  await ctx.addInitScript(({ theme, accent }) => { try { localStorage.setItem('oobega.theme', theme); localStorage.setItem('oobega.accent', accent); } catch { /* navigation privée */ } }, { theme, accent });
   await ctx.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
   return ctx;
 };
@@ -256,6 +256,15 @@ const page = await ctx.newPage();
 for (const [name, hash] of [['Découvrir', '#/decouvrir'], ['Boutique', '#/boutique'], ['Créateurs', '#/createurs'], ['Mon coffre', '#/vault'], ['Mes Mods', '#/mods'], ['Connexions', '#/connexions'], ['Cabine', '#/cabine'], ['Confidentialité', 'confidentialite.html'], ['Signalement', 'signaler.html'], ['Catalogue', 'catalogue/index.html'], ['Catalogue créateur', 'catalogue/148dazed-7369f7.html'], ['Catalogue EN', 'catalogue/en/148dazed-7369f7.html']]) {
   await go(page, hash); await scan(page, name);
 }
+// Mes Mods : la comparaison remplie (compteurs, listes, kits) en thème sombre.
+await go(page, '#/mods');
+await page.waitForSelector('.mods-inventory');
+await page.fill('#modsInventoryNames', 'fichier_inconnu.package\nDossier\\fichier_inconnu.package');
+await page.getByRole('button', { name: 'Comparer la liste' }).click();
+await page.waitForSelector('.mods-inventory-status');
+await page.evaluate(() => { for (const d of document.querySelectorAll('.mods-inventory details')) d.open = true; });
+await page.waitForTimeout(200);
+await scan(page, 'Mes Mods (import)');
 for (const f of await page.evaluate(checks)) fail('Palette et composants', `${f.label} ${f.ratio}:1 (min ${f.need})`);
 
 const header = ['rgb(28, 24, 49)', 'rgb(56, 42, 129)']; const footer = ['rgb(11, 7, 32)', 'rgb(26, 16, 72)'];
@@ -316,6 +325,24 @@ for (const [name, hash] of [['Découvrir mobile', '#/decouvrir'], ['Boutique mob
   await go(mobile, hash); await scan(mobile, name);
 }
 await mctx.close();
+
+/* Couleur d'accent : les 3 combos en clair et en sombre. */
+for (const theme of ['light', 'dark']) {
+  for (const accent of ['violet', 'blue', 'raspberry']) {
+    const actx = await contextFor({ width: 1440, height: 900 }, false, theme, accent);
+    const apage = await actx.newPage();
+    await go(apage, '#/connexions');
+    // En clair, seuls les éléments réellement affichés ou imposés par WCAG comptent : les jetons isolés,
+    // le squelette (décor), le désactivé (exempté) et le dégradé sombre du header ne s'appliquent pas.
+    const optional = /^--|squelette|désactivé|sur dégradé/;
+    for (const f of await apage.evaluate(checks)) if (theme === 'dark' || !optional.test(f.label)) fail(`Accent ${accent} ${theme}`, `${f.label} ${f.ratio}:1 (min ${f.need})`);
+    for (const f of await apage.evaluate(audit)) {
+      if (theme === 'light' && f.kind === 'bordure' && f.el.startsWith('span.')) continue; // pastille d'état : pas un contrôle
+      fail(`Accent ${accent} ${theme} — Connexions`, `${f.kind} ${f.ratio}:1 (min ${f.need}) ${f.el} ${f.fg} sur ${f.bg} « ${f.text} »`);
+    }
+    await actx.close();
+  }
+}
 
 await browser.close(); server.close();
 if (failures.length) {
