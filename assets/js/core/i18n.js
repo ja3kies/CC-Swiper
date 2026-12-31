@@ -164,6 +164,18 @@ const EN = {
   'The Sims Resource': 'The Sims Resource',
   'Filtrer et trier': 'Filter and sort',
   'Filtres et tri': 'Filters and sort',
+  'Affiner': 'Refine',
+  'Parcourir le catalogue': 'Browse the catalogue',
+  'Chercher une pièce ou un créateur': 'Search for an item or creator',
+  'Raccourcis catalogue': 'Catalogue shortcuts',
+  'Type de contenu': 'Content type',
+  'Tous les types de contenu': 'All content types',
+  'Plus précis': 'Narrow it down',
+  'Tous les styles': 'All styles',
+  'Toutes les pièces': 'All items',
+  'Dans ton jeu ou ton coffre': 'In your game or vault',
+  'Aperçus d’abord': 'Previews first',
+  'Les aperçus passent devant pour comparer les pièces plus vite.': 'Items with previews come first so you can compare them faster.',
   'Filtres': 'Filters',
   'Pièce et créateur': 'Item and creator',
   'État et tri': 'Status and sort',
@@ -657,6 +669,7 @@ const RULES_EN = [
   [/^(.+) · Oobega$/, (m, title) => `${translate(title, 'en') || title} · Oobega`],
   [/^(.+) précédent$/, (m, label) => `Previous ${translate(label, 'en') || label}`],
   [/^(.+) suivant$/, (m, label) => `Next ${translate(label, 'en') || label}`],
+  [/^Rien trouvé pour « (.+) »\.$/, (m, q) => `No result for “${q}”.`],
   [/^(.+?) : (.+)$/, null], // garde-fou : jamais traduit par cette règle
 ];
 RULES_EN.pop();
@@ -716,6 +729,7 @@ const RULES_ES = [
   [/^(.+) · Oobega$/, (m, title) => `${translate(title, 'es') || title} · Oobega`],
   [/^(.+) précédent$/, (m, label) => `Anterior ${translate(label, 'es') || label}`],
   [/^(.+) suivant$/, (m, label) => `Siguiente ${translate(label, 'es') || label}`],
+  [/^Rien trouvé pour « (.+) »\.$/, (m, q) => `Ningún resultado para “${q}”.`],
   [/^(.+?) : (.+)$/, null],
 ];
 RULES_ES.pop();
@@ -775,6 +789,7 @@ const RULES_KO = [
   [/^(.+) · Oobega$/, (m, title) => `${translate(title, 'ko') || title} · Oobega`],
   [/^(.+) précédent$/, (m, label) => `이전 ${translate(label, 'ko') || label}`],
   [/^(.+) suivant$/, (m, label) => `다음 ${translate(label, 'ko') || label}`],
+  [/^Rien trouvé pour « (.+) »\.$/, (m, q) => `“${q}”에 대한 결과 없음.`],
   [/^(.+?) : (.+)$/, null],
 ];
 RULES_KO.pop();
@@ -834,6 +849,7 @@ const RULES_RU = [
   [/^(.+) · Oobega$/, (m, title) => `${translate(title, 'ru') || title} · Oobega`],
   [/^(.+) précédent$/, (m, label) => `Предыдущий ${translate(label, 'ru') || label}`],
   [/^(.+) suivant$/, (m, label) => `Следующий ${translate(label, 'ru') || label}`],
+  [/^Rien trouvé pour « (.+) »\.$/, (m, q) => `Нет результатов для “${q}”.`],
   [/^(.+?) : (.+)$/, null],
 ];
 RULES_RU.pop();
@@ -893,6 +909,7 @@ const RULES_ZH = [
   [/^(.+) · Oobega$/, (m, title) => `${translate(title, 'zh') || title} · Oobega`],
   [/^(.+) précédent$/, (m, label) => `上一个 ${translate(label, 'zh') || label}`],
   [/^(.+) suivant$/, (m, label) => `下一个 ${translate(label, 'zh') || label}`],
+  [/^Rien trouvé pour « (.+) »\.$/, (m, q) => `没有找到与“${q}”的结果.`],
   [/^(.+?) : (.+)$/, null],
 ];
 RULES_ZH.pop();

@@ -2,15 +2,18 @@
 import { html, set, $ } from './dom.js';
 import { media } from './card.js';
 import { state, link } from './state.js';
-import { query, displayCategory } from '../core/library.js';
+import { query, displayCategory, norm } from '../core/library.js';
 
 const RECENT = 'oobega.recent';
 const readRecent = () => { try { return [].concat(JSON.parse(localStorage.getItem(RECENT)) || []).filter((q) => typeof q === 'string').slice(0, 5); } catch { return []; } };
 const writeRecent = (list) => { try { localStorage.setItem(RECENT, JSON.stringify(list)); } catch { /* stockage refusé : pas d’historique */ } };
-const shopHref = (q) => `#/boutique?q=${encodeURIComponent(q)}`;
+const shopHref = (q) => `#/boutique?${new URLSearchParams({ q })}`;
+/* Classement : les titres qui contiennent plus de mots de la requête passent avant. */
+const titleHits = (it, q) => q.trim().toLowerCase().split(/\s+/).filter(Boolean).filter((w) => norm(it.title).includes(norm(w))).length;
 
 export function bindSuggest() {
-  const input = $('#globalSearch'), box = $('#suggest'), form = $('#searchForm');  let timer, active = -1;
+  const input = $('#globalSearch'), box = $('#suggest'), form = $('#searchForm');
+  let timer, active = -1;
   const options = () => [...box.querySelectorAll('a')];
   const close = () => { box.hidden = true; active = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
   const setActive = (next) => {
@@ -29,8 +32,9 @@ export function bindSuggest() {
   };
   const showResults = (q) => {
     const all = query([...state.items.values()], { q });
-    open(all.length ? html`${all.slice(0, 5).map((it, i) => html`<a id="suggest-${i}" role="option" aria-selected="false" tabindex="-1" href="${link({ item: it.id })}"><span class="card-media">${media(it)}</span><span><strong>${it.title}</strong><small>${it.creator || displayCategory(it.category) || 'CC'}</small></span></a>`)}
-        <a id="suggest-all" class="suggest-all" role="option" aria-selected="false" tabindex="-1" href="${shopHref(q)}" data-q="${q}"><span>Voir tous les résultats</span><small>${all.length}</small></a>`
+    const rows = [...all].sort((a, b) => titleHits(b, q) - titleHits(a, q));
+    open(rows.length ? html`${rows.slice(0, 5).map((it, i) => html`<a id="suggest-${i}" role="option" aria-selected="false" tabindex="-1" href="${link({ item: it.id })}"><span class="card-media">${media(it)}</span><span><strong>${it.title}</strong><small>${it.creator || displayCategory(it.category) || 'CC'}</small></span></a>`)}
+        <a id="suggest-all" class="suggest-all" role="option" aria-selected="false" tabindex="-1" href="${shopHref(q)}" data-q="${q}"><span>Voir tous les résultats</span><small>${rows.length}</small></a>`
       : html`<p class="note" role="status">Rien trouvé pour « ${q} ».</p>`);
   };
   const refresh = (delay = 0) => {

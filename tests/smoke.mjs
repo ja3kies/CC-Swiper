@@ -150,6 +150,10 @@ try {
       return f.left < m.left - 1 || f.right > m.right + 1;
     });
     assert.equal(out, false, 'la barre ouverte sort du header');
+    const refine = mob.locator('.shop-filters details');
+    assert.equal(await refine.isVisible(), true, 'le contrôle Affiner doit être visible sur mobile');
+    await refine.locator('summary').click();
+    assert.equal(await refine.evaluate((el) => el.open), true, 'Affiner ne déplie pas les filtres');
     await mobContext.close();
   });
 
@@ -198,6 +202,7 @@ try {
   await step('boutique : un sous-rayon qui commence par Poses mais n’est pas le bon reste dans son rayon', async () => {
     await page.goto(`${origin}/#/boutique?category=Gameplay&subcategory=Poses+XYZ`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
     await page.waitForSelector('#results .card', { timeout: TIMEOUT });
+    assert.equal(await page.locator('#searchScope').count(), 0, 'l’ancien sélecteur de portée est encore présent');
     const context = (await page.locator('#shopContext').textContent()) || '';
     assert.ok(context.includes('dans Gameplay'), `contexte de rayon absent : ${context}`);
   });
@@ -232,6 +237,7 @@ try {
     await es.goto(`${origin}/?lang=es-ES`, { waitUntil: 'networkidle', timeout: TIMEOUT });
     await es.waitForTimeout(500);
     assert.equal((await es.locator('.main-nav').innerText()).split('\n')[0], 'Descubrir', 'navigation espagnole absente');
+    assert.equal((await es.locator('#globalSearch').getAttribute('aria-label')), 'Buscar en el catálogo', 'libellé de recherche non traduit');
     await esContext.close();
     const ruContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU', serviceWorkers: 'block' });
     const ru = await ruContext.newPage();

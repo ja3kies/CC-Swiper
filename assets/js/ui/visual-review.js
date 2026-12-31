@@ -127,7 +127,7 @@ function drawGuide() {
 
 function drawCanvas() {
   if (!canvas) return;
-  const ratio = Math.max(1, devicePixelRatio || 1);
+  const ratio = Math.max(1, window.devicePixelRatio || 1);
   canvas.width = Math.round(innerWidth * ratio); canvas.height = Math.round(innerHeight * ratio);
   const context = canvas.getContext('2d');
   context.setTransform(ratio, 0, 0, ratio, 0, 0);

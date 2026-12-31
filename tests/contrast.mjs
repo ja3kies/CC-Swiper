@@ -141,15 +141,25 @@ const checks = () => {
   // Composants isolés (mêmes règles CSS que sur les pages).
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;left:-9999px;top:-9999px;display:flex;flex-direction:column;';
-  const add = (tag, className, text, parent = box) => { const el = document.createElement(tag); el.className = className; el.textContent = text; parent.append(el); return el; };
-  for (const [className, text] of [['warn', 'Alerte'], ['selection', 'Sélection'], ['pill on', 'Connecté'], ['maker-mine', 'Dans ton jeu'], ['t0', 't0'], ['t1', 't1'], ['t2', 't2'], ['t3', 't3'], ['t4', 't4'], ['t5', 't5']]) add('span', className, text);
-  const nav = add('div', 'nav-menu', ''); add('a', '', 'Créer', nav).setAttribute('aria-current', 'true');
-  const toast = add('span', 'toast show', 'Message'); const cancel = add('button', '', 'Annuler', toast); cancel.type = 'button';
-  const skeleton = add('span', 'sk', ''); skeleton.style.cssText = 'display:block;width:20px;height:8px';
-  const disabled = add('button', 'btn', 'Désactivé'); disabled.type = 'button'; disabled.disabled = true;
-  const primary = add('button', 'btn primary', 'Principal'); primary.type = 'button';
-  const list = add('ul', 'shelf-files', ''); const item = add('li', 'off', '', list); const link = add('a', '', '', item); link.href = '#';
-  const row = add('span', '', '', link); add('strong', '', 'Fichier', row); add('small', '', 'Créateur', row);
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  box.append(
+    el('span', 'warn', 'Alerte'), el('span', 'selection', 'Sélection'), el('span', 'pill on', 'Connecté'), el('span', 'maker-mine', 'Dans ton jeu'),
+    ...Array.from({ length: 6 }, (_, i) => el('span', `t${i}`, `t${i}`)),
+  );
+  const nav = el('div', 'nav-menu'); const navLink = el('a', '', 'Créer'); navLink.setAttribute('aria-current', 'true'); navLink.href = '#'; nav.append(navLink);
+  const toast = el('span', 'toast show', 'Message'); toast.append(el('button', '', 'Annuler'));
+  const skeleton = el('span', 'sk'); skeleton.style.cssText = 'display:block;width:20px;height:8px;';
+  const disabled = el('button', 'btn', 'Désactivé'); disabled.type = 'button'; disabled.disabled = true;
+  const primary = el('button', 'btn primary', 'Principal'); primary.type = 'button';
+  const shelf = el('ul', 'shelf-files'); const row = el('li', 'off'); const link = el('a'); link.href = '#';
+  const file = el('span'); file.append(el('strong', '', 'Fichier'), el('small', '', 'Créateur')); link.append(file); row.append(link); shelf.append(row);
+  box.append(nav, toast, skeleton, disabled, primary, shelf);
+
   document.body.append(box);
   const pairs = [['.warn', '.warn'], ['.selection', '.selection'], ['.pill.on', '.pill.on'], ['.maker-mine', '.maker-mine'], ['.nav-menu a[aria-current]', '.nav-menu a[aria-current]'], ['.toast', '.toast'], ['.toast button', '.toast'], ['.btn.primary', '.btn.primary']];
   for (const [fgSel, bgSel] of pairs) {
@@ -294,6 +304,7 @@ await go(page, '#/boutique?category=CAS');
 await page.locator('.nav-item.has-menu').hover(); await page.waitForTimeout(350);
 menuFail('Menu Rayons (actif)', await page.evaluate(gradientElements, { selectors: ['.nav-menu a[aria-current="true"]'], bgs: menuBg }));
 await page.mouse.move(700, 500); await page.waitForTimeout(200);
+await go(page, '#/boutique?preview=1'); await scan(page, 'Boutique filtrée sombre');
 await go(page, '#/boutique?q=robe'); await page.fill('#globalSearch', 'robe'); await page.waitForTimeout(600); await scan(page, 'Boutique (recherche)');
 await page.locator('#results .card-link').first().click(); await page.waitForSelector('#detailDialog[open]'); await page.waitForTimeout(400); await scan(page, 'Fiche');
 const collection = page.locator('#detailDialog [data-action="new-collection"]').first();
@@ -321,6 +332,18 @@ for (const hash of ['#/boutique', '#/connexions']) {
   }
 }
 await ctx.close();
+
+// Le parcours Découvrir et ses filtres sont audités aussi en thème clair.
+const lctx = await contextFor({ width: 390, height: 844 }, true, 'light');
+const light = await lctx.newPage();
+await go(light, '#/decouvrir'); await scan(light, 'Découvrir clair');
+await go(light, '#/boutique');
+if (!await light.locator('.shop-filters details').evaluate((node) => node.open)) await light.locator('.shop-filters summary').click();
+await scan(light, 'Boutique claire');
+await go(light, '#/boutique?preview=1');
+if (!await light.locator('.shop-filters details').evaluate((node) => node.open)) await light.locator('.shop-filters summary').click();
+await scan(light, 'Boutique filtrée claire');
+await lctx.close();
 
 // Mobile : pages principales.
 const mctx = await contextFor({ width: 390, height: 844 }, true);
@@ -354,4 +377,4 @@ if (failures.length) {
   for (const f of failures) console.error(`- ${f}`);
   process.exit(1);
 }
-console.log('OK : contraste du thème sombre conforme (texte 4.5:1, grands textes, icônes, bordures et focus 3:1).');
+console.log('OK : contraste clair et sombre conforme (texte 4.5:1, grands textes, icônes, bordures et focus 3:1).');
