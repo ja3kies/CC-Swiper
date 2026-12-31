@@ -129,8 +129,17 @@ async function captureAll(browser, origin, destination) {
       await page.locator(spec.waitFor).first().waitFor({ state: 'visible', timeout: 60_000 });
       await page.waitForFunction((theme) => document.documentElement.dataset.theme === theme, variant.theme, { timeout: 5000 });
       await page.evaluate(async () => {
-        if (document.fonts?.ready) await document.fonts.ready;
-        await Promise.all([...document.images].map((img) => img.decode().catch(() => {})));
+        // Les images `loading="lazy"` hors écran ne se chargent pas seules et `img.decode()`
+        // peut alors attendre sans fin (le job CI a expire avant la premiere capture).
+        // Force le chargement et borne l’attente par une minuterie.
+        const images = [...document.images];
+        for (const img of images) img.loading = 'eager';
+        const settled = (img) => img.complete ? Promise.resolve() : new Promise((resolve) => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
+        const limit = new Promise((resolve) => setTimeout(resolve, 8000));
+        await Promise.race([Promise.all([...images.map(settled), document.fonts?.ready]), limit]);
         window.scrollTo(0, 0);
       });
       await page.mouse.move(0, 0);
@@ -139,6 +148,7 @@ async function captureAll(browser, origin, destination) {
       mkdirSync(dirname(target), { recursive: true });
       await page.screenshot({ path: target, fullPage: true, animations: 'disabled' });
       paths.push({ page: spec.id, label: spec.label, variant: variant.name, path: target });
+      console.log(`capture ${spec.id}/${variant.name} -> ${target.slice(ROOT.length + 1)}`);
       await page.close();
     }
     await context.close();
