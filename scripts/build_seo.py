@@ -96,30 +96,14 @@ def num(n):
     return f"{n:,}".replace(",", " ")
 
 
-# Règle typographique des textes courts, identique à `titleCase` de assets/js/core/i18n.js :
-# majuscule au début de chaque mot, sauf les prépositions et les conjonctions de coordination.
+# Règle typographique des textes courts : majuscule au début de chaque mot, sans exception
+# (prépositions et conjonctions comprises), comme `text-transform: capitalize` du site.
 # Les pages catalogue ne chargent que theme.js ; le recasage est donc fait ici, à la génération.
-SMALL_WORDS = {
-    # français (prépositions, y compris « au », « aux », « du », « des » ; conjonctions de coordination)
-    "à", "de", "en", "sur", "sous", "dans", "par", "pour", "avec", "sans", "chez", "vers", "entre", "contre",
-    "avant", "après", "depuis", "pendant", "durant", "selon", "malgré", "parmi", "sauf", "hors", "jusque",
-    "dès", "via", "outre", "au", "aux", "du", "des",
-    "et", "ou", "mais", "donc", "or", "ni", "car",
-    # anglais
-    "about", "above", "across", "after", "against", "along", "among", "around", "as", "at", "before", "behind",
-    "below", "beneath", "beside", "between", "beyond", "by", "down", "during", "except", "for", "from", "in",
-    "inside", "into", "like", "near", "of", "off", "on", "onto", "out", "outside", "over", "past", "since",
-    "through", "throughout", "till", "to", "toward", "towards", "under", "underneath", "until", "up", "upon",
-    "with", "within", "without", "and", "nor", "but", "yet", "so",
-}
-_SMALL_ELIDED = re.compile(r"^(?:d|jusqu)['’]")
 _WORD_START = re.compile(r"(^|[^\w'’])([^\W\d_])")
 
 
 def title_case(text):
-    """Majuscule au début de chaque mot, prépositions et conjonctions de coordination en minuscules."""
-    first = [True]
-
+    """Majuscule au début de chaque mot, tous les mots (libellés courts)."""
     def word(match):
         token = match.group(0)
         letters = [i for i, c in enumerate(token) if c.isalpha()]
@@ -127,10 +111,6 @@ def title_case(text):
             return token
         start, end = letters[0], letters[-1] + 1
         lead, core, tail = token[:start], token[start:end], token[end:]
-        is_first, first[0] = first[0], False
-        lower = core.lower()
-        if not is_first and (lower in SMALL_WORDS or _SMALL_ELIDED.match(lower)):
-            return lead + lower + tail
         return lead + _WORD_START.sub(lambda m: m.group(1) + m.group(2).upper(), core) + tail
 
     return re.sub(r"\S+", word, text)
