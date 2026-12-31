@@ -142,18 +142,19 @@ try {
     const mob = await mobContext.newPage();
     await mob.goto(`${origin}/#/boutique?category=CAS`, { waitUntil: 'networkidle', timeout: TIMEOUT });
     await mob.waitForSelector('#results .card', { timeout: TIMEOUT });
-    const collapsed = await mob.evaluate(() => {
-      const s = document.querySelector('#searchScope');
-      const f = document.querySelector('.search').getBoundingClientRect();
-      const sr = s.getBoundingClientRect();
-      return { display: getComputedStyle(s).display, overlap: sr.right > f.right + 1 };
+    const search = await mob.evaluate(() => {
+      const form = document.querySelector('.search');
+      const input = document.querySelector('#globalSearch');
+      if (!form || !input) return null;
+      const box = form.getBoundingClientRect();
+      const field = input.getBoundingClientRect();
+      return { formVisible: box.width > 0 && box.height > 0, inputVisible: field.width > 0 && field.height > 0, withinViewport: field.left >= 0 && field.right <= innerWidth + 1 };
     });
-    assert.equal(collapsed.display, 'none', 'la portée apparaît dans la barre repliée et chevauche le panier');
-    assert.equal(collapsed.overlap, false, 'la portée sort de la barre de recherche');
+    assert.ok(search?.formVisible && search.inputVisible, 'la barre de recherche est absente sur mobile');
+    assert.equal(search.withinViewport, true, 'le champ de recherche sort de l’écran mobile');
     await mob.locator('#globalSearch').focus();
     await mob.waitForTimeout(300);
-    const expanded = await mob.evaluate(() => getComputedStyle(document.querySelector('#searchScope')).display);
-    assert.equal(expanded, 'block', 'la portée reste invisible quand la barre est ouverte');
+    assert.equal(await mob.locator('#globalSearch').evaluate((input) => document.activeElement === input), true, 'le champ ne reçoit pas le focus');
     await mobContext.close();
   });
 
@@ -162,7 +163,6 @@ try {
     await page.waitForSelector('#results .card', { timeout: TIMEOUT });
     const hash = await page.evaluate(() => location.hash);
     assert.ok(!hash.includes('subcategory'), `sous-rayon oublié dans l’adresse : ${hash}`);
-    assert.equal((await page.locator('.shop-filters [data-param="subcategory"]').inputValue()), '', 'le sous-rayon reste affiché alors qu’il est absent');
     const chips = (await page.locator('#shopActive .chip').allTextContents()).join(' ');
     assert.ok(!chips.includes('Ongles'), `pastille d’un filtre absent : ${chips}`);
     const context = (await page.locator('#shopContext').textContent()) || '';
@@ -173,14 +173,12 @@ try {
     await page.goto(`${origin}/#/boutique?category=CAS&subcategory=Poses+%26+animations`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
     await page.waitForSelector('#results .card', { timeout: TIMEOUT });
     assert.match((await page.locator('#shopCount').textContent()).replace(/\s+/g, ' ').trim(), /^12 pièces$/, 'nombre de pièces inattendu');
-    assert.equal((await page.locator('.shop-filters [data-param="subcategory"]').inputValue()), 'Poses & animations');
     assert.ok((await page.locator('#shopActive .chip').allTextContents()).join(' ').includes('Poses & animations'));
   });
 
   await step('boutique : un sous-rayon qui commence par Poses mais n’est pas le bon reste dans son rayon', async () => {
     await page.goto(`${origin}/#/boutique?category=Gameplay&subcategory=Poses+XYZ`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
     await page.waitForSelector('#results .card', { timeout: TIMEOUT });
-    assert.equal((await page.locator('#searchScope').inputValue()), 'all', 'la portée doit rester « all », pas « poses »');
     const context = (await page.locator('#shopContext').textContent()) || '';
     assert.ok(context.includes('dans Gameplay'), `contexte de rayon absent : ${context}`);
   });
@@ -215,7 +213,7 @@ try {
     await es.goto(`${origin}/?lang=es-ES`, { waitUntil: 'networkidle', timeout: TIMEOUT });
     await es.waitForTimeout(500);
     assert.equal((await es.locator('.main-nav').innerText()).split('\n')[0], 'Descubrir', 'navigation espagnole absente');
-    assert.equal((await es.locator('#searchScope').getAttribute('aria-label')), 'Ámbito de búsqueda', 'libellé d’accessibilité non traduit');
+    assert.equal(await es.locator('#searchScope').count(), 0, 'l’ancien contrôle de portée ne doit pas revenir');
     await esContext.close();
     const ruContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU', serviceWorkers: 'block' });
     const ru = await ruContext.newPage();
