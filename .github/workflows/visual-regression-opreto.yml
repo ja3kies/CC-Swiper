@@ -56,13 +56,19 @@ jobs:
       - name: Detect first run
         if: github.event_name == 'pull_request'
         id: first_run
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ -f output/report.json ] && grep -q '"firstRun": true' output/report.json; then
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/releases/tags/visual-baseline")
+          if [ "$STATUS" = "404" ]; then
             echo "first_run=true" >> "$GITHUB_OUTPUT"
-            echo "[first-run] no baseline found — treating as first run"
+            echo "[first-run] no baseline release found (HTTP 404) — treating as first run"
           else
             echo "first_run=false" >> "$GITHUB_OUTPUT"
-            echo "[first-run] baseline found — normal enforcement"
+            echo "[first-run] baseline release found (HTTP $STATUS) — normal enforcement"
           fi
 
       - name: Post pull request comment
