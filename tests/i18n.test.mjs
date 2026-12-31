@@ -80,6 +80,14 @@ test('langue : l’outil de revue traduit ses contrôles et ses comptes', () => 
   assert.equal(translate('Notes de cette page', 'zh'), '此页面的备注');
 });
 
+test('langue : les nouveaux contrôles de kits sont traduits', () => {
+  assert.equal(translate('Tous les kits', 'en'), 'All kits');
+  assert.equal(translate('Filtrer par kit', 'es'), 'Filtrar por kit');
+  assert.equal(translate('Date récente', 'ko'), '최신 날짜');
+  assert.equal(translate('Voir le post officiel', 'ru'), 'Открыть официальный пост');
+  assert.equal(translate('2 pièces', 'es'), '2 piezas');
+});
+
 
 
 test('langue : la phrase de la page créateur est traduite dans les cinq langues', () => {
