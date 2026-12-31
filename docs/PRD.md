@@ -1,4 +1,4 @@
-# PRD — Oobega (CC Swiper)
+# PRD — Oobega (Oobega)
 
 État au 30 décembre 2026. Ce document est la référence produit : problème, périmètre, indicateurs, état actuel, points ouverts et historique des versions. Il remplace `What has been done.md`, `docs/AUDIT-2-SUIVI.md` et `docs/MOBILE-ISSUES.md`. Il s’appuie sur le code du dépôt, `README.md`, `docs/DEPLOIEMENT.md`, `docs/SECURITE.md` et les plans V2 à V19. Les points marqués **(hypothèse)** ne viennent pas du code ni des documents.
 
@@ -66,10 +66,10 @@ Chiffres recalculés sur le dépôt le 30 décembre 2026.
 
 ## Adresses et reprise
 
-- GitHub Pages : https://ja3kies.github.io/CC-Swiper/
+- GitHub Pages : https://ja3kies.github.io/Oobega/
 - Copie Cloudflare (Workers Builds, projet `oobega`) : https://oobega.ja3kies.workers.dev
 - Relais des pages : https://oobega.ja3kies.workers.dev/api/meta (worker `oobega`)
-- Dépôt : https://github.com/ja3kies/CC-Swiper (branche `main`)
+- Dépôt : https://github.com/ja3kies/Oobega (branche `main`)
 - `https://oobega.pages.dev` n’existe pas : l’adresse Cloudflare est celle en `workers.dev`.
 
 Pour reprendre : lire ce document et `README.md`.
