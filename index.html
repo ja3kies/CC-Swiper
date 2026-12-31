@@ -79,12 +79,6 @@
     <form id="searchForm" class="search" role="search">
       <svg class="icon" aria-hidden="true"><use href="#i-search-01"></use></svg>
       <input id="globalSearch" name="q" type="search" placeholder="Chercher un CC…" aria-label="Chercher dans le catalogue" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest">
-      <select id="searchScope" name="scope" aria-label="Portée de la recherche" title="Portée de la recherche : tous les CC, Build &amp; Buy, CAS et poses, ou poses seules">
-        <option value="all">Tous les CC</option>
-        <option value="buildbuy">Construire et acheter</option>
-        <option value="cascat">CAS et poses</option>
-        <option value="poses">Poses</option>
-      </select>
       <kbd class="search-hint" aria-hidden="true">Ctrl K</kbd>
       <button type="submit" class="search-go" aria-label="Chercher" title="Chercher"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
       <div id="suggest" class="suggest" role="listbox" aria-label="Suggestions" hidden></div>
@@ -95,6 +89,7 @@
       <div class="nav-menu settings-menu" id="settingsMenu" role="group" aria-label="Réglages">
         <div class="setting-row"><span class="setting-name">Mode sombre</span><button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Passer au thème sombre" title="Passer au thème sombre"><svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg><svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg></button></div>
         <label class="setting-row"><span class="setting-name">Langue</span><select id="langSelect" aria-label="Langue"></select></label>
+        <a class="setting-row" href="#/connexions" data-nav="connexions">Connexions</a>
       </div>
     </div>
   </header>
