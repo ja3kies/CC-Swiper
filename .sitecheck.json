@@ -1,0 +1,5 @@
+{
+  "ignore_files": ["google0c70004d92fdd75d.html"],
+  "ignore_checks": ["cachebust"],
+  "warnings_as_errors": false
+}
