@@ -90,17 +90,6 @@ function render() {
     const want = path === 'boutique' && !params.source ? (params.q || '') : '';
     if (globalSearch.value !== want) globalSearch.value = want;
   }
-  const scopeSelect = $('#searchScope');
-  if (scopeSelect && path === 'boutique' && !params.source) {
-    const scope = params.category === 'Build & Buy' ? 'buildbuy'
-      : params.subcategory && params.subcategory.startsWith('Poses') ? 'poses'
-      : params.category === 'CAS' ? 'cascat' : 'all';
-    if (scopeSelect.value !== scope) {
-      scopeSelect.value = scope;
-      if (!params.subcategory?.startsWith('Poses')) delete params.subcategory;
-      history.replaceState(history.state, '', link({}, 'boutique'));
-    }
-  }
   if (action && !before.isConnected) {
     const match = id ? `[data-id="${CSS.escape(id)}"]` : btnKey ? `[data-key="${CSS.escape(btnKey)}"]` : '';
     const same = (document.querySelector('dialog[open]') || document).querySelector(`[data-action="${CSS.escape(action)}"]${match}`);
@@ -541,8 +530,7 @@ function bindEvents() {
       });
       return;
     }
-    if (form.id === 'searchForm') { track('search', 'boutique'); const fd = new FormData(form); const scope = fd.get('scope') || $('#searchScope')?.value || 'all'; const params = new URLSearchParams({ q: fd.get('q') || '' }); if (scope === 'buildbuy') params.set('category', 'Build & Buy'); if (scope === 'cascat') params.set('category', 'CAS');
-      if (scope === 'poses') { params.set('category', 'CAS'); params.set('subcategory', 'Poses & animations'); }
+    if (form.id === 'searchForm') { track('search', 'boutique'); const fd = new FormData(form); const params = new URLSearchParams({ q: fd.get('q') || '' });
       location.hash = `#/boutique?${params}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();

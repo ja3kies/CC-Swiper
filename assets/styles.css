@@ -93,13 +93,12 @@ form .row > * { flex: 1 1 auto; }
 .masthead :is(.main-nav a, .connect-link, .cart-open):active { scale: .96; }
 .connect-link { padding: 8px 10px; background: none; border: 0; cursor: pointer; font-family: inherit; }.search { margin-left: auto; position: relative; flex: 0 0 190px; }
 .search > .icon { position: absolute; left: 13px; top: 11px; z-index: 2; color: var(--ink-soft); pointer-events: none; }
-.search select#searchScope { position: absolute; left: 36px; top: 50%; translate: 0 -50%; min-height: 28px; padding: 2px 6px; border: 0; border-radius: 999px; background: rgba(255,255,255,.12); color: var(--white); font-size: 12px; font-weight: 600; cursor: pointer; z-index: 2; width: auto; }
-.search select#searchScope option { color: var(--ink); background: var(--white); }
 .search input[type=search] { min-height: 40px; border-radius: 999px; padding: 0 58px 0 38px; border-color: transparent; color: var(--ink); font-size: 14px; }
 .search input::placeholder { color: var(--ink-soft); opacity: 1; }
 .search-hint { position: absolute; right: 10px; top: 50%; translate: 0 -50%; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-soft); font: 600 11px/1.4 var(--body); letter-spacing: .02em; pointer-events: none; opacity: 1; transition: opacity .18s; }
 .search:focus-within .search-hint, .search.busy .search-hint, .search input:not(:placeholder-shown) ~ .search-hint { opacity: 0; }
-.masthead .search:focus-within { flex-basis: 250px; }
+.masthead .search:focus-within { flex-basis: 250px; flex-shrink: 0; }
+.masthead .main-nav, .masthead .nav-item.settings { flex-shrink: 0; }
 .masthead .cart-open { transition: background-color .2s, scale .12s; }
 .masthead .cart-open:hover { background: #ffffff1f; }
 .masthead .cart-open span.bump { animation: cart-bump .45s cubic-bezier(.2, .8, .2, 1.6); }
@@ -114,7 +113,8 @@ form .row > * { flex: 1 1 auto; }
   .masthead .search input[type=search] { padding: 0; cursor: pointer; color: transparent; }
   .masthead .search input::placeholder { color: transparent; }
   .masthead .search-hint { display: none; }
-  .masthead .search:focus-within { flex-basis: 250px; }
+  .masthead .search:focus-within { flex-basis: 250px; flex-shrink: 0; }
+  .masthead .main-nav, .masthead .nav-item.settings { flex-shrink: 0; }
   .masthead .search:focus-within input[type=search] { padding: 0 44px 0 38px; cursor: text; color: var(--ink); }
   .masthead .search:focus-within input::placeholder { color: var(--ink-soft); }
 }
@@ -1372,7 +1372,7 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 .masthead .search:focus-within > .icon { animation: search-pop .55s var(--ease-spring); }
 @keyframes search-pop { 0% { transform: scale(1) rotate(0deg); } 35% { transform: scale(1.22) rotate(-16deg); } 70% { transform: scale(.94) rotate(6deg); } 100% { transform: scale(1) rotate(0deg); } }
 .masthead .search input[type=search] { transition: box-shadow .24s var(--ease-out), padding .32s var(--ease-out), color .2s; }
-.masthead .search input[type=search]:focus-visible { box-shadow: 0 0 0 3px rgba(150, 255, 0, .55); }
+.masthead .search input[type=search]:focus-visible { box-shadow: 0 0 0 2px var(--cobalt); }
 .masthead .cart-open { transition: background-color .22s var(--ease-out), scale .16s var(--ease-snap); }
 .masthead .cart-open .icon { transition: transform .3s var(--ease-spring); }
 .masthead .cart-open:hover .icon { transform: rotate(-9deg) scale(1.12); }
