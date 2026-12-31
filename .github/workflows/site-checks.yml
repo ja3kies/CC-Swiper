@@ -1,0 +1,23 @@
+name: Site checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site-checks:
+    name: Static site checks
+    uses: alexharper24/site-checks/.github/workflows/site-checks.yml@main
+    with:
+      site-path: .
+      warnings-as-errors: false
+      continue-on-error: false
