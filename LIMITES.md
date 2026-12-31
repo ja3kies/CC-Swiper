@@ -54,6 +54,18 @@ Décisions et chiffres du dépôt au 31/12/2026. Chaque ligne dit la limite, pas
 - **Données** : jamais de nom de créateur inventé, jamais d'identifiant ou d'adresse IP dans les compteurs, adresses sans identifiants dans le catalogue (vérifié par `validate_catalogue.py`).
 - **Images distantes** : seulement les hôtes qui répondent 403 aux centres de données (`REMOTE_ONLY_HOSTS`, `UNCACHED_HOSTS`).
 
+## Tests
+
+Un test reste s'il empêche une erreur déjà vue de revenir. Pas de nombre cible.
+
+- **Avant une PR (bloquant, une commande)** : `node --test tests/*.test.mjs` et `python3 -m unittest discover -s scripts -p 'test_*.py'`. Si la PR touche aux données : `validate_catalogue.py`, `build_catalogue_manifest.py --check`, `build_seo.py --check`.
+- **En CI seulement** : ESLint, `node --check`, `smoke.mjs`, `contrast.mjs`, le manifeste, le catalogue, les pages générées, le cache des aperçus, et `Site en ligne` après une poussée sur `main`.
+- **Rouge sur `main`** : corrigé ou retiré le jour même. Un test obligatoire rouge empêche la fusion ou le correctif suivant. Un test qui échoue ne se répare pas en changeant la chaîne attendue sans le justifier dans la PR.
+- **Gardé** : comportement (recherche, coffre, Mods, service worker, relais, i18n, analytics), intégrité des données, sécurité, aperçus (règle du nom, réseau simulé). Toute nouvelle règle de données, de sécurité ou d'accessibilité vient avec un test.
+- **Supprimé** : gardes de `site_audit.test.mjs` sur des phrases de doc ou des noms de workflow (garder 3 gardes structurelles au maximum : version du cache, préchargement, workflow en ligne) ; doublons. Un test retiré laisse sa règle ailleurs ou la justifie dans la PR.
+- **Ignorés sans Pillow** : admis en local ; obligatoires en CI, où Pillow est installé.
+- **État de `contrast.mjs` sur `main`** : à vérifier et dater (il est signalé rouge sur 48 à 66 contrôles d'accents en thème clair dans des PR). Tant que ce n'est pas établi, il reste en CI et son échec est traité comme un défaut bloquant.
+
 ## Budgets de documents
 
 | Document | Maximum |
