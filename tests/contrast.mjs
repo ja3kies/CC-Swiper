@@ -260,6 +260,15 @@ const page = await ctx.newPage();
 for (const [name, hash] of [['Découvrir', '#/decouvrir'], ['Boutique', '#/boutique'], ['Créateurs', '#/createurs'], ['Mon coffre', '#/vault'], ['Mes Mods', '#/mods'], ['Connexions', '#/connexions'], ['Cabine', '#/cabine'], ['Confidentialité', 'confidentialite.html'], ['Signalement', 'signaler.html'], ['Catalogue', 'catalogue/index.html'], ['Catalogue créateur', 'catalogue/148dazed-7369f7.html'], ['Catalogue EN', 'catalogue/en/148dazed-7369f7.html']]) {
   await go(page, hash); await scan(page, name);
 }
+// Mes Mods : la comparaison remplie (compteurs, listes, kits) en thème sombre.
+await go(page, '#/mods');
+await page.waitForSelector('.mods-inventory');
+await page.fill('#modsInventoryNames', 'fichier_inconnu.package\nDossier\\fichier_inconnu.package');
+await page.getByRole('button', { name: 'Comparer la liste' }).click();
+await page.waitForSelector('.mods-inventory-status');
+await page.evaluate(() => { for (const d of document.querySelectorAll('.mods-inventory details')) d.open = true; });
+await page.waitForTimeout(200);
+await scan(page, 'Mes Mods (import)');
 for (const f of await page.evaluate(checks)) fail('Palette et composants', `${f.label} ${f.ratio}:1 (min ${f.need})`);
 
 const header = ['rgb(28, 24, 49)', 'rgb(56, 42, 129)']; const footer = ['rgb(11, 7, 32)', 'rgb(26, 16, 72)'];

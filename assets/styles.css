@@ -309,6 +309,31 @@ main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; bor
 .drop strong { display: block; font: 700 20px/1.2 var(--display); }
 .drop span:not(.btn) { display: block; color: var(--ink-soft); font-size: 14px; margin: var(--s1) 0 var(--s3); }
 .mods-tools .note { margin: var(--s3) 0 var(--s5); }
+.mods-inventory { margin: 0 0 var(--s6); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--white); color: var(--ink); }
+.mods-inventory > header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+.mods-inventory > header h2 { font-size: 22px; margin-bottom: var(--s2); }
+.mods-inventory > header p { margin: 0 0 var(--s3); color: var(--ink-soft); }
+.mods-inventory-form { display: grid; gap: var(--s2); }
+.mods-inventory-form > label { font-weight: 700; }
+.mods-inventory-form textarea { width: 100%; min-height: 96px; resize: vertical; }
+.mods-inventory-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.mods-inventory-file { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; cursor: pointer; }
+.mods-inventory-drop { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s3); border: 1px dashed var(--line); border-radius: var(--radius-md); color: var(--ink-soft); }
+.mods-inventory-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); margin: var(--s4) 0; padding: var(--s3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--paper); }
+.mods-inventory-status p { margin: 0; }
+.mods-inventory-results { display: grid; gap: var(--s2); }
+.mods-inventory-group, .mods-inventory-kit { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--paper); }
+.mods-inventory-group > summary, .mods-inventory-kit > summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 48px; padding: var(--s2) var(--s3); color: var(--ink); font-weight: 700; cursor: pointer; }
+.mods-inventory-group > ul, .mods-inventory-kit > ul { max-height: 320px; overflow: auto; list-style: none; margin: 0; padding: 0 var(--s3) var(--s2); }
+.mods-inventory-group > ul > li, .mods-inventory-kit > ul > li { display: grid; gap: 2px; padding: var(--s2) 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.mods-inventory-group > ul small, .mods-inventory-kit > ul small { color: var(--ink-soft); }
+.mods-inventory-group > .note { margin: var(--s2) var(--s3) var(--s3); color: var(--ink-soft); }
+.mods-inventory-kits { display: grid; gap: var(--s2); padding: 0 var(--s2) var(--s2); }
+.mods-inventory-kit { background: var(--white); }
+.mods-inventory-kit > a { display: inline-flex; margin: 0 var(--s3) var(--s2); }
+.mods-inventory-kit li.is-missing { color: var(--ink-soft); }
+.mods-inventory-empty { margin-top: var(--s3); }
+.mods-inventory :is(button, a, summary, textarea, input):focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
 .browser-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s3); margin-bottom: var(--s3); }
 .browser-head input { max-width: 300px; }
 .crumbs { display: flex; flex-wrap: wrap; gap: var(--s2); font-weight: 700; }
@@ -1672,6 +1697,13 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
   .hero-cascade .loge-main .loge-info strong { font-size: 14px; }
   .hero-cascade .loge-minis { right: -2px; width: 40%; gap: 10px; }
   .hero-cascade .loge-mini .loge-info small { display: none; }
+}
+@media (max-width: 600px) {
+  .mods-inventory { padding: var(--s3); }
+  .mods-inventory-status { align-items: flex-start; }
+  .mods-inventory-actions > * { flex: 1 1 auto; }
+  .mods-inventory-drop { justify-content: center; }
+  .mods-inventory-group > summary, .mods-inventory-kit > summary { align-items: flex-start; }
 }
 .shop-filters summary { display: flex; align-items: center; justify-content: space-between; list-style: none; }
 .shop-filters summary::-webkit-details-marker { display: none; }
