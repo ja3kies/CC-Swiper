@@ -1072,7 +1072,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: 1; 
 .nav-menu a:hover, .nav-menu a:focus-visible { background: rgba(255, 255, 255, .14); color: #fff; }
 .nav-menu a[aria-current='true'] { background: var(--gem); color: #170B42; }
 @media (min-width: 860px) {
-  .nav-item.has-menu:hover > .nav-menu, .nav-item.has-menu:focus-within > .nav-menu { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, 0); }
+  /* Menu Boutique piloté par data-open (JS) ; plus de hover/focus-within forcé. */
 }
 .settings-menu { gap: 2px; padding: 10px; }
 .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 6px; color: #e6e9ff; font-weight: 600; font-size: 13px; }
@@ -1347,7 +1347,7 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 .nav-item.settings > .nav-menu { transform-origin: 100% 0; }
 .nav-item[data-open='true'] > .nav-menu { transition: opacity .2s var(--ease-out), transform .36s var(--ease-spring), visibility 0s; }
 @media (min-width: 860px) {
-  .nav-item.has-menu:hover > .nav-menu, .nav-item.has-menu:focus-within > .nav-menu { transition: opacity .2s var(--ease-out), transform .36s var(--ease-spring), visibility 0s; }
+  /* Menu Boutique piloté par data-open (JS) ; plus de transition forcée au survol. */
 }
 .nav-menu > a, .nav-menu > .setting-row { opacity: 0; translate: 0 8px; scale: .97; transition: opacity .12s ease, translate .14s var(--ease-in), scale .14s var(--ease-in), background-color .18s var(--ease-out), color .18s var(--ease-out); }
 .nav-item[data-open='true'] > .nav-menu > a, .nav-item[data-open='true'] > .nav-menu > .setting-row { opacity: 1; translate: 0 0; scale: 1; transition: opacity .22s var(--ease-out), translate .36s var(--ease-out), scale .36s var(--ease-spring), background-color .18s var(--ease-out), color .18s var(--ease-out); }
@@ -1447,11 +1447,7 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
   transition: opacity .2s var(--ease-out), translate .28s cubic-bezier(.2, .8, .2, 1.15), scale .28s cubic-bezier(.2, .8, .2, 1.15), visibility 0s;
 }
 @media (min-width: 860px) {
-  .nav-item.has-menu:hover > .nav-menu, .nav-item.has-menu:focus-within > .nav-menu {
-    opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, 0); translate: 0 0; scale: 1;
-    transition: opacity .2s var(--ease-out), translate .28s cubic-bezier(.2, .8, .2, 1.15), scale .28s cubic-bezier(.2, .8, .2, 1.15), visibility 0s;
-  }
-  .nav-item.has-menu:hover > .nav-menu > a, .nav-item.has-menu:focus-within > .nav-menu > a { opacity: 1; translate: 0 0; }
+  /* Menu Boutique piloté par data-open (JS) ; plus de hover/focus-within forcé. */
 }
 .nav-item.has-menu > .nav-menu a {
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
