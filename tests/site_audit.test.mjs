@@ -33,6 +33,26 @@ for (const field of ['name', 'short_name', 'start_url', 'display', 'background_c
   });
 }
 
+test('manifest.webmanifest : partage natif (share target) déclaré dans le champ de l’application', () => {
+  const m = JSON.parse(read('manifest.webmanifest'));
+  const st = m.share_target;
+  assert.ok(st, 'share_target absent');
+  assert.equal(st.method, 'GET');
+  assert.equal(st.enctype, 'application/x-www-form-urlencoded');
+  assert.equal(st.params.url, 'url');
+  assert.equal(st.params.text, 'text');
+  assert.equal(st.params.title, 'title');
+  const base = 'https://ja3kies.github.io/CC-Swiper/';
+  const action = new URL(st.action, base);
+  assert.ok(action.href.startsWith(base), `action hors du site : ${action.href}`);
+});
+
+test('partage : les modules du partage sont mis en cache par le service worker', () => {
+  const sw = read('sw.js');
+  assert.ok(/'mod-inventory', 'share'/.test(sw), 'core/share.js absent du cache');
+  assert.ok(/'remote', 'share', 'state'/.test(sw), 'ui/share.js absent du cache');
+});
+
 test('preview-index.ndjson lignes JSON valides', () => {
   const lines = read('assets/preview-index.ndjson').split('\n').filter((l) => l.trim());
   assert.ok(lines.length > 0);

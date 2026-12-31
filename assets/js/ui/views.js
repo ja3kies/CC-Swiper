@@ -310,6 +310,7 @@ function creatorPage(p) {
     <p>${summary}</p>
     <div class="row">${sites.map(([name, url]) => html`<a class="btn" href="${url}" target="_blank" rel="noopener noreferrer">${icon(siteOf(url).icon)} ${name}</a>`)}
       ${sites.length ? '' : html`<a class="btn" href="${webSearch(c.name)}" target="_blank" rel="noopener noreferrer">${icon('search-01')} Chercher sa page sur le web</a>`}
+      <button type="button" class="btn primary small" data-action="creator-add-page" data-name="${c.name}">Ajouter sa page</button>
       <button type="button" class="btn small" data-action="creator-edit" data-name="${c.name}">Modifier le créateur</button></div></div></header>`);
   const mine = pagesOf(state.creatorPages, c.name);
   set($('#makerLinks'), mine.length
@@ -379,7 +380,7 @@ export const creatorsView = {
       <a class="chip" id="creatorMineChip" href="${link({ mine: p.mine ? '' : '1', n: '' })}" aria-current="${String(!!p.mine)}">Dans ton jeu <span id="creatorMine"></span></a>
       <select data-param="site" aria-label="Filtrer par site">${options(SITE_FILTERS, p.site, 'Tous les sites')}</select>
       <select data-param="sort" aria-label="Trier">${options([['name', 'Nom (A → Z)']], p.sort, 'Plus de pièces')}</select></div>
-    <p class="note">${globalThis.matchMedia?.('(hover: none)').matches ? 'Touche un créateur pour voir ses CC et ajouter ses pages.' : 'Touche un créateur pour voir ses CC et ajouter ses pages. Sur ordinateur, le clic droit ouvre l’ajout rapide d’un lien.'}</p>
+    <p class="note">Touche un créateur pour voir ses CC et ajouter ses pages.</p>
     <div id="creatorReviewQueue"></div>
     <div id="creatorList"></div>`,
   update: (p) => p.name ? creatorPage(p) : directory(p),

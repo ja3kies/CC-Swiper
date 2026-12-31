@@ -109,3 +109,16 @@ test('mon mods : la comparaison du dossier se traduit dans les cinq langues', ()
   assert.equal(translate('5 fichiers, 3 reconnus, 2 inconnus', 'en'), '5 files, 3 recognised, 2 unknown');
   assert.equal(translate('3 / 8 pièces', 'es'), '3 / 8 piezas');
 });
+
+test('partage : la page d’arrivée et l’ajout rapide se traduisent dans les cinq langues', () => {
+  for (const lang of ['en', 'es', 'ko', 'ru', 'zh']) {
+    for (const source of [
+      'Ajouter à Oobega', 'Ajouter sa page', "Qu’est-ce que ce lien ?", 'Page de créateur', 'Nom du créateur',
+      'Ajouter cette page', 'Ajouter ce CC à mon coffre',
+      'Aucun lien trouvé dans ce partage. Colle une adresse pour l’ajouter.',
+    ]) {
+      const out = translate(source, lang);
+      assert.ok(out && out !== source, `${lang}: ${source}`);
+    }
+  }
+});
