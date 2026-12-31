@@ -14,6 +14,15 @@ const UNKNOWN = 'Non identifié';
 export const HIDDEN_CATEGORIES = new Set(['À examiner']);
 export const HIDDEN_SUBCATEGORIES = new Set(['Catégorie à confirmer', 'Collection — type à préciser']);
 export const isUserCategory = (c) => !!c && !HIDDEN_CATEGORIES.has(c);
+/* Le sous-rayon « Poses & animations » : c'est lui qui ouvre la portée « Poses », pas un simple préfixe. */
+export const POSES_SUBCATEGORY = 'Poses & animations';
+export const isPosesSubcategory = (s) => s === POSES_SUBCATEGORY;
+/* Portée de la recherche déduite de l'adresse : une seule règle, partagée par l'en-tête et la boutique. */
+export const scopeOf = ({ category, subcategory } = {}) => category === 'Build & Buy'
+  ? 'buildbuy'
+  : isPosesSubcategory(subcategory) ? 'poses'
+  : category === 'CAS' ? 'cascat'
+  : 'all';
 export const isUserSubcategory = (s) => !!s && !HIDDEN_SUBCATEGORIES.has(s);
 export const displayCategory = (c) => (isUserCategory(c) ? c : '');
 export const displaySubcategory = (s) => (isUserSubcategory(s) ? s : '');

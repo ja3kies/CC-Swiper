@@ -1,4 +1,4 @@
-// Contraste du thème sombre (WCAG AA) : texte 4.5:1, grands textes 3:1, icônes, bordures et anneaux de focus 3:1.
+// Contraste (WCAG AA), thème sombre complet et accents en clair : texte 4.5:1, grands textes 3:1, icônes, bordures et anneaux de focus 3:1.
 // Lancement : node tests/contrast.mjs (Playwright + Chromium requis, comme tests/smoke.mjs ; PLAYWRIGHT_DIR possible).
 import { createServer } from 'node:http';
 import { stat, readFile } from 'node:fs/promises';
@@ -10,7 +10,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.ndjson': 'application/x-ndjson',
-  '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff': 'font/woff',
+  '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff': 'font/woff', '.woff2': 'font/woff2',
 };
 const server = createServer(async (req, res) => {
   try {
@@ -141,11 +141,25 @@ const checks = () => {
   // Composants isolés (mêmes règles CSS que sur les pages).
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;left:-9999px;top:-9999px;display:flex;flex-direction:column;';
-  box.innerHTML = '<span class="warn">Alerte</span><span class="selection">Sélection</span><span class="pill on">Connecté</span><span class="maker-mine">Dans ton jeu</span>'
-    + '<span class="t0">t0</span><span class="t1">t1</span><span class="t2">t2</span><span class="t3">t3</span><span class="t4">t4</span><span class="t5">t5</span>'
-    + '<div class="nav-menu"><a aria-current="true" href="#">Créer</a></div><span class="toast show">Message<button type="button">Annuler</button></span><span class="sk" style="display:block;width:20px;height:8px"></span>'
-    + '<button type="button" class="btn" disabled>Désactivé</button><button type="button" class="btn primary">Principal</button>'
-    + '<ul class="shelf-files"><li class="off"><a href="#"><span><strong>Fichier</strong><small>Créateur</small></span></a></li></ul>';
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  box.append(
+    el('span', 'warn', 'Alerte'), el('span', 'selection', 'Sélection'), el('span', 'pill on', 'Connecté'), el('span', 'maker-mine', 'Dans ton jeu'),
+    ...Array.from({ length: 6 }, (_, i) => el('span', `t${i}`, `t${i}`)),
+  );
+  const nav = el('div', 'nav-menu'); const navLink = el('a', '', 'Créer'); navLink.setAttribute('aria-current', 'true'); navLink.href = '#'; nav.append(navLink);
+  const toast = el('span', 'toast show', 'Message'); toast.append(el('button', '', 'Annuler'));
+  const skeleton = el('span', 'sk'); skeleton.style.cssText = 'display:block;width:20px;height:8px;';
+  const disabled = el('button', 'btn', 'Désactivé'); disabled.type = 'button'; disabled.disabled = true;
+  const primary = el('button', 'btn primary', 'Principal'); primary.type = 'button';
+  const shelf = el('ul', 'shelf-files'); const row = el('li', 'off'); const link = el('a'); link.href = '#';
+  const file = el('span'); file.append(el('strong', '', 'Fichier'), el('small', '', 'Créateur')); link.append(file); row.append(link); shelf.append(row);
+  box.append(nav, toast, skeleton, disabled, primary, shelf);
+
   document.body.append(box);
   const pairs = [['.warn', '.warn'], ['.selection', '.selection'], ['.pill.on', '.pill.on'], ['.maker-mine', '.maker-mine'], ['.nav-menu a[aria-current]', '.nav-menu a[aria-current]'], ['.toast', '.toast'], ['.toast button', '.toast'], ['.btn.primary', '.btn.primary']];
   for (const [fgSel, bgSel] of pairs) {
@@ -221,9 +235,9 @@ const focusInfo = () => {
   return { label: el.tagName.toLowerCase() + '.' + String(el.className).split(' ').slice(0, 2).join('.'), width: ow, ratio: Math.round(Math.min(...bgs.map((b) => ratio(oc, typeof b === 'string' ? parse(b) : b))) * 100) / 100 };
 };
 
-const contextFor = async (viewport, mobile = false) => {
-  const ctx = await browser.newContext({ viewport, locale: 'fr-FR', reducedMotion: 'reduce', isMobile: mobile, hasTouch: mobile });
-  await ctx.addInitScript(() => { try { localStorage.setItem('oobega.theme', 'dark'); } catch { /* navigation privée */ } });
+const contextFor = async (viewport, mobile = false, theme = 'dark', accent = 'violet') => {
+  const ctx = await browser.newContext({ viewport, locale: 'fr-FR', reducedMotion: 'reduce', isMobile: mobile, hasTouch: mobile, bypassCSP: true }); // la sonde injecte du HTML ; la CSP est vérifiée par smoke.mjs
+  await ctx.addInitScript(({ theme, accent }) => { try { localStorage.setItem('oobega.theme', theme); localStorage.setItem('oobega.accent', accent); } catch { /* navigation privée */ } }, { theme, accent });
   await ctx.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
   return ctx;
 };
@@ -256,6 +270,15 @@ const page = await ctx.newPage();
 for (const [name, hash] of [['Découvrir', '#/decouvrir'], ['Boutique', '#/boutique'], ['Créateurs', '#/createurs'], ['Mon coffre', '#/vault'], ['Mes Mods', '#/mods'], ['Connexions', '#/connexions'], ['Cabine', '#/cabine'], ['Confidentialité', 'confidentialite.html'], ['Signalement', 'signaler.html'], ['Catalogue', 'catalogue/index.html'], ['Catalogue créateur', 'catalogue/148dazed-7369f7.html'], ['Catalogue EN', 'catalogue/en/148dazed-7369f7.html']]) {
   await go(page, hash); await scan(page, name);
 }
+// Mes Mods : la comparaison remplie (compteurs, listes, kits) en thème sombre.
+await go(page, '#/mods');
+await page.waitForSelector('.mods-inventory');
+await page.fill('#modsInventoryNames', 'fichier_inconnu.package\nDossier\\fichier_inconnu.package');
+await page.getByRole('button', { name: 'Comparer la liste' }).click();
+await page.waitForSelector('.mods-inventory-status');
+await page.evaluate(() => { for (const d of document.querySelectorAll('.mods-inventory details')) d.open = true; });
+await page.waitForTimeout(200);
+await scan(page, 'Mes Mods (import)');
 for (const f of await page.evaluate(checks)) fail('Palette et composants', `${f.label} ${f.ratio}:1 (min ${f.need})`);
 
 const header = ['rgb(28, 24, 49)', 'rgb(56, 42, 129)']; const footer = ['rgb(11, 7, 32)', 'rgb(26, 16, 72)'];
@@ -281,6 +304,7 @@ await go(page, '#/boutique?category=CAS');
 await page.locator('.nav-item.has-menu').hover(); await page.waitForTimeout(350);
 menuFail('Menu Rayons (actif)', await page.evaluate(gradientElements, { selectors: ['.nav-menu a[aria-current="true"]'], bgs: menuBg }));
 await page.mouse.move(700, 500); await page.waitForTimeout(200);
+await go(page, '#/boutique?preview=1'); await scan(page, 'Boutique filtrée sombre');
 await go(page, '#/boutique?q=robe'); await page.fill('#globalSearch', 'robe'); await page.waitForTimeout(600); await scan(page, 'Boutique (recherche)');
 await page.locator('#results .card-link').first().click(); await page.waitForSelector('#detailDialog[open]'); await page.waitForTimeout(400); await scan(page, 'Fiche');
 const collection = page.locator('#detailDialog [data-action="new-collection"]').first();
@@ -309,6 +333,18 @@ for (const hash of ['#/boutique', '#/connexions']) {
 }
 await ctx.close();
 
+// Le parcours Découvrir et ses filtres sont audités aussi en thème clair.
+const lctx = await contextFor({ width: 390, height: 844 }, true, 'light');
+const light = await lctx.newPage();
+await go(light, '#/decouvrir'); await scan(light, 'Découvrir clair');
+await go(light, '#/boutique');
+if (!await light.locator('.shop-filters details').evaluate((node) => node.open)) await light.locator('.shop-filters summary').click();
+await scan(light, 'Boutique claire');
+await go(light, '#/boutique?preview=1');
+if (!await light.locator('.shop-filters details').evaluate((node) => node.open)) await light.locator('.shop-filters summary').click();
+await scan(light, 'Boutique filtrée claire');
+await lctx.close();
+
 // Mobile : pages principales.
 const mctx = await contextFor({ width: 390, height: 844 }, true);
 const mobile = await mctx.newPage();
@@ -317,10 +353,28 @@ for (const [name, hash] of [['Découvrir mobile', '#/decouvrir'], ['Boutique mob
 }
 await mctx.close();
 
+/* Couleur d'accent : les 3 combos en clair et en sombre. */
+for (const theme of ['light', 'dark']) {
+  for (const accent of ['violet', 'blue', 'raspberry']) {
+    const actx = await contextFor({ width: 1440, height: 900 }, false, theme, accent);
+    const apage = await actx.newPage();
+    await go(apage, '#/connexions');
+    // En clair, seuls les éléments réellement affichés ou imposés par WCAG comptent : les jetons isolés,
+    // le squelette (décor), le désactivé (exempté) et le dégradé sombre du header ne s'appliquent pas.
+    const optional = /^--|squelette|désactivé|sur dégradé/;
+    for (const f of await apage.evaluate(checks)) if (theme === 'dark' || !optional.test(f.label)) fail(`Accent ${accent} ${theme}`, `${f.label} ${f.ratio}:1 (min ${f.need})`);
+    for (const f of await apage.evaluate(audit)) {
+      if (theme === 'light' && f.kind === 'bordure' && f.el.startsWith('span.')) continue; // pastille d'état : pas un contrôle
+      fail(`Accent ${accent} ${theme} — Connexions`, `${f.kind} ${f.ratio}:1 (min ${f.need}) ${f.el} ${f.fg} sur ${f.bg} « ${f.text} »`);
+    }
+    await actx.close();
+  }
+}
+
 await browser.close(); server.close();
 if (failures.length) {
   console.error(`${failures.length} défaut(s) de contraste :`);
   for (const f of failures) console.error(`- ${f}`);
   process.exit(1);
 }
-console.log('OK : contraste du thème sombre conforme (texte 4.5:1, grands textes, icônes, bordures et focus 3:1).');
+console.log('OK : contraste clair et sombre conforme (texte 4.5:1, grands textes, icônes, bordures et focus 3:1).');

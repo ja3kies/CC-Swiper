@@ -5,8 +5,10 @@ import { readFileSync } from 'node:fs';
 const index = JSON.parse(readFileSync(new URL('../assets/search-index.json', import.meta.url), 'utf-8'));
 
 test('search-index: contient toutes les fiches et tous les créateurs', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../assets/catalogue-manifest.json', import.meta.url), 'utf-8'));
   assert.equal(index.version, 1);
-  assert.ok(index.records.length > 5000, 'records too few');
+  assert.equal(index.records.length, manifest.count, 'records do not match catalogue manifest');
+  assert.equal(new Set(index.records.map((r) => r.id)).size, index.records.length, 'duplicate record ids');
   assert.ok(index.creators.length > 100, 'creators too few');
 });
 

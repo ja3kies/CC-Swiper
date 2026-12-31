@@ -27,9 +27,9 @@ export function createHeroController({ getItems, getConnected, renderSlide, getC
       const x = Math.min(0, edge - box.left - (box.width * (1 - HERO_SHRINK)) / 2);
       card.style.animation = 'none';
       card.animate?.([
-        { translate: '0 0', scale: 1, opacity: 1, filter: 'blur(0px)' },
+        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
         { opacity: 0, offset: 0.9 },
-        { translate: `${x}px 30px`, scale: HERO_SHRINK, opacity: 0, filter: 'blur(8px)' },
+        { transform: `translate(${x}px, 30px) scale(${HERO_SHRINK})`, opacity: 0 },
       ], { duration: HERO_OUT, easing: 'cubic-bezier(.45, .05, .5, 1)', fill: 'both' });
     }
   }

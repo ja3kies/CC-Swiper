@@ -63,6 +63,7 @@ class BuildSearchIndex(unittest.TestCase):
             self.assertIn("creator", rec)
             self.assertIn("type", rec)
             self.assertIn("kit", rec)
+            self.assertIn("description", rec)
             self.assertIn("hasPage", rec)
         # Every creator has name + count
         for cr in data["creators"]:

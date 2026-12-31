@@ -41,6 +41,9 @@ jobs:
       - name: Check catalogue manifest
         run: python3 scripts/build_catalogue_manifest.py --check
 
+      - name: Check search index
+        run: python3 scripts/build_search_index.py --check
+
       - name: Validate catalogue and public links
         run: python3 scripts/validate_catalogue.py
 
@@ -77,6 +80,10 @@ jobs:
         env:
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw
         run: node tests/smoke.mjs
+      - name: Revue visuelle locale (Playwright)
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw
+        run: node tests/visual-review-browser.mjs
       - name: Contraste du thème sombre (WCAG AA)
         env:
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw

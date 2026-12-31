@@ -32,10 +32,52 @@ test('langue : nombres, pluriels et attributs traduits par règle', () => {
   assert.equal(translate('SEOULSOUL — aperçu officiel', 'en'), 'SEOULSOUL — official preview');
 });
 
+test('libellé de la portée : français puis anglais', () => {
+  assert.equal(translate('Tous les CC', 'en'), 'All CC');
+  assert.equal(translate('Construire et acheter', 'en'), 'Build & Buy');
+  assert.equal(translate('CAS et poses', 'en'), 'CAS & Poses');
+  assert.equal(translate('Poses', 'en'), null); // pas de traduction : le mot est le même
+  assert.equal(translate('Poses', 'fr'), null);
+});
+
+test('espagnol : zéro prend le pluriel aussi pour résultats et téléchargements', () => {
+  assert.equal(translate('0 pièces', 'es'), '0 piezas');
+  assert.equal(translate('1 pièce', 'es'), '1 pieza');
+  assert.equal(translate('0 résultats', 'es'), '0 resultados');
+  assert.equal(translate('1 résultat', 'es'), '1 resultado');
+  assert.equal(translate('0 téléchargements', 'es'), '0 descargas');
+  assert.equal(translate('1 téléchargement', 'es'), '1 descarga');
+});
+
+test('libellé d’accessibilité : traduit en anglais et en espagnol, reste en français', () => {
+  assert.equal(translate('Portée de la recherche', 'en'), 'Search scope');
+  assert.equal(translate('Portée de la recherche', 'es'), 'Ámbito de búsqueda');
+  assert.equal(translate('Portée de la recherche', 'fr'), null);
+});
+
+test('langue : une variante régionale est acceptée et ramenée à la langue principale', () => {
+  assert.equal(isSupported('fr-FR'), true);
+  assert.equal(isSupported('en-US'), true);
+  assert.equal(isSupported('es-ES'), true);
+  assert.equal(isSupported('de-DE'), false);
+  assert.equal(translate('Boutique', 'es'), 'Tienda');
+  assert.equal(translate('0 pièces', 'en'), '0 items');
+  assert.equal(translate('0 pièces', 'es'), '0 piezas');
+  assert.equal(translate('1 pièce', 'es'), '1 pieza');
+});
+
 test('langue : un texte inconnu ou déjà traduit n’est pas retouché', () => {
   assert.equal(translate('Un titre de CC quelconque', 'en'), null);
   assert.equal(translate('Add to cart: Robe rouge', 'en'), null);
   assert.equal(translate(translate('Ajouter au panier : Robe rouge', 'en'), 'en'), null);
+});
+
+test('langue : l’outil de revue traduit ses contrôles et ses comptes', () => {
+  assert.equal(translate('Capturer la zone', 'en'), 'Capture this area');
+  assert.equal(translate('Copier pour l’agent', 'es'), 'Copiar para el agente');
+  assert.equal(translate('0 notes sur cette page', 'ko'), '이 페이지의 메모 0개');
+  assert.equal(translate('2 notes sur cette page', 'ru'), 'Заметок на странице: 2');
+  assert.equal(translate('Notes de cette page', 'zh'), '此页面的备注');
 });
 
 
@@ -51,4 +93,19 @@ test('langue : « Annuler » veut dire annuler, et « rayons » s’accorde en r
   assert.equal(translate('Annuler', 'en'), 'Cancel');
   assert.equal(translate('4 rayons', 'ru'), '4 раздела');
   assert.equal(translate('5 rayons', 'ru'), '5 разделов');
+});
+
+test('mon mods : la comparaison du dossier se traduit dans les cinq langues', () => {
+  for (const lang of ['en', 'es', 'ko', 'ru', 'zh']) {
+    for (const source of ['Comparer mon dossier Mods', 'Comparer la liste', 'Retirer l’import et recommencer', 'Aucun import. Tes fichiers restent sur ton appareil.']) {
+      const out = translate(source, lang);
+      assert.ok(out && out !== source, `${lang}: ${source}`);
+    }
+    for (const source of ['5 fichiers, 3 reconnus, 2 inconnus', '3 / 8 pièces', '2 copies de hair.package', '1 nom de fichier importé.', 'Possédés · 3 fiches catalogue', 'Doublons entre fichiers · 1 groupe']) {
+      const out = translate(source, lang);
+      assert.ok(out && !/fichiers?|pièces?|copies? de|fiches? catalogue|groupes?/i.test(out), `${lang}: ${source} → ${out}`);
+    }
+  }
+  assert.equal(translate('5 fichiers, 3 reconnus, 2 inconnus', 'en'), '5 files, 3 recognised, 2 unknown');
+  assert.equal(translate('3 / 8 pièces', 'es'), '3 / 8 piezas');
 });

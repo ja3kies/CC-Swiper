@@ -4,15 +4,15 @@
 
 ## Pages
 
-- [Créateurs et leurs CC](https://ja3kies.github.io/CC-Swiper/catalogue/)
-- [Creators and their CC (English)](https://ja3kies.github.io/CC-Swiper/catalogue/en/)
-- [Application](https://ja3kies.github.io/CC-Swiper/)
+- [Créateurs et leurs CC](https://ja3kies.github.io/Oobega/catalogue/)
+- [Creators and their CC (English)](https://ja3kies.github.io/Oobega/catalogue/en/)
+- [Application](https://ja3kies.github.io/Oobega/)
 
 ## Données brutes (une fiche JSON par ligne)
 
-- [catalogue-01.ndjson](https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/assets/catalogue-01.ndjson)
-- [catalogue-02.ndjson](https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/assets/catalogue-02.ndjson)
-- [catalogue-03.ndjson](https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/assets/catalogue-03.ndjson)
-- [catalogue-04.ndjson](https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/assets/catalogue-04.ndjson)
-- [catalogue-05.ndjson](https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/assets/catalogue-05.ndjson)
-- [catalogue-06.ndjson](https://raw.githubusercontent.com/ja3kies/CC-Swiper/main/assets/catalogue-06.ndjson)
+- [catalogue-01.ndjson](https://raw.githubusercontent.com/ja3kies/Oobega/main/assets/catalogue-01.ndjson)
+- [catalogue-02.ndjson](https://raw.githubusercontent.com/ja3kies/Oobega/main/assets/catalogue-02.ndjson)
+- [catalogue-03.ndjson](https://raw.githubusercontent.com/ja3kies/Oobega/main/assets/catalogue-03.ndjson)
+- [catalogue-04.ndjson](https://raw.githubusercontent.com/ja3kies/Oobega/main/assets/catalogue-04.ndjson)
+- [catalogue-05.ndjson](https://raw.githubusercontent.com/ja3kies/Oobega/main/assets/catalogue-05.ndjson)
+- [catalogue-06.ndjson](https://raw.githubusercontent.com/ja3kies/Oobega/main/assets/catalogue-06.ndjson)

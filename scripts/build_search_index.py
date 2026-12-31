@@ -43,6 +43,7 @@ def main() -> None:
             "type": row.get("category", ""),
             "kit": row.get("subcategory", ""),
             "filename": row.get("filename", ""),
+            "description": row.get("description", ""),
             # hasPage = true if the record has a cc-page link (static page)
             "hasPage": any(
                 lnk.get("kind") == "cc-page" for lnk in row.get("links", [])
@@ -93,6 +94,13 @@ def main() -> None:
             raise SystemExit(
                 f"search-index.json record count mismatch: "
                 f"manifest={len(manifest['records'])}, current={len(current.get('records', []))}"
+            )
+
+        # Compare records in full (fields included)
+        if current.get("records") != manifest.get("records"):
+            raise SystemExit(
+                "search-index.json records mismatch: "
+                "run python scripts/build_search_index.py"
             )
 
         # Compare creator counts (order-independent)
