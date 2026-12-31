@@ -458,13 +458,23 @@ export const connections = {
         <p>Choisis la langue de l’interface. Les titres et noms des CC ne sont pas traduits.</p>
         <select data-lang-select aria-label="Langue"><option value="fr" ${getLang() === 'fr' ? 'selected' : ''}>Français</option><option value="en" ${getLang() === 'en' ? 'selected' : ''}>English</option><option value="ko" ${getLang() === 'ko' ? 'selected' : ''}>한국어</option><option value="ru" ${getLang() === 'ru' ? 'selected' : ''}>Русский</option><option value="zh" ${getLang() === 'zh' ? 'selected' : ''}>中文</option><option value="es" ${getLang() === 'es' ? 'selected' : ''}>Español</option></select></div></section>
 
+      <section class="conn"><div><h2>Apparence</h2></div><div>
+        <p>Choisis la couleur d’accent du site. Le changement s’applique tout de suite.</p>
+        <div class="accent-picker" role="radiogroup" aria-label="Couleur d’accent">
+          ${[['violet', 'Violet et lime', '#6B2BEC', '#9BFF0A'], ['blue', 'Bleu roi et ambre', '#1E40AF', '#F59E0B'], ['raspberry', 'Framboise et menthe', '#BE185D', '#10B981']].map(([key, label, c1, c2]) => html`<button type="button" class="accent-card" data-action="set-accent" data-accent="${key}" role="radio" aria-checked="${(window.oobegaTheme?.currentAccent?.() || 'violet') === key}" tabindex="${(window.oobegaTheme?.currentAccent?.() || 'violet') === key ? '0' : '-1'}">
+            <span class="accent-dots"><span style="background:${c1}"></span><span style="background:${c2}"></span></span>
+            <span class="accent-preview"><button type="button" class="btn primary small" tabindex="-1">Bouton</button><span class="pill on">Pastille</span></span>
+            <span class="accent-label">${label}</span>
+          </button>`).join('')}
+        </div></div></section>
+
       <section class="conn"><div><h2>Raindrop.io</h2>${pill(token)}</div><div>
         <p>Enregistre tes épingles Pinterest dans une collection Raindrop, puis importe-les. Une épingle reste une inspiration tant que la page du CC n’est pas connue. Pour qu’elle soit reliée automatiquement, colle l’adresse de la page dans la note du favori.</p>
         ${token ? html`<div class="row"><select data-pref="raindropCollection" aria-label="Collection à importer">${(raindropCollections || [{ id: chosen, title: chosen ? 'Collection choisie' : 'Tous les favoris' }]).map((c) => html`<option value="${c.id}" ${c.id === chosen ? 'selected' : ''}>${c.title}</option>`)}</select>
             <button type="button" class="btn primary" data-action="sync">Importer maintenant</button>
             ${raindropCollections ? '' : html`<button type="button" class="btn" data-action="load-collections">Charger mes collections</button>`}
             <button type="button" class="btn" data-action="disconnect" data-key="raindropToken">Déconnecter Raindrop</button></div>
-            ${syncedAt ? html`<p class="note">Dernier import : ${new Date(syncedAt).toLocaleString('fr-FR')}</p>` : ''}`
+            ${syncedAt ? html`<p class="note">Dernier import : ${new Date(syncedAt).toLocaleString(document.documentElement.lang)}</p>` : ''}`
           : html`<form data-token="raindropToken"><label for="rdToken">Jeton de test</label><div class="row"><input id="rdToken" name="token" type="password" autocomplete="off" required><button class="btn primary">Connecter Raindrop</button></div></form>
             <p class="note">Dans <a href="https://app.raindrop.io/settings/integrations" target="_blank" rel="noopener noreferrer">les intégrations Raindrop</a>, crée une application puis copie son « test token ». Il ne donne accès qu’à ton compte.</p>`}
         <p id="raindropStatus" role="status">${syncStatus}</p></div></section>

@@ -1,5 +1,8 @@
 // La bibliothèque unifiée : catalogue, liens ajoutés et fichiers locaux → une liste de fiches.
 import { parseLink, safeUrl, normalizeCreatorName } from './links.js';
+import { creatorKey, buildCreatorNames, buildCreatorCanon, buildPageNamesByKey, spelling, nameDetail, createCanonical } from './creator-canon.js';
+import { createCatalogIndex } from './catalog-index.js';
+import { enrichFromCatalog, applyMeta, applyCreatorIdentity } from './entry-enrich.js';
 import { creatorSearch, siteOf } from './sites.js';
 import { thumbIdsFor } from './dbpf.js';
 import { kindOf, audienceOf } from './kind.js';
@@ -11,16 +14,19 @@ const UNKNOWN = 'Non identifié';
 export const HIDDEN_CATEGORIES = new Set(['À examiner']);
 export const HIDDEN_SUBCATEGORIES = new Set(['Catégorie à confirmer', 'Collection — type à préciser']);
 export const isUserCategory = (c) => !!c && !HIDDEN_CATEGORIES.has(c);
+/* Le sous-rayon « Poses & animations » : c'est lui qui ouvre la portée « Poses », pas un simple préfixe. */
+export const POSES_SUBCATEGORY = 'Poses & animations';
+export const isPosesSubcategory = (s) => s === POSES_SUBCATEGORY;
+/* Portée de la recherche déduite de l'adresse : une seule règle, partagée par l'en-tête et la boutique. */
+export const scopeOf = ({ category, subcategory } = {}) => category === 'Build & Buy'
+  ? 'buildbuy'
+  : isPosesSubcategory(subcategory) ? 'poses'
+  : category === 'CAS' ? 'cascat'
+  : 'all';
 export const isUserSubcategory = (s) => !!s && !HIDDEN_SUBCATEGORIES.has(s);
 export const displayCategory = (c) => (isUserCategory(c) ? c : '');
 export const displaySubcategory = (s) => (isUserSubcategory(s) ? s : '');
 const PROFILE_KINDS = ['creator-profile', 'creator-shop', 'creator-downloads'];
-const creatorKeys = new Map();
-const creatorKey = (v) => {
-  const name = String(v ?? '');
-  if (!creatorKeys.has(name)) creatorKeys.set(name, normalizeCreatorName(v));
-  return creatorKeys.get(name);
-};
 /* Mots courants FR/EN du catalogue : chercher l’un trouve l’autre. */
 const SYNONYMS = [
   ['robe', 'dress'], ['cheveux', 'coiffure', 'hair'], ['chaussures', 'shoes', 'sneakers', 'baskets'],
@@ -75,8 +81,7 @@ const linkTitle = (e) => (parseLink(e.url)?.isCreatorPage && e.creator ? `Page d
 
 export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previewCache = new Map(), pageNames = {}, thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
   const items = new Map();
-  const byName = new Map();
-  const byPage = new Map();
+  const index = createCatalogIndex();
   // Image d’aperçu locale (assets/preview-cache.json) quand elle existe ; sinon l’adresse distante.
   const localImage = (raw) => {
     const clean = cleanUrl(raw);
@@ -84,47 +89,10 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
   };
 
   // Variantes d’un même créateur (« SIMSTEFANI » / « simstefani ») : un seul nom retenu.
-  const names = new Map();
-  for (const c of catalog) {
-    if (!c.creator || c.creator === UNKNOWN) continue;
-    const k = creatorKey(c.creator);
-    if (!k) continue;
-    const variants = names.get(k) || names.set(k, new Map()).get(k);
-    variants.set(c.creator, (variants.get(c.creator) || 0) + 1);
-  }
-  const canon = new Map();
-  for (const [k, variants] of names) canon.set(k, [...variants].sort((a, b) => b[1] - a[1])[0][0]);
-  // Écriture du créateur : celle du catalogue (la variante la plus fréquente), sauf correction personnelle.
-  // Un nom lu sur une page publique remplace le nom du catalogue seulement s’il est plus complet
-  // (majuscules, accents en plus) et sans caractère spécial : tirets, points, apostrophes et « & » admis.
-  const PAGE_NAME_OK = /^[\p{L}\p{N}][\p{L}\p{N} .'’_&()\-–]*$/u;
-  // Lettres décoratives (mathématiques, pleine largeur) et emoji : refusés même s’ils sont « des lettres ».
-  const PAGE_NAME_DECOR = /[\u{1D400}-\u{1D7FF}\uFE00-\uFE0F\uFF00-\uFFEF\u2000-\u200F]/u;
-  const nameDetail = (s) => [...s].reduce((n, ch) => n + (ch !== ch.toLowerCase() ? 1 : 0) + (ch.normalize('NFD') !== ch ? 1 : 0), 0);
-  const pageNamesByKey = new Map();
-  for (const [name, written] of Object.entries(pageNames.creators || {})) {
-    const key = creatorKey(name);
-    const clean = String(written || '').trim().replace(/\s+/g, ' ');
-    if (!key || !clean || !PAGE_NAME_OK.test(clean) || PAGE_NAME_DECOR.test(clean)) continue;
-    if (creatorKey(clean) !== key) continue; // la page doit désigner le même créateur
-    pageNamesByKey.set(key, clean);
-  }
-  // Le nom le plus complet gagne : « SimsMaker » bat « simsmaker », « Northern Siberia Winds » bat « northern siberia winds ».
-  const spelling = (key, base) => {
-    const page = pageNamesByKey.get(key);
-    if (!page) return base;
-    if (!base) return page;
-    return nameDetail(page) > nameDetail(base) ? page : base;
-  };
-  const canonicalCache = new Map();
-  const canonical = (name) => {
-    if (!name || name === UNKNOWN) return '';
-    if (canonicalCache.has(name)) return canonicalCache.get(name);
-    const key = creatorKey(name);
-    const result = creatorNameOverrides.get(key) || spelling(key, canon.get(key) || '') || name;
-    canonicalCache.set(name, result);
-    return result;
-  };
+  const names = buildCreatorNames(catalog);
+  const canon = buildCreatorCanon(names);
+  const pageNamesByKey = buildPageNamesByKey(pageNames);
+  const canonical = createCanonical({ canon, pageNamesByKey, overrides: creatorNameOverrides });
 
   for (const c of catalog) {
     const it = Object.assign(blank(c.id), {
@@ -138,9 +106,9 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
       const remote = cleanUrl(c.previewUrl);
       it.images.push({ url: own, credit: c.previewCredit || '', ...(remote && remote !== own ? { remoteUrl: remote } : {}) });
     }
-    if (it.pageUrl) { it.platform = platformOf(it.pageUrl); byPage.set(key(it.pageUrl), it); }
+    if (it.pageUrl) { it.platform = platformOf(it.pageUrl); index.setPage(it.pageUrl, it); }
     items.set(it.id, it);
-    byName.set(norm(c.filename), it);
+    index.setName(c.filename, it);
   }
 
   const attach = (it, f) => {
@@ -148,7 +116,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     for (const id of thumbIdsFor(f, thumbsByInstance)) if (!it.thumbIds.includes(id)) it.thumbIds.push(id);
   };
   for (const f of files) {
-    let it = byName.get(norm(f.name));
+    let it = index.byName(f.name);
     if (!it) {
       const id = `file:${norm(f.name)}`;
       it = items.get(id);
@@ -180,35 +148,17 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     if (!it) continue;
     it.userPages = urls.map(cleanUrl).filter(Boolean);
     it.saved = true;
-    for (const u of it.userPages) byPage.set(key(u), it);
+    for (const u of it.userPages) index.setPage(u, it);
   }
   for (const e of entries) {
-    const known = e.sourceUrl ? byPage.get(key(e.sourceUrl)) : null;
+    const known = e.sourceUrl ? index.byPage(e.sourceUrl) : null;
     const it = known || items.get(e.id) || blank(e.id);
-    it.saved = true;
-    it.entry = e;
-    it.pinUrl = e.pinUrl || it.pinUrl;
-    it.tags = [...new Set([...it.tags, ...(e.tags || [])])];
-    it.addedAt = it.addedAt || (typeof e.addedAt === 'string' ? e.addedAt : '');
-    it.creator = it.creator || e.creator || '';
-    it.description = it.description || e.description || '';
-    if (cleanUrl(e.creatorAvatar)) it.creatorAvatar = cleanUrl(e.creatorAvatar);
-    if (cleanUrl(e.creatorPage)) {
-      it.creatorPage = cleanUrl(e.creatorPage);
-      if (!it.links.some((l) => cleanUrl(l.url) === it.creatorPage)) {
-        it.links = [...it.links, { kind: 'creator-profile', label: 'Profil du créateur', url: it.creatorPage }];
-      }
-    }
+    applyMeta(it, e, { pages, localImage, cleanUrl, linkTitle });
     if (!known) {
       Object.assign(it, { title: e.title === 'Sans titre' ? linkTitle(e) : e.title, creator: it.creator || e.creator, category: e.category, platform: e.platform,
         pageUrl: cleanUrl(e.sourceUrl), description: it.description || e.description || '' });
       it.userPages = (pages.get(it.id) || []).map(cleanUrl).filter(Boolean);
-      if (e.sourceUrl) byPage.set(key(e.sourceUrl), it);
-    }
-    const cover = localImage(e.coverUrl);
-    if (cover && !it.images.some((i) => i.url === cover)) {
-      const remoteCover = cleanUrl(e.coverUrl);
-      it.images.push({ url: cover, credit: e.pinUrl ? 'Pinterest' : '', ...(remoteCover && remoteCover !== cover ? { remoteUrl: remoteCover } : {}) });
+      if (e.sourceUrl) index.setPage(e.sourceUrl, it);
     }
     items.set(it.id, it);
   }
@@ -236,9 +186,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     it.source = !!it.pageUrl;
     // Pas la page du CC : la recherche du titre chez le créateur (Tumblr), sinon son profil.
     const profile = profiles.get(creatorKey(it.creator));
-    if (profile && !it.links.some((item) => PROFILE_KINDS.includes(item.kind) && cleanUrl(item.url) === profile)) {
-      it.links = [...it.links, { kind: 'creator-profile', label: 'Profil du créateur', url: profile }];
-    }
+    applyCreatorIdentity(it, profiles, cleanUrl);
     // Ces champs coûtent cher à calculer : sur Découvrir, seules les fiches affichées en ont besoin.
     const later = (name, make) => Object.defineProperty(it, name, {
       configurable: true, enumerable: true,

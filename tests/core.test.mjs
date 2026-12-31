@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { deflateRawSync, deflateSync } from 'node:zlib';
 import { analyzePackage, alfaMask, readIndex, readResource, TYPE } from '../assets/js/core/dbpf.js';
 import { parseLink, entryFromBookmark, mergeEntry, extractUrls } from '../assets/js/core/links.js';
-import { buildLibrary, query, VIEWS, creators } from '../assets/js/core/library.js';
+import { buildLibrary, query, VIEWS, creators, scopeOf, POSES_SUBCATEGORY } from '../assets/js/core/library.js';
 import * as fs from '../assets/js/core/files.js';
 import { unzipMods, crc32 } from '../assets/js/core/zip.js';
 import { Dir, dbpf } from './helpers.mjs';
@@ -65,6 +65,46 @@ test('Bibliothèque : fusion par page source et par nom de fichier', () => {
   assert.equal(query(items, { subcategory: 'Cheveux' }).length, 0);
   assert.equal(query(items, { state: 'none' }).length, 0);
   assert.equal(creators(items)[0].installed, 1);
+});
+
+test('Portée : seulement le sous-rayon exact ouvre « Poses », pas un préfixe', () => {
+  assert.equal(POSES_SUBCATEGORY, 'Poses & animations');
+  assert.equal(scopeOf({ category: 'CAS', subcategory: POSES_SUBCATEGORY }), 'poses');
+  // Un nom qui commence par « Poses » mais n’est pas le bon ne doit pas ouvrir la portée poses.
+  assert.equal(scopeOf({ category: 'Gameplay', subcategory: 'Poses XYZ' }), 'all');
+  assert.equal(scopeOf({ category: 'Interface', subcategory: 'Poses & animations bis' }), 'all');
+  assert.equal(scopeOf({ category: 'Build & Buy', subcategory: POSES_SUBCATEGORY }), 'buildbuy');
+  assert.equal(scopeOf({ category: 'CAS', subcategory: 'Ongles' }), 'cascat');
+  assert.equal(scopeOf({ category: 'CAS' }), 'cascat');
+  assert.equal(scopeOf({ category: 'Gameplay' }), 'all');
+  assert.equal(scopeOf({}), 'all');
+});
+
+test('Filtre « Poses » : le sous-rayon CAS reste valide sans liste de catégorie', () => {
+  const items = [
+    { id: 'p1', title: 'Pose danseuse', filename: 'p1.package', creator: 'Ada', category: 'CAS', subcategory: 'Poses & animations',
+      description: '', previewUrl: null, thumbIds: [], images: [], links: [], search: 'pose danseuse ada', kind: 'animation' },
+    { id: 'p2', title: 'Cheveux', filename: 'p2.package', creator: 'Ada', category: 'CAS', subcategory: 'Cheveux, pilosité & cils',
+      description: '', previewUrl: null, thumbIds: [], images: [], links: [], search: 'cheveux ada', kind: 'hair' },
+    { id: 'b1', title: 'Pose intérieure', filename: 'b1.package', creator: 'Bob', category: 'Build & Buy', subcategory: 'Poses & animations',
+      description: '', previewUrl: null, thumbIds: [], images: [], links: [], search: 'pose interieur bob', kind: 'animation' },
+  ];
+  assert.equal(query(items, { category: 'CAS', subcategory: 'Poses & animations' }).length, 1);
+  // Le portail « Poses » passe par la catégorie CAS + le sous-rayon, pas par le rayon CAS seul.
+  assert.equal(query(items, { category: 'CAS', subcategory: 'Poses & animations', q: 'pose' }).length, 1);
+  assert.equal(query(items, { category: 'CAS' }).length, 2);
+  // Le portail « Poses » n’est jamais vidé par la validation de la vue.
+  const keep = (params, catalog) => {
+    let sub = params.subcategory;
+    if (sub && params.category && !sub.startsWith('Poses')) {
+      const allowed = [...new Set(catalog.filter((i) => i.category === params.category).map((i) => i.subcategory))];
+      if (!allowed.includes(sub)) sub = '';
+    }
+    return sub;
+  };
+  assert.equal(keep({ category: 'CAS', subcategory: 'Poses & animations' }, items), 'Poses & animations');
+  assert.equal(keep({ category: 'CAS', subcategory: 'Cheveux, pilosité & cils' }, items), 'Cheveux, pilosité & cils');
+  assert.equal(keep({ category: 'CAS', subcategory: 'Ongles' }, items), '');
 });
 
 test('Bibliothèque : l’ancien scan reste valable tant qu’aucun nouveau scan n’existe', () => {

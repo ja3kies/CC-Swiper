@@ -18,6 +18,7 @@ import { track, routeName } from './js/core/analytics.js';
 import { startI18n } from './js/core/i18n.js';
 import * as secrets from './js/core/secrets.js';
 import { extractUrls, parseLink, withScheme, entryFromBookmark } from './js/core/links.js';
+
 import { parseLines } from './js/core/ndjson.js';
 
 const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine };
@@ -90,6 +91,7 @@ function render() {
     const want = path === 'boutique' && !params.source ? (params.q || '') : '';
     if (globalSearch.value !== want) globalSearch.value = want;
   }
+
   if (action && !before.isConnected) {
     const match = id ? `[data-id="${CSS.escape(id)}"]` : btnKey ? `[data-key="${CSS.escape(btnKey)}"]` : '';
     const same = (document.querySelector('dialog[open]') || document).querySelector(`[data-action="${CSS.escape(action)}"]${match}`);
@@ -299,6 +301,18 @@ const actions = {
   unlink: (el) => unlinkSource(el.dataset.id, el.dataset.url),
   'link-suggestion': (el) => linkSource(el.dataset.id, el.dataset.url),
   'clear-thumbs': () => conn.clearThumbs(),
+  'set-accent': (el) => {
+    const accent = el.dataset.accent;
+    if (!window.oobegaTheme || window.oobegaTheme.VALID_ACCENTS.indexOf(accent) < 0) return;
+    window.oobegaTheme.saveAccent(accent);
+    window.oobegaTheme.applyAccent(accent);
+    // Met à jour l'état visuel des cartes sans recharger la page.
+    for (const card of document.querySelectorAll('.accent-card')) {
+      const on = card.dataset.accent === accent;
+      card.setAttribute('aria-checked', String(on));
+      card.tabIndex = on ? 0 : -1;
+    }
+  },
   'lock-secrets': () => { secrets.lock(); render(); },
   'outfit-step': (el) => turn(el.dataset.slot, Number(el.dataset.dir)),
   'outfit-who': (el) => setWho(el.dataset.who),
@@ -530,7 +544,8 @@ function bindEvents() {
       });
       return;
     }
-    if (form.id === 'searchForm') { track('search', 'boutique'); location.hash = `#/boutique?q=${encodeURIComponent(new FormData(form).get('q'))}`; return; }
+    if (form.id === 'searchForm') { track('search', 'boutique'); const fd = new FormData(form); const params = new URLSearchParams({ q: fd.get('q') || '' });
+      location.hash = `#/boutique?${params}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();
       if (!name) return;
