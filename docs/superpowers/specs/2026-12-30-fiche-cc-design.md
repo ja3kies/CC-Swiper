@@ -29,4 +29,4 @@ La fiche d’un CC (fenêtre `?item=…`) sert à répondre à trois questions, 
 - `assets/styles.css` : bloc « V25 — Fiche CC » en fin de fichier, thème sombre et mobile compris.
 - `assets/js/core/i18n.js` : « Pages et liens » en anglais.
 - `tests/site_audit.test.mjs` : garde de structure.
-- `docs/PLAN-OOBEGA-V25.md`, `docs/PRD.md`, `DESIGN-SYSTEM.md`.
+- `docs/archive/PLAN-OOBEGA-V25.md`, `docs/PRD.md`, `DESIGN-SYSTEM.md`.
