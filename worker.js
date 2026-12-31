@@ -1,6 +1,6 @@
 // Relais de métadonnées et compteurs d’audience (Cloudflare Worker).
 // GET /api/meta?url=…  : lit les métadonnées d’une page publique connue, jamais la page.
-// POST /api/event     : range un compteur agrégé (événement + page), sans cookie ni contenu.
+// POST /api/event     : range un compteur agrégé (événement + page + langue), sans cookie ni contenu.
 import { parsePageMetadata } from './assets/js/core/page-meta.js';
 import { parseLink, safeUrl } from './assets/js/core/links.js';
 
@@ -13,6 +13,8 @@ const REQUEST_BUDGET_MS = 9000;
 const BLOGS = /\.(wordpress|blogspot)\.com$/;
 const EVENTS = new Set(['page_view', 'search', 'detail_open', 'favorite', 'error']);
 const ROUTES = new Set(['decouvrir', 'boutique', 'cabine', 'createurs', 'vault', 'mods', 'connexions', 'item', 'autre']);
+// Langue affichée (code à deux lettres) ; tout le reste compte comme « autre ».
+const LANGS = new Set(['fr', 'en', 'es', 'ko', 'ru', 'zh']);
 
 export function allowedTarget(raw) {
   if (typeof raw !== 'string' || !raw || raw.length > MAX_URL_LENGTH) return null;
@@ -122,10 +124,11 @@ async function recordEvent(request, env, reply) {
   try { data = JSON.parse(body); } catch { return reply({ error: 'événement invalide' }, 400); }
   const event = data && typeof data.e === 'string' ? data.e : '';
   const route = data && typeof data.r === 'string' ? data.r : '';
+  const lang = data && typeof data.l === 'string' && LANGS.has(data.l) ? data.l : 'autre';
   if (!EVENTS.has(event) || !ROUTES.has(route)) return reply({ error: 'événement refusé' }, 400);
   if (env.ANALYTICS && typeof env.ANALYTICS.writeDataPoint === 'function') {
     try {
-      env.ANALYTICS.writeDataPoint({ blobs: [event, route], indexes: [new Date().toISOString().slice(0, 10)], doubles: [] });
+      env.ANALYTICS.writeDataPoint({ blobs: [event, route, lang], indexes: [new Date().toISOString().slice(0, 10)], doubles: [] });
     } catch (error) {
       console.warn(JSON.stringify({ msg: 'analytics_write_failed', error: String(error) }));
     }

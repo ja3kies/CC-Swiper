@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lit les compteurs d’audience agrégés du Worker (Cloudflare Analytics Engine).
 
-Aucune donnée personnelle : la table ne contient que le jour, l’événement et la page.
+Aucune donnée personnelle : la table ne contient que le jour, l’événement, la page et la langue affichée.
 Les compteurs sont échantillonnés par Cloudflare ; SUM(_sample_interval) donne une estimation.
 
 Variables : CLOUDFLARE_ACCOUNT_ID et CLOUDFLARE_API_TOKEN (jeton avec la permission
@@ -27,9 +27,9 @@ SQL_URL = "https://api.cloudflare.com/client/v4/accounts/{account}/analytics_eng
 def build_sql(days: int) -> str:
     days = max(1, min(90, int(days)))
     return (
-        "SELECT blob1 AS event, blob2 AS route, SUM(_sample_interval) AS hits "
+        "SELECT blob1 AS event, blob2 AS route, blob3 AS lang, SUM(_sample_interval) AS hits "
         f"FROM {DATASET} WHERE timestamp >= NOW() - INTERVAL '{days}' DAY "
-        "GROUP BY event, route ORDER BY hits DESC LIMIT 50"
+        "GROUP BY event, route, lang ORDER BY hits DESC LIMIT 50"
     )
 
 
@@ -67,6 +67,7 @@ def query(days: int = 7, account: str = "", token: str = "", opener=urllib.reque
         out.append({
             "event": str(row.get("event", ""))[:40],
             "route": str(row.get("route", ""))[:40],
+            "lang": str(row.get("lang", ""))[:8],
             "hits": hits,
         })
     return out
@@ -77,10 +78,10 @@ def markdown(rows: list[dict], days: int) -> str:
         return f"Aucun événement enregistré depuis {days} jour(s).\n"
     lines = [
         f"### Audience Oobega — {days} derniers jours",
-        "", "| Événement | Page | Vue |", "| --- | --- | ---: |",
+        "", "| Événement | Page | Langue | Vue |", "| --- | --- | --- | ---: |",
     ]
     for row in rows:
-        lines.append(f"| {row['event']} | {row['route']} | {row['hits']} |")
+        lines.append(f"| {row['event']} | {row['route']} | {row.get('lang', '')} | {row['hits']} |")
     lines += ["", "Compteurs agrégés sans cookie ni adresse IP conservée (Cloudflare Analytics Engine)."]
     return "\n".join(lines) + "\n"
 
@@ -99,7 +100,7 @@ def main(argv=None) -> int:
         print(markdown(rows, args.days))
     elif rows:
         for row in rows:
-            print(f"{row['event']:12} {row['route']:12} {row['hits']}")
+            print(f"{row['event']:12} {row['route']:12} {row.get('lang', ''):5} {row['hits']}")
     else:
         print(f"Aucun événement enregistré depuis {args.days} jour(s).")
     return 0
