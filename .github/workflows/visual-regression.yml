@@ -112,5 +112,6 @@ jobs:
         with:
           name: visual-regression-${{ github.run_number }}
           path: .visual-regression/
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 14
