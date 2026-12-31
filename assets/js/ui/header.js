@@ -1,5 +1,4 @@
-// En-tête : état au défilement (capsule qui s’efface vers le bas, revient vers le haut),
-// menus de la capsule (rayons de la Boutique au survol, Réglages), rayon actif, badge du panier.
+// En-tête : header visible en permanence, ombre au scroll.
 import { $ } from './dom.js';
 
 export function bindHeader() {
@@ -10,7 +9,6 @@ export function bindHeader() {
   const setOpen = (item, on) => {
     if (on) {
       item.dataset.open = 'true';
-      header.classList.remove('is-hidden');
     } else item.removeAttribute('data-open');
     item.querySelector('[aria-haspopup]')?.setAttribute('aria-expanded', String(on));
   };
@@ -95,18 +93,13 @@ export function bindHeader() {
   });
   mark();
 
-  // Défilement : ombre au-delà de 6 px ; la capsule s’efface vers le bas après 140 px et revient dès que l’on remonte.
-  // Elle reste visible si un menu est ouvert ou si le focus est dans l’en-tête.
-  let lastY = Math.max(0, window.scrollY);
+  // Défilement : ombre au-delà de 6 px ; le header reste visible en permanence.
+  let lastY = 0;
   let ticking = false;
   const applyScroll = () => {
     ticking = false;
     const y = Math.max(0, window.scrollY);
     header.classList.toggle('is-scrolled', y > 6);
-    const busy = !!header.querySelector('.nav-item[data-open="true"]') || !!header.querySelector('.search:focus-within');
-    if (y < 140 || busy || calm() || !wide()) header.classList.remove('is-hidden');
-    else if (y > lastY + 2) header.classList.add('is-hidden');
-    else if (y < lastY - 2) header.classList.remove('is-hidden');
     lastY = y;
   };
   const onScroll = () => {
