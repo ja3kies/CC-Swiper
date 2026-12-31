@@ -1,0 +1,116 @@
+name: Visual regression
+
+on:
+  workflow_dispatch:
+    inputs:
+      refresh_baseline:
+        description: Rebuild the saved reference images (select main to refresh the shared baseline)
+        type: boolean
+        required: false
+        default: false
+  pull_request:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'assets/**'
+      - 'styles/**'
+      - '**/*.css'
+      - '*.html'
+      - '.github/workflows/visual-regression.yml'
+      - 'scripts/visual_regression.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-regression-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual-regression:
+    name: Capture and compare pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PLAYWRIGHT_DIR: ${{ github.workspace }}/.visual-playwright
+      BASELINE_SCOPE: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || (github.ref_name == 'main' && 'main' || format('branch-{0}', github.ref_name)) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        run: npm install --prefix "$PLAYWRIGHT_DIR" --no-save --no-audit --no-fund playwright@1.66.1
+
+      - name: Install Chromium and system dependencies
+        working-directory: ${{ github.workspace }}/.visual-playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Restore visual reference images
+        id: reference-cache
+        if: inputs.refresh_baseline != true
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .visual-regression/reference
+          key: visual-reference-${{ env.BASELINE_SCOPE }}-${{ github.run_id }}
+          restore-keys: |
+            visual-reference-main-
+            visual-reference-${{ env.BASELINE_SCOPE }}-
+
+      - name: Create baseline when none exists
+        id: baseline
+        run: |
+          if [ ! -f .visual-regression/reference/home/mobile-390-light.png ]; then
+            echo "No saved reference images found; capturing an initial baseline."
+            node scripts/visual_regression.mjs capture
+            echo "created=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Using the saved visual reference images."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compare current pages with reference images
+        run: node scripts/visual_regression.mjs compare
+
+      - name: Write visual changes to the job summary
+        if: always() && hashFiles('.visual-regression/comparison.json') != ''
+        env:
+          BASELINE_CREATED: ${{ steps.baseline.outputs.created }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const report = JSON.parse(fs.readFileSync('.visual-regression/comparison.json', 'utf8'));
+          const changed = report.results.filter((row) => row.changed);
+          const lines = ['## Visual regression'];
+          if (process.env.BASELINE_CREATED === 'true') lines.push('', 'Initial reference images were created in this run; there is no earlier baseline to compare against.');
+          if (changed.length) {
+            lines.push('', `Changed captures: **${changed.length}**`, '', '| Page | Variant | Pixel difference | Diff image |', '| --- | --- | ---: | --- |');
+            for (const row of changed) lines.push(`| ${row.label || row.page} | ${row.variant} | ${row.differencePercent}% | ${row.diffPath} |`);
+            console.log(`Visual changes detected in ${changed.length} capture(s):`);
+            for (const row of changed) console.log(`- ${row.label || row.page} / ${row.variant}: ${row.differencePercent}%`);
+          } else {
+            lines.push('', 'No visual changes detected in the available reference comparisons.');
+            console.log('No visual changes detected.');
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
+          NODE
+
+      - name: Save initial reference images
+        if: steps.reference-cache.outputs.cache-matched-key == '' || inputs.refresh_baseline == true
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .visual-regression/reference
+          key: visual-reference-${{ env.BASELINE_SCOPE }}-${{ github.run_id }}
+
+      - name: Upload captures and diff report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: visual-regression-${{ github.run_number }}
+          path: .visual-regression/
+          if-no-files-found: warn
+          retention-days: 14

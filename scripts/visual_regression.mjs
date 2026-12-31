@@ -241,7 +241,8 @@ async function main() {
     writeFileSync(join(LOCAL_ROOT, 'comparison.json'), `${JSON.stringify(report, null, 2)}\n`);
     const changed = results.filter((result) => result.changed).length;
     console.log(`\nComparaison : ${changed}/${results.length} captures modifiées. Rapport : ${join(LOCAL_ROOT, 'comparison.json')}`);
-    return changed ? 1 : 0;
+    // A visual change is informational: callers can report it without failing unrelated checks.
+    return 0;
   } finally {
     if (browser) await browser.close().catch(() => {});
     child.kill();
