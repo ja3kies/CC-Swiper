@@ -130,13 +130,13 @@ form .row > * { flex: 1 1 auto; }
 [data-nav][aria-current='true'] { background: var(--white); color: var(--ink); }
 .masthead :focus-visible { outline-color: var(--gem); }
 .masthead :is(.main-nav a, .connect-link, .cart-open):active { scale: .96; }
-.connect-link { padding: 8px 10px; background: none; border: 0; cursor: pointer; font-family: inherit; }.search { margin-left: auto; position: relative; flex: 0 0 190px; }
+.connect-link { padding: 8px 10px; background: none; border: 0; cursor: pointer; font-family: inherit; }.search { margin-left: auto; position: relative; flex: 0 0 190px; min-height: 40px; }
 .search > .icon { position: absolute; left: 13px; top: 11px; z-index: 2; color: var(--ink-soft); pointer-events: none; }
 .search input[type=search] { min-height: 40px; border-radius: 999px; padding: 0 58px 0 38px; border-color: transparent; color: var(--ink); font-size: 14px; }
 .search input::placeholder { color: var(--ink-soft); opacity: 1; }
 .search-hint { position: absolute; right: 10px; top: 50%; translate: 0 -50%; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-soft); font: 600 11px/1.4 var(--body); letter-spacing: .02em; pointer-events: none; opacity: 1; transition: opacity .18s; }
 .search:focus-within .search-hint, .search.busy .search-hint, .search input:not(:placeholder-shown) ~ .search-hint { opacity: 0; }
-.masthead .search:focus-within { flex-basis: 250px; flex-shrink: 0; }
+.masthead .search:focus-within { flex-shrink: 0; overflow: visible; z-index: 12; }
 .masthead .main-nav, .masthead .nav-item.settings { flex-shrink: 0; }
 .masthead .cart-open { transition: background-color .2s, scale .12s; }
 .masthead .cart-open:hover { background: #ffffff1f; }
@@ -153,12 +153,12 @@ form .row > * { flex: 1 1 auto; }
   .masthead .search input[type=search] { padding: 0; cursor: pointer; color: transparent; }
   .masthead .search input::placeholder { color: transparent; }
   .masthead .search-hint { display: none; }
-  .masthead .search:focus-within { flex-basis: 230px; flex-shrink: 0; }
+  .masthead .search:focus-within { flex: 0 0 44px; overflow: visible; z-index: 12; }
+  .masthead .search:focus-within input[type=search] { position: absolute; right: 0; top: 0; width: 230px; max-width: calc(100vw - 2 * var(--gutter) - 80px); padding: 0 44px 0 38px; cursor: text; color: var(--ink); }
+  .masthead .search:focus-within input::placeholder { color: var(--ink-soft); }
   .masthead .main-nav, .masthead .nav-item.settings { flex-shrink: 0; min-width: 0; }
   .masthead:focus-within .main-nav { display: none; }
   .masthead .main-nav a { white-space: nowrap; padding: 8px 8px; font-size: 13px; }
-  .masthead .search:focus-within input[type=search] { padding: 0 44px 0 38px; cursor: text; color: var(--ink); }
-  .masthead .search:focus-within input::placeholder { color: var(--ink-soft); }
 }
 @media (max-width: 1399px) {
   .masthead .connect-link { font-size: 13.5px; padding: 8px 8px; }
@@ -1784,13 +1784,14 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 /* Sous 1560 px le champ grandit vers la gauche : marge négative = place au repos inchangée, donc panier et
    Réglages ne bougent pas. Les onglets s'effacent en entier (toujours atteignables au clavier). */
 @media (min-width: 860px) and (max-width: 1559px) {
-  .masthead .search { --rest: 236px; transition: flex-basis .25s ease, margin-left .25s ease; }
-  .masthead .search:focus-within { flex: 0 0 380px; margin-left: calc(var(--rest) - 380px); position: relative; z-index: 12; }
+  .masthead .search { --rest: 236px; transition: flex-basis .25s ease; }
+  .masthead .search:focus-within { flex: 0 0 var(--rest); position: relative; z-index: 12; overflow: visible; }
+  .masthead .search:focus-within input[type=search] { position: absolute; right: 0; top: 0; width: 380px; max-width: calc(100vw - 2 * var(--gutter) - 80px); }
   .masthead .main-nav { transition: opacity .15s; }
   .masthead:has(.search:focus-within) .main-nav { opacity: 0; pointer-events: none; }
 }
 @media (min-width: 860px) and (max-width: 1199px) { .masthead .search { --rest: 44px; } }
-@media (min-width: 1560px) { .masthead .search:focus-within { flex-basis: 380px; } }
+@media (min-width: 1560px) { .masthead .search { --rest: 236px; } .masthead .search:focus-within { flex: 0 0 var(--rest); position: relative; z-index: 12; overflow: visible; } .masthead .search:focus-within input[type=search] { position: absolute; right: 0; top: 0; width: 380px; } }
 @media (min-width: 860px) {
   .masthead .main-nav { gap: clamp(0px, calc((100vw - 1100px) * .06), 20px); }
   .masthead .main-nav a[data-nav] { padding-inline: clamp(8px, calc((100vw - 1000px) * .05), 18px); }
