@@ -1,0 +1,18 @@
+{
+  "extName": { "message": "Save to Oobega" },
+  "extDescription": { "message": "Send the CC page (and its metadata) to your Oobega vault. Batch possible. Downloads nothing." },
+  "launcher": { "message": "Save to Oobega" },
+  "panelAriaLabel": { "message": "Save to Oobega" },
+  "close": { "message": "Close" },
+  "creatorUnknown": { "message": "Creator not detected" },
+  "keepPage": { "message": "Save this page" },
+  "statusOpening": { "message": "Oobega opens in a new tab. Check, then add to the vault." },
+  "metadataMissing": { "message": "No metadata detected on this page: only the URL will be sent. You can complete it in Oobega." },
+  "linksFound": { "message": "Links found on this page ($1)" },
+  "keepLinks": { "message": "Save the $1 links" },
+  "keepLink": { "message": "Save the link" },
+  "batchSentOne": { "message": "1 link sent to Oobega. Confirm in the new tab." },
+  "batchSentMany": { "message": "$1 links sent to Oobega. Confirm in the new tab." },
+  "popupBlocked": { "message": "Allow pop-up windows for Oobega, then try again." },
+  "noResponse": { "message": "Oobega did not respond. Check that the new tab is open, then try again." }
+}
