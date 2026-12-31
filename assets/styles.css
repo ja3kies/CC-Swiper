@@ -892,7 +892,8 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
 .quickstart strong { font: 700 19px/1.2 var(--display); }
 .quickstart span { color: var(--ink-soft); font-size: 14px; }
 .discover .shelf { margin-bottom: var(--s7); }
-.discover .reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s cubic-bezier(.2, .8, .2, 1); }
+.discover .reveal { transition: opacity .5s ease, transform .5s cubic-bezier(.2, .8, .2, 1); }
+.js .discover .reveal:not(.in) { opacity: 0; transform: translateY(12px); }
 .discover .reveal.in { opacity: 1; transform: translateY(0); }
 .discover .rail-wrap { position: relative; }
 .discover .rail-wrap::before, .discover .rail-wrap::after { content: ''; position: absolute; top: 0; bottom: 0; width: 44px; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
