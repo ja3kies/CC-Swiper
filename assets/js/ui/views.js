@@ -458,25 +458,24 @@ export const shop = (remote) => ({
   },
   update(p) {
     if (p.source) return remote.update(p);
-    // Les champs suivent l’adresse (retour arrière, liens), sauf celui en cours de saisie.
-    // Un filtre réglé se voit : son libellé et son champ prennent l’accent.
-    for (const el of document.querySelectorAll('.shop-filters [data-param]')) {
-      if (el !== document.activeElement) {
-        if (el.type === 'checkbox') el.checked = !!p[el.dataset.param]; else el.value = p[el.dataset.param] || '';
-      }
-      const active = el.type === 'checkbox' ? el.checked : !!p[el.dataset.param];
-      el.closest('label')?.classList.toggle('is-set', active);
-    }
     const params = { ...p };
     const items = catalogueItems();
-    // Un sous-rayon qui n'existe pas dans le rayon choisi est retiré : l'adresse et l'affichage doivent dire la même chose.
-    // « Poses & animations » est un sous-rayon comme les autres : il figure dans la liste de CAS.
+    // Un sous-rayon qui n'existe pas dans le rayon choisi est retiré avant
+    // de mettre à jour les contrôles, pour que URL, liste et filtre concordent.
     if (params.subcategory && params.category) {
       const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory').filter(isUserSubcategory);
       if (!allowed.includes(params.subcategory)) params.subcategory = '';
     }
-    // L'adresse suit les filtres retenus : on remplace l'entrée, sans ajouter d'entrée d'historique.
     if (params.subcategory !== p.subcategory) history.replaceState(history.state, '', link({ subcategory: params.subcategory, n: '' }, 'boutique'));
+    // Les champs suivent l’adresse (retour arrière, liens), sauf celui en cours de saisie.
+    // Un filtre réglé se voit : son libellé et son champ prennent l’accent.
+    for (const el of document.querySelectorAll('.shop-filters [data-param]')) {
+      if (el !== document.activeElement) {
+        if (el.type === 'checkbox') el.checked = !!params[el.dataset.param]; else el.value = params[el.dataset.param] || '';
+      }
+      const active = el.type === 'checkbox' ? el.checked : !!params[el.dataset.param];
+      el.closest('label')?.classList.toggle('is-set', active);
+    }
     set($('#shopActive'), activeChips(params));
     let rows = query(items, params);
     if (params.trend) {
