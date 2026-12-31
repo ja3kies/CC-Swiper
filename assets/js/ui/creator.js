@@ -16,7 +16,7 @@ function paint(name) {
       <button type="button" class="btn small" data-action="creator-unlink" data-url="${url}" aria-label="Retirer la page ${siteOf(url).name} de ce créateur">Retirer la page</button></li>`)}</ul>`
     : html`<p class="note">Aucun lien ajouté par toi.</p>`);
 }
-export function openCreator(name) {
+export function openCreator(name, { addPage = false } = {}) {
   const dialog = $('#creatorDialog');
   dialog.dataset.name = name;
   $('#creatorTitle').textContent = name;
@@ -25,6 +25,12 @@ export function openCreator(name) {
   $('#creatorRenameBox').open = false;
   paint(name);
   if (!dialog.open) dialog.showModal();
+  // Chemin court : « Ajouter sa page » ouvre la fenêtre, curseur déjà dans le champ du lien.
+  if (addPage) {
+    const input = $('#creatorUrl');
+    input.focus({ preventScroll: true });
+    input.scrollIntoView?.({ block: 'nearest' });
+  }
 }
 async function save(name, urls) {
   forget(name);
@@ -34,17 +40,23 @@ async function save(name, urls) {
   await changed();
   paint(name);
 }
-export async function addCreatorLink(form) {
-  // Le formulaire de la page créateur porte son nom ; celui de la fenêtre l’emprunte à la fenêtre.
-  const name = form.dataset.name || $('#creatorDialog').dataset.name;
-  const profileUrl = creatorProfileUrl(withScheme(new FormData(form).get('url')), true);
-  if (!profileUrl) return toast('Cette adresse ne ressemble pas à une page de profil créateur. Colle sa page publique, pas une page de téléchargement.');
+/* Ajoute une page publique à un créateur. Renvoie null si l’adresse n’est pas une page de profil. */
+export async function addCreatorPage(name, value) {
+  const profileUrl = creatorProfileUrl(withScheme(value), true);
+  if (!profileUrl) { toast('Cette adresse ne ressemble pas à une page de profil créateur. Colle sa page publique, pas une page de téléchargement.'); return null; }
   const current = pagesOf(state.creatorPages, name);
-  if (current.includes(profileUrl)) { form.reset(); return toast('Cette page créateur est déjà liée.'); }
-  form.reset();
+  if (current.includes(profileUrl)) { toast('Cette page créateur est déjà liée.'); return { name, url: profileUrl, existing: true }; }
   // Le dernier ajouté passe devant : c’est lui que ses CC utilisent.
   await save(name, [profileUrl, ...current.filter((u) => u !== profileUrl)].slice(0, 6));
   toast('Page ajoutée à tous ses CC sans page.');
+  return { name, url: profileUrl, existing: false };
+}
+export async function addCreatorLink(form) {
+  // Le formulaire de la page créateur porte son nom ; celui de la fenêtre l’emprunte à la fenêtre.
+  const name = form.dataset.name || $('#creatorDialog').dataset.name;
+  const result = await addCreatorPage(name, new FormData(form).get('url'));
+  if (result) { form.reset(); form.closest('dialog')?.close(); }
+  return result;
 }
 export async function removeCreatorLink(url, from) {
   const name = from || $('#creatorDialog').dataset.name;

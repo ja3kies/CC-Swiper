@@ -743,6 +743,32 @@ body:has(dialog[open]) { overflow: hidden; }
 .maker-links form { margin-top: var(--s2); }
 .maker-links .row { display: flex; gap: var(--s2); } .maker-links input { flex: 1; min-width: 0; }
 .maker-links .path { overflow-wrap: anywhere; }
+/* Chemin court sur mobile : « Ajouter sa page » visible en tête de la fiche créateur. */
+.maker-head .row [data-action='creator-add-page'] { order: -1; }
+/* Partage natif du téléphone : page d’arrivée et ajout d’un bouton. */
+.share-arrival { max-width: 680px; }
+.share-form, .share-card { display: grid; gap: var(--s4); padding: var(--s4); background: var(--white); border: 1px solid var(--line); border-radius: 20px; }
+.share-preview { display: flex; align-items: center; gap: var(--s4); min-width: 0; }
+.share-photo { flex: none; display: grid; place-items: center; width: 96px; height: 96px; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--cobalt); font-size: 32px; }
+.share-photo img { width: 100%; height: 100%; object-fit: cover; }
+.share-meta { display: grid; gap: 2px; min-width: 0; }
+.share-meta strong { font: 700 19px/1.2 var(--display); overflow-wrap: anywhere; }
+.share-meta small { color: var(--ink-soft); }
+.share-kind { display: grid; gap: var(--s2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.share-kind legend { margin-bottom: var(--s2); padding: 0; font-weight: 600; }
+.share-option { display: flex; align-items: flex-start; gap: var(--s3); min-height: 44px; padding: var(--s3); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; }
+.share-option:has(input:checked) { border-color: var(--cobalt); box-shadow: 0 0 0 1px var(--cobalt); }
+.share-option input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--cobalt); }
+.share-option span { display: grid; gap: 2px; }
+.share-option small { color: var(--ink-soft); font-size: 13px; }
+.share-name { display: grid; gap: var(--s2); font-weight: 600; }
+.share-form .row { flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .maker-head .row [data-action='creator-add-page'] { flex: 1 1 100%; justify-content: center; }
+  .share-form .row { display: grid; grid-template-columns: 1fr; }
+  .share-form .row .btn { width: 100%; justify-content: center; }
+  .share-photo { width: 72px; height: 72px; }
+}
 /* Public : Tous, Femme, Homme, Enfant. */
 .who { margin-bottom: var(--s3); } .who span { font-weight: 400; font-variant-numeric: tabular-nums; }
 #makerCC h2 { margin-bottom: var(--s3); }
