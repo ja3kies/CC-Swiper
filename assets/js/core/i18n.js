@@ -20,7 +20,8 @@ export function detectLanguage(languages) {
   return FALLBACK;
 }
 
-export const isSupported = (code) => SUPPORTED.includes(String(code || '').toLowerCase());
+// « fr-FR » et « fr » désignent la même langue : on garde la principale.
+export const isSupported = (code) => SUPPORTED.includes(String(code || '').toLowerCase().split('-')[0]);
 
 let lang = 'fr';
 export const getLang = () => lang;
@@ -47,6 +48,13 @@ const EN = {
   'Connexions': 'Connections',
   'Réglages': 'Settings',
   'Mode sombre': 'Dark mode',
+  'Apparence': 'Appearance',
+  'Choisis la couleur d’accent du site. Le changement s’applique tout de suite.': 'Choose the site accent color. The change applies right away.',
+  'Violet et lime': 'Violet and lime',
+  'Bleu roi et ambre': 'Royal blue and amber',
+  'Framboise et menthe': 'Raspberry and mint',
+  'Bouton': 'Button',
+  'Pastille': 'Badge',
   'Rayons': 'Sections',
   'Navigation principale': 'Main navigation',
   'Chercher un CC…': 'Search for CC…',
@@ -60,6 +68,8 @@ const EN = {
   'Connexions et réglages': 'Connections and settings',
   'Créer un Sim': 'Create a Sim',
   'Construire et acheter': 'Build & Buy',
+  'Tous les CC': 'All CC',
+  'CAS et poses': 'CAS & Poses',
   'Ouverture du coffre…': 'Opening your vault…',
   'Toujours rien ? Recharge la page. Si tu as ouvert le fichier par double-clic, passe par le site en ligne : un navigateur ne lance pas l’application depuis un dossier.': 'Still nothing? Reload the page. If you opened the file by double-clicking, use the online site: a browser cannot start the app from a folder.',
   'Trouve, range et installe tes CC Sims 4. Tout reste dans ton navigateur.': 'Find, sort and install your Sims 4 CC. Everything stays in your browser.',
@@ -541,7 +551,8 @@ const EN = {
 const DICTS = { en: EN, ko: KO, ru: RU, zh: ZH, es: ES };
 
 const num = (raw) => Number(String(raw).replace(/[\u00a0\u202f\s,.]/g, ''));
-const plural = (raw, one, other) => `${raw.trim()} ${num(raw) > 1 ? other : one}`;
+// Zéro prend le pluriel en anglais (« 0 items ») : seul 1 est au singulier.
+const plural = (raw, one, other) => `${raw.trim()} ${num(raw) === 1 ? one : other}`;
 const ruPlural3 = (raw, one, few, many) => {
   const nn = num(raw);
   if (nn % 10 === 1 && nn % 100 !== 11) return one;
@@ -612,18 +623,18 @@ RULES_EN.pop();
 
 /* Règles espagnol. */
 const RULES_ES = [
-  [/^([\d\u00a0\u202f ,.]+) pièces?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'piezas' : 'pieza'}`],
-  [/^([\d\u00a0\u202f ,.]+) créateurs?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'creadores' : 'creador'}`],
-  [/^([\d\u00a0\u202f ,.]+) fichiers?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'archivos' : 'archivo'}`],
-  [/^([\d\u00a0\u202f ,.]+) résultats?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'resultados' : 'resultado'}`],
-  [/^([\d\u00a0\u202f ,.]+) téléchargements?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'descargas' : 'descarga'}`],
+  [/^([\d\u00a0\u202f ,.]+) pièces?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'pieza' : 'piezas'}`],
+  [/^([\d\u00a0\u202f ,.]+) créateurs?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'creador' : 'creadores'}`],
+  [/^([\d\u00a0\u202f ,.]+) fichiers?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'archivo' : 'archivos'}`],
+  [/^([\d\u00a0\u202f ,.]+) résultats?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'resultado' : 'resultados'}`],
+  [/^([\d\u00a0\u202f ,.]+) téléchargements?$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'descarga' : 'descargas'}`],
   [/^([\d\u00a0\u202f ,.]+) choix$/, (m, n) => `${n.trim()} opciones`],
   [/^([\d\u00a0\u202f ,.]+) dans ton jeu$/, (m, n) => `${n.trim()} en tu juego`],
-  [/^([\d\u00a0\u202f ,.]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'piezas' : 'pieza'} en tu baúl`],
-  [/^, ([\d\u00a0\u202f ,.]+) pièces? à télécharger\.$/, (m, n) => `, ${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'piezas' : 'pieza'} para descargar.`],
+  [/^([\d\u00a0\u202f ,.]+) pièces? dans ton coffre$/, (m, n) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'pieza' : 'piezas'} en tu baúl`],
+  [/^, ([\d\u00a0\u202f ,.]+) pièces? à télécharger\.$/, (m, n) => `, ${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'pieza' : 'piezas'} para descargar.`],
   [/^Voir ([\d\u00a0\u202f ,.]+) de plus$/, (m, n) => `Ver ${n.trim()} más`],
   [/^Filtrer et trier \((\d+)\)$/, (m, n) => `Filtrar y ordenar (${n})`],
-  [/^(.+?) résultats? pour « (.+) »$/, (m, n, q) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) > 1 ? 'resultados' : 'resultado'} para “${q}”`],
+  [/^(.+?) résultats? pour « (.+) »$/, (m, n, q) => `${n.trim()} ${Number(String(n).replace(/[\u00a0\u202f\s,]/g, '')) === 1 ? 'resultado' : 'resultados'} para “${q}”`],
   [/^Résultats proches de « (.+) » : (.+)$/, (m, q, rest) => `Resultados cercanos a “${q}”: ${rest}`],
   [/^dans (.+)$/, (m, where) => `en ${where}`],
   [/^Image : (.+)$/, (m, credit) => `Imagen: ${credit}`],
@@ -966,7 +977,9 @@ export function startI18n(win = globalThis) {
   const query = new URLSearchParams(win.location?.search || '').get('lang');
   let stored = '';
   try { stored = win.localStorage?.getItem(STORAGE_KEY) || ''; } catch { /* navigation privée */ }
-  const chosen = isSupported(query) ? query.toLowerCase() : isSupported(stored) ? stored.toLowerCase()
+  // On garde la langue principale (« fr-FR » → « fr ») : le dictionnaire et le pluriel en ont besoin.
+  const primary = (code) => String(code || '').toLowerCase().split('-')[0];
+  const chosen = isSupported(query) ? primary(query) : isSupported(stored) ? primary(stored)
     : detectLanguage(nav.languages && nav.languages.length ? [...nav.languages] : [nav.language || '']);
   lang = chosen;
   if (!win.document) return lang;
