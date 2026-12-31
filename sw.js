@@ -2,13 +2,13 @@
 // jamais les réponses des plateformes (CurseForge l’interdit, et elles sont personnelles).
 // Exception : une adresse d’asset avec ?v=empreinte (morceaux du catalogue) ou une image d’aperçu
 // au nom empreinté ne change jamais de contenu → cache d’abord (à la demande, sans préchargement en bloc).
-const CACHE = 'oobega-v248013724930928';
+const CACHE = 'oobega-v181510714610225';
 const ASSETS_DIR = new URL('./assets/', self.registration.scope).pathname;
 const ASSETS = ['./', './index.html', './confidentialite.html', './signaler.html', './manifest.webmanifest', './assets/styles.css', './assets/theme.js', './assets/app.js', './assets/icon.svg', './assets/signaler.js', './assets/catalogue-manifest.json',
    './assets/fonts/dmsans.woff', './assets/fonts/poppins.woff', './assets/brand/oobega-icon-192.png', './assets/brand/oobega-mark.svg', './assets/preview-cache.json', './assets/creator-pages.json',
   ...['bookmark', 'error', 'filter', 'refresh', 'searching', 'settings', 'success', 'upload'].map((n) => `./assets/brand/emotes/emote-${n}.svg`),
   './assets/brand/emotes/emote-error-spin.svg', './assets/brand/emotes/emote-refresh-spin.svg',
-  ...['analytics', 'i18n', 'i18n-ko', 'i18n-ru', 'i18n-zh', 'i18n-es', 'coffre', 'discover', 'kind', 'sites', 'secrets', 'outfit', 'dbpf', 'db', 'files', 'library', 'links', 'ndjson', 'page-meta', 'zip', 'creator-canon', 'catalog-index', 'entry-enrich'].map((n) => `./assets/js/core/${n}.js`),
+  ...['analytics', 'i18n', 'i18n-ko', 'i18n-ru', 'i18n-zh', 'i18n-es', 'coffre', 'discover', 'kind', 'sites', 'secrets', 'outfit', 'dbpf', 'db', 'files', 'library', 'links', 'ndjson', 'page-meta', 'zip', 'creator-canon', 'catalog-index', 'entry-enrich', 'mod-inventory'].map((n) => `./assets/js/core/${n}.js`),
   ...['curseforge', 'http', 'nexus', 'raindrop'].map((n) => `./assets/js/connectors/${n}.js`),
   ...['cabine', 'cart', 'suggest', 'header', 'coffre', 'card', 'connections', 'detail', 'creator', 'dom', 'hero-controller', 'migrations', 'mods', 'remote', 'state', 'store', 'views'].map((n) => `./assets/js/ui/${n}.js`)];
 
