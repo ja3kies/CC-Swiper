@@ -187,7 +187,6 @@ test('views.js: coffre vide masque filtres', () => {
   assert.ok(v.includes("$('.vault-tools').hidden = bare;"));
 });
 
-
 test('aucun marqueur de conflit dans les fichiers texte suivis', () => {
   const lsFiles = execSync('git ls-files', { encoding: 'utf-8' });
   const trackedFiles = lsFiles.split('\n').filter((f) => f && !f.startsWith('.') && !f.includes('node_modules') && f !== 'tests/integrity.test.mjs');
