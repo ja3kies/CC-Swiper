@@ -248,7 +248,7 @@ main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; bor
 .shop-result-head strong { font-family: var(--display); font-size: 22px; letter-spacing: -.02em; }
 .shop-result-head .note { margin: 0; }
 /* Un filtre réglé se voit : son libellé et son champ prennent l’accent. */
-.shop-filters label.is-set { color: var(--cobalt-dark); }
+.shop-filters label.is-set { color: var(--cobalt); }
 .shop-filters label.is-set > select, .shop-filters label.is-set > input[type=search] { border-color: var(--cobalt); background-color: #f5f0ff; box-shadow: 0 0 0 3px #6324e61f; }
 /* Légende des losanges d’état. */
 .state-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: var(--s4) 0 0; padding-top: var(--s3); border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-soft); }
@@ -1499,7 +1499,7 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 .nav-item.has-menu > .nav-menu a::after { content: '→'; position: static; inset: auto; width: auto; height: auto; border-radius: 0; background: none; scale: none; transform: none; opacity: .35; font-weight: 500; line-height: 1; transition: translate .2s var(--ease-out), opacity .2s; }
 .nav-item.has-menu > .nav-menu a:hover, .nav-item.has-menu > .nav-menu a:focus-visible { background: var(--paper); color: var(--ink); }
 .nav-item.has-menu > .nav-menu a:hover::after, .nav-item.has-menu > .nav-menu a:focus-visible::after { opacity: 1; translate: 3px 0; }
-.nav-item.has-menu > .nav-menu a[aria-current='true'] { background: #6324e61a; color: var(--cobalt-dark); }
+.nav-item.has-menu > .nav-menu a[aria-current='true'] { background: #6324e61a; color: var(--cobalt); }
 .nav-item.has-menu > .nav-menu a[aria-current='true']::after { opacity: .8; }
 .nav-item.has-menu > .nav-menu a:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -2px; }
 :root[data-theme='dark'] .nav-item.has-menu > .nav-menu {
