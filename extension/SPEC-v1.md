@@ -30,7 +30,7 @@ Pour un lot : liste d'URLs avec titre et image.
 - Sélecteurs dépendants de la structure des sites ; peuvent casser sans préavis.
 - Pages dynamiques (SPA) : la détection peut être incomplète au premier rendu.
 - Aucun téléchargement : les fichiers restent chez le créateur.
-- UI en français uniquement en v1.
+- UI bilingue FR/EN en v1, selon la langue du navigateur (chrome.i18n/_locales).
 
 ## Tests manuels requis sur les vrais sites
 

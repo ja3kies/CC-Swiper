@@ -3,6 +3,16 @@
 // Rien n’est téléchargé, aucune attente ni publicité n’est contournée.
 const APP = 'https://ja3kies.github.io/CC-Swiper/';
 const APP_ORIGIN = new URL(APP).origin;
+const i18nApi = (typeof chrome !== 'undefined' && chrome.i18n)
+  || (typeof browser !== 'undefined' && browser.i18n)
+  || null;
+const t = (key, ...subs) => {
+  if (i18nApi && typeof i18nApi.getMessage === 'function') {
+    const msg = i18nApi.getMessage(key, subs.length ? subs : undefined);
+    if (msg) return msg;
+  }
+  return key;
+};
 
 const clean = (value) => String(value || '').replace(/\s+/g, ' ').trim();
 const abs = (value) => {
@@ -237,7 +247,7 @@ function sendSingle(item) {
 function sendBatch(items, status) {
   if (!items.length) return;
   const win = window.open(`${APP}#/ajouter?batch=1`, '_blank', 'noopener');
-  if (!win) { status.textContent = 'Autorise les fenêtres pop-up pour Oobega, puis réessaie.'; return; }
+  if (!win) { status.textContent = t('popupBlocked'); return; }
   let sent = false;
   const onMessage = (event) => {
     if (event.origin !== APP_ORIGIN || event.source !== win) return;
@@ -245,13 +255,13 @@ function sendBatch(items, status) {
     sent = true;
     win.postMessage({ type: 'oobega-batch', items }, APP_ORIGIN);
     removeEventListener('message', onMessage);
-    status.textContent = `${items.length} lien${items.length > 1 ? 's' : ''} envoyé${items.length > 1 ? 's' : ''} à Oobega. Confirme dans le nouvel onglet.`;
+    status.textContent = items.length > 1 ? t('batchSentMany', items.length) : t('batchSentOne');
   };
   addEventListener('message', onMessage);
   setTimeout(() => {
     if (sent) return;
     removeEventListener('message', onMessage);
-    status.textContent = 'Oobega n’a pas répondu. Vérifie que le nouvel onglet est ouvert, puis réessaie.';
+    status.textContent = t('noResponse');
   }, 15000);
 }
 
@@ -298,8 +308,8 @@ shadow.append(el('style', {}, `
   .status { margin: 8px 0 0; min-height: 1.2em; font-size: 12px; }
 `));
 
-const launcher = el('button', { type: 'button', class: 'launcher', 'aria-expanded': 'false' }, 'Garder dans Oobega');
-const panel = el('div', { class: 'panel', role: 'dialog', 'aria-label': 'Garder dans Oobega' });
+const launcher = el('button', { type: 'button', class: 'launcher', 'aria-expanded': 'false' }, t('launcher'));
+const panel = el('div', { class: 'panel', role: 'dialog', 'aria-label': t('panelAriaLabel') });
 const wrap = el('div', { class: 'wrap' }, launcher, panel);
 shadow.append(wrap);
 
@@ -307,22 +317,22 @@ function openPanel() {
   const page = readPage();
   const found = collectLinks();
   const status = el('p', { class: 'status', role: 'status' });
-  const close = el('button', { type: 'button', class: 'x', 'aria-label': 'Fermer' }, '×');
+  const close = el('button', { type: 'button', class: 'x', 'aria-label': t('close') }, '×');
   close.addEventListener('click', () => { panel.classList.remove('open'); launcher.setAttribute('aria-expanded', 'false'); });
-  const head = el('div', { class: 'head' }, el('strong', {}, 'Garder dans Oobega'), close);
+  const head = el('div', { class: 'head' }, el('strong', {}, t('launcher')), close);
   const preview = el('div', { class: 'page' },
     page.cover ? el('img', { class: 'thumb', alt: '', src: page.cover }) : null,
-    el('span', {}, el('strong', {}, page.title), el('small', {}, page.creator || 'Créateur non détecté')));
-  const keepPage = el('button', { type: 'button', class: 'btn' }, 'Garder cette page');
+    el('span', {}, el('strong', {}, page.title), el('small', {}, page.creator || t('creatorUnknown'))));
+  const keepPage = el('button', { type: 'button', class: 'btn' }, t('keepPage'));
   keepPage.addEventListener('click', (event) => {
     if (!event.isTrusted) return;
     sendSingle(readPage());
-    status.textContent = 'Oobega s’ouvre dans un nouvel onglet. Vérifie puis ajoute au coffre.';
+    status.textContent = t('statusOpening');
   });
   const detected = (page.title && page.title !== 'Sans titre') || page.creator || page.cover;
   const parts = [head, preview, keepPage];
   if (!detected) {
-    parts.splice(2, 0, el('p', { class: 'status', role: 'status' }, 'Métadonnées non détectées sur cette page : seule l’URL sera envoyée. Tu pourras compléter dans Oobega.'));
+    parts.splice(2, 0, el('p', { class: 'status', role: 'status' }, t('metadataMissing')));
   }
   if (found.length) {
     parts.push(el('hr', { class: 'sep' }));
@@ -335,10 +345,10 @@ function openPanel() {
       return el('li', {}, el('label', {}, box, el('span', {},
         el('strong', {}, item.title || item.url), el('small', {}, hostName))));
     }));
-    const batchBtn = el('button', { type: 'button', class: 'btn alt' }, `Garder les ${found.length} liens`);
+    const batchBtn = el('button', { type: 'button', class: 'btn alt' }, t('keepLinks', found.length));
     const refresh = () => {
       const n = boxes.filter((b) => b.box.checked).length;
-      batchBtn.textContent = n > 1 ? `Garder les ${n} liens` : `Garder le lien`;
+      batchBtn.textContent = n > 1 ? t('keepLinks', n) : t('keepLink');
       batchBtn.disabled = n === 0;
     };
     for (const b of boxes) b.box.addEventListener('change', refresh);
@@ -347,7 +357,7 @@ function openPanel() {
       const items = boxes.filter((b) => b.box.checked).map((b) => b.item);
       sendBatch(items, status);
     });
-    parts.push(el('p', { class: 'label' }, `Liens trouvés sur cette page (${found.length})`), list, batchBtn);
+    parts.push(el('p', { class: 'label' }, t('linksFound', found.length)), list, batchBtn);
   }
   parts.push(status);
   panel.replaceChildren(...parts);
