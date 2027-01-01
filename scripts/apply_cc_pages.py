@@ -19,11 +19,27 @@ def matches_title(title, entry):
     return re.fullmatch(rf"{piece}{OPTIONAL_VARIANT.pattern}", value, re.IGNORECASE) is not None
 
 
-def apply(record, entries):
+def load_aliases():
+    path = Path(__file__).resolve().parent / "creator-aliases.json"
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return data.get("aliases") or {}
+
+
+def same_creator(left, right, aliases):
+    if left == right:
+        return True
+    target = (aliases.get(left) or {}).get("creator")
+    return bool(target) and target == right
+
+
+def apply(record, entries, aliases=None):
     """Attach the first exact creator/title mapping; return whether data changed."""
+    aliases = aliases or {}
     links = record.setdefault("links", [])
     for entry in entries:
-        if record.get("creator") != entry.get("creator") or not matches_title(record.get("title"), entry):
+        if not same_creator(record.get("creator"), entry.get("creator"), aliases) or not matches_title(record.get("title"), entry):
             continue
         url = entry.get("url", "")
         if any(link.get("kind") == "cc-page" and link.get("url") == url for link in links):
@@ -56,6 +72,7 @@ def validate_entries(entries):
 def main():
     entries = json.loads((ROOT / "scripts" / "cc-pages.json").read_text(encoding="utf-8"))
     validate_entries(entries)
+    aliases = load_aliases()
     total = 0
     for path in sorted((ROOT / "assets").glob("catalogue-[0-9][0-9].ndjson")):
         lines = path.read_text(encoding="utf-8").splitlines()
@@ -64,7 +81,7 @@ def main():
             if not line.strip():
                 continue
             record = json.loads(line)
-            if apply(record, entries):
+            if apply(record, entries, aliases):
                 lines[index] = json.dumps(record, ensure_ascii=False, separators=(",", ":"))
                 changed += 1
         if changed:

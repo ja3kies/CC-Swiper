@@ -17,7 +17,37 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MAPPING = ROOT / "scripts" / "creator-profiles.json"
+ALIASES = ROOT / "scripts" / "creator-aliases.json"
 ALLOWED_KINDS = {"creator-profile", "creator-shop", "creator-downloads"}
+
+
+def load_aliases():
+    if not ALIASES.exists():
+        return {}
+    data = json.loads(ALIASES.read_text(encoding="utf-8"))
+    return {key: entry for key, entry in (data.get("aliases") or {}).items()
+            if isinstance(entry, dict) and entry.get("creator")}
+
+
+def resolve_profiles(profiles, aliases=None):
+    """Range les profils sous le nom du catalogue ; un alias réutilise le nom du créateur."""
+    aliases = aliases or {}
+    merged = {}
+    seen = {}
+    for key, links in profiles.items():
+        target = (aliases.get(key) or {}).get("creator", key)
+        rows = merged.setdefault(target, [])
+        keys = seen.setdefault(target, set())
+        for link in links if isinstance(links, list) else []:
+            if not isinstance(link, dict):
+                rows.append(link)
+                continue
+            signature = (link.get("kind"), link.get("url"))
+            if signature in keys:
+                continue
+            keys.add(signature)
+            rows.append(dict(link))
+    return merged
 
 
 def load_records():
@@ -35,7 +65,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     data = json.loads(MAPPING.read_text(encoding="utf-8"))
-    profiles = data.get("creators") or {}
+    aliases = load_aliases()
+    profiles = resolve_profiles(data.get("creators") or {}, aliases)
     clean_profiles = {}
     problems = []
     for creator, links in profiles.items():
@@ -92,6 +123,8 @@ def main(argv=None):
         and not any(str(l.get("kind", "")).startswith("creator") for l in row.get("links") or [])
     }
     print(f"profils fournis : {len(clean_profiles)}")
+    if aliases:
+        print(f"alias appliqués : {len(aliases)}")
     print(f"fiches modifiées : {touched_records} ; liens ajoutés : {added_links}")
     print(f"créateurs sans profil : {len(missing_before)} avant, {len(missing_after)} après")
     if missing_after:

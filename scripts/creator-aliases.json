@@ -1,0 +1,21 @@
+{
+  "_note": "Alias vérifiés entre un nom utilisé comme clé dans scripts/creator-profiles.json et le nom du créateur dans le catalogue. Chaque entrée cite sa preuve. Ne pas ajouter d'alias sans preuve.",
+  "aliases": {
+    "magic-bot": {
+      "creator": "MB",
+      "evidence": "Les fiches MB avec page pointent vers patreon.com/magicbot/posts/... ; les fiches MB s'appellent [MB] ...."
+    },
+    "dreamg_irl": {
+      "creator": "d r e a m g i r l",
+      "evidence": "Même nom sans espaces (dreamgirl) ; fichiers préfixés [ d r e a m g i r l ] ; le profil dreamg_irl pointe vers patreon.com/cw/dreamg_irl et tumblr.com/dream-girl."
+    },
+    "dhreamcc": {
+      "creator": "dhream",
+      "evidence": "Clé de profil orpheline dhreamcc.tumblr.com ; le créateur du catalogue s'écrit dhream ([dhream] ...)."
+    },
+    "fofo": {
+      "creator": "FOfo",
+      "evidence": "Même nom sans casse (fofo / FOfo) ; clé de profil orpheline pointant vers le Tumblr géré par Tina-Sims."
+    }
+  }
+}
