@@ -251,18 +251,6 @@
         "label": "Profil du créateur"
       }
     ],
-    "FenixFoxSims": [
-      {
-        "url": "https://fenixfoxsims.tumblr.com/",
-        "kind": "creator-profile",
-        "label": "Profil du créateur"
-      },
-      {
-        "url": "https://www.patreon.com/fenixfoxsims",
-        "kind": "creator-profile",
-        "label": "Profil du créateur"
-      }
-    ],
     "SIMSIBOY": [
       {
         "url": "https://www.patreon.com/Simsiboy",
@@ -500,6 +488,13 @@
         "label": "Tumblr du créateur"
       }
     ],
+    "DogangJe": [
+      {
+        "url": "https://dogangje.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
+    ],
     "helgatisha": [
       {
         "url": "https://helgatisha.tumblr.com/",
@@ -685,13 +680,6 @@
     "SEOULSOUL": [
       {
         "url": "https://seoulsoul-sims.tumblr.com/",
-        "kind": "creator-profile",
-        "label": "Tumblr du créateur"
-      }
-    ],
-    "jo_se_oh": [
-      {
-        "url": "https://joshseoh.tumblr.com/",
         "kind": "creator-profile",
         "label": "Tumblr du créateur"
       }

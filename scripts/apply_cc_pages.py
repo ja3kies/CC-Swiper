@@ -31,7 +31,9 @@ def same_creator(left, right, aliases):
     if left == right:
         return True
     target = (aliases.get(left) or {}).get("creator")
-    return bool(target) and target == right
+    if target and target == right:
+        return True
+    return (aliases.get(right) or {}).get("creator") == left
 
 
 def apply(record, entries, aliases=None):

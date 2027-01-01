@@ -1,6 +1,10 @@
 {
   "_note": "Préfixes de nom de fichier vérifiés qui désignent un créateur du catalogue. Chaque entrée cite sa preuve. Ne pas ajouter de préfixe sans preuve. only_without_cc_page limite l'attribution aux fiches sans page CC.",
   "prefixes": {
+    "{busra-tr}": {
+      "creator": "busra-tr",
+      "evidence": "Fiche {busra-tr} TSR - CLOTHES SET-187 (TROUSER) BD628 +HQ .package ; compte officiel busra-tr (thesimsresource.com/members/busra-tr, Tumblr busra-tr.tumblr.com, Patreon busratr)."
+    },
     "serenity_": {
       "creator": "Serenity-cc",
       "only_without_cc_page": true,

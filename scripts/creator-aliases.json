@@ -1,5 +1,5 @@
 {
-  "_note": "Alias vérifiés entre un nom utilisé comme clé dans scripts/creator-profiles.json et le nom du créateur dans le catalogue. Chaque entrée cite sa preuve. Ne pas ajouter d'alias sans preuve.",
+  "_note": "Alias vérifiés entre un nom du catalogue ou une clé de scripts/creator-profiles.json et le nom canonique du créateur. Chaque entrée cite sa preuve. Un alias dont la clé est un nom du catalogue est un doublon : scripts/merge_creators.py renomme ses fiches vers la cible. Ne pas ajouter d'alias sans preuve.",
   "aliases": {
     "magic-bot": {
       "creator": "MB",
@@ -16,6 +16,54 @@
     "fofo": {
       "creator": "FOfo",
       "evidence": "Même nom sans casse (fofo / FOfo) ; clé de profil orpheline pointant vers le Tumblr géré par Tina-Sims."
+    },
+    "BlueroseSims": {
+      "creator": "BR",
+      "evidence": "Le post Patreon bluerose3DFashion/posts/winter-days-177309529 et le Tumblr bluerose-sims.tumblr.com listent les 13 fichiers exacts [BR]WinterDays... du créateur BR (Winter Days Collection)."
+    },
+    "jo_se_oh": {
+      "creator": "JOSH JO_SE_OH",
+      "evidence": "Même Tumblr joshseoh.tumblr.com que JOSH JO_SE_OH ; les 2 fiches jo_se_oh portent le préfixe [JOSH JO_SE_OH] (Todd Hair V1 et V2)."
+    },
+    "FenixFoxSims": {
+      "creator": "FenixFox",
+      "evidence": "Mêmes liens Patreon patreon.com/fenixfoxsims et Tumblr fenixfoxsims.tumblr.com que FenixFox ; fichiers [FenixFoxSims] et [FenixFox]."
+    },
+    "SENSASIMS x AZHARMOONN": {
+      "creator": "AZHARMOONN X SENSASIMS",
+      "evidence": "Même collab écrite dans l'ordre inverse ; fiche [SENSASIMS x AZHARMOONN] Urbzy Y2K Set - Lil Bit's Hairstyle, même série URBZ Y2K que les 4 fiches AZHARMOONN X SENSASIMS."
+    },
+    "大侠周DogangJe": {
+      "creator": "DogangJe",
+      "evidence": "Créatrice 大侠周 / DogangJe : Tumblr officiel dogangje.tumblr.com et compte sglynp.com 大侠周 (fil t136585) ; fichiers 【大侠周DogangJe】."
+    },
+    "DOGANGJE SGLY 大侠周": {
+      "creator": "DogangJe",
+      "evidence": "Créatrice 大侠周 / DogangJe : Tumblr officiel dogangje.tumblr.com et forum sglynp.com (SGLY, 三宫六院) ; fichiers [DOGANGJE SGLY 大侠周]."
+    },
+    "三宫六院大侠周": {
+      "creator": "DogangJe",
+      "evidence": "三宫六院 (SGLY) est le forum sglynp.com où 大侠周 publie (fil t136585) ; fichiers 【三宫六院大侠周】."
+    },
+    "三宫六院大侠周DogangJe": {
+      "creator": "DogangJe",
+      "evidence": "Même créatrice 大侠周 / DogangJe que dogangje.tumblr.com et le forum sglynp.com ; fichiers 【三宫六院大侠周DogangJe】."
+    },
+    "SGLY大侠周DogangJe": {
+      "creator": "DogangJe",
+      "evidence": "Même créatrice 大侠周 / DogangJe que dogangje.tumblr.com et le forum sglynp.com ; fichiers 【SGLY大侠周DogangJe】."
+    },
+    "MODCOxTHISISTHEM": {
+      "creator": "THISISTHEM",
+      "evidence": "Nikkie Skin est créée par Thisisthem (modcollective.gg/sims4/artist/thisisthem, thesimsresource.com/members/thisisthem, aqxaromods auteur ThisIsThem) ; MODCO est Mod Collective (modcollective.gg), plateforme et non un créateur. Le dossier SimFileShare mêle [MODCOxTHISISTHEM] et [THISISTHEM]."
+    },
+    "TAUE": {
+      "creator": "TAUVE",
+      "evidence": "La fiche [TAUE] FLARED EXTRA MINI SHORT est FLARED EXTRA MINI SHORTS du set STRIPED BREEZE de Taüve (tauvesims.tumblr.com post 807565822457413632 ; patreon.com/tauve/posts/striped-breeze-149871410)."
+    },
+    "poyo": {
+      "creator": "POYOPOYO",
+      "evidence": "Les 4 fiches [poyo] (LOUIS SEMI-REALISTIC SKIN, LOUIS SKINBLEND, LOUIS SKINBLEND FACE MASK, MALE NOSE PRESETS N12-15) sont le pack LOUIS SKIN AND NOSE PRESETS de Poyo (patreon.com/poyopoyosim/posts/louis-skin-and-152705607 ; Tumblr poyopoyosim)."
     }
   }
 }

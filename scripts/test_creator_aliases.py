@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from apply_cc_pages import apply
+from apply_cc_pages import apply, same_creator
 from enrich_creator_profiles import load_aliases, resolve_profiles
 
 HERE = Path(__file__).resolve().parent
@@ -42,6 +42,12 @@ class CreatorAliases(unittest.TestCase):
                     names.add(json.loads(line).get("creator"))
         for key, entry in aliases.items():
             self.assertIn(entry["creator"], names, key)
+
+    def test_same_creator_accepts_alias_on_either_side(self):
+        aliases = {"FenixFoxSims": {"creator": "FenixFox"}}
+        self.assertTrue(same_creator("FenixFox", "FenixFoxSims", aliases))
+        self.assertTrue(same_creator("FenixFoxSims", "FenixFox", aliases))
+        self.assertFalse(same_creator("FenixFox", "Autre", aliases))
 
     def test_apply_cc_pages_accepts_alias_creator(self):
         entries = [{"creator": "MB", "piece": "Rosa", "url": "https://example.test/rosa"}]
