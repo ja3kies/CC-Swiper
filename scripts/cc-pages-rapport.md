@@ -46,136 +46,250 @@ Aucun préfixe n'est inventé ni fusionné. Si une condition manque, le préfixe
 - `ANGISSI` : 2 fiches → créateur `ANGISSI`
 - `klimter` : 4 fiches → créateur `klimter`
 
-## Tier 2 — candidats (31 préfixes, 274 fiches) — non vérifiés
+## Tier 2 — 5 préfixes prouvés (48 fiches)
 
-- `BirdySims` : 2 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `Christopher067` : 7 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `GiuliettaSims` : 11 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `JohnnySims` : 21 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `Klubb` : 2 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `LUUMIA` : 10 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `LittleMsSam` : 27 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `NimaluSims` : 8 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `OhMyBunnny` : 7 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `Oranos` : 7 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `R8TERZ` : 18 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `SHOESTOPIA` : 4 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `SMSims` : 4 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `Simtury` : 20 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `f5errorf5` : 7 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `fernwehsims` : 2 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `filipesims` : 11 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `korkassims` : 6 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `loreleisims` : 4 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `lutessasims` : 7 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `midnitetech` : 2 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `orchiona` : 35 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `pirumxsim` : 4 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `redheadsims` : 9 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `shoestopia.` : 4 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `simstrouble` : 15 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `squea` : 2 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `squeamishsims` : 2 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `ts4h` : 12 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
-- `wrixie` : 2 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `orchiona` : 35 fiches → blog `https://orchiona.tumblr.com/` (42 posts lus, 19 pièces retrouvées) — la page Patreon a été supprimée, la page du créateur est le blog Tumblr
+- `lutessasims` : 7 fiches → blog `https://lutessasims.tumblr.com/` (200 posts lus, 3 pièces retrouvées)
+- `Klubb` : 2 fiches → blog `https://klubbsims.tumblr.com/` (54 posts lus, 2 pièces retrouvées)
+- `midnitetech` : 2 fiches → blog `https://midnitetech.tumblr.com/` (200 posts lus, 1 pièce retrouvée)
+- `squeamishsims` : 2 fiches → blog `https://squeamishsims.tumblr.com/` (175 posts lus, 1 pièce retrouvée)
+
+Exemples de preuve (fiche → post → type) :
+
+- `orchiona` : « Orchiona aubrey french curls » → https://tmblr.co/ZAw_qNjlJP1Iyy00 (titre) ; « Orchiona autumn locs » → https://tmblr.co/ZAw_qNjS80ER8y04 (titre) ; « Orchiona breanna curly hair » → https://tmblr.co/ZAw_qNkB99siem00 (titre)
+- `lutessasims` : « Lutessasims ear presets 01 03 » → https://tmblr.co/ZySv9de6Tyw-eW00 (titre) ; « Lutessasims eyebrows N17 » → https://tmblr.co/ZySv9dernGWk0a00 (titre) ; « Lutessasims female eye presets 05 07 » → https://tmblr.co/ZySv9dgehvSj4W00 (titre)
+- `Klubb` : « Klubb Iris Bikini » → https://tmblr.co/ZgreMRe01-zEOu00 (titre) ; « Klubb Iris BikiniWithSarong Sheer » → https://tmblr.co/ZgreMRe01-zEOu00 (titre)
+- `midnitetech` : « Midnitetech modlibrary » → https://tmblr.co/ZDkMXmjr3ZglOW00 (titre)
+- `squeamishsims` : « Squeamishsims moomooblush scar » → https://tmblr.co/ZB2U9XZBKwr-qi00 (titre)
+
+## Tier 2 — 26 candidats non vérifiés (226 fiches)
+
+Ces préfixes ne sont pas rattachés : le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe.
+
+- `BirdySims` : 2 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `Christopher067` : 7 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `GiuliettaSims` : 11 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `JohnnySims` : 21 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `LUUMIA` : 10 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `LittleMsSam` : 27 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `NimaluSims` : 8 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `OhMyBunnny` : 7 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `Oranos` : 7 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `R8TERZ` : 18 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `SHOESTOPIA` : 4 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `SMSims` : 4 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `Simtury` : 20 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `f5errorf5` : 7 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `fernwehsims` : 2 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `filipesims` : 11 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `korkassims` : 6 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `loreleisims` : 4 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `pirumxsim` : 4 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `redheadsims` : 9 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `shoestopia.` : 4 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `simstrouble` : 15 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `squea` : 2 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `ts4h` : 12 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
+- `wrixie` : 2 fiches — tier 2, refus (le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe)
 
 ## Préfixes refusés (null)
 
-- `` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Live` : 41 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Daft` : 34 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `RUSTY` : 33 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `LittleMsSam` : 27 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `Sim Info` : 27 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Lucie Lou` : 26 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `GlamAffair` : 24 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Arnie` : 23 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BackTrack` : 23 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `FS` : 21 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `GPME` : 21 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `TwistedCat` : 21 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Simtury` : 20 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `zenskaia` : 19 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `DECAYED` : 18 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `R8TERZ` : 18 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `Twistedcat` : 18 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `GOAmazons` : 17 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Babyetears` : 15 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `jellypaws` : 15 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `simstrouble` : 15 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `CeeP` : 14 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `mc` : 14 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Ozii` : 13 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Bergdorf` : 12 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Sim info` : 12 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `ts4h` : 12 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `3` : 11 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `GiuliettaSims` : 11 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `filipesims` : 11 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `BoatAom` : 10 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `LUUMIA` : 10 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `Unknown66irl` : 10 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `CB` : 9 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `KATCO` : 9 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `lot51` : 9 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `redheadsims` : 9 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `sej` : 9 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `0` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `00` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `CAS` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Fank` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `LAVENFUR` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `NimaluSims` : 8 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `RemusSirion` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `TresBeau` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `challengers` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BB` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Christopher067` : 7 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `NNS` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `OhMyBunnny` : 7 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `Oranos` : 7 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `f5errorf5` : 7 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `golyhawhaw` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `kaycreame` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `leLAPEAU` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `tyjokr` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `DELICIOUSTHINGS` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Garfiel` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `MERCH` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Off` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `RebelGal` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `SAC` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Simtonee` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `VIBAMP` : 6 fiches → null — page Patreon au bon nom mais qui ne se declare pas Sims 4
+- `korkassims` : 6 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `richierichiet # Vintage T` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Cocoona` : 5 fiches → null — page Patreon au bon nom mais qui ne se declare pas Sims 4
+- `Sammi` : 5 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `cmar` : 5 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `NV. Face Scars 01` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Plbsims` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `SHOESTOPIA` : 4 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `SMSims` : 4 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `SS` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Valentine` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `brovi` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `loreleisims` : 4 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `manikiur` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `muzskie` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `n` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `pirumxsim` : 4 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `shoestopia.` : 4 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `vesnuski` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `1` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Anto` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BlahberryPancake` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `CloverCollector` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `EH` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `KiaraSims4Mods` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `N` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `OOTD` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `S` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `TURBODRIVER` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `noerii` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `sc` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `zenskii` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `б` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `00` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Arltos` : 2 fiches → null — page Patreon au bon nom mais qui ne se declare pas Sims 4
+- `Artemissy` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `AviGlam` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BirdySims` : 2 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `Charlotte Morris` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `DarkNighTt Sims` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Ebonix` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `FKA` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `GoAmazons` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `HFO` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `ICED tooth gems` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Kubine` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `LYNX` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Lucie lou` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `LyzerVice` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `MTS` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `November` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Olympian` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `S3M x PBCC` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `SALMOYY Honey hair` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `SALMOYY Starlee hair` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `SIMANDY` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Simpliciaty` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Soulmate` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `TRILLQUEENAcneSetPimplePatchesAU` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `TRILLQUEENAcneSetSkincareHairPinAU` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Tmex` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `VICCS` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Vintage` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `WildWeather` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `XmlInjector` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `andrew` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `atomiclight ` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `danaella` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `ddarkpinkrosa0` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno Eyelash` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno Jaw preset 1` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno eye preset 1` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `fernwehsims` : 2 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `frooot` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `moonmoonsim` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `obscurus eye width slider` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `pirsing` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `plate` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `s0starz` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `squea` : 2 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `tamo` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `wrixie` : 2 fiches → null — le blog existe et se déclare Sims 4, mais ses posts lisibles ne citent pas les pièces du préfixe
+- `í¥+²¦¼` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `【333】Calm` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `2` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `2d` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `3` : 11 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `ANGISSI MALE EYEBROWS P01` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `ARCHIVEFACTION` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `AlbertinaEarrings` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Anto` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Arltos` : 2 fiches → null — page Patreon au bon nom mais qui ne se declare pas Sims 4
-- `Arnie` : 23 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Artemissy` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `AviGlam` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `BB` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `BECKYSIMS` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `BJNails` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `BLUPRNT` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `BS` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `BTTB 7 Top Preset Collection 4 No.1` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `BabyDollSim` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Babyetears` : 15 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `BackTrack` : 23 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Bergdorf` : 12 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `BirthdayNailsSet` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `BlahberryPancake` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `BoatAom` : 10 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `BrasilComSNailsSet` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `BrendaNails` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `CAS` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `CASTERU` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `CB` : 9 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `CYAN` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Casanova` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `CeeP` : 14 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `CharllotteChestTattoo` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Charlotte Morris` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Chih` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `CloverCollector` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Clumsytrait` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Clumsytraitt` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Cocoona` : 5 fiches → null — page Patreon au bon nom mais qui ne se declare pas Sims 4
 - `Coffeemoon` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `DECAYED` : 18 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `DELICIOUSTHINGS` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Daft` : 34 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `DallasNails` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `DarkNighTt Sims` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `DarkPink.` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Darte77` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Diamonds` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Dumbaby chin slider FEMALE` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `EH` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Ebonix` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Eva C. Lucena` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `FKA` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `FS` : 21 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Fank` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Fashionsimsta` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `GOAmazons` : 17 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `GOLY` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `GPME` : 21 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `GSTAR` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Garfiel` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `GlamAffair` : 24 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `GoAmazons` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `HFO` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `HamafuguNails` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `HeiressNails` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `ICED tooth gems` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `IndiSim` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `InfinitixEarrings` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `JMLRH` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Joyce` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `KATCO` : 9 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `KiaraSims4Mods` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Kiegross X Brandysims` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Kubine` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `LAVENFUR` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `LMM` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `LUKHEYA` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `LVNDR` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `LYNX` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `LamaLama` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Lily` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `LittleDoxy` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Live` : 41 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Lucie Lou` : 26 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Lucie lou` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `LyzerVice` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `MARSMERIZING` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `MERCH` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `MMSIMS Preset Ear 2` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `MTS` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Meatballteeth` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `MillieEarrings` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `MillieNails` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
@@ -183,140 +297,77 @@ Aucun préfixe n'est inventé ni fusionné. Si une condition manque, le préfixe
 - `MisaNails` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `MoonBodypreset` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `More` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `N` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `NC4T` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `NESURII` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `NNS` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `NV. Eyes Preset 01` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `NV. Eyes Preset 02` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `NV. Eyes Preset 03` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `NV. Face Scars 01` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `NarciCC` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `No More Forgotten Apps` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `No More Forgotten Games` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `NoMoreForgottenBooks` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `NoNvmeStudios` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `November` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `NucrestsyfBottomResilientTightsLong` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `NucrestsyuHatOceanFrontCapRegular` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `ONE'S ROOM ` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `OOTD` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Off` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `OhHelloSpring229` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Olympian` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Ozii` : 13 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `PARE` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `POX` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `PP` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `PYNKPUNKS` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Pandasama` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `PhoenixTheBlack` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Plbsims` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `REDHEADSIMS HeadScalpSlider` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `REDHEADSIMS NoEar` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `RUSTY` : 33 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `RebelGal` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Red` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `RemusSirion` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `S` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `S3M x PBCC` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `SAC` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `SALMOYY Honey hair` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `SALMOYY Starlee hair` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `SIMANDY` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `SS` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Sammi` : 5 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Seleng` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Serenity` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Shion` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Sim Info` : 27 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Sim info` : 12 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Simbience` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Simlocker AF Jordan 3` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Simpliciaty` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Simtonee` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `SoftleeSims` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Soulmate` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `TRILLQUEENAcneSetPimplePatchesAU` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `TRILLQUEENAcneSetSkincareHairPinAU` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `TRILLQUEENAsicsGelResolution5SetSocksIU` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `TRILLQUEENCo` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `TURBODRIVER` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Tmex` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `ToenailsSet02` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `TresBeau` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `TwistedCat` : 21 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Twistedcat` : 18 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `UI` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `UNerd` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Unknown66irl` : 10 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `VIBAMP` : 6 fiches → null — page Patreon au bon nom mais qui ne se declare pas Sims 4
-- `VICCS` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Valentine` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `VenusUnit` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `Vintage` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `WildWeather` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `WistfulCastle` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `XmlInjector` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `Zerbu` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `andrew` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `atomiclight ` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `baletki` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `birkenstoki` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `blob` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `bosonozki` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `brovi` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `challengers` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `cmar` : 5 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `danaella` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `dani` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `ddarkpinkrosa0` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `deadlystingnyc` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `drearyfawn` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `euno` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `euno 23 body preset 9` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `euno 240726 nose preset 22` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `euno Eyelash` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `euno Eyeliner N3` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `euno Eyeshadow N4` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `euno Jaw preset 1` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `euno Lip preset [41` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `euno Nose Preset 01` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `euno body preset Petite  [250324` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `euno eye preset 1` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `euno face shape preset [06` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `euno nose preset 6` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `euno nose preset [41` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `frooot` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `getry` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `gladlypants MAC Face Blush skin detail` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `golyhawhaw` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `jelli` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `jellypaws` : 15 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `kaycreame` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `kikoashlocsV2` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `kikoskybohobraids` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `kikosulabraidschildv2` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `koftocka` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `krossovki` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `kyLifetimeAspirationsBaseGame` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `leLAPEAU` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `lot51` : 9 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `lotuswhim` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `manikiur` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `maplebell` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `mc` : 14 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `miuli` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `mobTR` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `moonlightruby` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `moonmoonsim` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `muzskie` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `n` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `nariad` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `nell` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `noerii` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `obscurus esotropia and exotropia slider` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `obscurus eye width slider` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `obscurus eyebrows sliders N1` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `obscurus eyelids sliders N1` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `obscurus nose depth slider` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
@@ -324,17 +375,11 @@ Aucun préfixe n'est inventé ni fusionné. Si une condition manque, le préfixe
 - `obscurus nose slider N6 septum slider width` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `obscurus pupil size slider` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `ocki` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `pirsing` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `plate` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `plazasims` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `pynkpunks` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `resnicy` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `richierichiet # Vintage T` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `rodinki` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `s0starz` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `sc` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `sc#194` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `sej` : 9 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `sergi` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `sims` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `sims3melanxholic` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
@@ -342,24 +387,16 @@ Aucun préfixe n'est inventé ni fusionné. Si une condition manque, le préfixe
 - `sims4pack` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `slepancy` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `sviter` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `tamo` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `tatu` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `tmex` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `tyjokr` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `vesnuski` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `zenskaia` : 19 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `zenskie` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `zenskii` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `{busra` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `¡+333¡+Bobbii` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `í+333í+Starry` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `í¥+²¦¼` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `í╛333í┐Demon` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `б` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `б+333б+Polka` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `б+333б+Starry` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `♥︎Onasims` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
-- `【333】Calm` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `【333】Desire` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `【333】Metavortex` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
 - `【333】Polka` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
@@ -367,7 +404,9 @@ Aucun préfixe n'est inventé ni fusionné. Si une condition manque, le préfixe
 ## Comptage final
 
 - Total de fiches : 5084
-- Fiches « Non identifié » restantes : 1572
-- Fiches avec un créateur : 3512
-- Fiches rattachées par préfixe (tier 1) : 1554
-- Fiches avec au moins une page (lien) : 3369
+- Fiches « Non identifié » restantes : 1524
+- Fiches avec un créateur : 3560
+- Fiches rattachées par préfixe : 1623
+- Fiches avec au moins une page (lien) : 3417
+
+

@@ -1239,6 +1239,41 @@
         "kind": "creator-profile",
         "label": "Profil du créateur"
       }
+    ],
+    "orchiona": [
+      {
+        "url": "https://orchiona.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "lutessasims": [
+      {
+        "url": "https://lutessasims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "Klubb": [
+      {
+        "url": "https://klubbsims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "midnitetech": [
+      {
+        "url": "https://midnitetech.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "squeamishsims": [
+      {
+        "url": "https://squeamishsims.tumblr.com/",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
     ]
   }
 }
