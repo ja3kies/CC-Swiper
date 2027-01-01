@@ -1,0 +1,13 @@
+{
+  "_note": "Titres d'affichage réparés après vérification. Chaque entrée cite sa preuve. Le nom de fichier n'est pas modifié.",
+  "fixes": {
+    "c42c4b546b71b1": {
+      "title": "DogangJe AJ High Dark Mocha F",
+      "evidence": "Nom de fichier corrompu par l'encodage : parties lisibles « DogangJe AJ high dark mocha F ». Même fichier en pièce jointe du post Patreon simsshira/99442788, qui indique « all of these are from DogangJe »."
+    },
+    "969cdc2b2c50f3": {
+      "title": "DogangJe AJ High Dark Mocha M",
+      "evidence": "Nom de fichier corrompu par l'encodage : parties lisibles « DogangJe AJ high dark mocha M ». Même créatrice DogangJe que la version F et que le post Patreon simsshira/99442788."
+    }
+  }
+}

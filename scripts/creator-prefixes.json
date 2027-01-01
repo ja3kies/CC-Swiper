@@ -1,6 +1,18 @@
 {
   "_note": "Préfixes de nom de fichier vérifiés qui désignent un créateur du catalogue. Chaque entrée cite sa preuve. Ne pas ajouter de préfixe sans preuve. only_without_cc_page limite l'attribution aux fiches sans page CC.",
   "prefixes": {
+    "【DogangJe大侠周】": {
+      "creator": "DogangJe",
+      "evidence": "Préfixe de fichier de la créatrice DogangJe / 大侠周 (Tumblr dogangje.tumblr.com, forum sglynp.com 大侠周, fil t136585) ; fiche 【DogangJe大侠周】第八期服饰 baby夏日平底人字拖."
+    },
+    "【三宫六院大侠周DogangJe】": {
+      "creator": "DogangJe",
+      "evidence": "Préfixe de fichier de la créatrice DogangJe / 大侠周 (Tumblr dogangje.tumblr.com, forum sglynp.com 三宫六院, fil t136585) ; fiches 【三宫六院大侠周DogangJe】2024年FEMALE HEAD SHAPE女生头型02 et 04."
+    },
+    "í¥+²¦¼-¨È¦¦¾¤+Í_í+DogangJe AJ high dark mocha ": {
+      "creator": "DogangJe",
+      "evidence": "Préfixe de fichier corrompu par l'encodage ; les 2 fichiers portent DogangJe dans leur nom et sont les pièces jointes du post Patreon simsshira/99442788, qui indique « all of these are from DogangJe »."
+    },
     "{busra-tr}": {
       "creator": "busra-tr",
       "evidence": "Fiche {busra-tr} TSR - CLOTHES SET-187 (TROUSER) BD628 +HQ .package ; compte officiel busra-tr (thesimsresource.com/members/busra-tr, Tumblr busra-tr.tumblr.com, Patreon busratr)."
