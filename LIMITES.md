@@ -7,6 +7,7 @@ Décisions et chiffres du dépôt au 31/12/2026. Chaque ligne dit la limite, pas
 - Catalogue public de 5 084 fiches, en 6 fichiers `assets/catalogue-01..06.ndjson`, avec manifeste et empreinte SHA-256.
 - Coffre local dans le navigateur (IndexedDB) : favoris, liens, collections, notes, copies de fichiers.
 - Aperçus hébergés localement : images réduites à 640 px, en WebP dans `assets/previews/`, créditées, avec lien vers la source. Les sites qui bloquent (Wix, Patreon) restent en image distante.
+- Signalement « aperçu fait par IA » : on retire l'aperçu et on laisse un placeholder. La fiche reste, avec l'affiche texte prévue par `assets/js/ui/card.js` quand une fiche n'a pas d'image. Jan ajoute ensuite sa propre photo prise dans son jeu.
 - Interface en français et en anglais (langue du navigateur, choix manuel, `?lang=en`).
 - Thème clair et sombre, réglage système par défaut, choix gardé dans `localStorage`.
 - Deux hébergements : GitHub Pages et la copie Cloudflare (`oobega.ja3kies.workers.dev`). Le relais Cloudflare `worker.js` lit les pages des créateurs.
