@@ -945,6 +945,13 @@
         "kind": "creator-profile",
         "label": "Profil du créateur"
       }
+    ],
+    "MMSIMS": [
+      {
+        "url": "https://www.patreon.com/mmsims",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
     ]
   }
 }
