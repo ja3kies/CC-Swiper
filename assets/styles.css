@@ -229,10 +229,12 @@ main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; bor
 .card-media img.from-game { object-fit: contain; padding: 6%; background: #e4e9f8; }
 .card-link:hover .card-media img { transform: scale(1.03); }
 .card-link:hover .card-title { text-decoration: underline; }
-.poster { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 8cqw; overflow: hidden; }
-.poster-by { font-size: clamp(9px, 6.5cqw, 14px); font-weight: 700; }
-.poster-name { font: 700 clamp(12px, 11cqw, 36px)/1.15 var(--display); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; padding-top: .06em; }
-.poster.long .poster-name { font-size: clamp(11px, 8.5cqw, 24px); -webkit-line-clamp: 6; }
+.poster { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 8cqw; overflow: hidden; }
+.poster-mark { position: absolute; right: -2cqw; top: -6cqw; font: 700 clamp(72px, 42cqw, 160px)/0.9 var(--display); opacity: .12; pointer-events: none; user-select: none; }
+.poster-by { position: relative; font-size: clamp(9px, 6cqw, 13px); font-weight: 700; letter-spacing: .01em; }
+.poster-name { position: relative; font: 700 clamp(14px, 10cqw, 30px)/1.15 var(--display); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; padding-top: .06em; }
+.poster.long .poster-name { font-size: clamp(12px, 8cqw, 22px); -webkit-line-clamp: 5; }
+.poster-kind { position: relative; align-self: flex-start; margin-top: 4px; padding: 3px 8px; border-radius: 999px; font-size: clamp(9px, 4.8cqw, 11px); font-weight: 700; line-height: 1.2; background: color-mix(in srgb, currentColor 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent); }
 .t0 { background: #dfe6ff; color: #1b2f8a; } .t1 { background: #eadcfb; color: #4d2289; } .t2 { background: #ffe9a8; color: #5c3d00; }
 .t3 { background: #d3f1df; color: #0a5236; } .t4 { background: #ffdbe7; color: #8f1746; } .t5 { background: #cdeef5; color: #07505f; }
 .hem { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin: 6px 0 var(--s2); }
@@ -649,11 +651,13 @@ body:has(dialog[open]) { overflow: hidden; }
 .turn .icon { transform: rotate(90deg); } .turn.next .icon { transform: rotate(-90deg); }
 @media (max-width: 859px) { .search:focus-within { flex-basis: 100%; } .masthead:has(.search:focus-within) :is(.wordmark, .cart-open, .connect-link) { display: none; } }
 
-/* Cartes sans image compactes (le titre n’est plus répété). */
-.card .card-media:not(:has(img)) { aspect-ratio: 4 / 3; }
-.card .card-media:not(:has(img)) .poster { justify-content: flex-end; }
-.card .card-media:not(:has(img)) .poster-name { display: none; }
-.card .card-media:not(:has(img)) .poster-by { font-size: clamp(14px, 10cqw, 26px); overflow-wrap: anywhere; }
+/* Cartes sans image : affiche lisible (créateur, titre, catégorie) au lieu d’un bloc vide. */
+.card .card-media:not(:has(img)) { aspect-ratio: 4 / 4.6; }
+.card .card-media:not(:has(img)) .poster { justify-content: flex-end; gap: 4px; }
+.card .card-media:not(:has(img)) .poster-by { font-size: clamp(10px, 5.2cqw, 13px); opacity: .88; max-width: none; white-space: normal; overflow: visible; text-overflow: clip; }
+.card .card-media:not(:has(img)) .poster-name { display: -webkit-box; font-size: clamp(16px, 9cqw, 28px); -webkit-line-clamp: 3; }
+.card .card-media:not(:has(img)) .poster.long .poster-name { font-size: clamp(14px, 7.5cqw, 22px); -webkit-line-clamp: 4; }
+.card .card-media:not(:has(img)) .poster-kind { display: inline-flex; }
 #creatorTitle, #creatorLinksList { padding-inline: var(--s5); }
 #creatorTitle { padding-top: var(--s5); }
 .detail > * { min-width: 0; }
@@ -686,7 +690,7 @@ body:has(dialog[open]) { overflow: hidden; }
   #outfitSlots .chip { flex: none; }
 }
 .cart-dialog h2 { margin-bottom: var(--s3); padding-right: 48px; }
-.poster-by { max-width: calc(100% - 48px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-media:has(img) .poster-by { max-width: calc(100% - 48px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .slot, .slot-tools { min-width: 0; }
 .slot-tools { flex-wrap: wrap; justify-content: center; }
