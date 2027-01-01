@@ -1,0 +1,87 @@
+{
+  "_note": "Fiches en double vérifiées : la fiche listée sous « merges » est supprimée et ses liens ou aperçu utiles sont reportés sur la fiche « keep ». Chaque entrée cite sa preuve. « unresolved » liste les paires ambiguës laissées en l'état.",
+  "merges": {
+    "f0deadc030d651": {
+      "keep": "9bc2f1ca653a46",
+      "evidence": "Même pièce crypticsim « Mist glaze + highlighter facepaint » : nom de fichier identique sans le signe +, même créatrice ; la fiche gardée a la page CC en plus."
+    },
+    "31ca2bbccdc8ba": {
+      "keep": "f731fa59efa3c7",
+      "evidence": "Même pièce « Mist glaze + highlighter occult brow » et même page Patreon r-e-m-beauty-02-108586064 ; seul le signe + du nom de fichier diffère."
+    },
+    "a6f9b688b4cca9": {
+      "keep": "feb5ae854c929f",
+      "evidence": "Même pièce « occult left cheek » ; la fiche gardée pointe vers le post Patreon r-e-m-beauty-02-108586064, l'autre vers la page générique."
+    },
+    "14addacd019fa5": {
+      "keep": "bd1b813328add1",
+      "evidence": "Même pièce « Mist glaze + highlighter skin detail » : noms identiques sans le signe +, même créatrice ; la fiche gardée a la page CC crypticsim."
+    },
+    "5b952af64cb215": {
+      "keep": "bee835e8d34730",
+      "evidence": "Même pièce « Mist glow + highlighter facepaint » et même page Patreon rhode-standard-163378505 ; seul le signe + diffère."
+    },
+    "3826ad3724faf6": {
+      "keep": "502d9ae481ec6e",
+      "evidence": "Même pièce « Mist glow + highlighter occult brow » et même page Patreon rhode-standard-163378505 ; seul le signe + diffère."
+    },
+    "a3a1b945ae84ce": {
+      "keep": "34d9f62f4b8996",
+      "evidence": "Même pièce « Mist glow + highlighter occult left cheek » et même page Patreon rhode-standard-163378505 ; seul le signe + diffère."
+    },
+    "4e649ea7495307": {
+      "keep": "7836a076de8a54",
+      "evidence": "Même pièce « Mist glow + highlighter skin detail » et même créatrice ; la fiche gardée pointe vers le post Patreon rhode-standard-163378505, l'autre vers la page générique."
+    },
+    "0897d0aa5ecc0b": {
+      "keep": "7b42f864e2a748",
+      "evidence": "Même pièce « Teacup + blush » et même page Patreon gabriel-blush-148578546 ; seul le signe + diffère."
+    },
+    "9a37813eef5eb0": {
+      "keep": "d3ee88e2546472",
+      "evidence": "Même pièce « Teddy + blush » et même page Patreon rhode-standard-163378505 ; seul le signe + diffère."
+    },
+    "9a8fda65e0844a": {
+      "keep": "0a1f5bd3cc2f0f",
+      "evidence": "Même pièce « Toasted + blush » et même page Patreon gabriel-blush-148578546 ; seul le signe + diffère."
+    },
+    "49fa39621eac97": {
+      "keep": "74b014db8b886d",
+      "evidence": "Même pièce Northern Siberia Winds « Head Shape Preset for Females N2 » : nom identique sans espaces ni crochets ; la fiche gardée a une page CC."
+    },
+    "8477626025276b": {
+      "keep": "9b1093cf97ddbc",
+      "evidence": "Même pièce Northern Siberia Winds « Cleavage Mask N2 » ; la fiche gardée est au statut lead, l'autre unknown."
+    },
+    "52188cda327d93": {
+      "keep": "2c98d61a3f57e4",
+      "evidence": "Même pièce « Default chin slider » : [MB] Default chin slider.package et MBDefaultchinslider.package ; MB est l'alias de magic-bot ; la fiche gardée a le profil et le titre propre."
+    },
+    "0742f9cf806e8d": {
+      "keep": "c6762ee90d50f2",
+      "evidence": "Même fichier EH Sims LOC Bob v.1 (tirets contre underscores) et même page Patreon loc-bob-hair-106532428."
+    },
+    "c509649414713b": {
+      "keep": "6e89fb7c6a65b7",
+      "evidence": "Même fichier EH Sims LOC Bob v.2 (tirets contre underscores) et même page Patreon loc-bob-hair-106532428."
+    },
+    "b20f4479509350": {
+      "keep": "cfbf8d86eabb40",
+      "evidence": "Même fichier EH Sims LOC Bob v.3 (tirets contre underscores) et même page Patreon loc-bob-hair-106532428."
+    },
+    "5a3bc96f28430b": {
+      "keep": "e3877c7f13a57d",
+      "evidence": "Même fichier Miiko eyebrow slider 02 (far close) ; la fiche gardée pointe vers la page CurseForge eyebrow-slider-02."
+    },
+    "2c6cc56423b502": {
+      "keep": "0491f11b076ba3",
+      "evidence": "Même fichier Obscurus eye width slider (espaces contre underscores) et même page Tumblr obscurus-sims 185656309058 ; le post ne contient qu'un slider de largeur d'œil."
+    }
+  },
+  "unresolved": {
+    "038e6c02c8d5b8": {
+      "other": "751125751c8e0a",
+      "reason": "Les noms de fichier diffèrent par le suffixe chinois « 无病毒版！！ » (version sans virus) ; l'une des fiches n'a aucun lien, l'autre pointe vers une recherche Tumblr et non une page officielle. Impossible de prouver que c'est le même fichier."
+    }
+  }
+}

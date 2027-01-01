@@ -4644,50 +4644,6 @@
       "status": "lead"
     },
     {
-      "id": "f0deadc030d651",
-      "title": "Mist glaze highlighter facepaint",
-      "creator": "crypticsim",
-      "type": "CAS",
-      "kit": "Peau, visage & morphologie",
-      "filename": "[crypticsim] mist glaze highlighter facepaint.package",
-      "description": "",
-      "hasPage": false,
-      "status": "lead"
-    },
-    {
-      "id": "31ca2bbccdc8ba",
-      "title": "Mist glaze highlighter occult brow",
-      "creator": "crypticsim",
-      "type": "CAS",
-      "kit": "Maquillage & cils",
-      "filename": "[crypticsim] mist glaze highlighter occult brow.package",
-      "description": "",
-      "hasPage": true,
-      "status": "lead"
-    },
-    {
-      "id": "a6f9b688b4cca9",
-      "title": "Mist glaze highlighter occult left cheek",
-      "creator": "crypticsim",
-      "type": "CAS",
-      "kit": "Peau, visage & morphologie",
-      "filename": "[crypticsim] mist glaze highlighter occult left cheek.package",
-      "description": "",
-      "hasPage": true,
-      "status": "lead"
-    },
-    {
-      "id": "14addacd019fa5",
-      "title": "Mist glaze highlighter skin detail",
-      "creator": "crypticsim",
-      "type": "CAS",
-      "kit": "Peau, visage & morphologie",
-      "filename": "[crypticsim] mist glaze highlighter skin detail.package",
-      "description": "",
-      "hasPage": true,
-      "status": "lead"
-    },
-    {
       "id": "a90bf7f71b1e53",
       "title": "Mist glow + face glass skin effects",
       "creator": "crypticsim",
@@ -4727,50 +4683,6 @@
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "[crypticsim] mist glow+ highlighter occult left cheek.package",
-      "description": "",
-      "hasPage": true,
-      "status": "lead"
-    },
-    {
-      "id": "4e649ea7495307",
-      "title": "Mist glow + highlighter skin detail",
-      "creator": "crypticsim",
-      "type": "CAS",
-      "kit": "Peau, visage & morphologie",
-      "filename": "[crypticsim] mist glow+ highlighter skin detail.package",
-      "description": "",
-      "hasPage": true,
-      "status": "lead"
-    },
-    {
-      "id": "5b952af64cb215",
-      "title": "Mist glow highlighter facepaint",
-      "creator": "crypticsim",
-      "type": "CAS",
-      "kit": "Peau, visage & morphologie",
-      "filename": "[crypticsim] mist glow highlighter facepaint.package",
-      "description": "",
-      "hasPage": true,
-      "status": "lead"
-    },
-    {
-      "id": "3826ad3724faf6",
-      "title": "Mist glow highlighter occult brow",
-      "creator": "crypticsim",
-      "type": "CAS",
-      "kit": "Maquillage & cils",
-      "filename": "[crypticsim] mist glow highlighter occult brow.package",
-      "description": "",
-      "hasPage": true,
-      "status": "lead"
-    },
-    {
-      "id": "a3a1b945ae84ce",
-      "title": "Mist glow highlighter occult left cheek",
-      "creator": "crypticsim",
-      "type": "CAS",
-      "kit": "Peau, visage & morphologie",
-      "filename": "[crypticsim] mist glow highlighter occult left cheek.package",
       "description": "",
       "hasPage": true,
       "status": "lead"
@@ -4996,17 +4908,6 @@
       "status": "lead"
     },
     {
-      "id": "0897d0aa5ecc0b",
-      "title": "Teacup blush",
-      "creator": "crypticsim",
-      "type": "CAS",
-      "kit": "Maquillage & cils",
-      "filename": "[crypticsim] teacup blush.package",
-      "description": "",
-      "hasPage": true,
-      "status": "lead"
-    },
-    {
       "id": "d3ee88e2546472",
       "title": "Teddy + blush",
       "creator": "crypticsim",
@@ -5018,34 +4919,12 @@
       "status": "lead"
     },
     {
-      "id": "9a37813eef5eb0",
-      "title": "Teddy blush",
-      "creator": "crypticsim",
-      "type": "CAS",
-      "kit": "Maquillage & cils",
-      "filename": "[crypticsim] teddy blush.package",
-      "description": "",
-      "hasPage": true,
-      "status": "lead"
-    },
-    {
       "id": "0a1f5bd3cc2f0f",
       "title": "Toasted + blush",
       "creator": "crypticsim",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "[crypticsim] toasted+ blush.package",
-      "description": "",
-      "hasPage": true,
-      "status": "lead"
-    },
-    {
-      "id": "9a8fda65e0844a",
-      "title": "Toasted blush",
-      "creator": "crypticsim",
-      "type": "CAS",
-      "kit": "Maquillage & cils",
-      "filename": "[crypticsim] toasted blush.package",
       "description": "",
       "hasPage": true,
       "status": "lead"
@@ -17778,17 +17657,6 @@
       "status": "unknown"
     },
     {
-      "id": "0742f9cf806e8d",
-      "title": "EH Sims LOC Bob v.1 — nom avec underscores",
-      "creator": "Non identifié",
-      "type": "CAS",
-      "kit": "Cheveux, pilosité & cils",
-      "filename": "EH_Sims_-_LOC_Bob_v.1.package",
-      "description": "",
-      "hasPage": true,
-      "status": "unknown"
-    },
-    {
       "id": "6e89fb7c6a65b7",
       "title": "EH Sims LOC Bob v.2 — nom avec tirets",
       "creator": "Non identifié",
@@ -17800,34 +17668,12 @@
       "status": "unknown"
     },
     {
-      "id": "c509649414713b",
-      "title": "EH Sims LOC Bob v.2 — nom avec underscores",
-      "creator": "Non identifié",
-      "type": "CAS",
-      "kit": "Cheveux, pilosité & cils",
-      "filename": "EH_Sims_-_LOC_Bob_v.2.package",
-      "description": "",
-      "hasPage": true,
-      "status": "unknown"
-    },
-    {
       "id": "cfbf8d86eabb40",
       "title": "EH Sims LOC Bob v.3 — nom avec tirets",
       "creator": "Non identifié",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "EH Sims - LOC Bob v.3.package",
-      "description": "",
-      "hasPage": true,
-      "status": "unknown"
-    },
-    {
-      "id": "b20f4479509350",
-      "title": "EH Sims LOC Bob v.3 — nom avec underscores",
-      "creator": "Non identifié",
-      "type": "CAS",
-      "kit": "Cheveux, pilosité & cils",
-      "filename": "EH_Sims_-_LOC_Bob_v.3.package",
       "description": "",
       "hasPage": true,
       "status": "unknown"
@@ -26050,17 +25896,6 @@
       "status": "unknown"
     },
     {
-      "id": "52188cda327d93",
-      "title": "MBDefaultchinslider",
-      "creator": "Non identifié",
-      "type": "CAS",
-      "kit": "Peau, visage & morphologie",
-      "filename": "MBDefaultchinslider.package",
-      "description": "",
-      "hasPage": false,
-      "status": "unknown"
-    },
-    {
       "id": "933e19118607ee",
       "title": "MBDefaultmouthsliderFixed",
       "creator": "Non identifié",
@@ -26795,17 +26630,6 @@
       "filename": "miiko-wrinkles-no1(forehead).package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
-    },
-    {
-      "id": "5a3bc96f28430b",
-      "title": "Miikoeyebrowslider02farclose",
-      "creator": "Non identifié",
-      "type": "CAS",
-      "kit": "Peau, visage & morphologie",
-      "filename": "miikoeyebrowslider02farclose.package",
-      "description": "",
-      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -28399,17 +28223,6 @@
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "obscurus eye width slider.package",
-      "description": "",
-      "hasPage": true,
-      "status": "unknown"
-    },
-    {
-      "id": "2c6cc56423b502",
-      "title": "Obscurus eye width slider — nom avec underscores",
-      "creator": "Non identifié",
-      "type": "CAS",
-      "kit": "Peau, visage & morphologie",
-      "filename": "obscurus_eye_width_slider.package",
       "description": "",
       "hasPage": true,
       "status": "unknown"
@@ -48567,17 +48380,6 @@
       "status": "lead"
     },
     {
-      "id": "49fa39621eac97",
-      "title": "HEAD SHAPE PRESET FOR FEMALES N2",
-      "creator": "Northern Siberia Winds",
-      "type": "CAS",
-      "kit": "Peau, visage & morphologie",
-      "filename": "[NORTHERN SIBERIA WINDS] HEAD SHAPE PRESET FOR FEMALES N2.package",
-      "description": "",
-      "hasPage": false,
-      "status": "lead"
-    },
-    {
       "id": "6ab10d17d35193",
       "title": "HEAD SHAPE PRESET FOR FEMALES N2 dup",
       "creator": "Northern Siberia Winds",
@@ -49332,17 +49134,6 @@
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "[NorthernSiberiaWinds] CHEEKS N1.package",
-      "description": "",
-      "hasPage": false,
-      "status": "unknown"
-    },
-    {
-      "id": "8477626025276b",
-      "title": "CLEAVAGE MASK N2 — NorthernSiberiaWinds",
-      "creator": "Northern Siberia Winds",
-      "type": "CAS",
-      "kit": "Peau, visage & morphologie",
-      "filename": "[NorthernSiberiaWinds] CLEAVAGE MASK N2.package",
       "description": "",
       "hasPage": false,
       "status": "unknown"
@@ -56429,11 +56220,11 @@
     },
     {
       "name": "Non identifié",
-      "count": 2806
+      "count": 2800
     },
     {
       "name": "Northern Siberia Winds",
-      "count": 231
+      "count": 229
     },
     {
       "name": "OPPA",
@@ -56601,7 +56392,7 @@
     },
     {
       "name": "crypticsim",
-      "count": 59
+      "count": 48
     },
     {
       "name": "d r e a m g i r l",
