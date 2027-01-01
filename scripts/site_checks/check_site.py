@@ -12,7 +12,7 @@ repo's root, or point it at one:
     python check_site.py --warnings-as-errors
 
 Every check here exists because the underlying bug actually shipped on one of
-these sites at least once. See .claude/guides/repo-standards.md for the history.
+these sites at least once.
 
 Exit codes:  0 = clean (warnings allowed)   1 = at least one error
 
