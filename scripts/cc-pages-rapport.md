@@ -1,356 +1,373 @@
-# Rapport cc-pages — attribution par préfixe
+# Rapport cc-pages — attribution par préfixe (règle Patreon + Tumblr)
 
-## Préfixes attribués (correspondance exacte)
+## Méthode
 
+Un préfixe n'est retenu que si les trois conditions tiennent : (1) une page Patreon existe et répond ; (2) le nom affiché du créateur, normalisé (minuscules, sans espaces, tirets ni ponctuation), est égal au préfixe normalisé, avec au plus un suffixe connu de plus (cc, ccc, sims, sims4, ts4, mods) ; (3) la page se déclare Sims 4 dans son titre ou sa description (sims 4, sims4, ts4, custom content, cc, mods, maxis, sims).
+Deuxième appui possible pour les préfixes sans page Patreon : un blog Tumblr dont le nom ou le titre est égal au préfixe et dont le titre ou la description se déclare Sims 4. Ensuite, le blog doit publier les pièces du préfixe (un post de la même pièce, ou un post « download » avec le nom).
+Aucun préfixe n'est inventé ni fusionné. Si une condition manque, le préfixe est refusé et la raison est écrite.
+
+## Tier 1 — 36 créateurs prouvés (1 554 fiches)
+
+- `serenity` : 676 fiches → créateur `Serenity-cc`
 - `Sentate` : 133 fiches → créateur `Sentate`
-- `Caiocc` : 29 fiches → créateur `caiocc`
-- `JohnnySims` : 21 fiches → créateur `johnnysims`
+- `EH Sims` : 124 fiches → créateur `EH Sims`
+- `Klimter` : 101 fiches → créateur `klimter`
+- `BADDDIESIMS` : 71 fiches → créateur `BADDDIESIMS`
+- `obscurus` : 70 fiches → créateur `obscurus-sims`
+- `Pralinesims` : 61 fiches → créateur `Pralinesims`
+- `SimMattically` : 43 fiches → créateur `SimMattically`
+- `miiko` : 39 fiches → créateur `Miiko`
+- `vyxated` : 39 fiches → créateur `vyxated`
+- `POPPIN` : 36 fiches → créateur `POPPIN`
+- `Caiocc` : 29 fiches → créateur `Caio`
+- `Joliebean` : 28 fiches → créateur `Joliebean`
+- `daylifesims` : 26 fiches → créateur `Daylife Sims`
+- `EnriqueS4` : 5 fiches → créateur `enriques4`
+- `GOLYHAWHAW` : 5 fiches → créateur `Golyhawhaw`
+- `Saruin` : 5 fiches → créateur `Saruin`
+- `Aurum` : 4 fiches → créateur `AURUM`
+- `mossberry` : 4 fiches → créateur `Mossberry Sims`
+- `okruee` : 4 fiches → créateur `okruee`
+- `Brandysims` : 3 fiches → créateur `brandysims`
+- `CloudCat` : 3 fiches → créateur `cloudcat`
+- `ddarkstonee` : 3 fiches → créateur `DDARKSTONEE`
+- `lamatisse` : 3 fiches → créateur `lamatisse`
+- `LAMZ` : 3 fiches → créateur `LAMZ`
+- `LEXEL` : 3 fiches → créateur `LEXEL`
+- `Lumpinou` : 3 fiches → créateur `Lumpinou`
+- `Suzue` : 3 fiches → créateur `Suzue`
+- `SYVR` : 3 fiches → créateur `SYVR`
+- `teanmoon` : 3 fiches → créateur `Teanmoon`
+- `thepancake1` : 3 fiches → créateur `thepancake1`
+- `Trillyke` : 3 fiches → créateur `Trillyke`
+- `Venerian` : 3 fiches → créateur `Venerian`
+- `vibrantpixels` : 3 fiches → créateur `vibrantpixels`
+- `yuyulie` : 3 fiches → créateur `Yuyulie`
+- `ANGISSI` : 2 fiches → créateur `ANGISSI`
+- `klimter` : 4 fiches → créateur `klimter`
 
-## Préfixes restés null
+## Tier 2 — candidats (31 préfixes, 274 fiches) — non vérifiés
 
-- `serenity` : 676 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `EH Sims` : 124 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Klimter` : 101 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `BADDDIESIMS` : 71 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `obscurus` : 70 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Pralinesims` : 61 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `SimMattically` : 43 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Live` : 41 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `miiko` : 39 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `vyxated` : 39 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `POPPIN` : 36 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `orchiona` : 35 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Daft` : 34 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `RUSTY` : 33 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Joliebean` : 28 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `LittleMsSam` : 27 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Sim Info` : 27 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Lucie Lou` : 26 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `daylifesims` : 26 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `GlamAffair` : 24 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Arnie` : 23 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `BackTrack` : 23 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `FS` : 21 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `GPME` : 21 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `TwistedCat` : 21 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Simtury` : 20 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `zenskaia` : 19 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `DECAYED` : 18 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `R8TERZ` : 18 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Twistedcat` : 18 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `GOAmazons` : 17 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Babyetears` : 15 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `jellypaws` : 15 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `simstrouble` : 15 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `CeeP` : 14 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `mc` : 14 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Ozii` : 13 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Bergdorf` : 12 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Sim info` : 12 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `ts4h` : 12 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `3` : 11 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `GiuliettaSims` : 11 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `filipesims` : 11 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `BoatAom` : 10 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `LUUMIA` : 10 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Unknown66irl` : 10 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `CB` : 9 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `KATCO` : 9 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `lot51` : 9 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `redheadsims` : 9 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `sej` : 9 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `0` : 8 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `CAS` : 8 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Fank` : 8 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `LAVENFUR` : 8 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `NimaluSims` : 8 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `RemusSirion` : 8 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `TresBeau` : 8 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `challengers` : 8 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `BB` : 7 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Christopher067` : 7 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `NNS` : 7 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `OhMyBunnny` : 7 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Oranos` : 7 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `f5errorf5` : 7 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `golyhawhaw` : 7 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `kaycreame` : 7 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `leLAPEAU` : 7 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `lutessasims` : 7 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `tyjokr` : 7 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `DELICIOUSTHINGS` : 6 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Garfiel` : 6 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `MERCH` : 6 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Off` : 6 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `RebelGal` : 6 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `SAC` : 6 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Simtonee` : 6 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `VIBAMP` : 6 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `korkassims` : 6 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `richierichiet # Vintage T` : 6 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Cocoona` : 5 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `EnriqueS4` : 5 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `GOLYHAWHAW` : 5 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Sammi` : 5 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Saruin` : 5 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `cmar` : 5 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Aurum` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `NV. Face Scars 01` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Plbsims` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `SHOESTOPIA` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `SMSims` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `SS` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Valentine` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `brovi` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `klimter` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `loreleisims` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `manikiur` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `mossberry` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `muzskie` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `n` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `okruee` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `pirumxsim` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `shoestopia.` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `vesnuski` : 4 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `1` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Anto` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `BlahberryPancake` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Brandysims` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `CloudCat` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `CloverCollector` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `EH` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `KiaraSims4Mods` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `LAMZ` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `LEXEL` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Lumpinou` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `N` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `OOTD` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `S` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `SYVR` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Suzue` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `TURBODRIVER` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Trillyke` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Venerian` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `ddarkstonee` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `lamatisse` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `noerii` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `sc` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `teanmoon` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `thepancake1` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `vibrantpixels` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `yuyulie` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `zenskii` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `б` : 3 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `00` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `ANGISSI` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Arltos` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Artemissy` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `AviGlam` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `BirdySims` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Charlotte Morris` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `DarkNighTt Sims` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Ebonix` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `FKA` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `GoAmazons` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `HFO` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `ICED tooth gems` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Klubb` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Kubine` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `LYNX` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Lucie lou` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `LyzerVice` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `MTS` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `November` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Olympian` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `S3M x PBCC` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `SALMOYY Honey hair` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `SALMOYY Starlee hair` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `SIMANDY` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Simpliciaty` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Soulmate` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `TRILLQUEENAcneSetPimplePatchesAU` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `TRILLQUEENAcneSetSkincareHairPinAU` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Tmex` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `VICCS` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `Vintage` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `WildWeather` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `XmlInjector` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `andrew` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `atomiclight ` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `danaella` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `ddarkpinkrosa0` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `euno` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `euno Eyelash` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `euno Jaw preset 1` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `euno eye preset 1` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `fernwehsims` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `frooot` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `midnitetech` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `moonmoonsim` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `obscurus eye width slider` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `pirsing` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `plate` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `s0starz` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `squea` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `squeamishsims` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `tamo` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `wrixie` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `í¥+²¦¼` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `【333】Calm` : 2 fiches → null — pas de correspondance exacte avec un nom connu (normalisation stricte : le préfixe doit normaliser exactement au nom d’un créateur connu, aucune fusion ni invention)
-- `` : 1 fiches → null — moins de 2 fiches (count=1)
-- `2` : 1 fiches → null — moins de 2 fiches (count=1)
-- `2d` : 1 fiches → null — moins de 2 fiches (count=1)
-- `ANGISSI MALE EYEBROWS P01` : 1 fiches → null — moins de 2 fiches (count=1)
-- `ARCHIVEFACTION` : 1 fiches → null — moins de 2 fiches (count=1)
-- `AlbertinaEarrings` : 1 fiches → null — moins de 2 fiches (count=1)
-- `BECKYSIMS` : 1 fiches → null — moins de 2 fiches (count=1)
-- `BJNails` : 1 fiches → null — moins de 2 fiches (count=1)
-- `BLUPRNT` : 1 fiches → null — moins de 2 fiches (count=1)
-- `BS` : 1 fiches → null — moins de 2 fiches (count=1)
-- `BTTB 7 Top Preset Collection 4 No.1` : 1 fiches → null — moins de 2 fiches (count=1)
-- `BabyDollSim` : 1 fiches → null — moins de 2 fiches (count=1)
-- `BirthdayNailsSet` : 1 fiches → null — moins de 2 fiches (count=1)
-- `BrasilComSNailsSet` : 1 fiches → null — moins de 2 fiches (count=1)
-- `BrendaNails` : 1 fiches → null — moins de 2 fiches (count=1)
-- `CASTERU` : 1 fiches → null — moins de 2 fiches (count=1)
-- `CYAN` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Casanova` : 1 fiches → null — moins de 2 fiches (count=1)
-- `CharllotteChestTattoo` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Chih` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Clumsytrait` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Clumsytraitt` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Coffeemoon` : 1 fiches → null — moins de 2 fiches (count=1)
-- `DallasNails` : 1 fiches → null — moins de 2 fiches (count=1)
-- `DarkPink.` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Darte77` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Diamonds` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Dumbaby chin slider FEMALE` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Eva C. Lucena` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Fashionsimsta` : 1 fiches → null — moins de 2 fiches (count=1)
-- `GOLY` : 1 fiches → null — moins de 2 fiches (count=1)
-- `GSTAR` : 1 fiches → null — moins de 2 fiches (count=1)
-- `HamafuguNails` : 1 fiches → null — moins de 2 fiches (count=1)
-- `HeiressNails` : 1 fiches → null — moins de 2 fiches (count=1)
-- `IndiSim` : 1 fiches → null — moins de 2 fiches (count=1)
-- `InfinitixEarrings` : 1 fiches → null — moins de 2 fiches (count=1)
-- `JMLRH` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Joyce` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Kiegross X Brandysims` : 1 fiches → null — moins de 2 fiches (count=1)
-- `LMM` : 1 fiches → null — moins de 2 fiches (count=1)
-- `LUKHEYA` : 1 fiches → null — moins de 2 fiches (count=1)
-- `LVNDR` : 1 fiches → null — moins de 2 fiches (count=1)
-- `LamaLama` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Lily` : 1 fiches → null — moins de 2 fiches (count=1)
-- `LittleDoxy` : 1 fiches → null — moins de 2 fiches (count=1)
-- `MARSMERIZING` : 1 fiches → null — moins de 2 fiches (count=1)
-- `MMSIMS Preset Ear 2` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Meatballteeth` : 1 fiches → null — moins de 2 fiches (count=1)
-- `MillieEarrings` : 1 fiches → null — moins de 2 fiches (count=1)
-- `MillieNails` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Mimoto` : 1 fiches → null — moins de 2 fiches (count=1)
-- `MisaNails` : 1 fiches → null — moins de 2 fiches (count=1)
-- `MoonBodypreset` : 1 fiches → null — moins de 2 fiches (count=1)
-- `More` : 1 fiches → null — moins de 2 fiches (count=1)
-- `NC4T` : 1 fiches → null — moins de 2 fiches (count=1)
-- `NESURII` : 1 fiches → null — moins de 2 fiches (count=1)
-- `NV. Eyes Preset 01` : 1 fiches → null — moins de 2 fiches (count=1)
-- `NV. Eyes Preset 02` : 1 fiches → null — moins de 2 fiches (count=1)
-- `NV. Eyes Preset 03` : 1 fiches → null — moins de 2 fiches (count=1)
-- `NarciCC` : 1 fiches → null — moins de 2 fiches (count=1)
-- `No More Forgotten Apps` : 1 fiches → null — moins de 2 fiches (count=1)
-- `No More Forgotten Games` : 1 fiches → null — moins de 2 fiches (count=1)
-- `NoMoreForgottenBooks` : 1 fiches → null — moins de 2 fiches (count=1)
-- `NoNvmeStudios` : 1 fiches → null — moins de 2 fiches (count=1)
-- `NucrestsyfBottomResilientTightsLong` : 1 fiches → null — moins de 2 fiches (count=1)
-- `NucrestsyuHatOceanFrontCapRegular` : 1 fiches → null — moins de 2 fiches (count=1)
-- `ONE'S ROOM ` : 1 fiches → null — moins de 2 fiches (count=1)
-- `OhHelloSpring229` : 1 fiches → null — moins de 2 fiches (count=1)
-- `PARE` : 1 fiches → null — moins de 2 fiches (count=1)
-- `POX` : 1 fiches → null — moins de 2 fiches (count=1)
-- `PP` : 1 fiches → null — moins de 2 fiches (count=1)
-- `PYNKPUNKS` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Pandasama` : 1 fiches → null — moins de 2 fiches (count=1)
-- `PhoenixTheBlack` : 1 fiches → null — moins de 2 fiches (count=1)
-- `REDHEADSIMS HeadScalpSlider` : 1 fiches → null — moins de 2 fiches (count=1)
-- `REDHEADSIMS NoEar` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Red` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Seleng` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Serenity` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Shion` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Simbience` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Simlocker AF Jordan 3` : 1 fiches → null — moins de 2 fiches (count=1)
-- `SoftleeSims` : 1 fiches → null — moins de 2 fiches (count=1)
-- `TRILLQUEENAsicsGelResolution5SetSocksIU` : 1 fiches → null — moins de 2 fiches (count=1)
-- `TRILLQUEENCo` : 1 fiches → null — moins de 2 fiches (count=1)
-- `ToenailsSet02` : 1 fiches → null — moins de 2 fiches (count=1)
-- `UI` : 1 fiches → null — moins de 2 fiches (count=1)
-- `UNerd` : 1 fiches → null — moins de 2 fiches (count=1)
-- `VenusUnit` : 1 fiches → null — moins de 2 fiches (count=1)
-- `WistfulCastle` : 1 fiches → null — moins de 2 fiches (count=1)
-- `Zerbu` : 1 fiches → null — moins de 2 fiches (count=1)
-- `baletki` : 1 fiches → null — moins de 2 fiches (count=1)
-- `birkenstoki` : 1 fiches → null — moins de 2 fiches (count=1)
-- `blob` : 1 fiches → null — moins de 2 fiches (count=1)
-- `bosonozki` : 1 fiches → null — moins de 2 fiches (count=1)
-- `dani` : 1 fiches → null — moins de 2 fiches (count=1)
-- `deadlystingnyc` : 1 fiches → null — moins de 2 fiches (count=1)
-- `drearyfawn` : 1 fiches → null — moins de 2 fiches (count=1)
-- `euno 23 body preset 9` : 1 fiches → null — moins de 2 fiches (count=1)
-- `euno 240726 nose preset 22` : 1 fiches → null — moins de 2 fiches (count=1)
-- `euno Eyeliner N3` : 1 fiches → null — moins de 2 fiches (count=1)
-- `euno Eyeshadow N4` : 1 fiches → null — moins de 2 fiches (count=1)
-- `euno Lip preset [41` : 1 fiches → null — moins de 2 fiches (count=1)
-- `euno Nose Preset 01` : 1 fiches → null — moins de 2 fiches (count=1)
-- `euno body preset Petite  [250324` : 1 fiches → null — moins de 2 fiches (count=1)
-- `euno face shape preset [06` : 1 fiches → null — moins de 2 fiches (count=1)
-- `euno nose preset 6` : 1 fiches → null — moins de 2 fiches (count=1)
-- `euno nose preset [41` : 1 fiches → null — moins de 2 fiches (count=1)
-- `getry` : 1 fiches → null — moins de 2 fiches (count=1)
-- `gladlypants MAC Face Blush skin detail` : 1 fiches → null — moins de 2 fiches (count=1)
-- `jelli` : 1 fiches → null — moins de 2 fiches (count=1)
-- `kikoashlocsV2` : 1 fiches → null — moins de 2 fiches (count=1)
-- `kikoskybohobraids` : 1 fiches → null — moins de 2 fiches (count=1)
-- `kikosulabraidschildv2` : 1 fiches → null — moins de 2 fiches (count=1)
-- `koftocka` : 1 fiches → null — moins de 2 fiches (count=1)
-- `krossovki` : 1 fiches → null — moins de 2 fiches (count=1)
-- `kyLifetimeAspirationsBaseGame` : 1 fiches → null — moins de 2 fiches (count=1)
-- `lotuswhim` : 1 fiches → null — moins de 2 fiches (count=1)
-- `maplebell` : 1 fiches → null — moins de 2 fiches (count=1)
-- `miuli` : 1 fiches → null — moins de 2 fiches (count=1)
-- `mobTR` : 1 fiches → null — moins de 2 fiches (count=1)
-- `moonlightruby` : 1 fiches → null — moins de 2 fiches (count=1)
-- `nariad` : 1 fiches → null — moins de 2 fiches (count=1)
-- `nell` : 1 fiches → null — moins de 2 fiches (count=1)
-- `obscurus esotropia and exotropia slider` : 1 fiches → null — moins de 2 fiches (count=1)
-- `obscurus eyebrows sliders N1` : 1 fiches → null — moins de 2 fiches (count=1)
-- `obscurus eyelids sliders N1` : 1 fiches → null — moins de 2 fiches (count=1)
-- `obscurus nose depth slider` : 1 fiches → null — moins de 2 fiches (count=1)
-- `obscurus nose slider N2 nose tip` : 1 fiches → null — moins de 2 fiches (count=1)
-- `obscurus nose slider N6 septum slider width` : 1 fiches → null — moins de 2 fiches (count=1)
-- `obscurus pupil size slider` : 1 fiches → null — moins de 2 fiches (count=1)
-- `ocki` : 1 fiches → null — moins de 2 fiches (count=1)
-- `plazasims` : 1 fiches → null — moins de 2 fiches (count=1)
-- `pynkpunks` : 1 fiches → null — moins de 2 fiches (count=1)
-- `resnicy` : 1 fiches → null — moins de 2 fiches (count=1)
-- `rodinki` : 1 fiches → null — moins de 2 fiches (count=1)
-- `sc#194` : 1 fiches → null — moins de 2 fiches (count=1)
-- `sergi` : 1 fiches → null — moins de 2 fiches (count=1)
-- `sims` : 1 fiches → null — moins de 2 fiches (count=1)
-- `sims3melanxholic` : 1 fiches → null — moins de 2 fiches (count=1)
-- `sims4me` : 1 fiches → null — moins de 2 fiches (count=1)
-- `sims4pack` : 1 fiches → null — moins de 2 fiches (count=1)
-- `slepancy` : 1 fiches → null — moins de 2 fiches (count=1)
-- `sviter` : 1 fiches → null — moins de 2 fiches (count=1)
-- `tatu` : 1 fiches → null — moins de 2 fiches (count=1)
-- `tmex` : 1 fiches → null — moins de 2 fiches (count=1)
-- `zenskie` : 1 fiches → null — moins de 2 fiches (count=1)
-- `{busra` : 1 fiches → null — moins de 2 fiches (count=1)
-- `¡+333¡+Bobbii` : 1 fiches → null — moins de 2 fiches (count=1)
-- `í+333í+Starry` : 1 fiches → null — moins de 2 fiches (count=1)
-- `í╛333í┐Demon` : 1 fiches → null — moins de 2 fiches (count=1)
-- `б+333б+Polka` : 1 fiches → null — moins de 2 fiches (count=1)
-- `б+333б+Starry` : 1 fiches → null — moins de 2 fiches (count=1)
-- `♥︎Onasims` : 1 fiches → null — moins de 2 fiches (count=1)
-- `【333】Desire` : 1 fiches → null — moins de 2 fiches (count=1)
-- `【333】Metavortex` : 1 fiches → null — moins de 2 fiches (count=1)
-- `【333】Polka` : 1 fiches → null — moins de 2 fiches (count=1)
+- `BirdySims` : 2 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `Christopher067` : 7 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `GiuliettaSims` : 11 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `JohnnySims` : 21 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `Klubb` : 2 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `LUUMIA` : 10 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `LittleMsSam` : 27 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `NimaluSims` : 8 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `OhMyBunnny` : 7 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `Oranos` : 7 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `R8TERZ` : 18 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `SHOESTOPIA` : 4 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `SMSims` : 4 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `Simtury` : 20 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `f5errorf5` : 7 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `fernwehsims` : 2 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `filipesims` : 11 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `korkassims` : 6 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `loreleisims` : 4 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `lutessasims` : 7 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `midnitetech` : 2 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `orchiona` : 35 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `pirumxsim` : 4 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `redheadsims` : 9 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `shoestopia.` : 4 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `simstrouble` : 15 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `squea` : 2 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `squeamishsims` : 2 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `ts4h` : 12 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+- `wrixie` : 2 fiches — candidat tier 2, non vérifié (le blog n'a pas pu être confirmé pour l'ensemble des pièces)
+
+## Préfixes refusés (null)
+
+- `` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `0` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `00` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `1` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `2` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `2d` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `3` : 11 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `ANGISSI MALE EYEBROWS P01` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `ARCHIVEFACTION` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `AlbertinaEarrings` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Anto` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Arltos` : 2 fiches → null — page Patreon au bon nom mais qui ne se declare pas Sims 4
+- `Arnie` : 23 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Artemissy` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `AviGlam` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BB` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BECKYSIMS` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BJNails` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BLUPRNT` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BS` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BTTB 7 Top Preset Collection 4 No.1` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BabyDollSim` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Babyetears` : 15 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BackTrack` : 23 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Bergdorf` : 12 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BirthdayNailsSet` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BlahberryPancake` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BoatAom` : 10 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BrasilComSNailsSet` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `BrendaNails` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `CAS` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `CASTERU` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `CB` : 9 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `CYAN` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Casanova` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `CeeP` : 14 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `CharllotteChestTattoo` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Charlotte Morris` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Chih` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `CloverCollector` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Clumsytrait` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Clumsytraitt` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Cocoona` : 5 fiches → null — page Patreon au bon nom mais qui ne se declare pas Sims 4
+- `Coffeemoon` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `DECAYED` : 18 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `DELICIOUSTHINGS` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Daft` : 34 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `DallasNails` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `DarkNighTt Sims` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `DarkPink.` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Darte77` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Diamonds` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Dumbaby chin slider FEMALE` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `EH` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Ebonix` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Eva C. Lucena` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `FKA` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `FS` : 21 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Fank` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Fashionsimsta` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `GOAmazons` : 17 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `GOLY` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `GPME` : 21 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `GSTAR` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Garfiel` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `GlamAffair` : 24 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `GoAmazons` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `HFO` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `HamafuguNails` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `HeiressNails` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `ICED tooth gems` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `IndiSim` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `InfinitixEarrings` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `JMLRH` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Joyce` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `KATCO` : 9 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `KiaraSims4Mods` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Kiegross X Brandysims` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Kubine` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `LAVENFUR` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `LMM` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `LUKHEYA` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `LVNDR` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `LYNX` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `LamaLama` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Lily` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `LittleDoxy` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Live` : 41 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Lucie Lou` : 26 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Lucie lou` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `LyzerVice` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `MARSMERIZING` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `MERCH` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `MMSIMS Preset Ear 2` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `MTS` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Meatballteeth` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `MillieEarrings` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `MillieNails` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Mimoto` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `MisaNails` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `MoonBodypreset` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `More` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `N` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `NC4T` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `NESURII` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `NNS` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `NV. Eyes Preset 01` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `NV. Eyes Preset 02` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `NV. Eyes Preset 03` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `NV. Face Scars 01` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `NarciCC` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `No More Forgotten Apps` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `No More Forgotten Games` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `NoMoreForgottenBooks` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `NoNvmeStudios` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `November` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `NucrestsyfBottomResilientTightsLong` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `NucrestsyuHatOceanFrontCapRegular` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `ONE'S ROOM ` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `OOTD` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Off` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `OhHelloSpring229` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Olympian` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Ozii` : 13 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `PARE` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `POX` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `PP` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `PYNKPUNKS` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Pandasama` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `PhoenixTheBlack` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Plbsims` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `REDHEADSIMS HeadScalpSlider` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `REDHEADSIMS NoEar` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `RUSTY` : 33 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `RebelGal` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Red` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `RemusSirion` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `S` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `S3M x PBCC` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `SAC` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `SALMOYY Honey hair` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `SALMOYY Starlee hair` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `SIMANDY` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `SS` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Sammi` : 5 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Seleng` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Serenity` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Shion` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Sim Info` : 27 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Sim info` : 12 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Simbience` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Simlocker AF Jordan 3` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Simpliciaty` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Simtonee` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `SoftleeSims` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Soulmate` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `TRILLQUEENAcneSetPimplePatchesAU` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `TRILLQUEENAcneSetSkincareHairPinAU` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `TRILLQUEENAsicsGelResolution5SetSocksIU` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `TRILLQUEENCo` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `TURBODRIVER` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Tmex` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `ToenailsSet02` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `TresBeau` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `TwistedCat` : 21 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Twistedcat` : 18 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `UI` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `UNerd` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Unknown66irl` : 10 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `VIBAMP` : 6 fiches → null — page Patreon au bon nom mais qui ne se declare pas Sims 4
+- `VICCS` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Valentine` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `VenusUnit` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Vintage` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `WildWeather` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `WistfulCastle` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `XmlInjector` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `Zerbu` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `andrew` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `atomiclight ` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `baletki` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `birkenstoki` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `blob` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `bosonozki` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `brovi` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `challengers` : 8 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `cmar` : 5 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `danaella` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `dani` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `ddarkpinkrosa0` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `deadlystingnyc` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `drearyfawn` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno 23 body preset 9` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno 240726 nose preset 22` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno Eyelash` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno Eyeliner N3` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno Eyeshadow N4` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno Jaw preset 1` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno Lip preset [41` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno Nose Preset 01` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno body preset Petite  [250324` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno eye preset 1` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno face shape preset [06` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno nose preset 6` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `euno nose preset [41` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `frooot` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `getry` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `gladlypants MAC Face Blush skin detail` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `golyhawhaw` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `jelli` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `jellypaws` : 15 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `kaycreame` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `kikoashlocsV2` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `kikoskybohobraids` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `kikosulabraidschildv2` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `koftocka` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `krossovki` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `kyLifetimeAspirationsBaseGame` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `leLAPEAU` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `lot51` : 9 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `lotuswhim` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `manikiur` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `maplebell` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `mc` : 14 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `miuli` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `mobTR` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `moonlightruby` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `moonmoonsim` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `muzskie` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `n` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `nariad` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `nell` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `noerii` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `obscurus esotropia and exotropia slider` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `obscurus eye width slider` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `obscurus eyebrows sliders N1` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `obscurus eyelids sliders N1` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `obscurus nose depth slider` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `obscurus nose slider N2 nose tip` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `obscurus nose slider N6 septum slider width` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `obscurus pupil size slider` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `ocki` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `pirsing` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `plate` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `plazasims` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `pynkpunks` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `resnicy` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `richierichiet # Vintage T` : 6 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `rodinki` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `s0starz` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `sc` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `sc#194` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `sej` : 9 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `sergi` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `sims` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `sims3melanxholic` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `sims4me` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `sims4pack` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `slepancy` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `sviter` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `tamo` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `tatu` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `tmex` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `tyjokr` : 7 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `vesnuski` : 4 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `zenskaia` : 19 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `zenskie` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `zenskii` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `{busra` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `¡+333¡+Bobbii` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `í+333í+Starry` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `í¥+²¦¼` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `í╛333í┐Demon` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `б` : 3 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `б+333б+Polka` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `б+333б+Starry` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `♥︎Onasims` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `【333】Calm` : 2 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `【333】Desire` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `【333】Metavortex` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+- `【333】Polka` : 1 fiches → null — aucune page Patreon dont le nom affiche correspond au prefixe
+
+## Comptage final
+
+- Total de fiches : 5084
+- Fiches « Non identifié » restantes : 1572
+- Fiches avec un créateur : 3512
+- Fiches rattachées par préfixe (tier 1) : 1554
+- Fiches avec au moins une page (lien) : 3369
