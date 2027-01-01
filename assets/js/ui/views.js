@@ -8,6 +8,7 @@ import { discoverModel, trendList, RAYON_LABELS } from '../core/discover.js';
 import { createHeroController } from './hero-controller.js';
 import { KINDS, AUDIENCES } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
+import { groupCreatorKits } from '../core/creator-kits.js';
 import * as db from '../core/db.js';
 
 const NARROW = '(max-width: 859px)';
@@ -279,7 +280,8 @@ const SITE_FILTERS = [['Patreon', 'Sur Patreon'], ['Tumblr', 'Sur Tumblr'], ['Cu
 const creatorPageShell = (p) => html`<p class="back"><a href="#/createurs">Tous les créateurs</a></p>
   <div id="makerHead"></div>
   <div class="maker-tools" id="makerSearch"><input type="search" data-param="q" value="${p.q || ''}" placeholder="Chercher dans ses CC" aria-label="Chercher dans ses CC">
-    <select data-param="sort" aria-label="Trier">${options([['installed', 'Installés d’abord'], ['title', 'Nom (A → Z)']], p.sort, 'Images d’abord')}</select></div>
+    <select data-param="kit" id="makerKit" aria-label="Filtrer par kit"><option value="">Tous les kits</option></select>
+    <select data-param="sort" id="makerSort" aria-label="Trier">${options([['installed', 'Installés d’abord'], ['title', 'Nom (A → Z)']], p.sort, 'Images d’abord')}</select></div>
   <div id="makerCC"></div>
   <section class="maker-links"><h2>Ses pages</h2><div id="makerLinks"></div>
     <details class="maker-add"><summary>Ajouter une page ${icon('chevron-down')}</summary>
@@ -302,6 +304,20 @@ function creatorPage(p) {
   }
   const items = all().filter((i) => c.aliases.includes(i.creator) || i.creator === c.name);
   const rows = query(items, { who: p.who, q: p.q, sort: p.sort });
+  const kits = groupCreatorKits(rows);
+  const selectedKits = p.kit ? kits.filter((kit) => kit.id === p.kit) : kits;
+  const dated = items.some((item) => item.addedAt);
+  const kitSelect = $('#makerKit');
+  if (kitSelect) {
+    const chosen = p.kit || '';
+    set(kitSelect, html`<option value="">Tous les kits</option>${kits.filter((kit) => kit.items.length > 1).map((kit) => html`<option value="${kit.id}">${kit.title} · ${kit.items.length}</option>`)}`);
+    kitSelect.value = chosen;
+  }
+  const sortSelect = $('#makerSort');
+  if (sortSelect) {
+    const sortOptions = [['installed', 'Installés d’abord'], ['title', 'Nom (A → Z)'], ...(dated ? [['recent', 'Date récente']] : [])];
+    set(sortSelect, html`${options(sortOptions, p.sort, 'Images d’abord')}`);
+  }
   const shown = shownCount(p.n, PAGE);
   const exact = items.filter((i) => i.pageUrl).length;
   const sites = creatorSites(c);
@@ -319,8 +335,14 @@ function creatorPage(p) {
     : html`<p class="note">Aucune page ajoutée par toi. Une page ajoutée ici sert à tous ses CC qui n’ont pas la leur.</p>`);
   // Recherche ou public choisi : on dit combien de pièces restent sur le total.
   const count = p.q || p.who ? html`<p class="maker-count note" role="status">${plural(rows.length, 'pièce')} sur ${nf.format(items.length)}${p.q ? ` pour « ${p.q} »` : ''}${p.who ? ` · ${AUDIENCES[p.who] || p.who}` : ''}</p>` : '';
+  const visibleKits = selectedKits.slice(0, shown);
   set($('#makerCC'), html`<h2>Ses CC</h2>${whoChips(p, items)}${count}
-    ${rows.length ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}`
+    ${rows.length ? html`<p class="maker-count note">${plural(rows.length, 'pièce')}</p>
+      <div class="creator-kit-list">${visibleKits.map((kit) => kit.items.length > 1
+        ? html`<details class="creator-kit" data-kit="${kit.id}" ${p.kit === kit.id ? 'open' : ''}>
+            <summary><span class="creator-kit-title">${kit.title}</span><span class="creator-kit-count">${plural(kit.items.length, 'pièce')}</span></summary>
+            ${kit.officialUrl ? html`<a class="btn small creator-kit-official" href="${kit.officialUrl}" target="_blank" rel="noopener noreferrer">Voir le post officiel ${icon('external-link')}</a>` : ''}
+            ${grid(kit.items)}</details>` : grid(kit.items))}</div>${moreButton(kits.length, shown)}`
       : p.q ? empty('Aucune pièce trouvée', 'Essaie un autre mot ou efface la recherche.', html`<a class="btn" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`, 'searching')
         : empty('Aucune pièce pour ce public', 'Choisis « Tous » pour voir toutes ses pièces.', html`<a class="btn" href="${link({ who: '', n: '' })}">Voir toutes ses pièces</a>`, 'filter')}`);
   if (!avatarOf(c)) fetchAvatars([c]);
