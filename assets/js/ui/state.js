@@ -71,7 +71,7 @@ export async function changed() { await reload(); state.rerender(); }
 export const shownCount = (n, pageSize) => Math.min(10000, Math.max(pageSize, Number(n) || pageSize));
 
 /* Routage par ancre : #/boutique?q=robe&item=abc */
-const MULTI_PARAMS = new Set(['subcategory', 'creator', 'who']);
+export const MULTI_PARAMS = new Set(['subcategory', 'creator', 'who']);
 export function route() {
   const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
   const params = {};
@@ -89,8 +89,13 @@ export function link(changes, path) {
   const params = path && path !== current.path ? {} : { ...current.params };
   Object.assign(params, changes);
   for (const [k, v] of Object.entries(params)) if (v === '' || v == null || v === false) delete params[k];
-  const query = new URLSearchParams(params).toString();
-  return `#/${path || current.path}${query ? '?' + query : ''}`;
+  const query = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (Array.isArray(v)) for (const x of v) query.append(k, x);
+    else query.append(k, v);
+  }
+  const qs = query.toString();
+  return `#/${path || current.path}${qs ? '?' + qs : ''}`;
 }
 export const go = (changes, path, replace = false) => {
   const target = link(changes, path);

@@ -2,7 +2,7 @@
 import { openCreator, addCreatorLink, removeCreatorLink, renameCreator, reviewIdentity } from './js/ui/creator.js';
 import { nextHero, prevHero, PAGE } from './js/ui/views.js';
 import { html, set, $, toast, policy } from './js/ui/dom.js';
-import { state, reload, route, link, go, changed, store } from './js/ui/state.js';
+import { state, reload, route, link, go, changed, store, MULTI_PARAMS } from './js/ui/state.js';
 import { discover, shop, creatorsView, vault } from './js/ui/views.js';
 import { remote, saveRemote, previewRemote } from './js/ui/remote.js';
 import { syncDetail, linkSource, unlinkSource, restoreDetailFocus } from './js/ui/detail.js';
@@ -475,7 +475,13 @@ function bindEvents() {
     }
     if (el.matches('[data-param]')) {
       clearTimeout(typing);
-      const value = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value;
+      let value;
+      if (el.type === 'checkbox' && MULTI_PARAMS.has(el.dataset.param)) {
+        const cur = route().params[el.dataset.param] || [];
+        value = cur.includes(el.value) ? cur.filter((x) => x !== el.value) : [...cur, el.value];
+      } else {
+        value = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value;
+      }
       const vaultSearch = el.type === 'search' && $('#searchStatus');
       if (vaultSearch) { vaultSearch.textContent = 'Recherche…'; $('#results').classList.add('searching'); }
       typing = setTimeout(() => {

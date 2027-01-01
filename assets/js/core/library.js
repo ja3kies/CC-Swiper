@@ -284,18 +284,22 @@ function closeWord(a, b) {
   return true;
 }
 
-const sourceOfItem = (it) => {
+export const SOURCE_VALUES = ['Patreon', 'Tumblr', 'CurseForge', 'TSR', 'SimFileShare', 'Site du créateur'];
+export const ORIG_VALUES = [['page', 'Avec page d’origine'], ['profile', 'Profil seul']];
+export const sourcesOfItem = (it) => {
+  const found = new Set();
   for (const l of (it.links || [])) {
     const u = l.url || '';
-    if (/patreon\.com/.test(u)) return 'Patreon';
-    if (/tumblr\.com/.test(u)) return 'Tumblr';
-    if (/curseforge\.com/.test(u)) return 'CurseForge';
-    if (/simfileshare/.test(u)) return 'SimFileShare';
-    if (/tsr/.test(u)) return 'TSR';
+    if (u.includes('patreon.com')) found.add('Patreon');
+    else if (u.includes('tumblr.com')) found.add('Tumblr');
+    else if (u.includes('curseforge.com')) found.add('CurseForge');
+    else if (u.includes('thesimsresource') || u.includes('/tsr/')) found.add('TSR');
+    else if (u.includes('simfileshare')) found.add('SimFileShare');
   }
-  return 'Site du créateur';
+  if (!found.size) found.add('Site du créateur');
+  return found;
 };
-const hasOrigLink = (it) => (it.links || []).some((l) => l.kind === 'cc-page');
+export const hasOrigLink = (it) => (it.links || []).some((l) => l.kind === 'cc-page');
 
 export function query(items, { q = '', category = '', subcategory = '', kind = '', creator = '', state = '', preview = false, who = '', sort = 'curated', source = '', orig = '', creatorKnown = '' } = {}) {
   const words = norm(q).split(/\s+/).filter(Boolean);
@@ -311,7 +315,7 @@ export function query(items, { q = '', category = '', subcategory = '', kind = '
     && matchWho(it, who)
     && (!state || (state === 'none' ? !inVault(it) : it[state]))
     && (!preview || it.images.length || it.thumbIds.length)
-    && (!source || sourceOfItem(it) === source)
+    && (!source || sourcesOfItem(it).has(source))
     && (!orig || (orig === 'page') === hasOrigLink(it))
     && (!creatorKnown || (creatorKnown === 'yes') === !!it.creator));
   let rows = base.filter((it) => terms.every((match) => match(it.search)));

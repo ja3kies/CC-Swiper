@@ -3,7 +3,7 @@ import { fetchAvatars } from './connections.js';
 import { html, set, $, icon, nf, plural } from './dom.js';
 import { card, grid, empty, media, tint, skeleton } from './card.js';
 import { state, route, link, thumbUrl, shownCount } from './state.js';
-import { query, VIEWS, creators, inVault, collator, norm, pagesOf, STATES, isUserCategory, isUserSubcategory, displayCategory, displaySubcategory } from '../core/library.js';
+import { query, VIEWS, creators, inVault, collator, norm, pagesOf, STATES, isUserCategory, isUserSubcategory, displayCategory, displaySubcategory, sourcesOfItem, hasOrigLink, SOURCE_VALUES, ORIG_VALUES } from '../core/library.js';
 import { discoverModel, trendList, RAYON_LABELS } from '../core/discover.js';
 import { KINDS, AUDIENCES } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
@@ -21,22 +21,6 @@ export const unique = (items, field) => [...new Set(items.map((i) => i[field]).f
 const asList = (v) => (Array.isArray(v) ? v : (v ? [v] : []));
 const listHas = (list, v) => asList(list).includes(v);
 
-/* Source d'une fiche, déduite des liens. */
-const sourceOfItem = (it) => {
-  for (const l of (it.links || [])) {
-    const u = l.url || '';
-    if (/patreon\.com/.test(u)) return 'Patreon';
-    if (/tumblr\.com/.test(u)) return 'Tumblr';
-    if (/curseforge\.com/.test(u)) return 'CurseForge';
-    if (/simfileshare/.test(u)) return 'SimFileShare';
-    if (/tsr/.test(u)) return 'TSR';
-  }
-  return 'Site du créateur';
-};
-const hasOrigLink = (it) => (it.links || []).some((l) => l.kind === 'cc-page');
-const SOURCE_VALUES = ['Patreon', 'Tumblr', 'CurseForge', 'TSR', 'SimFileShare', 'Site du créateur'];
-const ORIG_VALUES = [['page', 'Avec page d’origine'], ['profile', 'Profil seul']];
-
 /* Cases à cocher (sous-rayon, créateur) avec compteur ; les valeurs vides sont retirées. */
 const multiCheckboxes = (items, field, display, selected, allowed) => {
   const vals = [...new Set(items.map((i) => i[field]).filter(Boolean))].filter((v) => !allowed || allowed.includes(v));
@@ -51,6 +35,13 @@ const countedOptions = (values, counts, selected) => html`${values.map((v) => {
   const n = counts.get(v) || 0;
   if (!n) return '';
   return html`<option value="${v}" ${v === selected ? 'selected' : ''}>${v} <span>${nf.format(n)}</span></option>`;
+})}`;
+
+/* Options à cocher avec compteur et libellés [valeur, libellé]. */
+const countedSelect = (pairs, counts, selected) => html`${pairs.map(([v, label]) => {
+  const n = counts.get(v) || 0;
+  if (!n) return '';
+  return html`<option value="${v}" ${v === selected ? 'selected' : ''}>${label} <span>${nf.format(n)}</span></option>`;
 })}`;
 
 function shelf(title, items, href, more = 'Tout voir', sub = '') {
@@ -432,7 +423,7 @@ export const creatorsView = {
   update: (p) => p.name ? creatorPage(p) : directory(p),
 };
 
-export const SOURCES = [['', 'Catalogue'], ['curseforge', 'CurseForge'], ['nexus', 'Nexus Mods'], ['tsr', 'The Sims Resource']];
+export const SOURCES = [['', 'Catalogue'], ['Patreon', 'Patreon'], ['Tumblr', 'Tumblr'], ['CurseForge', 'CurseForge'], ['TSR', 'TSR'], ['SimFileShare', 'SimFileShare'], ['Site du créateur', 'Site du créateur']];
 const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview', 'who', 'trend', 'source', 'orig', 'creatorKnown'];
 const SHOP_STATES = [['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon coffre'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']];
 const STATE_LABELS = Object.fromEntries(SHOP_STATES);
@@ -450,7 +441,7 @@ const activeChips = (p) => {
   if (p.creator?.length) list.push(chip(asList(p.creator).join(', '), { creator: '', n: '' }, true));
   if (p.source) list.push(chip(p.source, { source: '', n: '' }));
   if (p.orig) list.push(chip(ORIG_VALUES.find(([v]) => v === p.orig)?.[1] || p.orig, { orig: '', n: '' }));
-  if (p.creatorKnown) list.push(chip(p.creatorKnown === 'yes' ? 'Oui' : 'Non', { creatorKnown: '', n: '' }));
+  if (p.creatorKnown) list.push(chip(p.creatorKnown === 'yes' ? 'Créateur identifié' : 'Non', { creatorKnown: '', n: '' }));
   if (p.state) list.push(chip(STATE_LABELS[p.state] || p.state, { state: '', n: '' }));
   if (p.preview) list.push(chip('Avec une image', { preview: '', n: '' }));
   if (p.trend) list.push(chip('Tendance', { trend: '', n: '' }));
@@ -463,15 +454,19 @@ export const shop = (remote) => ({
   key: (p) => p.source || `catalogue:${p.category || ''}`,
   shell(p) {
     const items = catalogueItems();
-    const tabs = html`<nav class="tabs" aria-label="Sources">${SOURCES.map(([id, label]) => html`<a href="${`#/boutique${id ? '?source=' + id : ''}`}" aria-current="${(p.source || '') === id}">${label}${id === '' ? html` <span>${nf.format(items.length)}</span>` : ''}</a>`)}</nav>`;
+    const tabs = html`<nav class="tabs" aria-label="Sources">${SOURCES.filter(([id]) => !id || items.some((i) => sourcesOfItem(i).has(id))).map(([id, label]) => html`<a href="${link({ source: id })}" aria-current="${(p.source || '') === id}">${label}${id === '' ? html` <span>${nf.format(items.length)}</span>` : ''}</a>`)}</nav>`;
     if (p.source) return html`<header class="page-head"><h1>Boutique</h1><p>Le catalogue public : aperçus, créateurs et liens vers les pages d’origine.</p></header>${tabs}${remote.shell(p)}`;
     const scoped = p.category ? items.filter((i) => i.category === p.category) : items;
     const isSet = (key) => (p[key] ? 'is-set' : '');
     const sourceCounts = new Map();
     for (const v of SOURCE_VALUES) {
-      const n = items.filter((i) => sourceOfItem(i) === v).length;
+      const n = items.filter((i) => sourcesOfItem(i).has(v)).length;
       if (n) sourceCounts.set(v, n);
     }
+    let origPage = 0;
+    for (const i of items) if (hasOrigLink(i)) origPage++;
+    const origCounts = new Map([['page', origPage], ['profile', items.length - origPage]]);
+    const creatorKnownCounts = new Map([['yes', items.filter((i) => i.creator).length], ['no', items.filter((i) => !i.creator).length]]);
     return html`<header class="page-head"><h1>Boutique</h1><p>Le catalogue public : aperçus, créateurs et liens vers les pages d’origine.</p></header>${tabs}
       <div class="shop">
         <aside class="shop-filters" aria-label="Filtres et tri">
@@ -484,9 +479,9 @@ export const shop = (remote) => ({
             <label class="${isSet('kind')}">Type de pièce<select data-param="kind">${options(Object.entries(KINDS), p.kind, 'Tous les types')}</select></label>
             ${multiCheckboxes(items, 'creator', (c) => c, p.creator)}</div>
           <div class="shop-filter-group"><h3>Source, page d’origine, créateur identifié</h3>
-            <label class="${isSet('source')}">Source<select data-param="source">${countedOptions(SOURCE_VALUES.filter((v) => items.some((i) => sourceOfItem(i) === v)), sourceCounts, p.source)}</select></label>
-            <label class="${isSet('orig')}">Page d'origine<select data-param="orig">${options(ORIG_VALUES, p.orig, 'Tous')}</select></label>
-            <label class="${isSet('creatorKnown')}">Créateur identifié<select data-param="creatorKnown">${options([['yes', 'Oui'], ['no', 'Non']], p.creatorKnown, 'Tous')}</select></label></div>
+            <label class="${isSet('source')}">Source<select data-param="source">${html`<option value="">Tous</option>`}${countedOptions(SOURCE_VALUES.filter((v) => items.some((i) => sourcesOfItem(i).has(v))), sourceCounts, p.source)}</select></label>
+            <label class="${isSet('orig')}">Page d'origine<select data-param="orig">${html`<option value="">Tous</option>`}${countedSelect(ORIG_VALUES, origCounts, p.orig)}</select></label>
+            <label class="${isSet('creatorKnown')}">Créateur identifié<select data-param="creatorKnown">${html`<option value="">Tous</option>`}${countedSelect([['yes', 'Créateur identifié'], ['no', 'Non']], creatorKnownCounts, p.creatorKnown)}</select></label></div>
           <div class="shop-filter-group"><h3>État et tri</h3>
             <label class="${isSet('state')}">Où elle en est<select data-param="state">${options(SHOP_STATES, p.state, 'Peu importe')}</select></label>
             <label class="${isSet('sort')}">Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Images d’abord')}</select></label>
