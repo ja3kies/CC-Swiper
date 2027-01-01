@@ -12,7 +12,7 @@
 ## État des lieux (chiffres mesurés sur les données du projet)
 
 - Fiches : 5084.
-- Sans lien `cc-page` : 4563 (après l’application des 21 correspondances exactes).
+- Sans lien `cc-page` : 4388 (après l’application des 21 correspondances exactes sims4mods.cc et de 172 entrées issues de `assets/preview-index.ndjson`).
 - Sans lien profil de créateur : 3368.
 - Sans aperçu (`previewUrl`) : 4596.
 - Aperçus existants : 488.
@@ -58,7 +58,7 @@
 
 ## Plan classé par rendement
 
-1. **sims4mods.cc** (exécuté) — rendement le plus élevé : seule source avec un flux machine-readable autorisé (`llms-full.txt`). Pages CC récupérables : 21 correspondances exactes sur les fiches sans lien cc-page. Champs complémentaires : catégorie/sous-rayon, démographie (partiel pour âge/genre). Effort : faible (1 fetch + parsing + ~11 pages item pour image/date).
+1. **sims4mods.cc** (exécuté) — seule source avec un flux machine-readable autorisé (`llms-full.txt`). Pages CC récupérables : 21 correspondances exactes (plus 172 entrées issues de `assets/preview-index.ndjson`). Champs complémentaires : catégorie/sous-rayon, démographie (partiel pour âge/genre). Effort : faible (1 fetch + parsing + ~11 pages item pour image/date).
 2. **wcif.cc** — non mesurable (pas d’index). Champs visibles côté UI seulement (style Maxis Match/Alpha, âge).
 3. **SimSweep** — 0. Aucune donnée.
 4. **mmoutfitters.tumblr.com** — non mesurable (pas d’index). Champs : tags par pack/âge.
@@ -66,9 +66,12 @@
 
 Seuil d’application : correspondance **exacte** uniquement (créateur + titre strictement identiques après normalisation).
 
-## Exécution (sims4mods.cc)
+## Exécution (sims4mods.cc + index preview existante)
 
-- Ramassage : `scripts/harvest_sim4mods.py` → ajoute les correspondances strictes (21) à `scripts/cc-pages.json` (preuve : URL de la page item) et écrit `scripts/inbox/patreon-previews.json`.
-- Application des pages CC : `python scripts/apply_cc_pages.py` → 21 fiches complétées (lien « Page du CC »).
+- sims4mods.cc : `scripts/harvest_sim4mods.py` ajoute 21 entrées à `scripts/cc-pages.json` (preuve : URL de la page item) ; `python scripts/apply_cc_pages.py` → 21 fiches complétées (lien « Page du CC »).
+- Index `assets/preview-index.ndjson` : 172 entrées ajoutées (lignes avec `review: confirmed` dont le billet/site passe la règle `title_matches` de `scripts/preview_match.py`). Les 8 autres candidats (ex. « Socks », des billets `www.tumblr.com/blog/view`) restent sans page.
+- `apply_cc_pages.py` complète aussi 3 fiches en variantes du même nom (règle des variantes de `OPTIONAL_VARIANT` dans `scripts/apply_cc_pages.py`) : « Halle Hair (BOW OVERLAY) », « Fro & Cap (Fro Alone) », « Fro & Cap (Hat Recolor) ».
+- Total : 175 fiches complétées, 172 entrées cc-pages.
 - Préviews (inbox) : 0 entrée. Les 11 correspondances strictes sans aperçu ont une image sur `img.sims4mods.cc`, hôte non approuvé selon `scripts/validate_catalogue.py` (hosts approuvés : seoul-soul.com, tumblr.com, patreonusercontent.com, patreon.com, forgecdn.net, curseforge.com, wixstatic.com, kijiko-catfood.com). Les images des posts Patreon (hôte patreon*) n’ont pas pu être récupérées (pages Patreon derrière un challenge Cloudflare pour un accès non navigateur).
+- Images potentielles : 0. Les 334 fiches avec un billet Tumblr confirmé ont déjà leur image en cache local.
 - Les correspondances probables (49) ne sont pas appliquées.
