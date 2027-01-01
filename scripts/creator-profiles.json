@@ -840,6 +840,23 @@
         "kind": "creator-profile",
         "label": "Profil du créateur"
       }
+    ],
+    "Serenity-cc": [
+      {
+        "url": "https://www.patreon.com/serenitycc",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      },
+      {
+        "url": "https://serenity-cc.net/",
+        "kind": "creator-profile",
+        "label": "Site du créateur"
+      },
+      {
+        "url": "https://www.tumblr.com/serenity-cc",
+        "kind": "creator-profile",
+        "label": "Tumblr du créateur"
+      }
     ]
   }
 }

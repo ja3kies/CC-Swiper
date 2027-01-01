@@ -1,0 +1,10 @@
+{
+  "_note": "Préfixes de nom de fichier vérifiés qui désignent un créateur du catalogue. Chaque entrée cite sa preuve. Ne pas ajouter de préfixe sans preuve. only_without_cc_page limite l'attribution aux fiches sans page CC.",
+  "prefixes": {
+    "serenity_": {
+      "creator": "Serenity-cc",
+      "only_without_cc_page": true,
+      "evidence": "Fichiers .package publiés sur patreon.com/serenitycc (ex. serenity_AvocadoDress.package, serenity_am_KeeperBoxerShorts.package, serenity_AmorBodysuit.package ; posts avocado-clothing-123647985 et sxc-lovebirds-19-61661911). Les 310 fiches serenity_ déjà pourvues pointent vers patreon.com/serenitycc ou serenity-cc.net. Les collabs serenity_x_sentate_* sont la partie de Serenity publiée sur son Patreon (posts sophomore-by-101858219, trinity-by-126572198, paparazzi-x-17-81135244)."
+    }
+  }
+}
