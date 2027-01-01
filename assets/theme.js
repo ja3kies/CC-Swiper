@@ -2,6 +2,7 @@
 // le thème et l'accent sont posés avant le premier rendu.
 (function () {
   'use strict';
+  if (document.documentElement && document.documentElement.classList) document.documentElement.classList.add('js');
   var THEME_KEY = 'oobega.theme';
   var ACCENT_KEY = 'oobega.accent';
   var VALID_ACCENTS = ['violet', 'blue', 'raspberry'];
