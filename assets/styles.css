@@ -883,8 +883,8 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
 .card .card-title { margin: 0; font-size: 15px; }
 .discover-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(24px, 5vw, 72px); align-items: center; padding: clamp(4px, 2vw, 20px) 0 var(--s7); }
 .discover-intro { min-width: 0; }
-.discover-intro h1 { font-size: clamp(40px, 4.9vw, 82px); line-height: 1; letter-spacing: -.035em; margin-bottom: var(--s5); text-wrap: balance; text-transform: uppercase; background: linear-gradient(100deg, var(--ink) 0%, var(--cobalt) 55%, var(--teal) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; animation: hero-rise .74s var(--ease-out) .16s backwards; }
-:root[data-theme='dark'] .discover-intro h1 { background-image: linear-gradient(100deg, #F2EFFF 0%, var(--cobalt) 55%, var(--teal) 100%); }
+.discover-intro h1 { font-size: clamp(40px, 4.9vw, 82px); line-height: 1; letter-spacing: -.035em; margin-bottom: var(--s5); text-wrap: balance; text-transform: uppercase; color: var(--ink); animation: hero-rise .74s var(--ease-out) .16s backwards; }
+.discover-intro h1 span:last-child { color: var(--cobalt); }
 .discover-lead { font-size: 17px; line-height: 1.6; color: var(--ink-soft); max-width: 46ch; margin-bottom: var(--s5); }
 .discover-actions { gap: var(--s3); margin-bottom: var(--s5); }
 .discover-actions .btn { min-height: 48px; padding: 0 24px; }
