@@ -27,6 +27,15 @@ export const isUserSubcategory = (s) => !!s && !HIDDEN_SUBCATEGORIES.has(s);
 export const displayCategory = (c) => (isUserCategory(c) ? c : '');
 export const displaySubcategory = (s) => (isUserSubcategory(s) ? s : '');
 const PROFILE_KINDS = ['creator-profile', 'creator-shop', 'creator-downloads'];
+const profileAliases = (url) => {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
+    const member = parsed.pathname.match(/\/members\/([^/]+)/i)?.[1];
+    const tumblr = host.endsWith('.tumblr.com') ? host.slice(0, -'.tumblr.com'.length) : '';
+    return [member, tumblr].filter(Boolean);
+  } catch { return []; }
+};
 /* Mots courants FR/EN du catalogue : chercher l’un trouve l’autre. */
 const SYNONYMS = [
   ['robe', 'dress'], ['cheveux', 'coiffure', 'hair'], ['chaussures', 'shoes', 'sneakers', 'baskets'],
@@ -268,12 +277,19 @@ export function pagesOf(map, name) {
 
 export function creators(items) {
   const map = new Map();
+  const creatorIdentity = (item) => {
+    const profile = item.links?.find((link) => PROFILE_KINDS.includes(link.kind) && cleanUrl(link.url));
+    return profile ? `profile:${key(profile.url)}` : `name:${creatorKey(item.creator)}`;
+  };
   for (const it of items) {
     if (!it.creator) continue;
-    const key = creatorKey(it.creator);
-    if (!key) continue;
-    const c = map.get(key) || { name: it.creator, aliases: new Set(), count: 0, installed: 0, links: new Map(), avatar: '', previews: [] };
+    const id = creatorIdentity(it);
+    if (!id || id === 'name:') continue;
+    const c = map.get(id) || { name: it.creator, aliases: new Set(), count: 0, installed: 0, links: new Map(), avatar: '', previews: [] };
     for (const alias of it.creatorAliases?.length ? it.creatorAliases : [it.creator]) c.aliases.add(alias);
+    for (const profile of it.links?.filter((link) => PROFILE_KINDS.includes(link.kind) && cleanUrl(link.url)) || []) {
+      for (const alias of profileAliases(profile.url)) c.aliases.add(alias);
+    }
     c.count++;
     if (it.installed) c.installed++;
     if (!c.avatar && cleanUrl(it.creatorAvatar)) c.avatar = cleanUrl(it.creatorAvatar);
@@ -281,7 +297,7 @@ export function creators(items) {
     const url = previewImage(it.images[0]?.url), thumb = it.thumbIds[0] || '';
     if (url || thumb) c.previews.push({ url, thumb, rank: (url ? 2 : 0) + (it.installed ? 1 : 0) });
     for (const l of it.links) if (PROFILE_KINDS.includes(l.kind) && cleanUrl(l.url)) c.links.set(cleanUrl(l.url), l);
-    map.set(key, c);
+    map.set(id, c);
   }
   return [...map.values()].map((c) => ({ ...c, aliases: [...c.aliases].sort(collator.compare),
     previews: c.previews.sort((a, b) => b.rank - a.rank).slice(0, 3).map(({ url, thumb }) => ({ url, thumb })) }))
