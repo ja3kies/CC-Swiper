@@ -267,7 +267,7 @@ async function hover(page, label, sel, bgs) {
 // Bureau : pages et états.
 const ctx = await contextFor({ width: 1440, height: 900 });
 const page = await ctx.newPage();
-for (const [name, hash] of [['Découvrir', '#/decouvrir'], ['Boutique', '#/boutique'], ['Créateurs', '#/createurs'], ['Mon coffre', '#/vault'], ['Mes Mods', '#/mods'], ['Connexions', '#/connexions'], ['Cabine', '#/cabine'], ['Confidentialité', 'confidentialite.html'], ['Signalement', 'signaler.html'], ['Catalogue', 'catalogue/index.html'], ['Catalogue créateur', 'catalogue/148dazed-7369f7.html'], ['Catalogue EN', 'catalogue/en/148dazed-7369f7.html']]) {
+for (const [name, hash] of [['Découvrir', '#/decouvrir'], ['Boutique', '#/boutique'], ['Créateurs', '#/createurs'], ['Mon coffre', '#/vault'], ['Mes Mods', '#/mods'], ['Connexions', '#/connexions'], ['Cabine', '#/cabine'], ['Confidentialité', 'confidentialite.html'], ['Signalement', 'signaler.html'], ['Catalogue', 'catalogue/index.html'], ['Catalogue créateur', 'catalogue/148dazed-7369f7.html'], ['Catalogue EN', 'catalogue/en/148dazed-7369f7.html'], ['Catalogue Serenity-cc', 'catalogue/serenity-cc-20e66e.html'], ['Catalogue EN Serenity-cc', 'catalogue/en/serenity-cc-20e66e.html'], ['Fiche créateur Serenity-cc', '#/createurs?name=Serenity-cc']]) {
   await go(page, hash); await scan(page, name);
 }
 // Mes Mods : la comparaison remplie (compteurs, listes, kits) en thème sombre.
@@ -348,7 +348,7 @@ await lctx.close();
 // Mobile : pages principales.
 const mctx = await contextFor({ width: 390, height: 844 }, true);
 const mobile = await mctx.newPage();
-for (const [name, hash] of [['Découvrir mobile', '#/decouvrir'], ['Boutique mobile', '#/boutique'], ['Connexions mobile', '#/connexions'], ['Cabine mobile', '#/cabine'], ['Catalogue mobile', 'catalogue/index.html'], ['Catalogue créateur mobile', 'catalogue/148dazed-7369f7.html']]) {
+for (const [name, hash] of [['Découvrir mobile', '#/decouvrir'], ['Boutique mobile', '#/boutique'], ['Connexions mobile', '#/connexions'], ['Cabine mobile', '#/cabine'], ['Catalogue mobile', 'catalogue/index.html'], ['Catalogue créateur mobile', 'catalogue/148dazed-7369f7.html'], ['Catalogue Serenity-cc mobile', 'catalogue/serenity-cc-20e66e.html']]) {
   await go(mobile, hash); await scan(mobile, name);
 }
 await mctx.close();

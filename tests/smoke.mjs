@@ -456,6 +456,76 @@ try {
     await mobile.close();
   });
 
+  await step('serenity : pages créateur, fiche liée, recherche, clair/sombre, grand écran et mobile', async () => {
+    for (const [label, viewport, theme] of [
+      ['bureau clair', { width: 1440, height: 900 }, 'light'],
+      ['bureau sombre', { width: 1440, height: 900 }, 'dark'],
+      ['mobile clair', { width: 390, height: 844 }, 'light'],
+      ['mobile sombre', { width: 390, height: 844 }, 'dark'],
+    ]) {
+      const mobile = viewport.width < 600;
+      const ctx = await browser.newContext({ viewport, locale: 'fr-FR', isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });
+      await ctx.addInitScript((t) => { try { localStorage.setItem('oobega.theme', t); } catch { /* navigation privée */ } }, theme);
+      await ctx.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
+      const pg = await ctx.newPage();
+      const pageErrors = [];
+      pg.on('pageerror', (err) => pageErrors.push(err.message));
+      // 1. Pages catégorie statiques FR et EN : 334 fiches, aucun aperçu, liens Patreon.
+      for (const [lang, path, countText] of [
+        ['fr', 'catalogue/serenity-cc-20e66e.html', '334 CC Sims 4'],
+        ['en', 'catalogue/en/serenity-cc-20e66e.html', '334 Sims 4 CC'],
+      ]) {
+        await pg.goto(`${origin}/${path}`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+        assert.equal(await pg.evaluate(() => document.documentElement.dataset.theme), theme, `${label} ${lang} : thème`);
+        assert.equal((await pg.locator('.catalog-name').textContent()).trim(), 'Serenity-cc');
+        assert.equal((await pg.locator('.catalog-count').textContent()).trim(), countText, `${label} ${lang} : compteur`);
+        assert.equal(await pg.locator('.catalog-list li').count(), 334, `${label} ${lang} : nombre de fiches`);
+        const hrefs = await pg.locator('.catalog-list .catalog-title').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+        assert.equal(hrefs.length, 334, `${label} ${lang} : liens des fiches`);
+        assert.ok(hrefs.every((href) => href === 'https://www.patreon.com/serenitycc'), `${label} ${lang} : lien de fiche inattendu`);
+        assert.equal(await pg.locator('.catalog-list img').count(), 0, `${label} ${lang} : image inattendue dans la liste`);
+        assert.equal(await pg.locator('img').count(), 1, `${label} ${lang} : seule l’image de marque est chargée`);
+        if (mobile) {
+          const overflow = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+          assert.ok(overflow <= 1, `${label} ${lang} : débordement horizontal de ${overflow} px`);
+        }
+      }
+      // 2. Page créateur dans l’application : 334 pièces et les 3 liens de profil.
+      await pg.goto(`${origin}/#/createurs?name=Serenity-cc`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+      await pg.waitForSelector('.maker-head', { timeout: TIMEOUT });
+      assert.equal(await pg.evaluate(() => document.documentElement.dataset.theme), theme, `${label} : thème de la page créateur`);
+      assert.equal((await pg.locator('.maker-head h1').textContent()).trim(), 'Serenity-cc');
+      assert.match((await pg.locator('.maker-head p').first().textContent()) || '', /334 pièces/, `${label} : compteur de la page créateur`);
+      const buttons = await pg.locator('.maker-head a.btn').evaluateAll((as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href')]));
+      assert.deepEqual(buttons, [
+        ['Patreon', 'https://www.patreon.com/serenitycc'],
+        ['serenity-cc.net', 'https://serenity-cc.net/'],
+        ['Tumblr', 'https://www.tumblr.com/serenity-cc'],
+      ], `${label} : liens de profil inattendus`);
+      if (mobile) {
+        const overflow = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        assert.ok(overflow <= 1, `${label} : débordement horizontal de la page créateur (${overflow} px)`);
+      }
+      // 3. Recherche d’une fiche serenity_ et ouverture : créateur et 3 liens visibles.
+      await pg.goto(`${origin}/#/boutique?q=serenity_AdalineJacket`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+      await pg.waitForSelector('#results .card', { timeout: TIMEOUT });
+      const titles = await pg.locator('#results .card-title').allTextContents();
+      const index = titles.findIndex((title) => /Serenity AdalineJacket v2/i.test(title));
+      assert.ok(index >= 0, `${label} : fiche serenity_ absente de la recherche (${titles.join(', ')})`);
+      await pg.locator('#results .card-link').nth(index).click();
+      await pg.waitForSelector('#detailDialog[open]', { timeout: TIMEOUT });
+      assert.equal((await pg.locator('#detailTitle').textContent()).trim(), 'Serenity AdalineJacket v2');
+      assert.match(await pg.locator('#detailDialog .byline').innerText(), /Serenity-cc/, `${label} : nom du créateur absent`);
+      assert.match(await pg.locator('#imageCredit').textContent(), /Pas d’image disponible/, `${label} : mention d’image absente`);
+      const detailLinks = await pg.locator('#detailDialog a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+      for (const url of ['https://www.patreon.com/serenitycc', 'https://serenity-cc.net/', 'https://www.tumblr.com/serenity-cc']) {
+        assert.ok(detailLinks.includes(url), `${label} : lien ${url} absent de la fiche`);
+      }
+      assert.deepEqual(pageErrors, [], `${label} : erreur de page`);
+      await ctx.close();
+    }
+  });
+
   await step('aucune erreur de page ni de console', async () => {
     assert.deepEqual(problems, []);
   });
