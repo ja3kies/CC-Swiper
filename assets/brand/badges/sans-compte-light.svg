@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="124" height="34" role="img" aria-label="Sans compte">
+  <rect x="1" y="1" width="122" height="32" rx="16" fill="#F6F7FF" stroke="#C7D2FE"/>
+  <circle cx="17" cy="17" r="4" fill="#8D4BE0"/>
+  <text x="30" y="21" font-family="Georgia,'Times New Roman',serif" font-size="13" font-weight="700" fill="#1E2A5A">Sans compte</text>
+</svg>
