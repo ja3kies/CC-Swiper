@@ -980,6 +980,20 @@
         "kind": "creator-profile",
         "label": "Profil du créateur"
       }
+    ],
+    "FOfo": [
+      {
+        "url": "https://www.patreon.com/foreveryfofo",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "dhream": [
+      {
+        "url": "https://www.patreon.com/dhream",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
     ]
   }
 }
