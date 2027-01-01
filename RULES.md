@@ -43,6 +43,11 @@ Décision de Jan, 31/12/2026. Elle s'applique à l'interface, aux pages `catalog
 
 - Lancer les contrôles de `AGENTS.md` qui couvrent le changement (tests, manifeste, pages générées, cache des aperçus).
 - Changement visible : test de fumée et contrôle de contraste AA (`node tests/contrast.mjs`).
+- **Chaque modification de design se fait dans les deux thèmes (clair et sombre).** Avant de pousser, vérifier dans les deux thèmes :
+  - accessibilité : focus visible, cibles ≥ 44 px, lecteur d’écran ;
+  - contraste : WCAG AA sur chaque composant concerné ;
+  - saturation : une couleur vive en clair peut être trop forte en sombre (et l’inverse) ;
+  - adaptabilité : 390 px, tablette, bureau.
 - Un test qui échoue se corrige, ne se désactive pas.
-- Dire ce qui a été vérifié et ce qui ne l'a pas été.
+- Dire ce qui a été vérifié et ce qui ne l’a pas été.
 - Après une poussée sur `main`, le workflow `Site en ligne` vérifie le site public.
