@@ -46,3 +46,10 @@ Décision de Jan, 31/12/2026. Elle s'applique à l'interface, aux pages `catalog
 - Un test qui échoue se corrige, ne se désactive pas.
 - Dire ce qui a été vérifié et ce qui ne l'a pas été.
 - Après une poussée sur `main`, le workflow `Site en ligne` vérifie le site public.
+
+## 6. Agents, skills et passation
+
+- **Description de skill** : commencer par « use when… » et dire quand l'utiliser. Avec beaucoup de skills, seule une description courte reste visible.
+- **Sans personne pour répondre** : prendre la réponse recommandée, l'écrire et continuer. Ne jamais relâcher un contrôle.
+- **Règle dure** : un ordre, une donnée, une sécurité ou un test bloquant va dans un contrôle automatique (test, CI, script). Un document seul ne suffit pas.
+- **Bilan ou passation** : deux sections, « Vérifié » et « Non vérifié ». Une ligne vérifiée donne la commande exacte et son résultat. Le reste est marqué « supposé », « rapporté » ou « inconnu ».
