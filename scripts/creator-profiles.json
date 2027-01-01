@@ -952,6 +952,34 @@
         "kind": "creator-profile",
         "label": "Profil du créateur"
       }
+    ],
+    "Sentate": [
+      {
+        "url": "https://www.patreon.com/sentate",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "serenitycc": [
+      {
+        "url": "https://www.patreon.com/serenitycc",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "caiocc": [
+      {
+        "url": "https://www.patreon.com/caiocc",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
+    ],
+    "johnnysims": [
+      {
+        "url": "https://www.patreon.com/johnnysims",
+        "kind": "creator-profile",
+        "label": "Profil du créateur"
+      }
     ]
   }
 }
