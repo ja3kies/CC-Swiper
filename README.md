@@ -88,6 +88,6 @@ Sans dépendance ni build. Documents : [contrat de travail](./AGENTS.md), [règl
 
 ## Droits
 
-Code sous licence MIT (`LICENSE`). Elle ne couvre ni les créations, ni les images, ni les marques des créateurs tiers. Les images d’aperçu copiées dans `assets/previews/` restent à leurs créateurs : elles servent seulement d’aperçu, avec le crédit et le lien vers la page d’origine. Polices Bricolage Grotesque (titres), DM Sans (texte et boutons) et JetBrains Mono (badges) sous OFL (`assets/fonts`).
+Code sous licence MIT (`LICENSE`). Elle ne couvre ni les créations, ni les images, ni les marques des créateurs tiers. Les images d’aperçu copiées dans `assets/previews/` restent à leurs créateurs : elles servent seulement d’aperçu, avec le crédit et le lien vers la page d’origine. Les aperçus d'Oobega ne sont pas générés par IA. Ils proviennent des pages de créateurs fiables et vérifiés. Oobega's previews are not AI-generated. They come from the pages of trusted, verified creators. Polices Bricolage Grotesque (titres), DM Sans (texte et boutons) et JetBrains Mono (badges) sous OFL (`assets/fonts`).
 
 Icônes de sites : Simple Icons (CC0) ; les marques restent à leurs propriétaires.
