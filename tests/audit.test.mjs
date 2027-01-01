@@ -32,6 +32,17 @@ test('créateurs : variantes fusionnées dans la bibliothèque et les compteurs'
   assert.equal(creators(items)[0].count, 3);
 });
 
+test('créateurs : un profil partagé fusionne les graphies et expose le nom du profil', () => {
+  const items = [
+    { id: 'a', creator: 'jo_se_oh', creatorAliases: ['jo_se_oh'], links: [{ kind: 'creator-profile', url: 'https://joshseoh.tumblr.com/' }], images: [], thumbIds: [] },
+    { id: 'b', creator: 'JOSH JO_SE_OH', creatorAliases: ['JOSH JO_SE_OH'], links: [{ kind: 'creator-profile', url: 'https://joshseoh.tumblr.com/' }], images: [], thumbIds: [] },
+  ];
+  const [creator] = creators(items);
+  assert.equal(creator.count, 2);
+  assert.ok(creator.aliases.includes('jo_se_oh'));
+  assert.ok(creator.aliases.includes('joshseoh'));
+});
+
 test('boutique : filtre sous-rayon', () => {
   const items = [...buildLibrary({ catalog: [
     record('1', 'A', 'Aa', 'Ongles'),
