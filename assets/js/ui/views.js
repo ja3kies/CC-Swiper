@@ -18,6 +18,41 @@ const options = (values, selected, first) => html`<option value="">${first}</opt
 })}`;
 export const unique = (items, field) => [...new Set(items.map((i) => i[field]).filter(Boolean))].sort(collator.compare);
 
+const asList = (v) => (Array.isArray(v) ? v : (v ? [v] : []));
+const listHas = (list, v) => asList(list).includes(v);
+
+/* Source d'une fiche, déduite des liens. */
+const sourceOfItem = (it) => {
+  for (const l of (it.links || [])) {
+    const u = l.url || '';
+    if (/patreon\.com/.test(u)) return 'Patreon';
+    if (/tumblr\.com/.test(u)) return 'Tumblr';
+    if (/curseforge\.com/.test(u)) return 'CurseForge';
+    if (/simfileshare/.test(u)) return 'SimFileShare';
+    if (/tsr/.test(u)) return 'TSR';
+  }
+  return 'Site du créateur';
+};
+const hasOrigLink = (it) => (it.links || []).some((l) => l.kind === 'cc-page');
+const SOURCE_VALUES = ['Patreon', 'Tumblr', 'CurseForge', 'TSR', 'SimFileShare', 'Site du créateur'];
+const ORIG_VALUES = [['page', 'Avec page d’origine'], ['profile', 'Profil seul']];
+
+/* Cases à cocher (sous-rayon, créateur) avec compteur ; les valeurs vides sont retirées. */
+const multiCheckboxes = (items, field, display, selected, allowed) => {
+  const vals = [...new Set(items.map((i) => i[field]).filter(Boolean))].filter((v) => !allowed || allowed.includes(v));
+  return vals.map((v) => {
+    const n = items.filter((i) => i[field] === v).length;
+    if (!n) return '';
+    return html`<label class="check"><input type="checkbox" data-param="${field}" value="${v}" ${listHas(selected, v) ? 'checked' : ''}> ${display(v)} <span>${nf.format(n)}</span></label>`;
+  });
+};
+
+const countedOptions = (values, counts, selected) => html`${values.map((v) => {
+  const n = counts.get(v) || 0;
+  if (!n) return '';
+  return html`<option value="${v}" ${v === selected ? 'selected' : ''}>${v} <span>${nf.format(n)}</span></option>`;
+})}`;
+
 function shelf(title, items, href, more = 'Tout voir', sub = '') {
   if (!items.length) return '';
   const id = `shelf-${norm(title).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
@@ -275,9 +310,13 @@ function creatorLinks(c) {
 /* Pastilles de public, partagées par la boutique et la page créateur. */
 function whoChips(p, items) {
   const count = (id) => items.filter((i) => i.audience?.includes(id)).length;
-  const chip = (id, label, n) => html`<a class="chip" href="${link({ who: id, n: '' })}" aria-current="${String((p.who || '') === id)}">${label} <span>${nf.format(n)}</span></a>`;
+  const chip = (id, label, n) => {
+    const has = asList(p.who).includes(id);
+    const next = has ? asList(p.who).filter((x) => x !== id) : (id ? [...asList(p.who), id] : []);
+    return html`<a class="chip" href="${link({ who: next, n: '' })}" aria-current="${String(has)}">${label} <span>${nf.format(n)}</span></a>`;
+  };
   const unknown = items.filter((i) => !i.audience?.length).length;
-  return html`<nav class="chips who" aria-label="Public">${chip('', 'Tous', items.length)}${Object.entries(AUDIENCES).map(([id, label]) => (count(id) || p.who === id) && chip(id, label, count(id)))}</nav>
+  return html`<nav class="chips who" aria-label="Public">${chip('', 'Tous', items.length)}${Object.entries(AUDIENCES).map(([id, label]) => (count(id) || asList(p.who).includes(id)) && chip(id, label, count(id)))}</nav>
     ${p.who && unknown ? html`<p class="note">${plural(unknown, 'pièce')} sans public indiqué par le créateur : visibles sous « Tous ».</p>` : ''}`;
 }
 
@@ -394,7 +433,7 @@ export const creatorsView = {
 };
 
 export const SOURCES = [['', 'Catalogue'], ['curseforge', 'CurseForge'], ['nexus', 'Nexus Mods'], ['tsr', 'The Sims Resource']];
-const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview', 'who', 'trend'];
+const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview', 'who', 'trend', 'source', 'orig', 'creatorKnown'];
 const SHOP_STATES = [['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon coffre'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']];
 const STATE_LABELS = Object.fromEntries(SHOP_STATES);
 // Légende des losanges d’état, sous les filtres de la Boutique.
@@ -406,9 +445,12 @@ const activeChips = (p) => {
   const list = [];
   if (p.q) list.push(chip(`« ${p.q} »`, { q: '', n: '' }, true));
   if (p.category) list.push(chip(displayCategory(p.category), { category: '', subcategory: '', n: '' }));
-  if (p.subcategory) list.push(chip(displaySubcategory(p.subcategory), { subcategory: '', n: '' }));
+  if (p.subcategory?.length) list.push(chip(asList(p.subcategory).map(displaySubcategory).join(', ') || p.subcategory.join(','), { subcategory: '', n: '' }));
   if (p.kind) list.push(chip(KINDS[p.kind] || p.kind, { kind: '', n: '' }));
-  if (p.creator) list.push(chip(p.creator, { creator: '', n: '' }, true));
+  if (p.creator?.length) list.push(chip(asList(p.creator).join(', '), { creator: '', n: '' }, true));
+  if (p.source) list.push(chip(p.source, { source: '', n: '' }));
+  if (p.orig) list.push(chip(ORIG_VALUES.find(([v]) => v === p.orig)?.[1] || p.orig, { orig: '', n: '' }));
+  if (p.creatorKnown) list.push(chip(p.creatorKnown === 'yes' ? 'Oui' : 'Non', { creatorKnown: '', n: '' }));
   if (p.state) list.push(chip(STATE_LABELS[p.state] || p.state, { state: '', n: '' }));
   if (p.preview) list.push(chip('Avec une image', { preview: '', n: '' }));
   if (p.trend) list.push(chip('Tendance', { trend: '', n: '' }));
@@ -425,6 +467,11 @@ export const shop = (remote) => ({
     if (p.source) return html`<header class="page-head"><h1>Boutique</h1><p>Le catalogue public : aperçus, créateurs et liens vers les pages d’origine.</p></header>${tabs}${remote.shell(p)}`;
     const scoped = p.category ? items.filter((i) => i.category === p.category) : items;
     const isSet = (key) => (p[key] ? 'is-set' : '');
+    const sourceCounts = new Map();
+    for (const v of SOURCE_VALUES) {
+      const n = items.filter((i) => sourceOfItem(i) === v).length;
+      if (n) sourceCounts.set(v, n);
+    }
     return html`<header class="page-head"><h1>Boutique</h1><p>Le catalogue public : aperçus, créateurs et liens vers les pages d’origine.</p></header>${tabs}
       <div class="shop">
         <aside class="shop-filters" aria-label="Filtres et tri">
@@ -432,10 +479,14 @@ export const shop = (remote) => ({
           <div class="shop-filter-group"><label class="${isSet('q')}">Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label></div>
           <div class="shop-filter-group"><h3>Rayon</h3>
             <label class="${isSet('category')}">Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category').filter(isUserCategory), p.category, 'Tous les rayons')}</select></label>
-            <label class="${isSet('subcategory')}">Sous-rayon<select data-param="subcategory">${options(unique(scoped, 'subcategory').filter(isUserSubcategory), p.subcategory, 'Tous les sous-rayons')}</select></label></div>
+            ${multiCheckboxes(scoped, 'subcategory', displaySubcategory, p.subcategory, unique(scoped, 'subcategory').filter(isUserSubcategory))}</div>
           <div class="shop-filter-group"><h3>Pièce et créateur</h3>
             <label class="${isSet('kind')}">Type de pièce<select data-param="kind">${options(Object.entries(KINDS), p.kind, 'Tous les types')}</select></label>
-            <label class="${isSet('creator')}">Créateur<select data-param="creator">${options(unique(items, 'creator'), p.creator, 'Tous les créateurs')}</select></label></div>
+            ${multiCheckboxes(items, 'creator', (c) => c, p.creator)}</div>
+          <div class="shop-filter-group"><h3>Source, page d’origine, créateur identifié</h3>
+            <label class="${isSet('source')}">Source<select data-param="source">${countedOptions(SOURCE_VALUES.filter((v) => items.some((i) => sourceOfItem(i) === v)), sourceCounts, p.source)}</select></label>
+            <label class="${isSet('orig')}">Page d'origine<select data-param="orig">${options(ORIG_VALUES, p.orig, 'Tous')}</select></label>
+            <label class="${isSet('creatorKnown')}">Créateur identifié<select data-param="creatorKnown">${options([['yes', 'Oui'], ['no', 'Non']], p.creatorKnown, 'Tous')}</select></label></div>
           <div class="shop-filter-group"><h3>État et tri</h3>
             <label class="${isSet('state')}">Où elle en est<select data-param="state">${options(SHOP_STATES, p.state, 'Peu importe')}</select></label>
             <label class="${isSet('sort')}">Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Images d’abord')}</select></label>
@@ -457,7 +508,12 @@ export const shop = (remote) => ({
     // Un filtre réglé se voit : son libellé et son champ prennent l’accent.
     for (const el of document.querySelectorAll('.shop-filters [data-param]')) {
       if (el !== document.activeElement) {
-        if (el.type === 'checkbox') el.checked = !!p[el.dataset.param]; else el.value = p[el.dataset.param] || '';
+        if (el.type === 'checkbox') {
+          if (['subcategory', 'creator', 'who'].includes(el.dataset.param)) el.checked = asList(p[el.dataset.param]).includes(el.value);
+          else el.checked = !!p[el.dataset.param];
+        } else {
+          el.value = p[el.dataset.param] || '';
+        }
       }
       const active = el.type === 'checkbox' ? el.checked : !!p[el.dataset.param];
       el.closest('label')?.classList.toggle('is-set', active);
@@ -466,9 +522,9 @@ export const shop = (remote) => ({
     const items = catalogueItems();
     const params = { ...p };
     // « Poses » est un sous-rayon CAS : il est valide même sans liste de catégorie.
-    if (params.subcategory && params.category && !params.subcategory.startsWith('Poses')) {
+    if (params.subcategory && params.category) {
       const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory').filter(isUserSubcategory);
-      if (!allowed.includes(params.subcategory)) params.subcategory = '';
+      params.subcategory = asList(params.subcategory).filter((s) => s.startsWith('Poses') || allowed.includes(s));
     }
     let rows = query(items, params);
     if (params.trend) {

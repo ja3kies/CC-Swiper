@@ -284,14 +284,36 @@ function closeWord(a, b) {
   return true;
 }
 
-export function query(items, { q = '', category = '', subcategory = '', kind = '', creator = '', state = '', preview = false, who = '', sort = 'curated' } = {}) {
+const sourceOfItem = (it) => {
+  for (const l of (it.links || [])) {
+    const u = l.url || '';
+    if (/patreon\.com/.test(u)) return 'Patreon';
+    if (/tumblr\.com/.test(u)) return 'Tumblr';
+    if (/curseforge\.com/.test(u)) return 'CurseForge';
+    if (/simfileshare/.test(u)) return 'SimFileShare';
+    if (/tsr/.test(u)) return 'TSR';
+  }
+  return 'Site du créateur';
+};
+const hasOrigLink = (it) => (it.links || []).some((l) => l.kind === 'cc-page');
+
+export function query(items, { q = '', category = '', subcategory = '', kind = '', creator = '', state = '', preview = false, who = '', sort = 'curated', source = '', orig = '', creatorKnown = '' } = {}) {
   const words = norm(q).split(/\s+/).filter(Boolean);
   const terms = words.map(matcher);
-  const base = items.filter((it) => (!category || it.category === category) && (!subcategory || it.subcategory === subcategory) && (!kind || it.kind === kind)
-    && (!creator || it.creator === creator)
-    && (!who || it.audience?.includes(who))
+  const matchOne = (v, list) => (Array.isArray(list) ? list.includes(v) : (list ? v === list : true));
+  const matchWho = (it, who) => {
+    if (!who) return true;
+    if (Array.isArray(who)) return who.some((a) => (it.audience || []).includes(a));
+    return (it.audience || []).includes(who);
+  };
+  const base = items.filter((it) => (!category || it.category === category) && (!subcategory || matchOne(it.subcategory, subcategory)) && (!kind || it.kind === kind)
+    && (!creator || matchOne(it.creator, creator))
+    && matchWho(it, who)
     && (!state || (state === 'none' ? !inVault(it) : it[state]))
-    && (!preview || it.images.length || it.thumbIds.length));
+    && (!preview || it.images.length || it.thumbIds.length)
+    && (!source || sourceOfItem(it) === source)
+    && (!orig || (orig === 'page') === hasOrigLink(it))
+    && (!creatorKnown || (creatorKnown === 'yes') === !!it.creator));
   let rows = base.filter((it) => terms.every((match) => match(it.search)));
   // Aucun résultat : on retente avec une faute de frappe par mot (4 lettres ou plus).
   if (!rows.length && words.length && words.every((w) => w.length >= 4)) {

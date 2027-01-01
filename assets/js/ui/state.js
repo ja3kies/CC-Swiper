@@ -71,9 +71,18 @@ export async function changed() { await reload(); state.rerender(); }
 export const shownCount = (n, pageSize) => Math.min(10000, Math.max(pageSize, Number(n) || pageSize));
 
 /* Routage par ancre : #/boutique?q=robe&item=abc */
+const MULTI_PARAMS = new Set(['subcategory', 'creator', 'who']);
 export function route() {
   const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
-  return { path: path || 'decouvrir', params: Object.fromEntries(new URLSearchParams(query)) };
+  const params = {};
+  for (const [k, v] of new URLSearchParams(query)) {
+    if (MULTI_PARAMS.has(k)) {
+      (params[k] = params[k] || []).push(v);
+    } else {
+      params[k] = v;
+    }
+  }
+  return { path: path || 'decouvrir', params };
 }
 export function link(changes, path) {
   const current = route();
