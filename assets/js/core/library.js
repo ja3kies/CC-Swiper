@@ -65,7 +65,7 @@ const searchable = memo((v) => `${norm(v)} ${norm(String(v).replace(/(\p{Ll})(\p
 
 function blank(id) {
   return { id, title: '', creator: '', category: '', subcategory: '', description: '', filename: '', platform: '',
-    pageUrl: '', pages: [], userPages: [], kind: '', pinUrl: '', images: [], thumbIds: [], files: [], links: [], tags: [], status: '', addedAt: '',
+    pageUrl: '', pages: [], userPages: [], kind: '', pinUrl: '', images: [], thumbIds: [], files: [], links: [], tags: [], status: '', addedAt: '', style: '', age: '', genre: '', pack: '',
     saved: false, source: false, downloaded: false, installed: false, disabled: false, favorite: false, inCatalogue: false,
     entry: null, note: '', creatorAvatar: '', creatorSource: null };
 }
@@ -301,7 +301,7 @@ export const sourcesOfItem = (it) => {
 };
 export const hasOrigLink = (it) => (it.links || []).some((l) => l.kind === 'cc-page');
 
-export function query(items, { q = '', category = '', subcategory = '', kind = '', creator = '', state = '', preview = false, who = '', sort = 'curated', source = '', orig = '', creatorKnown = '' } = {}) {
+export function query(items, { q = '', category = '', subcategory = '', kind = '', creator = '', state = '', preview = false, who = '', sort = 'curated', source = '', orig = '', creatorKnown = '', style = '', age = '', genre = '', pack = '' } = {}) {
   const words = norm(q).split(/\s+/).filter(Boolean);
   const terms = words.map(matcher);
   const matchOne = (v, list) => (Array.isArray(list) ? list.includes(v) : (list ? v === list : true));
@@ -310,6 +310,11 @@ export function query(items, { q = '', category = '', subcategory = '', kind = '
     if (Array.isArray(who)) return who.some((a) => (it.audience || []).includes(a));
     return (it.audience || []).includes(who);
   };
+  const matchField = (it, field, list) => {
+    if (!list || !list.length) return true;
+    const selected = Array.isArray(list) ? list : [list];
+    return selected.some((v) => (v === 'non précisé' ? !(it[field] || '') : (it[field] || '') === v));
+  };
   const base = items.filter((it) => (!category || it.category === category) && (!subcategory || matchOne(it.subcategory, subcategory)) && (!kind || it.kind === kind)
     && (!creator || matchOne(it.creator, creator))
     && matchWho(it, who)
@@ -317,7 +322,11 @@ export function query(items, { q = '', category = '', subcategory = '', kind = '
     && (!preview || it.images.length || it.thumbIds.length)
     && (!source || sourcesOfItem(it).has(source))
     && (!orig || (orig === 'page') === hasOrigLink(it))
-    && (!creatorKnown || (creatorKnown === 'yes') === !!it.creator));
+    && (!creatorKnown || (creatorKnown === 'yes') === !!it.creator)
+    && (!style || matchField(it, 'style', style))
+    && (!age || matchField(it, 'age', age))
+    && (!genre || matchField(it, 'genre', genre))
+    && (!pack || matchField(it, 'pack', pack)));
   let rows = base.filter((it) => terms.every((match) => match(it.search)));
   // Aucun résultat : on retente avec une faute de frappe par mot (4 lettres ou plus).
   if (!rows.length && words.length && words.every((w) => w.length >= 4)) {

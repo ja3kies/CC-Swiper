@@ -48,7 +48,8 @@ for field in ("id", "filename"):
 ID_RE = re.compile(r"^[0-9a-f]{8,32}$")
 CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
 TEXT_LIMITS = {"title": (1, 200), "filename": (1, 255), "creator": (0, 80), "description": (0, 600),
-               "category": (1, 60), "subcategory": (0, 60), "previewAlt": (0, 200), "previewCredit": (0, 120)}
+               "category": (1, 60), "subcategory": (0, 60), "previewAlt": (0, 200), "previewCredit": (0, 120),
+               "style": (0, 60), "age": (0, 40), "genre": (0, 40), "pack": (0, 60), "addedAt": (0, 40)}
 for row in rows:
     if not isinstance(row, dict):
         raise SystemExit("Catalogue record is not an object")

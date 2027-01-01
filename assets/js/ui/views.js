@@ -31,6 +31,18 @@ const multiCheckboxes = (items, field, display, selected, allowed) => {
   });
 };
 
+/* Cases à cocher pour un champ texte (style, âge, genre, pack) : valeurs présentes + « non précisé ». */
+const valueCheckboxes = (items, field, selected) => {
+  const vals = [...new Set(items.map((i) => i[field] || '').filter(Boolean))];
+  const missing = items.filter((i) => !(i[field] || '')).length;
+  const list = missing ? [...vals, 'non précisé'] : vals;
+  return list.map((v) => {
+    const n = v === 'non précisé' ? missing : items.filter((i) => i[field] === v).length;
+    if (!n) return '';
+    return html`<label class="check"><input type="checkbox" data-param="${field}" value="${v}" ${listHas(selected, v) ? 'checked' : ''}> ${v} <span>${nf.format(n)}</span></label>`;
+  });
+};
+
 const countedOptions = (values, counts, selected) => html`${values.map((v) => {
   const n = counts.get(v) || 0;
   if (!n) return '';
@@ -424,7 +436,7 @@ export const creatorsView = {
 };
 
 export const SOURCES = [['', 'Catalogue'], ['Patreon', 'Patreon'], ['Tumblr', 'Tumblr'], ['CurseForge', 'CurseForge'], ['TSR', 'TSR'], ['SimFileShare', 'SimFileShare'], ['Site du créateur', 'Site du créateur']];
-const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview', 'who', 'trend', 'source', 'orig', 'creatorKnown'];
+const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview', 'who', 'trend', 'source', 'orig', 'creatorKnown', 'style', 'age', 'genre', 'pack'];
 const SHOP_STATES = [['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon coffre'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']];
 const STATE_LABELS = Object.fromEntries(SHOP_STATES);
 // Légende des losanges d’état, sous les filtres de la Boutique.
@@ -442,6 +454,7 @@ const activeChips = (p) => {
   if (p.source) list.push(chip(p.source, { source: '', n: '' }));
   if (p.orig) list.push(chip(ORIG_VALUES.find(([v]) => v === p.orig)?.[1] || p.orig, { orig: '', n: '' }));
   if (p.creatorKnown) list.push(chip(p.creatorKnown === 'yes' ? 'Créateur identifié' : 'Non', { creatorKnown: '', n: '' }));
+  for (const f of ['style', 'age', 'genre', 'pack']) if (asList(p[f]).length) list.push(chip(asList(p[f]).join(', '), { [f]: '', n: '' }, true));
   if (p.state) list.push(chip(STATE_LABELS[p.state] || p.state, { state: '', n: '' }));
   if (p.preview) list.push(chip('Avec une image', { preview: '', n: '' }));
   if (p.trend) list.push(chip('Tendance', { trend: '', n: '' }));
@@ -478,13 +491,15 @@ export const shop = (remote) => ({
           <div class="shop-filter-group"><h3>Pièce et créateur</h3>
             <label class="${isSet('kind')}">Type de pièce<select data-param="kind">${options(Object.entries(KINDS), p.kind, 'Tous les types')}</select></label>
             ${multiCheckboxes(items, 'creator', (c) => c, p.creator)}</div>
+          <div class="shop-filter-group"><h3>Style, âge, genre, pack</h3>
+            ${valueCheckboxes(items, 'style', p.style)}${valueCheckboxes(items, 'age', p.age)}${valueCheckboxes(items, 'genre', p.genre)}${valueCheckboxes(items, 'pack', p.pack)}</div>
           <div class="shop-filter-group"><h3>Source, page d’origine, créateur identifié</h3>
             <label class="${isSet('source')}">Source<select data-param="source">${html`<option value="">Tous</option>`}${countedOptions(SOURCE_VALUES.filter((v) => items.some((i) => sourcesOfItem(i).has(v))), sourceCounts, p.source)}</select></label>
             <label class="${isSet('orig')}">Page d'origine<select data-param="orig">${html`<option value="">Tous</option>`}${countedSelect(ORIG_VALUES, origCounts, p.orig)}</select></label>
             <label class="${isSet('creatorKnown')}">Créateur identifié<select data-param="creatorKnown">${html`<option value="">Tous</option>`}${countedSelect([['yes', 'Créateur identifié'], ['no', 'Non']], creatorKnownCounts, p.creatorKnown)}</select></label></div>
           <div class="shop-filter-group"><h3>État et tri</h3>
             <label class="${isSet('state')}">Où elle en est<select data-param="state">${options(SHOP_STATES, p.state, 'Peu importe')}</select></label>
-            <label class="${isSet('sort')}">Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Images d’abord')}</select></label>
+            <label class="${isSet('sort')}">Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur'], ['recent', 'Ajout récent']], p.sort, 'Images d’abord')}</select></label>
             <label class="check ${isSet('preview')}"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''}> Avec une image</label>
             <label class="check ${isSet('trend')}" title="Les créateurs les plus présents d’abord, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''}> Tendance</label></div>
           <a class="btn small shop-reset" href="#/boutique">Tout effacer</a>
@@ -504,7 +519,7 @@ export const shop = (remote) => ({
     for (const el of document.querySelectorAll('.shop-filters [data-param]')) {
       if (el !== document.activeElement) {
         if (el.type === 'checkbox') {
-          if (['subcategory', 'creator', 'who'].includes(el.dataset.param)) el.checked = asList(p[el.dataset.param]).includes(el.value);
+          if (['subcategory', 'creator', 'who', 'style', 'age', 'genre', 'pack'].includes(el.dataset.param)) el.checked = asList(p[el.dataset.param]).includes(el.value);
           else el.checked = !!p[el.dataset.param];
         } else {
           el.value = p[el.dataset.param] || '';

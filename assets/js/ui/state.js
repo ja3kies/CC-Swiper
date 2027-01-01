@@ -71,7 +71,7 @@ export async function changed() { await reload(); state.rerender(); }
 export const shownCount = (n, pageSize) => Math.min(10000, Math.max(pageSize, Number(n) || pageSize));
 
 /* Routage par ancre : #/boutique?q=robe&item=abc */
-export const MULTI_PARAMS = new Set(['subcategory', 'creator', 'who']);
+export const MULTI_PARAMS = new Set(['subcategory', 'creator', 'who', 'style', 'age', 'genre', 'pack']);
 export function route() {
   const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
   const params = {};
