@@ -19,6 +19,7 @@ Théorie de conception : `docs/DESIGN-THEORIE.md` (référence, pas une liste de
 - **Les fichiers générés ne se modifient pas à la main** : `catalogue/`, `sitemap.xml`, `llms.txt`, `assets/catalogue-*.ndjson`, `assets/catalogue-manifest.json`, `assets/previews/`, `assets/preview-cache.json`, `sw.js` (version de cache). Passer par `scripts/sync.py` et les scripts de build.
 - **Les dictionnaires `i18n-es`, `i18n-ko`, `i18n-ru`, `i18n-zh` sont gelés** en attente d'une décision de Jan sur les langues. Ne pas les modifier.
 - **Répondre en français simple, court.** Dire ce qui a été vérifié et ce qui ne l'a pas été.
+- **Bilan ou passation** : suivre `RULES.md` §6 (sections « Vérifié » et « Non vérifié », commande exacte et résultat).
 - **Changement visible** : suivre la règle prototype et préversion de `RULES.md`.
 - **Casse** : majuscule au début de chaque mot pour les libellés courts ; casse phrase pour les phrases. Règle complète dans `RULES.md`.
 - **Avis et décisions : sources d'abord.** Fonder chaque avis et chaque décision sur les communautés (Reddit, Tumblr, forums Sims 4, YouTube, GitHub, Discord publics, blogs de créateurs) et sur l'expérience de professionnels (design, accessibilité, sécurité, référencement, produit, marketing). Nommer chaque source et ce qu'elle dit, avec le lien quand il existe. Distinguer ce qui est vérifié de ce qui est supposé. Si la recherche web ne marche pas, le dire : ne pas faire passer une opinion pour un fait.
