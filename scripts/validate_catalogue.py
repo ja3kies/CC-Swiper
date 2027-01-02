@@ -82,6 +82,8 @@ APPROVED_PREVIEW_HOSTS = (
     "wixstatic.com",
     "kijiko-catfood.com",
     "img.sims4mods.cc",
+    "thesimsresource.com",
+    "blogger.googleusercontent.com",
 )
 
 def host_matches(hostname, domains):

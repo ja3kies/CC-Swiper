@@ -45,6 +45,9 @@ ALLOWED_DOMAINS = {
     "cecesimsxo.com",
     "wixsite.com",
     "kijiko-catfood.com",
+    "thesimsresource.com",
+    "blogger.googleusercontent.com",
+    "redheadsims-cc.com",
 }
 BANNED_DOMAINS = {"ccsims.com", "sims4mods.cc", "img.sims4mods.cc"}
 MIN_INTERVAL_SECONDS = 1.0  # per-domain politeness delay
