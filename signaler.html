@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#170B42">
   <meta name="color-scheme" content="light dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; upgrade-insecure-requests; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Signaler un lien mort, un mauvais créateur ou demander le retrait d’une fiche sur Oobega.">
+  <meta name="description" content="Signaler un lien mort, une erreur ou demander le retrait d'une fiche ou d'un aperçu sur Oobega.">
   <title>Retrait et signalement · Oobega</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <script src="./assets/theme.js"></script>
@@ -19,26 +18,34 @@
   </header>
   <main class="legal">
     <p><a href="./">← Retour au site</a></p>
-    <h1>Retrait et Signalement</h1>
+    <h1>Retrait et signalement</h1>
     <p>Oobega recense des créations Sims 4 publiées par leurs auteurs. Les créations et les images appartiennent à leurs créateurs. Si une fiche est fausse ou ne doit plus apparaître, tu peux la signaler.</p>
+    <p>Dernière mise à jour : 2 janvier 2027.</p>
 
-    <h2>Que Signaler</h2>
+    <h2>Que signaler</h2>
     <ul>
       <li><strong>Lien mort</strong> : la page du CC ou le profil du créateur ne répond plus.</li>
       <li><strong>Mauvais créateur</strong> : le nom ou le profil est faux, ou la fiche est mal attribuée.</li>
       <li><strong>Demande de retrait</strong> : tu es le créateur ou tu détiens les droits, et tu veux retirer une fiche, une image ou un lien.</li>
+      <li><strong>Aperçu signalé comme généré artificiellement</strong> : l’aperçu est retiré et remplacé par une image neutre (placeholder).</li>
       <li><strong>Autre</strong> : contenu interdit, doublon, erreur de texte.</li>
     </ul>
 
     <p class="note" id="reportInfo" hidden></p>
 
-    <h2>Comment Signaler</h2>
+    <h2>Comment signaler</h2>
     <p>Le bouton ouvre une page GitHub avec un message prérempli. Tu peux le modifier avant de l’envoyer. Cette page n’envoie aucune donnée d’elle-même.</p>
+    <p>À inclure dans le message :</p>
+    <ul>
+      <li>l’adresse de la fiche Oobega ou le nom de la fiche ;</li>
+      <li>ce qui est faux ou ce que tu demandes (retrait, correction, remplacement d’aperçu) ;</li>
+      <li>si tu es le créateur ou le titulaire des droits, dis-le simplement dans le message.</li>
+    </ul>
     <p><a class="btn primary" id="issueLink" href="https://github.com/ja3kies/Oobega/issues/new" target="_blank" rel="noopener noreferrer">Ouvrir un signalement sur GitHub</a></p>
-    <p class="note">Une demande de retrait est examinée sous 7 jours ; si tu es l’auteur ou le titulaire des droits, la fiche, l’image ou le lien est retiré. Tu peux aussi ouvrir une issue directement sur <a href="https://github.com/ja3kies/Oobega/issues" target="_blank" rel="noopener noreferrer">github.com/ja3kies/Oobega/issues</a>.</p>
+    <p class="note">Une demande de retrait est examinée sous 7 jours. Si tu es l’auteur ou le titulaire des droits, la fiche, l’image ou le lien est retiré. Tu peux aussi ouvrir une issue directement sur <a href="https://github.com/ja3kies/Oobega/issues" target="_blank" rel="noopener noreferrer">github.com/ja3kies/Oobega/issues</a>.</p>
 
-    <h2>Ce Qui Est Retiré</h2>
-    <p>Sur demande, Oobega retire la fiche du catalogue, le lien vers le site du créateur et l’aperçu s’il y en a un. Oobega n’héberge aucun fichier de CC. Les aperçus viennent des pages des créateurs ; une copie de ces images est rangée sur le site (dossier <code>assets/previews</code>) pour un affichage plus rapide, avec le crédit et le lien vers la page d’origine. Elle est retirée avec la fiche.</p>
+    <h2>Ce qui est retiré</h2>
+    <p>Sur demande, Oobega retire la fiche du catalogue, le lien vers le site du créateur et l’aperçu s’il y en a un. Oobega n’héberge aucun fichier de CC. Les aperçus viennent des pages des créateurs ; une copie réduite peut être rangée sur le site (dossier <code>assets/previews</code>) pour un affichage plus rapide, avec le crédit et le lien vers la page d’origine. Elle est retirée avec la fiche. Un aperçu signalé comme généré artificiellement est retiré et remplacé par une image neutre.</p>
 
     <h2>Confidentialité</h2>
     <p>Voir la page <a href="./confidentialite.html">Confidentialité</a>.</p>
