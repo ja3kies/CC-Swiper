@@ -36540,7 +36540,7 @@
       "kit": "Vêtements",
       "filename": "serenity_CarrieCoat_Outfit.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36557,7 +36557,7 @@
     {
       "id": "8c09ca8cbf4a4d",
       "title": "Serenity Cassia Boot Shoes",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "serenity_Cassia-Boot_Shoes.package",
@@ -36639,7 +36639,7 @@
       "kit": "Vêtements",
       "filename": "serenity_CassiesMSGMCrochetTop.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36678,12 +36678,12 @@
     {
       "id": "eb4020ca4fff16",
       "title": "Serenity CatarinaBoots",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "serenity_CatarinaBoots.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -56465,7 +56465,7 @@
     },
     {
       "name": "Non identifié",
-      "count": 2843
+      "count": 2841
     },
     {
       "name": "Northern Siberia Winds",
@@ -56558,6 +56558,10 @@
     {
       "name": "SUNBERRY",
       "count": 8
+    },
+    {
+      "name": "Serenity-cc",
+      "count": 2
     },
     {
       "name": "Simmerxo",
