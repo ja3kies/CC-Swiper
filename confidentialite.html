@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#170B42">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Confidentialité sur Oobega : ce qui reste sur ton appareil et ce qui part vers les sites distants, les API et les proxys.">
+  <meta name="description" content="Confidentialité sur Oobega : ce qui reste sur ton appareil, ce qui part sur le réseau, et ce que les hébergeurs voient.">
   <title>Confidentialité · Oobega</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <script src="./assets/theme.js"></script>
@@ -18,32 +18,34 @@
   <main class="legal">
     <p><a href="./">← Retour au site</a></p>
     <h1>Confidentialité</h1>
-    <p>Oobega n’a pas de compte, pas de cookie et pas de serveur qui enregistre tes données. Le site est un ensemble de fichiers statiques.</p>
+    <p>Oobega n’a pas de compte, pas de cookie et pas de serveur qui garde tes données personnelles. Le site est fait de fichiers statiques.</p>
+    <p>Dernière mise à jour : 2 janvier 2027.</p>
 
-    <h2>Ce Qui Reste sur Ton Appareil</h2>
-    <p>Ces données sont stockées dans ton navigateur (IndexedDB et stockage local) et ne sont envoyées à personne :</p>
+    <h2>Ce qui reste sur ton appareil</h2>
+    <p>Ces données restent dans ton navigateur (IndexedDB et stockage local). Oobega ne les envoie pas :</p>
     <ul>
       <li>ton coffre : liens ajoutés, notes, favoris, collections, panier ;</li>
       <li>les fichiers que tu ajoutes, les vignettes et les analyses de ton dossier Mods ;</li>
       <li>tes préférences d’affichage et de tri ;</li>
-      <li>tes clés d’API (CurseForge, Nexus, Raindrop), si tu les enregistres. Elles restent dans ce navigateur et sont envoyées seulement à l’API concernée.</li>
+      <li>les jetons que tu saisis (CurseForge, Nexus Mods, Raindrop). Tu peux les protéger par un mot de passe dans ce navigateur (chiffrement AES-GCM, clé dérivée par PBKDF2). Le mot de passe reste en mémoire seulement le temps de la session et n’est pas enregistré. Oobega et ses hébergeurs ne reçoivent pas ces jetons. Si tu ne poses pas de mot de passe, les jetons restent stockés dans ce navigateur sans ce chiffrement.</li>
     </ul>
-    <p>Le bouton « Effacer mes données » de Connexions supprime ces données de ce navigateur.</p>
+    <p>Le bouton « Effacer mes données » dans Connexions supprime ces données de ce navigateur.</p>
 
-    <h2>Ce Qui Part sur le Réseau</h2>
+    <h2>Ce qui part sur le réseau</h2>
     <ul>
-      <li><strong>Images et aperçus</strong> : la plupart des images d’aperçu sont rangées sur le site (dossier <code>assets/previews</code>) pour un affichage plus rapide. Les autres sont affichées depuis les sites d’origine (Tumblr, Patreon, Wix, etc.) : ces sites voient ta requête, comme quand tu ouvres leur page.</li>
-      <li><strong>Lecture des pages de tes liens</strong> : pour trouver le nom, le créateur et l’image, le site lit la page des liens que tu colles ou importes (Raindrop compris), ainsi que la page des créateurs sans photo. Avec le relais Oobega (Cloudflare), seul ce relais reçoit ces adresses. Sans relais, ce sont des lecteurs publics tiers (AllOrigins, CodeTabs, Microlink), qui peuvent les voir ou modifier la réponse. N’importe pas d’adresses privées.</li>
-      <li><strong>API de plateformes</strong> : CurseForge, Nexus Mods et Raindrop reçoivent les requêtes que tu lances depuis Connexions ou Boutique, avec ta clé si tu l’as enregistrée.</li>
-      <li><strong>Hébergement</strong> : le site est servi par GitHub Pages et par une copie Cloudflare (<code>oobega.ja3kies.workers.dev</code>). L’hébergeur reçoit les requêtes nécessaires à l’affichage des pages (comme tout hébergeur).</li>
+      <li><strong>Images et aperçus.</strong> La plupart des aperçus sont rangés sur le site (dossier <code>assets/previews</code>). Les autres sont chargés depuis les sites d’origine (par exemple Tumblr ou Wix). Ces sites reçoivent ta requête, comme quand tu ouvres leur page.</li>
+      <li><strong>Lecture des pages de liens.</strong> Pour trouver le nom, le créateur et l’image, Oobega lit la page des liens que tu colles ou importes. Avec le relais Oobega (Cloudflare, <code>/api/meta</code>), seul ce relais reçoit l’adresse demandée, et seulement pour des pages de créateurs autorisées. Sans relais, le site peut passer par des lecteurs publics tiers (AllOrigins, CodeTabs, Microlink), qui peuvent voir l’adresse ou changer la réponse. N’importe pas d’adresses privées.</li>
+      <li><strong>API de plateformes.</strong> Quand tu lances une action depuis Connexions ou Boutique, ton navigateur appelle directement l’API concernée : Raindrop (<code>api.raindrop.io</code>), CurseForge (<code>api.curseforge.com</code>) ou Nexus Mods (<code>api.nexusmods.com</code>), avec ta clé si tu l’as enregistrée.</li>
+      <li><strong>Hébergement.</strong> Le site est servi par GitHub Pages et par Cloudflare (<code>oobega.ja3kies.workers.dev</code>). Comme tout hébergeur, ils reçoivent les requêtes d’affichage et peuvent garder des journaux techniques, dont l’adresse IP, selon leurs propres règles.</li>
     </ul>
 
-    <h2>Extension de Navigateur</h2>
-    <p>L’extension lit la page que tu lui demandes d’analyser, quand tu cliques dans son panneau. Elle envoie le résultat au site pour préremplir le formulaire d’ajout. Rien n’est ajouté sans ta confirmation.</p>
+    <h2>Mesure d’audience</h2>
+    <p>Oobega compte des vues agrégées, sans cookie ni traceur. Seuls ces champs sont envoyés au relais (<code>/api/event</code>) : le nom de l’événement (page vue, recherche, fiche ouverte, favori, erreur), le nom de la page (découvrir, boutique, cabine, créateurs, coffre, mods, connexions, fiche, autre) et la langue affichée (fr, en, es, ko, ru, zh ou autre). Aucune recherche écrite, aucun identifiant de pièce et aucune adresse IP ne sont mis dans ces compteurs.</p>
+    <p>Le relais Cloudflare utilise ton adresse IP le temps de limiter les demandes trop nombreuses. Il ne l’ajoute pas aux compteurs. Les compteurs sont rangés dans Cloudflare Analytics Engine. La durée de conservation dépend du réglage Cloudflare du projet.</p>
+    <p>Si ton navigateur demande « Ne pas me pister » ou active le signal mondial de confidentialité (GPC), rien n’est envoyé. Le bouton « Effacer mes données » ne touche pas ces compteurs, car ils ne sont pas liés à toi.</p>
 
-    <h2>Mesure d’Audience</h2>
-    <p>Oobega compte seulement des vues agrégées, sans cookie ni traceur : le jour, le nom de l’événement (par exemple « page vue », « recherche », « fiche ouverte »), le nom de la page (« boutique », « coffre », « fiche »…) et la langue affichée (« fr », « en », « es », « ko », « ru », « zh » ou « autre »). Aucune recherche écrite, aucun identifiant de pièce, aucune adresse IP n’est enregistré avec ces compteurs. Ils sont rangés par Cloudflare (Analytics Engine) via le relais Oobega, qui reçoit ton adresse IP le temps de limiter les trop nombreuses demandes, comme pour la lecture des pages.</p>
-    <p>Si ton navigateur demande « Ne pas me pister » ou active le signal mondial de confidentialité (GPC), rien n’est envoyé. Le bouton « Effacer mes données » de Connexions n’a pas d’effet sur ces compteurs, qui ne sont pas liés à toi.</p>
+    <h2>Extension de navigateur</h2>
+    <p>L’extension lit la page que tu lui demandes d’analyser, quand tu cliques dans son panneau. Elle envoie le résultat au site pour remplir le formulaire d’ajout. Rien n’est ajouté sans ta confirmation.</p>
 
     <h2>Contact</h2>
     <p>Question, erreur ou demande : <a href="https://github.com/ja3kies/Oobega/issues" target="_blank" rel="noopener noreferrer">github.com/ja3kies/Oobega/issues</a> ou la page <a href="./signaler.html">Retrait et signalement</a>.</p>
