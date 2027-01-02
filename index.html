@@ -185,6 +185,18 @@
     <button type="button" class="close" data-close aria-label="Fermer" title="Fermer"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
     <div id="remoteBody"></div>
   </dialog>
+
+  <dialog id="confirmDialog" class="small-dialog" aria-labelledby="confirmTitle">
+    <form method="dialog" id="confirmForm">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmBody" class="note"></p>
+      <p id="confirmStatus" class="note" role="status" aria-live="polite"></p>
+      <div class="row end">
+        <button type="button" class="btn" id="confirmCancel" value="cancel">Annuler</button>
+        <button type="submit" class="btn danger" id="confirmOk" value="ok">Confirmer</button>
+      </div>
+    </form>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
   <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 6l-6 6l6 6" /></symbol>

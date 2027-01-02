@@ -281,7 +281,7 @@ main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; bor
 .shop-result-head .note { margin: 0; }
 /* Un filtre réglé se voit : son libellé et son champ prennent l’accent. */
 .shop-filters label.is-set { color: var(--cobalt); }
-.shop-filters label.is-set > select, .shop-filters label.is-set > input[type=search] { border-color: var(--cobalt); background-color: #f5f0ff; box-shadow: 0 0 0 3px #6324e61f; }
+.shop-filters label.is-set > select, .shop-filters label.is-set > input[type=search] { border-color: var(--cobalt); background-color: #f5f0ff; }
 /* Légende des losanges d’état. */
 .state-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: var(--s4) 0 0; padding-top: var(--s3); border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-soft); }
 .state-legend-title { flex-basis: 100%; font-weight: 600; color: var(--ink); }
@@ -367,7 +367,7 @@ main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; bor
 .accent-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
 .accent-card { display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding: var(--s4); border: 2px solid var(--line); border-radius: var(--radius-lg); background: var(--white); color: var(--ink); cursor: pointer; transition: border-color .16s, transform .16s; }
 .accent-card:hover { transform: translateY(-2px); }
-.accent-card[aria-checked='true'] { border-color: var(--cobalt); box-shadow: 0 0 0 2px var(--cobalt); }
+.accent-card[aria-checked='true'] { border-color: var(--cobalt); }
 .accent-card:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
 .accent-dots { display: flex; gap: 6px; }
 .accent-dots span { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); }
@@ -769,7 +769,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .share-kind { display: grid; gap: var(--s2); min-width: 0; margin: 0; padding: 0; border: 0; }
 .share-kind legend { margin-bottom: var(--s2); padding: 0; font-weight: 600; }
 .share-option { display: flex; align-items: flex-start; gap: var(--s3); min-height: 44px; padding: var(--s3); border: 1px solid var(--line); border-radius: 14px; cursor: pointer; }
-.share-option:has(input:checked) { border-color: var(--cobalt); box-shadow: 0 0 0 1px var(--cobalt); }
+.share-option:has(input:checked) { border-color: var(--cobalt); background: #f5f0ff; }
 .share-option input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--cobalt); }
 .share-option span { display: grid; gap: 2px; }
 .share-option small { color: var(--ink-soft); font-size: 13px; }
@@ -1076,8 +1076,8 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
 .hero-cascade .loge-mini { position: relative; width: 100%; gap: 0; padding: 8px 8px 10px; border-radius: 19px; transform-origin: 50% 90%; box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.08); }
 .hero-cascade .loge-mini:first-child { transform: rotate(4.5deg); animation-delay: 150ms; }
 .hero-cascade .loge-mini:last-child { transform: rotate(-2.5deg) translateX(10px); animation-delay: 270ms; }
-.hero-cascade .loge-main .loge-frame.card-media { aspect-ratio: 3 / 4; border: 0; border-radius: 15px; background: #f1eefb; box-shadow: inset 0 0 0 1px #170b420f; }
-.hero-cascade .loge-mini .loge-frame.card-media { aspect-ratio: 1 / 1; border: 0; border-radius: 12px; background: #f1eefb; box-shadow: inset 0 0 0 1px #170b420f; }
+.hero-cascade .loge-main .loge-frame.card-media { aspect-ratio: 3 / 4; border: 0; border-radius: 15px; background: #f1eefb; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); }
+.hero-cascade .loge-mini .loge-frame.card-media { aspect-ratio: 1 / 1; border: 0; border-radius: 12px; background: #f1eefb; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); }
 .hero-cascade .loge-main .loge-info { padding: 10px 4px 0; }
 .hero-cascade .loge-main .loge-info strong { font: 700 17px/1.25 var(--display); color: var(--ink); }
 .hero-cascade .loge-main .loge-info small { margin-top: 2px; font-size: 12.5px; color: var(--ink-soft); }
@@ -1288,7 +1288,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: 1; 
 }
 :root[data-theme='dark'] .shop-filters label.is-set { color: var(--cobalt); }
 :root[data-theme='dark'] .shop-filters label.is-set > select,
-:root[data-theme='dark'] .shop-filters label.is-set > input[type=search] { background-color: var(--raised); color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cobalt) 20%, transparent); }
+:root[data-theme='dark'] .shop-filters label.is-set > input[type=search] { background-color: var(--raised); color: var(--ink); }
 
 /* Règle typographique unique (textes courts) : elle s’applique en JS (assets/js/core/i18n.js, `titleCase`)
    pour laisser les prépositions et les conjonctions de coordination en minuscules ; le CSS ne peut pas
@@ -1427,7 +1427,7 @@ a.catalog-title:hover, a.catalog-title:focus-visible { background-size: 100% 1.5
 @keyframes state-pop { from { opacity: 0; transform: rotate(45deg) scale(.2); } }
 /* Secousse par segments, chaque jambe avec sa courbe, et bordure rouge qui revient en douceur (transitions.dev : error state shake). */
 #sourceUrl { transition: border-color .28s ease-out; }
-.shake { border-color: var(--danger) !important; animation: shake .28s linear; transition: border-color .15s ease-out; }
+.shake { border-color: var(--danger) !important; animation: shake .28s ease-in-out; transition: border-color .15s ease-out; }
 @keyframes shake {
   0% { translate: 0; animation-timing-function: var(--ease-spring); }
   25% { translate: 6px 0; animation-timing-function: var(--ease-spring); }
@@ -1541,7 +1541,7 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 .masthead .search:focus-within > .icon { animation: search-pop .55s var(--ease-spring); }
 @keyframes search-pop { 0% { transform: scale(1) rotate(0deg); } 35% { transform: scale(1.22) rotate(-16deg); } 70% { transform: scale(.94) rotate(6deg); } 100% { transform: scale(1) rotate(0deg); } }
 .masthead .search input[type=search] { transition: box-shadow .24s var(--ease-out), padding .32s var(--ease-out), color .2s; }
-.masthead .search input[type=search]:focus-visible { box-shadow: 0 0 0 2px var(--cobalt); }
+.masthead .search input[type=search]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: none; }
 .masthead .cart-open { transition: background-color .22s var(--ease-out), scale .16s var(--ease-snap); }
 .masthead .cart-open .icon { transition: transform .3s var(--ease-spring); }
 .masthead .cart-open:hover .icon { transform: rotate(-9deg) scale(1.12); }
@@ -1783,7 +1783,7 @@ a.catalog-title:hover, a.catalog-title:focus-visible { text-decoration: underlin
 :root[data-theme='dark'] :is(input:not([type=checkbox]):not([type=file]), select, textarea) { border-color: var(--field-line); background-color: var(--paper); }
 :root[data-theme='dark'] .shop-filters label.is-set { color: var(--cobalt); }
 :root[data-theme='dark'] .shop-filters label.is-set > select,
-:root[data-theme='dark'] .shop-filters label.is-set > input[type=search] { border-color: var(--cobalt); background-color: var(--raised); box-shadow: 0 0 0 3px #A98BFF24; }
+:root[data-theme='dark'] .shop-filters label.is-set > input[type=search] { border-color: var(--cobalt); background-color: var(--raised); }
 :root[data-theme='dark'] .chip[aria-current='true'], :root[data-theme='dark'] .chip[aria-pressed='true'] { background: #3D2A86; border-color: var(--cobalt); color: #fff; }
 :root[data-theme='dark'] :is(.shop-filters, .creator-cell, .maker-links, dialog, .suggest) { background-color: var(--white); border-color: var(--hair); }
 :root[data-theme='dark'] .creator-cell .site:not(:hover), :root[data-theme='dark'] .discover-quick .chip:not(:hover) { background: var(--raised); border-color: var(--line); }

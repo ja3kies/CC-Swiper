@@ -1,5 +1,5 @@
 // Ajouter, télécharger et retirer les fichiers du coffre.
-import { toast } from './dom.js';
+import { toast, askConfirm } from './dom.js';
 import { state, changed } from './state.js';
 import { refusal } from '../core/coffre.js';
 import { allowed } from './mods.js';
@@ -41,7 +41,16 @@ export async function downloadLocal(key) {
 }
 
 export async function removeStored(id) {
-  if (!confirm('Retirer ce fichier du coffre ? Sans autre copie, il sera perdu.')) return;
+  const row = state.blobs.find((b) => b.id === id);
+  const name = row?.name || 'ce fichier';
+  const ok = await askConfirm({
+    title: `Retirer le fichier « ${name} » du coffre ?`,
+    body: 'Le fichier sera retiré du coffre. Sans autre copie, il sera perdu. Cette action est définitive.',
+    ok: 'Retirer le fichier',
+    cancel: 'Annuler',
+    danger: true,
+  });
+  if (!ok) return;
   await db.del('blobs', id);
   await changed();
   toast('Fichier retiré du coffre.');
