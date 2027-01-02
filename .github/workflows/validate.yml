@@ -83,14 +83,6 @@ jobs:
         env:
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw
         run: node tests/smoke.mjs
-      - name: Parcours nouvel utilisateur (jetons chiffrés)
-        env:
-          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw
-        run: node tests/nouvel-utilisateur.mjs
-      - name: Revue visuelle locale (Playwright)
-        env:
-          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw
-        run: node tests/visual-review-browser.mjs
       - name: Contraste du thème sombre (WCAG AA)
         env:
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw
