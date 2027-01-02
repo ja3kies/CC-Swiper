@@ -1,0 +1,77 @@
+{
+  "_note": "Préfixes de nom de fichier vérifiés qui désignent un créateur du catalogue. Chaque entrée cite sa preuve. Ne pas ajouter de préfixe sans preuve. Live_ et LittleMsSam_ vont au même créateur (LittleMsSam).",
+  "prefixes": {
+    "Live": {
+      "creator": "LittleMsSam",
+      "evidence": "https://www.patreon.com/LittleMsSam/posts/live-in-services-155123331 — « Live In Services » post ; fichiers Live_1 - Active Conversation - Texture.package etc."
+    },
+    "LittleMsSam": {
+      "creator": "LittleMsSam",
+      "evidence": "https://www.patreon.com/LittleMsSam/about — « creating Sims 4 Mods » ; mod index lms-mods.com"
+    },
+    "Daft": {
+      "creator": "Daft",
+      "evidence": "https://www.patreon.com/cw/DaftVu — « Daft — Sims 4 Luxury CC ✨ » ; créatrice Daft (Patreon DaftVu)"
+    },
+    "RUSTY": {
+      "creator": "Rusty's",
+      "evidence": "https://www.patreon.com/rustysims/posts/2026-basic-iv-177051508 — pièce jointe « RUSTY_RE2026_Basic Sweater IV.zip »"
+    },
+    "Lucie Lou": {
+      "creator": "Lucie Lou",
+      "evidence": "https://www.patreon.com/cw/LucieLouSims — « Lucie Lou — Sims 4 cc » ; pièce jointe « Lucie Lou_Strawberry Petal Clutter Set.zip »"
+    },
+    "GlamAffair": {
+      "creator": "VENTA",
+      "evidence": "https://www.patreon.com/VentaStudio/posts/preview-glam-01-143146008 — « Glam Affair Skin Collection 01 » par VENTA"
+    },
+    "Arnie": {
+      "creator": "Arnie",
+      "evidence": "https://www.patreon.com/cw/arniestudio — « Arnie — Creating Sims 4 Mods »"
+    },
+    "BackTrack": {
+      "creator": "BackTrack",
+      "evidence": "https://www.patreon.com/backtrackcc — « creating Custom Content for The Sims 4 » ; 159 000 membres"
+    },
+    "FS": {
+      "creator": "FashionSimsta",
+      "evidence": "https://www.patreon.com/FashionSimsta/posts/105081892 — pièces jointes « FS_Chiara Braids.package » et « FS_Chiara Skin.package »"
+    },
+    "GPME": {
+      "creator": "GoppolsMe",
+      "evidence": "https://goppolsme.tumblr.com/post/637252176095346688 — « GPME-GOLD Lips CC66 »"
+    },
+    "TwistedCat": {
+      "creator": "TwistedCat",
+      "evidence": "https://www.patreon.com/TwistedCat/about — « TwistedCat — creating Custom content for The Sims 4 »"
+    },
+    "R8TERZ": {
+      "creator": "R8TERZ",
+      "evidence": "https://www.patreon.com/R8TERZ — page créateur avec noms de fichiers R8TERZ_*"
+    },
+    "leLAPEAU": {
+      "creator": "VENTA",
+      "evidence": "https://www.thesimsresource.com/members/VentaStudio/ — « Powered by VENTA » ; Patreon preview-lelapeau"
+    },
+    "CeeP": {
+      "creator": "Cee Productions",
+      "evidence": "https://www.patreon.com/ceeproductions/about — « Cee — creating Custom Content »"
+    },
+    "mc": {
+      "creator": "Deaderpool",
+      "evidence": "https://www.curseforge.com/sims4/mods/mc-command-center — fichiers mc_career.ts4script etc."
+    },
+    "Ozii": {
+      "creator": "Ozii",
+      "evidence": "https://www.patreon.com/ozii_sims — « Ozii — The Sims 4 Custom Content » ; post « Ozii_Hair_N23 »"
+    },
+    "BoatAom": {
+      "creator": "BoatAom",
+      "evidence": "https://www.patreon.com/BoatAom — « BoatAom — Creating Skins & Hairstyles for Sim 4 »"
+    },
+    "Unknown66irl": {
+      "creator": "unknown66irl",
+      "evidence": "https://www.patreon.com/unknown66irl/posts/xmas-dress-146526227 — pièce jointe « Unknown66irl_F_Xmas_Dress.package »"
+    }
+  }
+}
