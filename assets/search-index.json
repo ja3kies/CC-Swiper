@@ -12357,255 +12357,255 @@
     {
       "id": "b4458b6ac51fd5",
       "title": "Arnie CheatsMaster 1.3 .package",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "Arnie_CheatsMaster_1.3.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "9c6968ae60f9e6",
       "title": "Arnie CheatsMaster 1.3 .ts4script",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "Arnie_CheatsMaster_1.3.ts4script",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "4442154897e484",
       "title": "Arnie PlumCamera UI REPLACEMENT",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Build & Buy",
       "kit": "Mobilier & objets fonctionnels",
       "filename": "Arnie_PlumCamera_UI_REPLACEMENT.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "b1d254e5c9d5ac",
       "title": "Arnie Plumfruit Essentials 2.0 OVERRIDE ComputerCategories",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Interface",
       "kit": "UI, overrides & presets",
       "filename": "Arnie_Plumfruit_Essentials_2.0_OVERRIDE_ComputerCategories.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e3d82c287d7d1a",
       "title": "Arnie Plumfruit Essentials 2.0 OVERRIDE Phone Prop",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Interface",
       "kit": "UI, overrides & presets",
       "filename": "Arnie_Plumfruit_Essentials_2.0_OVERRIDE_Phone_Prop.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e492384df0731e",
       "title": "Arnie Plumfruit Essentials 2.0 OVERRIDE PlumBuds",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Interface",
       "kit": "UI, overrides & presets",
       "filename": "Arnie_Plumfruit_Essentials_2.0_OVERRIDE_PlumBuds.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e6647af396b6f0",
       "title": "Arnie Plumfruit Essentials 2.0 OVERRIDE PlumBuds CAS",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Interface",
       "kit": "UI, overrides & presets",
       "filename": "Arnie_Plumfruit_Essentials_2.0_OVERRIDE_PlumBuds_CAS.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "b0e7d0eca70c0d",
       "title": "Arnie Plumfruit Essentials 2.0 OVERRIDE TabletCategoriesInteractions",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Interface",
       "kit": "UI, overrides & presets",
       "filename": "Arnie_Plumfruit_Essentials_2.0_OVERRIDE_TabletCategoriesInteractions.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "73943dccae694c",
       "title": "Arnie Plumfruit Essentials 2.0 OVERRIDE TVCategories + PlumfruitSmartTV",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Interface",
       "kit": "UI, overrides & presets",
       "filename": "Arnie_Plumfruit_Essentials_2.0_OVERRIDE_TVCategories+PlumfruitSmartTV.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "f15c99c9ebc2f1",
       "title": "Arnie Plumfruit Essentials 2.0 OVERRIDE UI Phone Interactions + NEW APPS",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Interface",
       "kit": "UI, overrides & presets",
       "filename": "Arnie_Plumfruit_Essentials_2.0_OVERRIDE_UI_Phone_Interactions_+NEW_APPS.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "805c357af6c40a",
       "title": "Arnie Plumfruit Essentials 2.0 OVERRIDE UI PhoneApps Icons Categories",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Interface",
       "kit": "UI, overrides & presets",
       "filename": "Arnie_Plumfruit_Essentials_2.0_OVERRIDE_UI_PhoneApps_Icons_Categories.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "23e42924748362",
       "title": "Arnie Plumfruit Essentials 2.0 OVERRIDE UI PlumPhoneUI",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Interface",
       "kit": "UI, overrides & presets",
       "filename": "Arnie_Plumfruit_Essentials_2.0_OVERRIDE_UI_PlumPhoneUI.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "adfe04de2510eb",
       "title": "Arnie Plumfruit Essentials 2.0 PhoneInteractions Object",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Build & Buy",
       "kit": "Décoration, ingrédients & objets",
       "filename": "Arnie_Plumfruit_Essentials_2.0_PhoneInteractions_Object.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "71f876397d225b",
       "title": "Arnie Plumfruit Essentials 2.0 PlumBook Air + TUNING",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Build & Buy",
       "kit": "Mobilier & objets fonctionnels",
       "filename": "Arnie_Plumfruit_Essentials_2.0_PlumBook_Air_+TUNING.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "ddd937299a51fe",
       "title": "Arnie Plumfruit Essentials 2.0 PlumCamFuture",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Build & Buy",
       "kit": "Mobilier & objets fonctionnels",
       "filename": "Arnie_Plumfruit_Essentials_2.0_PlumCamFuture.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d6afadb114ec7d",
       "title": "Arnie Plumfruit Essentials 2.0 PlumfruitComputer1 + TUNING",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Build & Buy",
       "kit": "Mobilier & objets fonctionnels",
       "filename": "Arnie_Plumfruit_Essentials_2.0_PlumfruitComputer1_+TUNING.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e309b49e165026",
       "title": "Arnie Plumfruit Essentials 2.0 PlumPad Air",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Build & Buy",
       "kit": "Mobilier & objets fonctionnels",
       "filename": "Arnie_Plumfruit_Essentials_2.0_PlumPad_Air.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "03bedc029e619d",
       "title": "Arnie Plumfruit Essentials 2.0 PlumPad mini",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Build & Buy",
       "kit": "Mobilier & objets fonctionnels",
       "filename": "Arnie_Plumfruit_Essentials_2.0_PlumPad_mini.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "8a08911e22b555",
       "title": "Arnie Plumfruit Essentials 2.0 PlumPhoneAir2 + TUNING",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Build & Buy",
       "kit": "Mobilier & objets fonctionnels",
       "filename": "Arnie_Plumfruit_Essentials_2.0_PlumPhoneAir2_+TUNING.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e98a5b1027e794",
       "title": "Arnie Plumfruit Essentials 2.0 PlumPod Max + TUNING",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Build & Buy",
       "kit": "Mobilier & objets fonctionnels",
       "filename": "Arnie_Plumfruit_Essentials_2.0_PlumPod_Max_+TUNING.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c4b8ec8e3a1f9c",
       "title": "Arnie Plumfruit Essentials 2.0 PlumPod mini",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Build & Buy",
       "kit": "Mobilier & objets fonctionnels",
       "filename": "Arnie_Plumfruit_Essentials_2.0_PlumPod_mini.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "373372738273ca",
       "title": "Arnie Plumfruit Essentials 2.0 STRINGS",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "Arnie_Plumfruit_Essentials_2.0_STRINGS.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "121ddbf8e942bc",
       "title": "Arnie SimSelfPlus 1.1",
-      "creator": "Non identifié",
+      "creator": "Arnie",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "Arnie_SimSelfPlus_1.1.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2c5514c08d8d43",
@@ -14117,112 +14117,112 @@
     {
       "id": "880383dae1c904",
       "title": "BoatAom BodyPresets Basic",
-      "creator": "Non identifié",
+      "creator": "BoatAom",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "BoatAom_BodyPresets_Basic.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "b03544a7db45fd",
       "title": "BoatAom BodyPresets Chubby",
-      "creator": "Non identifié",
+      "creator": "BoatAom",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "BoatAom_BodyPresets_Chubby.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "800923b3215811",
       "title": "BoatAom BodyPresets Curvy",
-      "creator": "Non identifié",
+      "creator": "BoatAom",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "BoatAom_BodyPresets_Curvy.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "9fa7fee17f0654",
       "title": "BoatAom BodyPresets Mascular",
-      "creator": "Non identifié",
+      "creator": "BoatAom",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "BoatAom_BodyPresets_Mascular.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d808d71f78a890",
       "title": "BoatAom BodyPresets Pear",
-      "creator": "Non identifié",
+      "creator": "BoatAom",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "BoatAom_BodyPresets_Pear.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "db46d115d7d360",
       "title": "BoatAom BodyPresets Skinny",
-      "creator": "Non identifié",
+      "creator": "BoatAom",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "BoatAom_BodyPresets_Skinny.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "97de899709a57f",
       "title": "BoatAom PreciousS BodySkins Goddess Overlay",
-      "creator": "Non identifié",
+      "creator": "BoatAom",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "BoatAom_PreciousS_BodySkins_Goddess_Overlay.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "97d00fc875758b",
       "title": "BoatAom PreciousS BodySkins Guardian Overlay",
-      "creator": "Non identifié",
+      "creator": "BoatAom",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "BoatAom_PreciousS_BodySkins_Guardian_Overlay.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "694034c58c0f82",
       "title": "BoatAom PreciousS BodySkins Princess Overlay",
-      "creator": "Non identifié",
+      "creator": "BoatAom",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "BoatAom_PreciousS_BodySkins_Princess_Overlay.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "ecfbd5e9ded410",
       "title": "BoatAom PreciousS BodySkins Queen Overlay",
-      "creator": "Non identifié",
+      "creator": "BoatAom",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "BoatAom_PreciousS_BodySkins_Queen_Overlay.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c5f838a2a8576c",
@@ -15085,156 +15085,156 @@
     {
       "id": "260de344453cfd",
       "title": "CeeP BabyHairs P10a",
-      "creator": "Non identifié",
+      "creator": "Cee Productions",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "CeeP_BabyHairs_P10a.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c965d0e771b635",
       "title": "CeeP BabyHairs P10b",
-      "creator": "Non identifié",
+      "creator": "Cee Productions",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "CeeP_BabyHairs_P10b.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "3d48ad07156b0e",
       "title": "CeeP BabyHairs P10c",
-      "creator": "Non identifié",
+      "creator": "Cee Productions",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "CeeP_BabyHairs_P10c.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d61ca4ba9d12b4",
       "title": "CeeP BabyHairs P10d",
-      "creator": "Non identifié",
+      "creator": "Cee Productions",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "CeeP_BabyHairs_P10d.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "803e23cc04f96e",
       "title": "CeeP BabyHairs P10e",
-      "creator": "Non identifié",
+      "creator": "Cee Productions",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "CeeP_BabyHairs_P10e.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "15624df35c4b21",
       "title": "CeeP BabyHairs P10f",
-      "creator": "Non identifié",
+      "creator": "Cee Productions",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "CeeP_BabyHairs_P10f.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d6e51daab54f71",
       "title": "CeeP BarbershopSet FreeformLocs M",
-      "creator": "Non identifié",
+      "creator": "Cee Productions",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "CeeP_BarbershopSet_FreeformLocs_M.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2325d475718a0b",
       "title": "CeeP BarbershopSet Waves M",
-      "creator": "Non identifié",
+      "creator": "Cee Productions",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "CeeP_BarbershopSet_Waves_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "55383c5555ace1",
       "title": "CeeP CrewneckSweatshirtV1 M",
-      "creator": "Non identifié",
+      "creator": "Cee Productions",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "CeeP_CrewneckSweatshirtV1_M.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "0abbef459f188c",
       "title": "CeeP CrewneckSweatshirtV2 M",
-      "creator": "Non identifié",
+      "creator": "Cee Productions",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "CeeP_CrewneckSweatshirtV2_M.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "5c31382b56d68b",
       "title": "CeeP DieselDenim M",
-      "creator": "Non identifié",
+      "creator": "Cee Productions",
       "type": "CAS",
       "kit": "Vêtements · bas",
       "filename": "CeeP_DieselDenim_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d07d69f28d1c50",
       "title": "CeeP DieselDenim M V2",
-      "creator": "Non identifié",
+      "creator": "Cee Productions",
       "type": "CAS",
       "kit": "Vêtements · bas",
       "filename": "CeeP_DieselDenim_M_V2.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "ccbe1bfb67d183",
       "title": "CeeP NikeCrewSocks U",
-      "creator": "Non identifié",
+      "creator": "Cee Productions",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "CeeP_NikeCrewSocks_U.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "14f61a382cf2d6",
       "title": "CeeP UtilityCargoPants M",
-      "creator": "Non identifié",
+      "creator": "Cee Productions",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "CeeP_UtilityCargoPants_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "fc4e1c9eee6dc5",
@@ -16053,376 +16053,376 @@
     {
       "id": "351c30a68940d1",
       "title": "Daft Chanel Muse Heels CAS Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "Daft - Chanel Muse Heels_CAS Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "fb202603d648a2",
       "title": "Daft Chanel Muse Heels Decor Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "Daft - Chanel Muse Heels_Decor Items.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "6942b9899a8e3c",
       "title": "Daft Christian Louboutin So Kate CAS Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "Daft - Christian Louboutin So Kate_CAS Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "27baf35da16012",
       "title": "Daft Christian Louboutin So Kate Decor Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "Build & Buy",
       "kit": "Décoration, ingrédients & objets",
       "filename": "Daft - Christian Louboutin So Kate_Decor Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "8df7235dcdfaa2",
       "title": "Daft Chrome Hearts Rolex CAS Items F",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "Daft - Chrome Hearts Rolex_CAS Items_F.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "53337cc35fa3c1",
       "title": "Daft Chrome Hearts Rolex CAS Items M",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "Daft - Chrome Hearts Rolex_CAS Items_M.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "eeff9d69d20da9",
       "title": "Daft Chrome Hearts Rolex Decor Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "Build & Buy",
       "kit": "Décoration, ingrédients & objets",
       "filename": "Daft - Chrome Hearts Rolex_Decor Items.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d4f35f11248150",
       "title": "Daft Gallery X Ugg Slippers CAS Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "Daft - Gallery X Ugg Slippers_CAS Items.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "35614fdf119e5d",
       "title": "Daft Gallery X Ugg Slippers CAS Items Socks",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "Daft - Gallery X Ugg Slippers_CAS Items Socks.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "a3892eddab52cc",
       "title": "Daft Gallery X Ugg Slippers Decor Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "Daft - Gallery X Ugg Slippers_Decor Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "4716078080ce53",
       "title": "Daft Gallery X Ugg Slippers Decor Items Socks",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "Daft - Gallery X Ugg Slippers_Decor Items Socks.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "bc31a85f975b98",
       "title": "Daft Guiseppe Angel CAS Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "Interface",
       "kit": "UI, overrides & presets",
       "filename": "Daft - Guiseppe Angel_CAS Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "581e02e7f35931",
       "title": "Daft Guiseppe Angel Decor Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "Interface",
       "kit": "UI, overrides & presets",
       "filename": "Daft - Guiseppe Angel_Decor Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d220006441049f",
       "title": "Daft Harry Winston Doja Watch CAS Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "Daft - Harry Winston Doja Watch_CAS Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "8c626252cbccb0",
       "title": "Daft Harry Winston Doja Watch Decor Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "Daft - Harry Winston Doja Watch_Decor Items.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "956d07b820cca2",
       "title": "Daft Harry Winston Eclipse Watch CAS Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Daft - Harry Winston Eclipse Watch_CAS Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "11f16430cb8b87",
       "title": "Daft Harry Winston Eclipse Watch Decor Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Daft - Harry Winston Eclipse Watch_Decor Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "82a225479c7b77",
       "title": "Daft Harry Winston Engagement Ring CAS Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "Daft - Harry Winston Engagement Ring_CAS Items.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "57ce1f0df2b8ee",
       "title": "Daft Harry Winston Engagement Ring Decor Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "Daft - Harry Winston Engagement Ring_Decor Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e39e70c5c5044c",
       "title": "Daft Louis Vuitton Party Girl Mules CAS Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "Daft - Louis Vuitton Party Girl Mules_CAS Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "73c2d437be9971",
       "title": "Daft Louis Vuitton Party Girl Mules Decor Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "Daft - Louis Vuitton Party Girl Mules_Decor Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1f1cdd4b606049",
       "title": "Daft Rimowa Large Cabin",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "À examiner",
       "kit": "Catégorie à confirmer",
       "filename": "Daft - Rimowa Large Cabin.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e644cb5366c883",
       "title": "Daft Rimowa Micro Cabin",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "À examiner",
       "kit": "Catégorie à confirmer",
       "filename": "Daft - Rimowa Micro Cabin.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2faf592360eab9",
       "title": "Daft Rimowa Mini Cabin",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "À examiner",
       "kit": "Catégorie à confirmer",
       "filename": "Daft - Rimowa Mini Cabin.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "fc16cf9bf79cd0",
       "title": "Daft Rimowa Trunk Cabin",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "À examiner",
       "kit": "Catégorie à confirmer",
       "filename": "Daft - Rimowa Trunk Cabin.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "3e334df1090abf",
       "title": "Daft Suede Jewelry Tray",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "Build & Buy",
       "kit": "Mobilier & décoration",
       "filename": "Daft - Suede Jewelry Tray.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1da940573b47f5",
       "title": "Daft Tabi CAS Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "Daft - Tabi_CAS Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "994157436e6b2e",
       "title": "Daft Tabi Decor ITems",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "Build & Buy",
       "kit": "Décoration, ingrédients & objets",
       "filename": "Daft - Tabi_Decor ITems.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "885f6548aa4255",
       "title": "Daft Ugg Fur Bow Boot CAS Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "Daft - Ugg Fur Bow Boot_CAS Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "ac60bd0e097baa",
       "title": "Daft Ugg Fur Bow Boot Decor Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "Build & Buy",
       "kit": "Décoration, ingrédients & objets",
       "filename": "Daft - Ugg Fur Bow Boot_Decor Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "04f632fd949092",
       "title": "Daft Ugg Slipper CAS Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "Daft - Ugg Slipper_CAS Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d4e0b9e7b5a357",
       "title": "Daft Ugg Slipper Decor Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "Build & Buy",
       "kit": "Décoration, ingrédients & objets",
       "filename": "Daft - Ugg Slipper_Decor Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "bdf67dfe921d89",
       "title": "Daft Ugg Tasman CAS Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "Daft - Ugg Tasman_CAS Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "34f29bbf93bf0b",
       "title": "Daft Ugg Tasman Decor Items",
-      "creator": "Non identifié",
+      "creator": "Daft",
       "type": "Build & Buy",
       "kit": "Décoration, ingrédients & objets",
       "filename": "Daft - Ugg Tasman_Decor Items.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "8bd143c54c5801",
@@ -16867,200 +16867,200 @@
     {
       "id": "6bcc92efd220ff",
       "title": "DECAYED AlleyGraphicTee M",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "DECAYED_AlleyGraphicTee_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "930433dede9457",
       "title": "DECAYED ChanelOnThePavementsGraffitiMessengerBag Crossbody",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "DECAYED_ChanelOnThePavementsGraffitiMessengerBag_Crossbody.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1402dfa9057ed8",
       "title": "DECAYED ChanelOnThePavementsGraffitiMessengerBag Decor",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "DECAYED_ChanelOnThePavementsGraffitiMessengerBag_Decor.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "abc61aa04f6c83",
       "title": "DECAYED ChanelOnThePavementsGraffitiMessengerBag LS",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "DECAYED_ChanelOnThePavementsGraffitiMessengerBag_LS.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "54a16f9b521e9c",
       "title": "DECAYED ChanelOnThePavementsGraffitiMessengerBag RS",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "DECAYED_ChanelOnThePavementsGraffitiMessengerBag_RS.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "7dc6a9cecfe764",
       "title": "DECAYED DeniseShorts F",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "DECAYED_DeniseShorts_F.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "04871ece905096",
       "title": "DECAYED DeniseShortsBeltAddOn F",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "DECAYED_DeniseShortsBeltAddOn_F.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "89170f82e971ac",
       "title": "DECAYED DeniseShortsThongAddOn F",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "DECAYED_DeniseShortsThongAddOn_F.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "32e72dc28ea8e0",
       "title": "DECAYED DeniseTankTop F",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "DECAYED_DeniseTankTop_F.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2f1284d858d53a",
       "title": "DECAYED MultiMotifRollerBelt F",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "DECAYED_MultiMotifRollerBelt_F.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "b3698501d67cfe",
       "title": "DECAYED NightdriftTeeCorsetBeltAddOn M",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "DECAYED_NightdriftTeeCorsetBeltAddOn_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "11b61afc7905e3",
       "title": "DECAYED NightdriftTeeWithBelt M",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "DECAYED_NightdriftTeeWithBelt_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d4e56423f902a2",
       "title": "DECAYED RagaMalakVBodysuitFullBody F",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "DECAYED_RagaMalakVBodysuitFullBody_F.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "73981cad739e75",
       "title": "DECAYED VortexHoodieHoodDown M",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "DECAYED_VortexHoodieHoodDown_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "9eb1bbf0af3cf4",
       "title": "DECAYED VortexHoodieHoodUp M",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "DECAYED_VortexHoodieHoodUp_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "4c73bbe331c73a",
       "title": "DECAYED XarnyxCargos F",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Vêtements · bas",
       "filename": "DECAYED_XarnyxCargos_F.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d235ec49e0ee36",
       "title": "DECAYED YumeYumeFishermanBoots Decor",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "DECAYED_YumeYumeFishermanBoots_Decor.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1151c11e030306",
       "title": "DECAYED YumeYumeFishermanBoots M",
-      "creator": "Non identifié",
+      "creator": "Decayed",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "DECAYED_YumeYumeFishermanBoots_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2f7f6cbffe97b4",
@@ -19067,24 +19067,24 @@
     {
       "id": "e3f3ad85f4f934",
       "title": "FAmy Lace Dress",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "BackTrack_fAmy_Lace_Dress.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "cc8a44d4dfee71",
       "title": "FAndressa Dress",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "BackTrack_fAndressa_Dress.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "7b4423cb58b04c",
@@ -19188,90 +19188,90 @@
     {
       "id": "27286b2efa61fc",
       "title": "FBelted Coat Jacket(Leather)",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "BackTrack_fBelted_Coat_Jacket(Leather).package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "3f739ae1cdbe5e",
       "title": "FBelted Coat Jacket(Suede)",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "BackTrack_fBelted_Coat_Jacket(Suede).package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "4fe7622a1e37e5",
       "title": "FCeline Tube Top",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "BackTrack_fCeline_Tube_Top.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "752942538ec2b7",
       "title": "FCora Flare Pants",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "BackTrack_fCora_Flare_Pants.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "63bafe97a4793b",
       "title": "FCora Hoodie",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "BackTrack_fCora_Hoodie.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "b98764219a890a",
       "title": "FCriss Cross Leggings(Plain)",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "BackTrack_fCriss_Cross_Leggings(Plain).package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c998d1639b20af",
       "title": "FCriss Cross Leggings(Ribbed)",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "BackTrack_fCriss_Cross_Leggings(Ribbed).package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "a5a9b453401d4b",
       "title": "FEmery Dress",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "BackTrack_fEmery_Dress.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "410579fd16a1a2",
@@ -19298,46 +19298,46 @@
     {
       "id": "30d1e5eb06ee3f",
       "title": "FEveline Off Shoulder Dress",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "BackTrack_fEveline_Off_Shoulder_Dress.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e1b2a04b95c085",
       "title": "FHigh Turtleneck(Gloves Category)ACC",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "BackTrack_fHigh_Turtleneck(Gloves_Category)ACC.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "68896788431157",
       "title": "FHigh Turtleneck(WristLeft Category)ACC",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "BackTrack_fHigh_Turtleneck(WristLeft_Category)ACC.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "512b1092ddcb4b",
       "title": "FHigh Turtleneck(WristRight Category)ACC",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "BackTrack_fHigh_Turtleneck(WristRight_Category)ACC.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2f21b4922248f7",
@@ -19485,79 +19485,79 @@
     {
       "id": "ab0d29e73e8170",
       "title": "FLeah Cardigan",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "BackTrack_fLeah_Cardigan.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "95e94f830759ad",
       "title": "FLeah Cardigan(Cardigan Colors)ACC",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "BackTrack_fLeah_Cardigan(Cardigan_Colors)ACC.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "8fd1286b3d2665",
       "title": "FLeah CardiganV2",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "BackTrack_fLeah_CardiganV2.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d018636f4d64ee",
       "title": "FLeather GlovesACC",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "BackTrack_fLeather_GlovesACC.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "19dcae060d3658",
       "title": "FLindsey Track Jacket",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "BackTrack_fLindsey_Track_Jacket.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d11101ace6e217",
       "title": "FMei Low Rise Jeans",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "BackTrack_fMei_Low_Rise_Jeans.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1b341025a47c04",
       "title": "FOff Shoulder Sun Dress",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "BackTrack_fOff_Shoulder_Sun_Dress.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d50ad1630f958f",
@@ -19584,255 +19584,255 @@
     {
       "id": "27521125542ca3",
       "title": "FS Bigf Fro",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Bigf Fro.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "8107d905259067",
       "title": "FS Chiara Braids",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Chiara_Braids.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "694f42c2c847c2",
       "title": "FS Chiara Skin",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "FS_Chiara_Skin.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "52eba0a0f0b33b",
       "title": "FS Curltress V1",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Curltress V1.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "a150c82d1907d2",
       "title": "FS Curly ponytail",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Curly ponytail.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "f593fda4e42436",
       "title": "FS Curly Ponytail v2",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Curly_Ponytail_v2.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "8935384bc4a957",
       "title": "FS Dolly Hair",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Dolly Hair.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "ba9d2d5a147df2",
       "title": "FS Flexi half up half down",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Flexi half up half down.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "f7118d9a374402",
       "title": "FS Half up Half Down v2",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Half up Half Down v2.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "b570b81085f863",
       "title": "FS Half&Half",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Half&Half.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "9748970c2ada1e",
       "title": "FS High Messy Bun",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_High Messy Bun.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c7f6db4c42b56b",
       "title": "FS Low Messy Bun",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Low Messy Bun.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "9df70a9b0027ef",
       "title": "FS Opal Nose ring Left",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "FS_Opal Nose ring Left.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "371d44c79f82d8",
       "title": "FS Opal Nose ring Right",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "FS_Opal Nose ring Right.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "33b85c1bd4e54b",
       "title": "FS PinnedUP",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_PinnedUP.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c84a0f3789652d",
       "title": "FS Silk Press V1",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Silk Press V1.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e8fae712e64cec",
       "title": "FS Skund Bun",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Skund  Bun.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "6485cd7812ea0d",
       "title": "FS SKUNK'd v2 (pixie)",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_SKUNK'd v2 (pixie).package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "62b02da1a1a449",
       "title": "FS Twist out v1",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Twist out v1.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "77662ce269bf89",
       "title": "FS Twistout Low Pony",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Twistout Low Pony.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e2a083570bbea4",
       "title": "FS Whole Fro",
-      "creator": "Non identifié",
+      "creator": "FashionSimsta",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "FS_Whole Fro.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "303798154cac44",
       "title": "FWashed Low Baggy Jeans",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "BackTrack_fWashed_Low_Baggy_Jeans.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1282df27f4facd",
       "title": "FWide Leg Jumpsuit",
-      "creator": "Non identifié",
+      "creator": "BackTrack",
       "type": "CAS",
       "kit": "Vêtements · ensembles",
       "filename": "BackTrack_fWide_Leg_Jumpsuit.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "08ca7c0797e800",
@@ -20090,266 +20090,266 @@
     {
       "id": "3795bf97848935",
       "title": "GlamAffair Althea Skin",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Althea_Skin.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "29f9af693e4a87",
       "title": "GlamAffair Althea Skin Overlay",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Althea_Skin_Overlay.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "5194f721312bb4",
       "title": "GlamAffair Dayme Eyeshadow",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GlamAffair_Dayme_Eyeshadow.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "0459b4c239e2b3",
       "title": "GlamAffair Dayme Lipstick",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Dayme_Lipstick.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "3d963e1bb0f4f8",
       "title": "GlamAffair Dayme Skin",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Dayme_Skin.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "7932755dad2e0a",
       "title": "GlamAffair Dayme Skin Overlay",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Dayme_Skin_Overlay.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "f3eed3c235e20b",
       "title": "GlamAffair Historia Eyeshadow",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GlamAffair_Historia_Eyeshadow.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "94ea6cfb896bae",
       "title": "GlamAffair Historia Lipstick",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Historia_Lipstick.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c2cfe7b971015f",
       "title": "GlamAffair Historia Skin",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Historia_Skin.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "77b068db02579a",
       "title": "GlamAffair Historia Skin Overlay",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Historia_Skin_Overlay.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c697fcd3e9fee1",
       "title": "GlamAffair Ingrid Blush",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GlamAffair_Ingrid_Blush.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e4149f771fcd40",
       "title": "GlamAffair Ingrid Eyeshadow",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GlamAffair_Ingrid_Eyeshadow.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "8877cae31282fa",
       "title": "GlamAffair Ingrid Lipstick",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Ingrid_Lipstick.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "ddcb1cad4efa1c",
       "title": "GlamAffair Ingrid Skin",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Ingrid_Skin.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "4aac92b3578ad5",
       "title": "GlamAffair Ingrid Skin Overlay package",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Ingrid_Skin_Overlay_package.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "7a59f1e94ad959",
       "title": "GlamAffair Laika Eyeshadow",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GlamAffair_Laika_Eyeshadow.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "958678dbb8309e",
       "title": "GlamAffair Laika Lipstick",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Laika_Lipstick.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "4d9f1725578ef9",
       "title": "GlamAffair Laika Skin",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Laika_Skin.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "9ad7a10636fb03",
       "title": "GlamAffair Laika Skin Overlay",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Laika_Skin_Overlay.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "123f002a89faaf",
       "title": "GlamAffair Savya Eyeliner",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GlamAffair_Savya_Eyeliner.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "85cc5d3bad07ba",
       "title": "GlamAffair Savya Eyeshadow",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GlamAffair_Savya_Eyeshadow.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "17f3669961f449",
       "title": "GlamAffair Savya Lipstick",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Savya_Lipstick.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "3071e342635a7f",
       "title": "GlamAffair Savya Skin",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Savya_Skin.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2fe642cc2621f1",
       "title": "GlamAffair Savya Skin Overlay",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GlamAffair_Savya_Skin_Overlay.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "46ca107290ab83",
@@ -20739,255 +20739,255 @@
     {
       "id": "2ad51032025397",
       "title": "GPME Face Contouring",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GPME Face Contouring.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "3c312bc7e7ce48",
       "title": "GPME GOLD Blush CC32",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GPME-GOLD Blush CC32.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "df88200ac09da1",
       "title": "GPME GOLD Blush CC34",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GPME-GOLD Blush CC34.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "74217ca84d4fe6",
       "title": "GPME GOLD BROWS M04",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "GPME-GOLD BROWS M04.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "a8a4281c810604",
       "title": "GPME GOLD CONTACT LENS C15",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "GPME-GOLD CONTACT LENS C15.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "ced92af4892c28",
       "title": "GPME GOLD CONTACT LENS C19",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "GPME-GOLD CONTACT LENS C19.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "9657b8e6a20dc7",
       "title": "GPME GOLD Eyeshadow CC 74",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GPME-GOLD Eyeshadow CC 74.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "5b50c0e3d3da6f",
       "title": "GPME GOLD Eyeshadow CC 76",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GPME-GOLD Eyeshadow CC 76.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "5b2f554a6c65a5",
       "title": "GPME GOLD Face Contour C5",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GPME-GOLD Face Contour C5.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "19faf1a9068f9b",
       "title": "GPME GOLD Hairline G11 Default Color",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "GPME-GOLD Hairline G11 - Default Color.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "a88da1f52c7522",
       "title": "GPME GOLD Hairline G8",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "GPME-GOLD Hairline G8.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "9f8aa1275ebc66",
       "title": "GPME GOLD Liner cc62",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GPME-GOLD Liner cc62.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1cbf9c8bc87e22",
       "title": "GPME GOLD Liner cc63",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GPME-GOLD Liner cc63.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "4474c649dcead0",
       "title": "GPME GOLD Liner Two Tone",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GPME-GOLD Liner Two Tone.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "eef300a3340fe3",
       "title": "GPME GOLD Lips CC65",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GPME-GOLD Lips CC65.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "7c425a69a21636",
       "title": "GPME GOLD MAKEUP SET CC106",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GPME-GOLD MAKEUP SET CC106.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e9c3db5d8f2e22",
       "title": "GPME GOLD MAKEUP SET CC112",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GPME-GOLD MAKEUP SET CC112.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "11ad35c340a907",
       "title": "GPME GOLD MAKEUP SET CC113",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GPME-GOLD MAKEUP SET CC113.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "bdf754ae354f41",
       "title": "GPME GOLD MAKEUP SET CC133",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GPME-GOLD MAKEUP SET CC133.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "5d2cef93190ad1",
       "title": "GPME GOLD MAKEUP SET CC68",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "GPME-GOLD MAKEUP SET CC68.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "796e563eb22b6f",
       "title": "GPME GOLD Natural Lips CC36",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GPME-GOLD Natural Lips CC36.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e5875f532ef386",
       "title": "GPME GOLD Nose Contour C1",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "GPME-GOLD Nose Contour C1.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1487429a61d865",
       "title": "GPME Hairline G2",
-      "creator": "Non identifié",
+      "creator": "GoppolsMe",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "GPME Hairline G2.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "132f6e9d9d2ca6",
@@ -24072,79 +24072,79 @@
     {
       "id": "2f0cc173c9b33d",
       "title": "LeLAPEAU AlliaSkin",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "leLAPEAU_AlliaSkin.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "4fc461b4f43b9f",
       "title": "LeLAPEAU AlliaSkin Overlay",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "leLAPEAU_AlliaSkin_Overlay.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "9b5ffcc35b86d6",
       "title": "LeLAPEAU BlakeSkin",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "leLAPEAU_BlakeSkin.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "86335c2e07b74b",
       "title": "LeLAPEAU BlakeSkin Overlay",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "leLAPEAU_BlakeSkin_Overlay.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "722003b7f6ea56",
       "title": "LeLAPEAU HazelSkin",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "leLAPEAU_HazelSkin.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "3d4354b00e4b25",
       "title": "LeLAPEAU HelenaSkin",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "leLAPEAU_HelenaSkin.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "5f6af117642e6c",
       "title": "LeLAPEAU HelenaSkin Overlay",
-      "creator": "Non identifié",
+      "creator": "VENTA",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "leLAPEAU_HelenaSkin_Overlay.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c81a0d5f9b7767",
@@ -24204,299 +24204,299 @@
     {
       "id": "736bf0f4f46d24",
       "title": "LittleMsSam SulSulWeatherApp",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "3370fd4e9f73f0",
       "title": "LittleMsSam SulSulWeatherApp BrindletonBay",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_BrindletonBay.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1615fa125d2690",
       "title": "LittleMsSam SulSulWeatherApp Britechester",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_Britechester.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "b2b0f5ee04277b",
       "title": "LittleMsSam SulSulWeatherApp ChestnutRidge",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_ChestnutRidge.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "db5705fd4cef1f",
       "title": "LittleMsSam SulSulWeatherApp CiudadEnamorada",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_CiudadEnamorada.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "40f93903a41a7f",
       "title": "LittleMsSam SulSulWeatherApp Copperdale",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_Copperdale.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "f91b528e810b04",
       "title": "LittleMsSam SulSulWeatherApp DelSolValley",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_DelSolValley.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "73124fc44a65bc",
       "title": "LittleMsSam SulSulWeatherApp EvergreenHarbor",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_EvergreenHarbor.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "6a00c397d0fab5",
       "title": "LittleMsSam SulSulWeatherApp ForgottenHollow",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_ForgottenHollow.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "9ed29ba47a3edd",
       "title": "LittleMsSam SulSulWeatherApp GibbiPoint",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_GibbiPoint.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "36abc70d47b3f6",
       "title": "LittleMsSam SulSulWeatherApp Glimmerbrook",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_Glimmerbrook.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "82019c55b26ba2",
       "title": "LittleMsSam SulSulWeatherApp GraniteFalls",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_GraniteFalls.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "a5a379ac5c6630",
       "title": "LittleMsSam SulSulWeatherApp HenfordOnBagley",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "LittleMsSam_SulSulWeatherApp_HenfordOnBagley.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d9e34bf41cb14a",
       "title": "LittleMsSam SulSulWeatherApp Innisgreen",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_Innisgreen.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "982983b058d0a8",
       "title": "LittleMsSam SulSulWeatherApp MoonwoodMill",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_MoonwoodMill.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2afe569b0fc953",
       "title": "LittleMsSam SulSulWeatherApp MtKomorebi",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_MtKomorebi.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "5ce96d9fe19911",
       "title": "LittleMsSam SulSulWeatherApp Nordhaven",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_Nordhaven.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "49de38cb6dc273",
       "title": "LittleMsSam SulSulWeatherApp Ondarion",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_Ondarion.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "dbebb9b741221c",
       "title": "LittleMsSam SulSulWeatherApp Ravenwood",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_Ravenwood.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c180b3eba755d7",
       "title": "LittleMsSam SulSulWeatherApp SanMyshuno",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_SanMyshuno.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "5170cba2a9fa4d",
       "title": "LittleMsSam SulSulWeatherApp SanSequoia",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_SanSequoia.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "aa54499a040731",
       "title": "LittleMsSam SulSulWeatherApp Selvadorada",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_Selvadorada.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "695a6f9b30bbeb",
       "title": "LittleMsSam SulSulWeatherApp StrangerVille",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_StrangerVille.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1121a4514e7821",
       "title": "LittleMsSam SulSulWeatherApp Sulani",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_Sulani.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "8e8fadabd3bb26",
       "title": "LittleMsSam SulSulWeatherApp Tartosa",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_Tartosa.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c9820e5e028027",
       "title": "LittleMsSam SulSulWeatherApp Tomarang",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_Tomarang.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "4c9d282f2610dd",
       "title": "LittleMsSam SulSulWeatherApp Windenburg",
-      "creator": "Non identifié",
+      "creator": "LittleMsSam",
       "type": "Gameplay",
       "kit": "Mods de gameplay",
       "filename": "LittleMsSam_SulSulWeatherApp_Windenburg.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "047b4280fb1270",
@@ -25117,310 +25117,310 @@
     {
       "id": "f5183806ba281f",
       "title": "Lucie Lou Brandy curly hair",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Lucie Lou_Brandy curly hair .package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1700f41f1976a2",
       "title": "Lucie Lou bri lip gloss",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "Lucie Lou_bri lip gloss.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2aa8fbb09e12b7",
       "title": "Lucie Lou Eve curly hair",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Lucie Lou_Eve curly hair.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "233b1dbda6e96f",
       "title": "Lucie Lou Genetics eye one",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Genetics eye one.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "5ebc7caa9baca8",
       "title": "Lucie Lou Genetics eye three",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Genetics eye three.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "4783e9e44e201b",
       "title": "Lucie Lou Genetics eye two",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Genetics eye two.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c271b00e1cd215",
       "title": "Lucie Lou Genetics kit (eyebrows)",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Genetics kit (eyebrows).package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e37057a5265d5d",
       "title": "Lucie Lou Genetics kit (Eyes)",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Genetics kit (Eyes).package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d2f3df5cbe5f23",
       "title": "Lucie Lou Genetics kit (Freckles)",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Genetics kit (Freckles).package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "50da5997fb4aab",
       "title": "Lucie Lou Genetics lips one",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Genetics lips one.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "368e039112d4de",
       "title": "Lucie Lou Genetics lips three",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Genetics lips three.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "123be5dddea11c",
       "title": "Lucie Lou Genetics lips two",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Genetics lips two.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "381fc3442a127c",
       "title": "Lucie Lou Genetics nose one",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Genetics nose one.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "9260e6c1f5ca77",
       "title": "Lucie Lou Genetics nose three",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Genetics nose three.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "71882362312f08",
       "title": "Lucie Lou Genetics nose two",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Genetics nose two.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "dfbeb880882128",
       "title": "Lucie Lou Harper hair",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Lucie Lou_Harper hair.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e7ce3881b5dd85",
       "title": "Lucie lou Jamie dreads",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "À examiner",
       "kit": "Catégorie à confirmer",
       "filename": "Lucie lou_Jamie dreads.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1fa8b52d5525a3",
       "title": "Lucie Lou Janet Curly Bun",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Lucie Lou_Janet Curly Bun .package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "61e8ef44963270",
       "title": "Lucie Lou Josiah Hair",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Lucie Lou_Josiah Hair.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "66c83aee350a9e",
       "title": "Lucie Lou Nia Curly Hair",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Lucie Lou_Nia Curly Hair.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c436fff50d81ae",
       "title": "Lucie Lou Nylah hair",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Lucie Lou_Nylah hair.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "b026d272e2045e",
       "title": "Lucie Lou Raven Hair",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Lucie Lou_Raven Hair.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "8857957db43984",
       "title": "Lucie Lou Stacey curly hair",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Lucie Lou_Stacey curly hair.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "bd586d5c2b5b02",
       "title": "Lucie Lou Tamia Curly bun hair",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Lucie Lou_Tamia Curly bun hair.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "da95bbe2bb6f2f",
       "title": "Lucie lou tyler hair",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Lucie lou_tyler hair.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "5e2e972004888a",
       "title": "Lucie Lou Venessa preset collection",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Venessa preset collection.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "32d3798c12addc",
       "title": "Lucie Lou Venessa preset collection 2",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Venessa preset collection 2.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c1ff49972e59e8",
       "title": "Lucie Lou Venessa preset collection 3",
-      "creator": "Non identifié",
+      "creator": "Lucie Lou",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Lucie Lou_Venessa preset collection 3.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "209be10ca01171",
@@ -25920,156 +25920,156 @@
     {
       "id": "5c40e52391a773",
       "title": "Mc career",
-      "creator": "Non identifié",
+      "creator": "Deaderpool",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "mc_career.ts4script",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "520c9a7dc3af14",
       "title": "Mc cas",
-      "creator": "Non identifié",
+      "creator": "Deaderpool",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "mc_cas.ts4script",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c3e28faa84d107",
       "title": "Mc cheats",
-      "creator": "Non identifié",
+      "creator": "Deaderpool",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "mc_cheats.ts4script",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "ce75884ad1ef8c",
       "title": "Mc cleaner",
-      "creator": "Non identifié",
+      "creator": "Deaderpool",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "mc_cleaner.ts4script",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "adf14710208163",
       "title": "Mc clubs",
-      "creator": "Non identifié",
+      "creator": "Deaderpool",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "mc_clubs.ts4script",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2d5eb9a430956e",
       "title": "Mc cmd center .package",
-      "creator": "Non identifié",
+      "creator": "Deaderpool",
       "type": "À examiner",
       "kit": "Catégorie à confirmer",
       "filename": "mc_cmd_center.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "f38c30de692efa",
       "title": "Mc cmd center .ts4script",
-      "creator": "Non identifié",
+      "creator": "Deaderpool",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "mc_cmd_center.ts4script",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "6e5c9091f8a256",
       "title": "Mc control",
-      "creator": "Non identifié",
+      "creator": "Deaderpool",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "mc_control.ts4script",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "9d1d2420f5bc74",
       "title": "Mc dresser",
-      "creator": "Non identifié",
+      "creator": "Deaderpool",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "mc_dresser.ts4script",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2cbf86fc096bd4",
       "title": "Mc gedcom",
-      "creator": "Non identifié",
+      "creator": "Deaderpool",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "mc_gedcom.ts4script",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "a2b625e9d6bd06",
       "title": "Mc occult",
-      "creator": "Non identifié",
+      "creator": "Deaderpool",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "mc_occult.ts4script",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2833c0c08d14c9",
       "title": "Mc population",
-      "creator": "Non identifié",
+      "creator": "Deaderpool",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "mc_population.ts4script",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "a8da1e4a6f23ac",
       "title": "Mc pregnancy",
-      "creator": "Non identifié",
+      "creator": "Deaderpool",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "mc_pregnancy.ts4script",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "a196d20b0ffeac",
       "title": "Mc tuner",
-      "creator": "Non identifié",
+      "creator": "Deaderpool",
       "type": "Gameplay",
       "kit": "Scripts & systèmes",
       "filename": "mc_tuner.ts4script",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1beb94fa2de23e",
@@ -29792,145 +29792,145 @@
     {
       "id": "10842a294b44fe",
       "title": "Ozii Hair N1 acc (L)",
-      "creator": "Non identifié",
+      "creator": "Ozii",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Ozii_Hair_N1_acc (L).package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e5b8573f9c7a3c",
       "title": "Ozii Hair N1 acc (s)",
-      "creator": "Non identifié",
+      "creator": "Ozii",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Ozii_Hair_N1_acc (s).package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e583649a669a55",
       "title": "Ozii Hair N1 ver.1",
-      "creator": "Non identifié",
+      "creator": "Ozii",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Ozii_Hair_N1 ver.1.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "bb332a35fec6e9",
       "title": "Ozii Hair N1 ver.2",
-      "creator": "Non identifié",
+      "creator": "Ozii",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Ozii_Hair_N1 ver.2.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "fb75ed314b5038",
       "title": "Ozii Hair N4 ver.1",
-      "creator": "Non identifié",
+      "creator": "Ozii",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Ozii_Hair_N4 ver.1.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "65280bcdb140f6",
       "title": "Ozii Hair N4 ver.2",
-      "creator": "Non identifié",
+      "creator": "Ozii",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Ozii_Hair_N4 ver.2.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "832bec4df43aca",
       "title": "Ozii Hair N5 ver.1",
-      "creator": "Non identifié",
+      "creator": "Ozii",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Ozii_Hair_N5 ver.1.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "41a5fb3cbb0d8c",
       "title": "Ozii Hair N5 ver.2",
-      "creator": "Non identifié",
+      "creator": "Ozii",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Ozii_Hair_N5 ver.2.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c38577ef77ea1e",
       "title": "Ozii Hair N5 ver.3",
-      "creator": "Non identifié",
+      "creator": "Ozii",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Ozii_Hair_N5 ver.3.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "6f0bf2cc040664",
       "title": "Ozii Hair N6 ver.1",
-      "creator": "Non identifié",
+      "creator": "Ozii",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Ozii_Hair_N6 ver.1.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "6bbe3e14c1ac93",
       "title": "Ozii Hair N6 ver.2",
-      "creator": "Non identifié",
+      "creator": "Ozii",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Ozii_Hair_N6 ver.2.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "fe8e2bdb9416b1",
       "title": "Ozii Hair N7 ver.1",
-      "creator": "Non identifié",
+      "creator": "Ozii",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Ozii_Hair_N7 ver.1.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "ecd2270b8af887",
       "title": "Ozii Hair N7 ver.2",
-      "creator": "Non identifié",
+      "creator": "Ozii",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Ozii_Hair_N7 ver.2.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c8e606de852a5b",
@@ -31310,200 +31310,200 @@
     {
       "id": "73dab2f3218ffb",
       "title": "R8TERZ ChillBottoms M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "R8TERZ_ChillBottoms_M.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "99bb87c37be79f",
       "title": "R8TERZ ChillSocks M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "R8TERZ_ChillSocks_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "75987640bdafd6",
       "title": "R8TERZ CozyFittedBeanie M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "R8TERZ_CozyFittedBeanie_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "24e85eedca025a",
       "title": "R8TERZ DestroyedTank M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Vêtements · haut",
       "filename": "R8TERZ_DestroyedTank_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "794e93544a5157",
       "title": "R8TERZ NinoBucketHat M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "R8TERZ_NinoBucketHat_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1ce007fca110e1",
       "title": "R8TERZ NinoHoodieHoodDown M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "R8TERZ_NinoHoodieHoodDown_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "daba703b85cb06",
       "title": "R8TERZ NinoHoodieHoodDownDrawstringAddOn M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "R8TERZ_NinoHoodieHoodDownDrawstringAddOn_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "5874d29dcb1a86",
       "title": "R8TERZ NinoHoodieHoodUp M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "R8TERZ_NinoHoodieHoodUp_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "728d8260624ed5",
       "title": "R8TERZ NinoHoodieHoodUpDrawstringAddOn M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "R8TERZ_NinoHoodieHoodUpDrawstringAddOn_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "45e712a7c5232b",
       "title": "R8TERZ NinoHoodieSweatpants M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "R8TERZ_NinoHoodieSweatpants_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "82d0d29a8ac183",
       "title": "R8TERZ NinoHoodieSweatpantsDrawstringAddOn M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "R8TERZ_NinoHoodieSweatpantsDrawstringAddOn_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "0a53f32046c19a",
       "title": "R8TERZ NinoSkiMask M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "À examiner",
       "kit": "Catégorie à confirmer",
       "filename": "R8TERZ_NinoSkiMask_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "900a8917932655",
       "title": "R8TERZ SoftHoodieHoodDown M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "R8TERZ_SoftHoodieHoodDown_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "8c2b6cbd1522f5",
       "title": "R8TERZ SoftHoodieHoodUp M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "R8TERZ_SoftHoodieHoodUp_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "439b7b4f0662d4",
       "title": "R8TERZ StrappedSlips M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "R8TERZ_StrappedSlips_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1a9154147d2b0e",
       "title": "R8TERZ StrappedSlipsMetalwareAddOn M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "R8TERZ_StrappedSlipsMetalwareAddOn_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "400ff511f07c4e",
       "title": "R8TERZ StrappedSlipsSocksAddOn M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "R8TERZ_StrappedSlipsSocksAddOn_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "0b74ac07b616d2",
       "title": "R8TERZ StrappedSlipsWithSocks M",
-      "creator": "Non identifié",
+      "creator": "R8TERZ",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "R8TERZ_StrappedSlipsWithSocks_M.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "ce25fcf1985109",
@@ -32003,365 +32003,365 @@
     {
       "id": "ca958ad665d087",
       "title": "RUSTY 220302 for Audrey IV Waterdrop Earring",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "RUSTY-220302_for Audrey IV_Waterdrop Earring.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "299247cb3a58a7",
       "title": "RUSTY 230620 Rose in the Garden (Princess of XII) Ambrosine Drop Earring",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "RUSTY-230620_Rose in the Garden (Princess of XII)_Ambrosine Drop Earring.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "37b085cdca5d8b",
       "title": "RUSTY 231210 Basic VI Wool Trousers",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "À examiner",
       "kit": "Catégorie à confirmer",
       "filename": "RUSTY-231210_Basic VI_Wool Trousers.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "5f76c4c991ccdb",
       "title": "RUSTY 240310 Flower Jewelry Earrings",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "RUSTY-240310_Flower Jewelry Earrings.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "6c4998fee7a0d9",
       "title": "RUSTY 240415 Gloria Halterneck Top [Pattern]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "RUSTY-240415_Gloria Halterneck Top [Pattern].package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "ae80fb97c7c88a",
       "title": "RUSTY 240415 Gloria Halterneck Top [Solid Color]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "RUSTY-240415_Gloria Halterneck Top [Solid Color].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e2476fc29f6262",
       "title": "RUSTY 241001 Vintage with Pearl II Feline Hair [A Type]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "RUSTY-241001_Vintage with Pearl II_Feline Hair [A Type].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "81df07473976d4",
       "title": "RUSTY 241001 Vintage with Pearl II Feline Hair [B Type]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "RUSTY-241001_Vintage with Pearl II_Feline Hair [B Type].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "316b2b64748622",
       "title": "RUSTY 241202 Tailored Collection Vivianne Gloves",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "À examiner",
       "kit": "Collection — type à préciser",
       "filename": "RUSTY-241202_Tailored Collection_Vivianne Gloves.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "79285eda8a4b00",
       "title": "RUSTY 241202 Tailored Collection Vivianne Suit",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Vêtements · ensembles",
       "filename": "RUSTY-241202_Tailored Collection_Vivianne Suit.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "7f8b6e40a665de",
       "title": "RUSTY 241202 Tailored Collection Vivianne Suit Dress",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "RUSTY-241202_Tailored Collection_Vivianne Suit Dress.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "ff3ff47e810e56",
       "title": "RUSTY 250330 M Jewelry IX [Twinkle Diamond Necklace Large]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "RUSTY-250330_M Jewelry IX [Twinkle Diamond Necklace_Large].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "f85cd9f58164c9",
       "title": "RUSTY 250330 M Jewelry IX [Twinkle Diamond Necklace]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "RUSTY-250330_M Jewelry IX [Twinkle Diamond Necklace].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2c811a1e197c06",
       "title": "RUSTY 251001 Glasses N15 [Child]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "RUSTY-251001_Glasses N15 [Child].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "23ce3e5d04b492",
       "title": "RUSTY 251001 Glasses N15 [Teen Adult Elder]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "RUSTY-251001_Glasses N15 [Teen-Adult-Elder].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "06b7c01932aaa9",
       "title": "RUSTY 251001 Glasses N17 [Child]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "RUSTY-251001_Glasses N17 [Child].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "267236614913fa",
       "title": "RUSTY 251001 Glasses N17 [Teen Adult Elder]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "RUSTY-251001_Glasses N17 [Teen-Adult-Elder].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "06bb70fd741db6",
       "title": "RUSTY 251011 Bruno Sweater Long Sleeves [Feminine]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "RUSTY-251011_Bruno Sweater - Long Sleeves [Feminine].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "3761f6c6d154ff",
       "title": "RUSTY 251011 Bruno Sweater Long Sleeves [Masculine]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "RUSTY-251011_Bruno Sweater - Long Sleeves [Masculine].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "60720bfdef02f1",
       "title": "RUSTY 251011 Bruno Sweater Rolled Sleeves [Feminine]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "RUSTY-251011_Bruno Sweater - Rolled Sleeves [Feminine].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e5b308441014ee",
       "title": "RUSTY 251011 Bruno Sweater Rolled Sleeves [Masculine]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "RUSTY-251011_Bruno Sweater - Rolled Sleeves [Masculine].package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c0d5065f043ea8",
       "title": "RUSTY 251012 Bailey Sweater Long Sleeves [Feminine]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "RUSTY-251012_Bailey Sweater - Long Sleeves [Feminine].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "560c0181e92c3e",
       "title": "RUSTY 251012 Bailey Sweater Long Sleeves [Masculine]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "RUSTY-251012_Bailey Sweater - Long Sleeves [Masculine].package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "0f9b707a191624",
       "title": "RUSTY 251012 Bailey Sweater Rolled Sleeves [Feminine]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "RUSTY-251012_Bailey Sweater - Rolled Sleeves [Feminine].package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "822027bfad4e1c",
       "title": "RUSTY 251012 Bailey Sweater Rolled Sleeves [Masculine]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "RUSTY-251012_Bailey Sweater - Rolled Sleeves [Masculine].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "4dd3a0657460a3",
       "title": "RUSTY 251210 Ruby Hair [Medium Length]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "RUSTY-251210_Ruby Hair [Medium Length].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "0775b46c9719b2",
       "title": "RUSTY 251210 Ruby Hair [Short Length]",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "RUSTY-251210_Ruby Hair [Short Length].package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "43012652479dfe",
       "title": "RUSTY 260102 Martine Shirt",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "RUSTY-260102_Martine Shirt.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "8962e748c9acd6",
       "title": "RUSTY 260102 Mattie Denim Shirt",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "RUSTY-260102_Mattie Denim Shirt.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "9536bd2ba08a86",
       "title": "RUSTY 260420 M Jewelry XII Oriana Diamond Earrings",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "RUSTY-260420_M Jewelry XII_Oriana Diamond Earrings.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "374e1a7443f653",
       "title": "RUSTY 260420 M Jewelry XII Oriana Diamond Necklace",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "RUSTY-260420_M Jewelry XII_Oriana Diamond Necklace.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "aa3de1cb2bb880",
       "title": "RUSTY 260420 M Jewelry XII Oriana Moonstone Earrings",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "RUSTY-260420_M Jewelry XII_Oriana Moonstone Earrings.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d402411bfc1fdf",
       "title": "RUSTY 260420 M Jewelry XII Oriana Moonstone Necklace",
-      "creator": "Non identifié",
+      "creator": "RUSTY",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "RUSTY-260420_M Jewelry XII_Oriana Moonstone Necklace.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "a4095934d27253",
@@ -44763,431 +44763,431 @@
     {
       "id": "246e249a18884e",
       "title": "TwistedCat BasicsPlease OuterEdge Eyeshadow",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "TwistedCat_BasicsPlease_OuterEdge_Eyeshadow.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e32fbcd62bad20",
       "title": "Twistedcat Bear Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "Twistedcat_Bear_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "52db492a1150b7",
       "title": "TwistedCat Buff Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Buff_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "818004532a46e8",
       "title": "TwistedCat Calm Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Calm_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1030faa1605825",
       "title": "TwistedCat Calm Eyebrows package",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Calm_Eyebrows_package.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "bd9a27f6224c1e",
       "title": "TwistedCat Darling Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Darling_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "58898d9949eb56",
       "title": "TwistedCat Dusk Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Dusk_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "968992376c7156",
       "title": "Twistedcat Edge Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "Twistedcat_Edge_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "343edfe86e284c",
       "title": "Twistedcat Edge Slit Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "Twistedcat_Edge_Slit_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "869f232b6f48e5",
       "title": "Twistedcat EyeCandy Marzi Skirt",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "Twistedcat_EyeCandy_Marzi_Skirt.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "8750cba07a36ae",
       "title": "Twistedcat EyeCandy Marzi Top",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "Twistedcat_EyeCandy_Marzi_Top.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "803aefc172e968",
       "title": "Twistedcat Fox Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "Twistedcat_Fox_Eyebrows.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "1715dfd5233335",
       "title": "TwistedCat Gaze Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Gaze_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "0257cd18e22f08",
       "title": "Twistedcat GoldenHour Conch Earrings",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "Twistedcat_GoldenHour_Conch_Earrings.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "175ed6b5cb5632",
       "title": "Twistedcat GoldenHour Starfish Bracelet",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "Twistedcat_GoldenHour_Starfish_Bracelet.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "986e255f35d080",
       "title": "Twistedcat GoldenHour Starfish Earrings",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "Twistedcat_GoldenHour_Starfish_Earrings.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "45df373b17b9bb",
       "title": "Twistedcat GoldenHour Starfish Necklace",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "Twistedcat_GoldenHour_Starfish_Necklace.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2f5e4bdec4b243",
       "title": "Twistedcat GoldenHour Sun Choker",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "Twistedcat_GoldenHour_Sun_Choker.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "862582dffa0d5c",
       "title": "TwistedCat Heatwave Eyeshadow",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Maquillage & cils",
       "filename": "TwistedCat_Heatwave_Eyeshadow.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "ebb808b1136443",
       "title": "TwistedCat Husky Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Husky_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "3ca2fa905e4f32",
       "title": "TwistedCat Impact Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Impact_Eyebrows.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "e5a870502482b0",
       "title": "TwistedCat Intuition Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Intuition_Eyebrows.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "944dce9bb0d29e",
       "title": "Twistedcat Kylie Hair",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Twistedcat_Kylie_Hair.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "49334904cbc5d3",
       "title": "TwistedCat Lashes NO3 GlassesConflict",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "TwistedCat_Lashes_NO3_GlassesConflict.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "ab621fe48fc0c8",
       "title": "TwistedCat Lashes NO3 RingsConflict",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "TwistedCat_Lashes_NO3_RingsConflict.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "27a209d99ab89e",
       "title": "Twistedcat Lashes NO5 GlassesConflict",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Twistedcat_Lashes_NO5_GlassesConflict.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2cf2804241934f",
       "title": "Twistedcat Lashes NO5 RingsConflict",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "Twistedcat_Lashes_NO5_RingsConflict.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "cd9a5d64109414",
       "title": "TwistedCat Lux Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Lux_Eyebrows.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "9079318c7ea491",
       "title": "TwistedCat Naive Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Naive_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "6a9b8f0f8cee7e",
       "title": "TwistedCat Poise Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Poise_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c64636791accb2",
       "title": "Twistedcat Rugged Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "Twistedcat_Rugged_Eyebrows.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "65b3bda48ccce3",
       "title": "TwistedCat Serene Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Serene_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "361c7c16bc455f",
       "title": "Twistedcat Silk Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "Twistedcat_Silk_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "7697f1cb64c435",
       "title": "TwistedCat Spite Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Spite_Eyebrows.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "0befd89b02923c",
       "title": "Twistedcat Swift Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "Twistedcat_Swift_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "6f1f2d7160a7ff",
       "title": "TwistedCat Velour Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Velour_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "fe2a700fc8c288",
       "title": "TwistedCat Whispy Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Whispy_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "2716cb9776338b",
       "title": "Twistedcat Wolf Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "Twistedcat_Wolf_Eyebrows.package",
       "description": "",
       "hasPage": true,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "0f1ddc3e2883e4",
       "title": "TwistedCat Wool Eyebrows",
-      "creator": "Non identifié",
+      "creator": "TwistedCat",
       "type": "CAS",
       "kit": "Yeux & sourcils",
       "filename": "TwistedCat_Wool_Eyebrows.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "7b413a8d123b13",
@@ -45291,112 +45291,112 @@
     {
       "id": "e8deca06a8fea2",
       "title": "Unknown66irl f Angel shirt",
-      "creator": "Non identifié",
+      "creator": "unknown66irl",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "Unknown66irl_f_Angel_shirt.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "df5d8681c0f7ab",
       "title": "Unknown66irl f Annie mini skirt with wamers",
-      "creator": "Non identifié",
+      "creator": "unknown66irl",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "Unknown66irl_f_Annie_mini_skirt_with_wamers.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "749f0c5235c771",
       "title": "Unknown66irl f Camper Joggings",
-      "creator": "Non identifié",
+      "creator": "unknown66irl",
       "type": "CAS",
       "kit": "Vêtements · bas",
       "filename": "Unknown66irl_f_Camper_Joggings.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "7d3719d9d043cf",
       "title": "Unknown66irl f Cozy Short Dress",
-      "creator": "Non identifié",
+      "creator": "unknown66irl",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "Unknown66irl_f_Cozy_Short_Dress.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "523d6bc435c6a3",
       "title": "Unknown66irl f Dare jumpsuit with cardigan",
-      "creator": "Non identifié",
+      "creator": "unknown66irl",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "Unknown66irl_f_Dare_jumpsuit_with_cardigan.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "8337b53d290e72",
       "title": "Unknown66irl f Denim Mini Skirt",
-      "creator": "Non identifié",
+      "creator": "unknown66irl",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "Unknown66irl_f_Denim_Mini_Skirt.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "c8a847add78496",
       "title": "Unknown66irl f Duskoria shirt",
-      "creator": "Non identifié",
+      "creator": "unknown66irl",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "Unknown66irl_f_Duskoria_shirt.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "5aadd790c95d9f",
       "title": "Unknown66irl f Mia cozy pants",
-      "creator": "Non identifié",
+      "creator": "unknown66irl",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "Unknown66irl_f_Mia_cozy_pants.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "204bbdcdefb4b1",
       "title": "Unknown66irl f Misora Leather Jacket",
-      "creator": "Non identifié",
+      "creator": "unknown66irl",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "Unknown66irl_f_Misora_Leather_Jacket.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "d48d3471eadc99",
       "title": "Unknown66irl f Stars charms",
-      "creator": "Non identifié",
+      "creator": "unknown66irl",
       "type": "CAS",
       "kit": "Bijoux",
       "filename": "Unknown66irl_f_Stars_charms.package",
       "description": "",
       "hasPage": false,
-      "status": "unknown"
+      "status": "lead"
     },
     {
       "id": "80abf4491aa647",
@@ -50383,7 +50383,7 @@
     },
     {
       "id": "90513720cb7c87",
-      "title": "EYEBROWS N4 POYOPOYO",
+      "title": "EYEBROWS N4",
       "creator": "POYOPOYO",
       "type": "CAS",
       "kit": "Yeux & sourcils",
@@ -56027,6 +56027,10 @@
       "count": 28
     },
     {
+      "name": "Arnie",
+      "count": 23
+    },
+    {
       "name": "AxA",
       "count": 2
     },
@@ -56055,8 +56059,16 @@
       "count": 1
     },
     {
+      "name": "BackTrack",
+      "count": 23
+    },
+    {
       "name": "Belaloallure",
       "count": 1
+    },
+    {
+      "name": "BoatAom",
+      "count": 10
     },
     {
       "name": "CAMUFLAJE",
@@ -56075,12 +56087,28 @@
       "count": 30
     },
     {
+      "name": "Cee Productions",
+      "count": 14
+    },
+    {
       "name": "D1",
       "count": 3
     },
     {
       "name": "DONOTDOUBT",
       "count": 3
+    },
+    {
+      "name": "Daft",
+      "count": 34
+    },
+    {
+      "name": "Deaderpool",
+      "count": 14
+    },
+    {
+      "name": "Decayed",
+      "count": 18
     },
     {
       "name": "DogangJe",
@@ -56099,6 +56127,10 @@
       "count": 1
     },
     {
+      "name": "FashionSimsta",
+      "count": 21
+    },
+    {
       "name": "FenixFox",
       "count": 4
     },
@@ -56113,6 +56145,10 @@
     {
       "name": "GegeSims",
       "count": 85
+    },
+    {
+      "name": "GoppolsMe",
+      "count": 23
     },
     {
       "name": "Gorilla Gorilla Gorilla",
@@ -56171,6 +56207,14 @@
       "count": 19
     },
     {
+      "name": "LittleMsSam",
+      "count": 27
+    },
+    {
+      "name": "Lucie Lou",
+      "count": 28
+    },
+    {
       "name": "MB",
       "count": 134
     },
@@ -56220,7 +56264,7 @@
     },
     {
       "name": "Non identifié",
-      "count": 2800
+      "count": 2421
     },
     {
       "name": "Northern Siberia Winds",
@@ -56229,6 +56273,10 @@
     {
       "name": "OPPA",
       "count": 6
+    },
+    {
+      "name": "Ozii",
+      "count": 13
     },
     {
       "name": "PEACHYFAERIE",
@@ -56251,12 +56299,20 @@
       "count": 8
     },
     {
+      "name": "R8TERZ",
+      "count": 18
+    },
+    {
       "name": "RIMINGS",
       "count": 6
     },
     {
       "name": "RONA",
       "count": 2
+    },
+    {
+      "name": "RUSTY",
+      "count": 33
     },
     {
       "name": "S",
@@ -56311,8 +56367,16 @@
       "count": 1
     },
     {
+      "name": "TwistedCat",
+      "count": 39
+    },
+    {
       "name": "Uh0htaj",
       "count": 1
+    },
+    {
+      "name": "VENTA",
+      "count": 31
     },
     {
       "name": "VHSync",
@@ -56493,6 +56557,10 @@
     {
       "name": "topanga999",
       "count": 5
+    },
+    {
+      "name": "unknown66irl",
+      "count": 10
     },
     {
       "name": "vegantrait",
