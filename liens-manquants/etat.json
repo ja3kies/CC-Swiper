@@ -1,6 +1,6 @@
 {
   "total_fiches": 5108,
-  "fiches_sans_lien": 1127,
+  "fiches_sans_lien": 1109,
   "creators_sans_lien": 45,
   "creators_avec_page_connue": 23,
   "creators_sans_page_connue": 22,
@@ -93,5 +93,30 @@
     "refus": 38,
     "sources": "Patreon (exact filename matches only)",
     "notes": "Tranche 1/4 (40 premières fiches). 2 liens (MilkDress Redux, ClaraDress). 38 refus (posts collection avec ZIP uniquement, pas de filenames individuels). Rendement: 5%. 93 fiches Sentate restantes."
+  },
+  "lot5_sondage": {
+    "prefixes": [
+      "SimMattically",
+      "Live",
+      "zenskaia",
+      "BADDDIESIMS",
+      "daylifesims",
+      "obscurus"
+    ],
+    "fiches_traitees": 48,
+    "liens_ajoutes": 18,
+    "refus": 30,
+    "sources": "Patreon (attachements nommés)",
+    "notes": "Sondage 6 préfixes x 8 fiches. SimMattically: 2/8 (25%). Live: 0/8 (0%). zenskaia: 0/8 (0%). BADDDIESIMS: 8/8 (100%). daylifesims: 8/8 (100%). obscurus: 0/8 (0%). Précieux à continuer (>=25%): SimMattically, BADDDIESIMS, daylifesims."
+  },
+  "lot5_sentate": {
+    "creator": "Sentate",
+    "creator_canonical": "sentate",
+    "fiches_traitees": 14,
+    "liens_ajoutes": 0,
+    "refus": 0,
+    "files_left_untouched": 14,
+    "sources": "Patreon (fichiers individuels nommés)",
+    "notes": "Passe ciblée sur 7 posts nommant des fichiers individuels (Scandal, Spite, Christmas 2023/2024, Birthday Gift Redux, Bijou, May 2023). Aucun des 14 fichiers Sentate restants ne correspond. 0 lien ajouté."
   }
 }

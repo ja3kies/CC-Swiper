@@ -1,0 +1,66 @@
+{
+  "lot": 5,
+  "date": "2027-01-02",
+  "creator": "Sentate",
+  "creator_canonical": "sentate",
+  "method": "passe ciblée sur les posts qui nomment des fichiers individuels",
+  "posts_checked": [
+    {
+      "post": "Birthday Gift Redux",
+      "url": "https://www.patreon.com/sentate/posts/sentates-gift-41777430",
+      "individual_file": "Sentate-2020-MilkDress_Redux.package",
+      "status": "déjà lié (lot 4)"
+    },
+    {
+      "post": "Bijou Collection",
+      "url": "https://www.patreon.com/sentate/posts/bijou-collection-111562254",
+      "individual_file": "Sentate-2024-ClaraDress.package",
+      "status": "déjà lié (lot 4)"
+    },
+    {
+      "post": "Scandal Collection",
+      "url": "https://www.patreon.com/sentate/posts/scandal-78171084",
+      "individual_file": "Sentate-2023-AubreyCorsetTop.package",
+      "status": "non présent dans le catalogue"
+    },
+    {
+      "post": "Spite Collection",
+      "url": "https://www.patreon.com/sentate/posts/spite-collection-90483273",
+      "individual_file": "Sentate-2023-MorticiaDress_Plain.package",
+      "status": "non présent dans le catalogue"
+    },
+    {
+      "post": "Christmas 2023",
+      "url": "https://www.patreon.com/sentate/posts/2023-christmas-94942267",
+      "individual_file": "Sentate-2023-FlaviaDress.package",
+      "status": "non présent dans le catalogue"
+    },
+    {
+      "post": "Christmas 2024",
+      "url": "https://www.patreon.com/sentate/posts/2024-christmas-117312911",
+      "individual_files": [
+        "Sentate-2024-MerrowDress.package",
+        "Sentate-2024-MerrowDress_Silk.package"
+      ],
+      "status": "non présents dans le catalogue"
+    },
+    {
+      "post": "May 2023 Collection",
+      "url": "https://www.patreon.com/sentate/posts/may-2023-82496198",
+      "individual_file": "aucun (ZIP uniquement)",
+      "status": "pas de fichier individuel nommé"
+    }
+  ],
+  "files_checked": 14,
+  "files_linked": 0,
+  "files_refused": 0,
+  "files_left_untouched": 14,
+  "summary": {
+    "total_sentate_files": 184,
+    "files_with_link_before": 170,
+    "files_without_link_before": 14,
+    "new_links_added": 0,
+    "files_still_without_link": 14,
+    "note": "Aucun des 14 fichiers Sentate restants ne correspond aux noms de fichiers individuels nommés dans les posts. Les posts individuels (Scandal, Spite, Christmas 2023/2024) nomment des fichiers qui ne sont pas présents dans le catalogue. La passe ciblée n'a donc ajouté aucun lien."
+  }
+}

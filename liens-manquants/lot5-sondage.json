@@ -1,0 +1,53 @@
+{
+  "lot5_sondage": [
+    {
+      "prefix": "SimMattically",
+      "total_files": 27,
+      "files_treated": 8,
+      "links_added": 2,
+      "refusals": 6,
+      "rendement": 25
+    },
+    {
+      "prefix": "Live",
+      "total_files": 26,
+      "files_treated": 8,
+      "links_added": 0,
+      "refusals": 8,
+      "rendement": 0
+    },
+    {
+      "prefix": "zenskaia",
+      "total_files": 19,
+      "files_treated": 8,
+      "links_added": 0,
+      "refusals": 8,
+      "rendement": 0
+    },
+    {
+      "prefix": "BADDDIESIMS",
+      "total_files": 14,
+      "files_treated": 8,
+      "links_added": 8,
+      "refusals": 0,
+      "rendement": 100
+    },
+    {
+      "prefix": "daylifesims",
+      "total_files": 11,
+      "files_treated": 8,
+      "links_added": 8,
+      "refusals": 0,
+      "rendement": 100
+    },
+    {
+      "prefix": "obscurus",
+      "total_files": 10,
+      "files_treated": 8,
+      "links_added": 0,
+      "refusals": 8,
+      "rendement": 0
+    }
+  ],
+  "recommendation": "Continuer uniquement les préfixes avec rendement >= 25% : SimMattically (25%), BADDDIESIMS (100%), daylifesims (100%). Arrêter Live, zenskaia et obscurus (rendement 0%)."
+}
