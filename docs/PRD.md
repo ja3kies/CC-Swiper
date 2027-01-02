@@ -30,7 +30,7 @@ Chaque fonction a sa fiche : problème, comportement attendu, limites, critères
 | Recherche et filtres | [recherche-filtres](features/recherche-filtres.md) | En place |
 | Fiche CC | [fiche-cc](features/fiche-cc.md) | En place |
 | Aperçus | [apercus](features/apercus.md) | Partiel : 488 aperçus (9,6 %), 230 images locales |
-| Créateurs | [createurs](features/createurs.md) | En place ; 54 profils vérifiés sur 139 |
+| Créateurs | [createurs](features/createurs.md) | En place ; 100 profils vérifiés sur 139 |
 | Boutique et connecteurs | [boutique-connecteurs](features/boutique-connecteurs.md) | En place ; appels réels non testés |
 | Cabine | [cabine](features/cabine.md) | En place |
 | Panier et liens | [panier-liens](features/panier-liens.md) | En place |
