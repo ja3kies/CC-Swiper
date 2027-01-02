@@ -17670,7 +17670,7 @@
     {
       "id": "401da4c8838386",
       "title": "EH Sims Haywood LOCS (down back adult F)",
-      "creator": "Non identifié",
+      "creator": "EH Sims",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "EH Sims - Haywood LOCS (down back - adult F).package",
@@ -56324,6 +56324,10 @@
       "count": 18
     },
     {
+      "name": "EH Sims",
+      "count": 1
+    },
+    {
       "name": "EPY",
       "count": 1
     },
@@ -56465,7 +56469,7 @@
     },
     {
       "name": "Non identifié",
-      "count": 2843
+      "count": 2842
     },
     {
       "name": "Northern Siberia Winds",
