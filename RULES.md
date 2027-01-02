@@ -45,6 +45,7 @@ Décision de Jan, 31/12/2026. Elle s'applique à l'interface, aux pages `catalog
 - Changement visible : test de fumée et contrôle de contraste AA (`node tests/contrast.mjs`).
 - **Chaque modification de design se fait dans les deux thèmes (clair et sombre).** Avant de pousser, vérifier dans les deux thèmes : accessibilité (focus visible, cibles ≥ 44 px, lecteur d'écran) ; contraste WCAG AA ; saturation des couleurs ; adaptabilité (390 px, tablette, bureau).
 - Un test qui échoue se corrige, ne se désactive pas.
+- Les nombres du catalogue s'écrivent une seule fois, dans les compteurs générés, et la doc les lit. Interdit d'écrire un total à la main.
 - Dire ce qui a été vérifié et ce qui ne l'a pas été.
 - Après une poussée sur `main`, le workflow `Site en ligne` vérifie le site public.
 
@@ -63,3 +64,15 @@ Décision de Jan, 31/12/2026. Elle s'applique à l'interface, aux pages `catalog
 - Dire ce qui n'a pas été vérifié et ce qui a été fait par supposition.
 - Relire avant de dire que c'est fini : commande et résultat, ou « non vérifié ».
 - Une recherche web non lancée ne produit pas de conclusion.
+
+## 8. Travail et communication
+
+- **Budget de dépense** : aucun appel payant (Firecrawl, API facturée) sans accord de Jan, et jamais au-delà du budget de la passe.
+- **Propriété des fichiers et des branches** : chaque chantier possède sa branche et ses fichiers. Une branche neuve part de `main`, on ne pousse jamais sur la branche d'un autre chantier.
+- **Droit de s'arrêter** : quand un lot ne rapporte plus rien, l'agent s'arrête et le dit, au lieu de continuer.
+- **Petits lots finis** : un lot livré, vérifié, poussé, puis le suivant. Un lot complet vaut mieux qu'un gros lot à moitié fait.
+- **Journal des décisions** : toute décision de Jan est notée avec sa date et sa raison, pour ne pas la redemander. Voir `docs/decisions.md`.
+- **Droit de contredire** : si un agent voit une erreur ou une meilleure voie, il le dit tout de suite, même contre Jan.
+- **Format de compte rendu fixe** : fait, preuves, non vérifié, ce qui reste à Jan. Rien d'autre. Voir `skills/preuve-et-rapport.md`.
+- **Décisions à froid** : ce qui demande une décision de Jan et n'est pas urgent attend son réveil, dans le scratchpad.
+- **Aucun chantier important à l'arrêt** : un chantier important n'a jamais zéro session. Dès qu'il s'arrête, Buffy le relance. Chantiers importants : aperçus, sources et pages CC, crédibilité du catalogue.

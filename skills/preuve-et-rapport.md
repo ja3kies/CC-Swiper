@@ -17,6 +17,15 @@ Use when an agent answers a question, writes a report, or claims a task is done 
 - Le reste est marqué « supposé », « rapporté » ou « inconnu ».
 - Phrases courtes, une idée par phrase. Pas de jargon sans explication.
 
+## Gabarit de compte rendu
+
+Fait, preuves, non vérifié, ce qui reste à Jan. Rien d'autre.
+
+- **Fait** : ce qui a été changé.
+- **Preuves** : commande exacte et résultat.
+- **Non vérifié** : ce qui n'a pas été testé, marqué « supposé », « rapporté » ou « inconnu ».
+- **Ce qui reste à Jan** : décisions ou actions attendues de Jan.
+
 ## Relire avant de dire que c'est fini
 
 - Relire le diff et le rapport avant de conclure.
