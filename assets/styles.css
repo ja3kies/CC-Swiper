@@ -1150,7 +1150,7 @@ html { background: var(--paper); }
   --ink: #F1EFF8; --ink-soft: #ADA8C3; --paper: #100E1A; --white: #1A1726; --black: #100E1A; --line: #6E6990;
   --raised: #242036; --field-line: #6E6990; --hair: #322E47; --separator: rgba(255,255,255,0.08); /* --hair : séparateurs décoratifs ; --line : contours à 3:1 */
   --radius-xs: 2px; --radius-sm: 4px; --radius-md: 8px; --radius-lg: 16px; --radius-xl: 24px; --radius-full: 999px;
-  --cobalt: #B79DFF; --cobalt-dark: #8A63F5; --live: #35C79F; --sun: #FFC65C;
+  --cobalt: #B79DFF; --cobalt-dark: #7f55ef; --live: #35C79F; --sun: #FFC65C;
   --orchid: #B58CFF; --pink: #FF74B4; --danger: #FF8F86; --teal: #2DD4CF; --gem: #B7FF2E;
   --muted: var(--ink-soft);
   /* Jetons de psychologie des couleurs (alias sémantiques) — thème sombre */
