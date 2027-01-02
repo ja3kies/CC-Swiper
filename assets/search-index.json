@@ -35798,12 +35798,12 @@
     {
       "id": "0021f6345ba57e",
       "title": "Serenity AubreyHair v4",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "serenity_AubreyHair_v4.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -56465,7 +56465,7 @@
     },
     {
       "name": "Non identifié",
-      "count": 2837
+      "count": 2836
     },
     {
       "name": "Northern Siberia Winds",
@@ -56561,7 +56561,7 @@
     },
     {
       "name": "Serenity-cc",
-      "count": 6
+      "count": 7
     },
     {
       "name": "Simmerxo",
