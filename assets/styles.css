@@ -30,7 +30,7 @@
 }
 
 :root {
-  --ink: #170B42; --ink-soft: #55507a; --paper: #F8F9FC; --white: #FAFAFA; --black: #1A1A2E; --line: #867FA3; --field-line: #85809f; --separator: rgba(0,0,0,0.06);
+  --ink: #170B42; --ink-soft: #55507a; --paper: #F8F9FC; --white: #FAFAFA; --black: #1A1A2E; --line: #6B658A; --field-line: #706A89; --separator: rgba(0,0,0,0.06);
   /* Rayons de bordure équilibrés */
   --radius-xs: 2px; --radius-sm: 4px; --radius-md: 8px; --radius-lg: 16px; --radius-xl: 24px; --radius-full: 999px;
   --cobalt: #6B2BEC; --cobalt-dark: #4e1cc0; --live: #066040; --sun: #ffb830; --orchid: #9258D8; --pink: #cb3189; --danger: #A61B1B; --teal: #16D4CD; --gem: #9BFF0A;
@@ -527,7 +527,7 @@ body:has(dialog[open]) { overflow: hidden; }
 
 .btn { border-width: 2px; transition: background-color .16s, color .16s, transform .16s; }
 .btn:active, .chip:active { transform: scale(.96); }
-.btn.go { background: var(--gem); border-color: var(--gem); color: var(--ink); font-weight: 800; }
+.btn.go { background: var(--gem); border-color: transparent; color: var(--ink); font-weight: 800; }
 .btn.go:hover { background: var(--ink); border-color: var(--ink); color: var(--gem); transform: translateY(-2px); }
 
 /* Fiches arrondies, image qui zoome, cœur qui éclate, losange d’état */
