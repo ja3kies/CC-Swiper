@@ -1,0 +1,57 @@
+{
+  "total_fiches": 5108,
+  "fiches_sans_lien": 1168,
+  "creators_sans_lien": 45,
+  "creators_avec_page_connue": 23,
+  "creators_sans_page_connue": 22,
+  "top10": [
+    {
+      "creator": "Non identifié",
+      "count": 1030
+    },
+    {
+      "creator": "MB",
+      "count": 20
+    },
+    {
+      "creator": "TwistedCat",
+      "count": 15
+    },
+    {
+      "creator": "thatsims4hore",
+      "count": 12
+    },
+    {
+      "creator": "unknown66irl",
+      "count": 10
+    },
+    {
+      "creator": "d r e a m g i r l",
+      "count": 9
+    },
+    {
+      "creator": "Daft",
+      "count": 6
+    },
+    {
+      "creator": "WS",
+      "count": 6
+    },
+    {
+      "creator": "Rusty's",
+      "count": 5
+    },
+    {
+      "creator": "poyo",
+      "count": 4
+    }
+  ],
+  "lot1": {
+    "creator": "MB",
+    "fiches_traitees": 26,
+    "liens_ajoutes": 6,
+    "refus": 20,
+    "source_principale": "SimFileShare (dossiers MB)",
+    "notes": "Patreon bloqué par Cloudflare ; Wix et Tumblr consultés ; SFS utilisé comme source de téléchargement prouvée"
+  }
+}
