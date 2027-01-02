@@ -7,8 +7,14 @@ export const tint = (text) => { let h = 0; for (const c of String(text)) h = (h 
 /* Sans image, la fiche devient une affiche : le nom de la pièce est le visuel. */
 export function poster(it) {
   const words = it.title.replace(/[_\[\]【】]+/g, ' ').trim();
+  const kind = displayCategory(it.category) || 'CC';
+  const mark = (it.creator || kind || 'C').trim().charAt(0).toUpperCase();
   return html`<span class="poster t${tint(it.creator || it.title)}${words.length > 34 ? ' long' : ''}" aria-hidden="true">
-    <span class="poster-by">${it.creator || displayCategory(it.category) || 'CC'}</span><span class="poster-name">${words}</span></span>`;
+    <span class="poster-mark">${mark}</span>
+    <span class="poster-by">${it.creator || kind}</span>
+    <span class="poster-name">${words}</span>
+    <span class="poster-kind">${kind}</span>
+  </span>`;
 }
 /* Image de la page du créateur d’abord ; la vignette du jeu reste dessous, au cas où l’adresse meurt. */
 export function media(it, { eager = false } = {}) {
