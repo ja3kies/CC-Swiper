@@ -246,7 +246,7 @@ def build(records):
         return f"  <url><loc>{SITE}{loc}</loc>{links}</url>\n"
 
     sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-               + "".join(f"  <url><loc>{SITE}{u}</loc></url>\n" for u in ("", "confidentialite.html", "signaler.html"))
+               + "".join(f"  <url><loc>{SITE}{u}</loc></url>\n" for u in ("", "confidentialite.html", "confidentialite.en.html", "signaler.html", "signaler.en.html"))
                + entry("catalogue/", idx_alts) + entry("catalogue/en/", idx_alts)
                + "".join(entry(pair[0], pair) + entry(pair[1], pair) for pair in pairs)
                + "</urlset>\n")
