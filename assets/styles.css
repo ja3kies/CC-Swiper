@@ -172,10 +172,10 @@ form .row > * { flex: 1 1 auto; }
   .masthead .search:focus-within { flex: 1 1 auto; }
 }
 @media (max-width: 420px) { .masthead .wordmark { font-size: 0; } }
-main { padding: var(--s6) var(--gutter) var(--s7); max-width: 1560px; margin: 0 auto; min-height: 70vh; }
+main { padding: var(--s6) var(--gutter) var(--s6); max-width: 1560px; margin: 0 auto; min-height: 70vh; overflow-x: clip; }
 main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; border-radius: 8px; }
 .footer {
-  position: relative; overflow: hidden; padding: var(--s7) var(--gutter) var(--s5);
+  position: relative; overflow: hidden; padding: var(--s6) var(--gutter) var(--s5);
   background-color: var(--ink);
   background-image:
     repeating-linear-gradient(60deg, #ffffff0e 0 1px, transparent 1px 30px),
@@ -219,7 +219,7 @@ main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; bor
 .active-filters .chip span { opacity: .55; font-weight: 400; }
 
 /* Fiches : la pièce d’abord */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 45vw), 1fr)); gap: var(--s6) var(--s4); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 45vw), 1fr)); gap: var(--s5) var(--s4); }
 /* Les cartes loin de l’écran sont sautées au rendu, sans changer la hauteur de la grille. */
 .grid > .card { content-visibility: auto; contain-intrinsic-size: auto 310px; }
 .card { position: relative; min-width: 0; display: flex; flex-direction: column; }
@@ -252,12 +252,12 @@ main:focus-visible { outline: 3px solid var(--cobalt); outline-offset: -3px; bor
 .fav[aria-pressed='true'] { color: var(--pink); }
 .fav[aria-pressed='true'] path { fill: currentColor; }
 .more { max-width: none; display: flex; justify-content: center; gap: var(--s3); margin: var(--s6) 0 0; }
-.empty { padding: var(--s7) 0; max-width: 560px; }
+.empty { padding: var(--s6) 0; max-width: 560px; }
 .empty p { color: var(--ink-soft); margin-top: var(--s2); }
 .loading { color: var(--ink-soft); }
 
 /* Découvrir */
-.shelf { margin-bottom: var(--s7); }
+.shelf { margin-bottom: var(--s6); }
 .shelf > header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); margin-bottom: var(--s4); }
 .shelf > header a { font-weight: 600; white-space: nowrap; }
 .rail { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(150px, 17vw, 220px); gap: var(--s4); overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: var(--s2); }
@@ -486,7 +486,12 @@ body:has(dialog[open]) { overflow: hidden; }
   .wordmark { font-size: 22px; }
   .search { flex: 1; }
   .connect-link { font-size: 13px; padding: 8px; }
-  main { padding-top: var(--s5); }
+  main { padding-top: var(--s5); padding-bottom: var(--s6); }
+  .shelf { margin-bottom: var(--s6); }
+  .empty { padding: var(--s5) 0; }
+  .page-head { margin-bottom: var(--s5); }
+  .grid { gap: var(--s5) var(--s3); }
+  .footer { padding-top: var(--s6); }
   .shop { grid-template-columns: 1fr; gap: var(--s4); }
   .shop-filters { position: static; max-height: none; }
   .conn { grid-template-columns: 1fr; gap: var(--s2); }
@@ -903,7 +908,7 @@ label.btn:focus-within { outline: 3px solid var(--cobalt); outline-offset: 2px; 
 
 /* ——— Découvrir : la loge ——— */
 .card .card-title { margin: 0; font-size: 15px; }
-.discover-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(24px, 5vw, 72px); align-items: center; padding: clamp(4px, 2vw, 20px) 0 var(--s7); }
+.discover-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(24px, 5vw, 72px); align-items: center; padding: clamp(4px, 2vw, 20px) 0 var(--s6); }
 .discover-intro { min-width: 0; }
 .discover-intro h1 { font-size: clamp(40px, 4.9vw, 82px); line-height: 1; letter-spacing: -.02em; margin-bottom: var(--s5); text-wrap: balance; text-transform: uppercase; color: var(--ink); animation: hero-rise .74s var(--ease-out) .16s backwards; }
 .discover-intro h1 span:last-child { color: var(--cobalt); }
