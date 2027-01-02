@@ -98,6 +98,35 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(first, cp.local_path(IMG_A))
         self.assertNotEqual(first, cp.local_path(IMG_B))
 
+    def test_forbidden_domain_is_filtered_from_wanted(self):
+        # A URL from a forbidden domain must not appear in wanted_urls.
+        forbidden = "https://img.sims4mods.cc/items/123/ai_render.jpg"
+        assets = self.assets
+        # Add a catalogue record pointing to the forbidden URL
+        (assets / "catalogue-02.ndjson").write_text(
+            json.dumps({"id": "99", "previewUrl": forbidden}) + "\n", encoding="utf-8"
+        )
+        self.assertNotIn(forbidden, cp.wanted_urls(assets))
+
+    def test_check_reports_forbidden_domain(self):
+        # An entry whose URL is from a forbidden domain must be reported.
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            assets = Path(tmp) / "assets"
+            write_assets(assets, [{"id": "1", "previewUrl": IMG_A}], [])
+            forbidden = "https://img.sims4mods.cc/items/1/ai_render.jpg"
+            (assets / cp.MAP_NAME).write_text(
+                json.dumps({forbidden: "assets/previews/0123456789abcdef.webp"}),
+                encoding="utf-8",
+            )
+            (assets / "previews").mkdir(parents=True, exist_ok=True)
+            (assets / "previews" / "0123456789abcdef.webp").write_bytes(b"x")
+            problems = cp.check(assets)
+        self.assertTrue(
+            any("domaine refusé" in p for p in problems), problems
+        )
+
 
 class BudgetTests(unittest.TestCase):
     def test_failure_budget(self):

@@ -11,6 +11,9 @@ const MAX_EVENT_BYTES = 2048;
 const HOP_TIMEOUT_MS = 6000;
 const REQUEST_BUDGET_MS = 9000;
 const BLOGS = /\.(wordpress|blogspot)\.com$/;
+// Domaines propres des créateurs déjà référencés dans scripts/creator-profiles.json (jamais un domaine inconnu).
+const CREATOR_HOSTS = new Set(['sunberrysims.com', 'platinumluxesims.co.uk']);
+const isCreatorHost = (host) => CREATOR_HOSTS.has(host.toLowerCase().replace(/^www\./, ''));
 const EVENTS = new Set(['page_view', 'search', 'detail_open', 'favorite', 'error']);
 const ROUTES = new Set(['decouvrir', 'boutique', 'cabine', 'createurs', 'vault', 'mods', 'connexions', 'item', 'autre']);
 // Langue affichée (code à deux lettres) ; tout le reste compte comme « autre ».
@@ -22,7 +25,7 @@ export function allowedTarget(raw) {
   if (!found) return null;
   const u = new URL(found.url);
   if (u.username || u.password || u.port) return null;
-  return found.platform !== 'web' || BLOGS.test(u.hostname) ? u : null;
+  return found.platform !== 'web' || BLOGS.test(u.hostname) || isCreatorHost(u.hostname) ? u : null;
 }
 
 /* Lecture bornée en octets : on ne dépasse jamais MAX_BYTES, même au dernier morceau. */

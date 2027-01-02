@@ -23,8 +23,10 @@ const attrsOf = (tag) => {
   return out;
 };
 const absUrl = (value, base) => {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
   try {
-    const u = new URL(String(value || '').trim(), base);
+    const u = new URL(raw, base);
     return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : '';
   } catch { return ''; }
 };
@@ -136,12 +138,15 @@ export function parsePageMetadata(html, url) {
   }
   if (!rawTitle) rawTitle = cleanTitle(ld.title);
   const split = splitCreator(rawTitle);
+  // Nom tel qu’il est écrit sur la page (titre nettoyé, ou auteur déclaré), jamais déduit de l’adresse.
+  let displayName = cleanTitle(rawTitle);
 
   let creator = split.creator;
   if (!creator && !AGGREGATOR.has(platform)) {
     const rawAuthor = clean(meta('author', 'article:author', 'twitter:creator'), 80);
     if (rawAuthor && !/^https?:/i.test(rawAuthor)) creator = rawAuthor.replace(/^@/, '');
     if (!creator) creator = clean(ld.author, 80);
+    if (!displayName) displayName = creator;
   }
   if (!creator && parsedUrl?.creator) creator = parsedUrl.creator;
   if (!creator && creatorPage) creator = parseLink(creatorPage)?.creator || '';
@@ -160,6 +165,7 @@ export function parsePageMetadata(html, url) {
   return {
     url: base,
     title: (split.title || rawTitle || 'Sans titre').slice(0, 200),
+    displayName: displayName.slice(0, 80),
     cover: isCreator ? (avatar || image || '') : image,
     creator: clean(creator, 80),
     creatorPage,
