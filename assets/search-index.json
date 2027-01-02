@@ -15239,7 +15239,7 @@
     {
       "id": "d61ca4ba9d12b4",
       "title": "CeeP BabyHairs P10d",
-      "creator": "Cee Productions",
+      "creator": "ceeproductions",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "CeeP_BabyHairs_P10d.package",
@@ -15283,7 +15283,7 @@
     {
       "id": "2325d475718a0b",
       "title": "CeeP BarbershopSet Waves M",
-      "creator": "Cee Productions",
+      "creator": "ceeproductions",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "CeeP_BarbershopSet_Waves_M.package",
@@ -15338,7 +15338,7 @@
     {
       "id": "ccbe1bfb67d183",
       "title": "CeeP NikeCrewSocks U",
-      "creator": "Cee Productions",
+      "creator": "ceeproductions",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "CeeP_NikeCrewSocks_U.package",
@@ -17670,7 +17670,7 @@
     {
       "id": "401da4c8838386",
       "title": "EH Sims Haywood LOCS (down back adult F)",
-      "creator": "Non identifié",
+      "creator": "EH Sims",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "EH Sims - Haywood LOCS (down back - adult F).package",
@@ -19078,7 +19078,7 @@
     {
       "id": "fe219b5e96e2ea",
       "title": "Euno nose preset 6 10",
-      "creator": "Non identifié",
+      "creator": "eunosims",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "euno nose preset 6-10.package",
@@ -56297,7 +56297,7 @@
     },
     {
       "name": "Cee Productions",
-      "count": 14
+      "count": 11
     },
     {
       "name": "Christopher067",
@@ -56322,6 +56322,10 @@
     {
       "name": "Decayed",
       "count": 18
+    },
+    {
+      "name": "EH Sims",
+      "count": 1
     },
     {
       "name": "EPY",
@@ -56465,7 +56469,7 @@
     },
     {
       "name": "Non identifié",
-      "count": 2843
+      "count": 2841
     },
     {
       "name": "Northern Siberia Winds",
@@ -56672,6 +56676,10 @@
       "count": 2
     },
     {
+      "name": "ceeproductions",
+      "count": 3
+    },
+    {
       "name": "charon&roqiqi",
       "count": 1
     },
@@ -56702,6 +56710,10 @@
     {
       "name": "dreamlike",
       "count": 2
+    },
+    {
+      "name": "eunosims",
+      "count": 1
     },
     {
       "name": "finistudio",
