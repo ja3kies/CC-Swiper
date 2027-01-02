@@ -41,7 +41,7 @@
 
     <h2>Audience measurement</h2>
     <p>Oobega counts aggregated views, with no cookie and no tracker. Only these fields are sent to the relay (<code>/api/event</code>): event name (page view, search, item opened, favourite, error), page name (discover, shop, cabin, creators, vault, mods, connections, item, other), and display language (fr, en, es, ko, ru, zh, or other). No search text, no item ID, and no IP address are put in these counters.</p>
-    <p>The Cloudflare relay uses your IP address only to limit too many requests. It does not add it to the counters. Counters are stored in Cloudflare Analytics Engine. Cloudflare keeps these counters according to its configuration; Oobega does not set a retention period.</p>
+    <p>The Cloudflare relay uses your IP address only to limit too many requests. It does not add it to the counters. Counters are stored in Cloudflare Analytics Engine. Cloudflare keeps this data for three months (Cloudflare Analytics Engine documentation, “Data retention”). Oobega does not set this period and keeps no copy.</p>
     <p>If your browser asks not to be tracked, or turns on Global Privacy Control (GPC), nothing is sent. The “Erase my data” button does not affect these counters, because they are not linked to you.</p>
 
     <h2>Browser extension</h2>

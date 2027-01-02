@@ -41,7 +41,7 @@
 
     <h2>Mesure d’audience</h2>
     <p>Oobega compte des vues agrégées, sans cookie ni traceur. Seuls ces champs sont envoyés au relais (<code>/api/event</code>) : le nom de l’événement (page vue, recherche, fiche ouverte, favori, erreur), le nom de la page (découvrir, boutique, cabine, créateurs, coffre, mods, connexions, fiche, autre) et la langue affichée (fr, en, es, ko, ru, zh ou autre). Aucune recherche écrite, aucun identifiant de pièce et aucune adresse IP ne sont mis dans ces compteurs.</p>
-    <p>Le relais Cloudflare utilise ton adresse IP le temps de limiter les demandes trop nombreuses. Il ne l’ajoute pas aux compteurs. Les compteurs sont rangés dans Cloudflare Analytics Engine. La durée de conservation dépend du réglage Cloudflare du projet.</p>
+    <p>Le relais Cloudflare utilise ton adresse IP le temps de limiter les demandes trop nombreuses. Il ne l’ajoute pas aux compteurs. Les compteurs sont rangés dans Cloudflare Analytics Engine. Cloudflare conserve ces données trois mois (documentation Cloudflare Analytics Engine, « Data retention »). Oobega ne règle pas cette durée et n’en garde pas de copie.</p>
     <p>Si ton navigateur demande « Ne pas me pister » ou active le signal mondial de confidentialité (GPC), rien n’est envoyé. Le bouton « Effacer mes données » ne touche pas ces compteurs, car ils ne sont pas liés à toi.</p>
 
     <h2>Extension de navigateur</h2>
