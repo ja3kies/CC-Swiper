@@ -35688,12 +35688,12 @@
     {
       "id": "1eebd0053e09c8",
       "title": "Serenity ArizonaDress",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_ArizonaDress.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -35787,7 +35787,7 @@
     {
       "id": "455ba44f0ffcc8",
       "title": "Serenity AubreyHair v3",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Cheveux, pilosité & cils",
       "filename": "serenity_AubreyHair_v3.package",
@@ -35809,45 +35809,45 @@
     {
       "id": "730e3f80acdcb2",
       "title": "Serenity AvaBikerShorts",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_AvaBikerShorts.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "d638544e650d8d",
       "title": "Serenity AvaBikerShorts V2",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_AvaBikerShorts_V2.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "304967ff99c326",
       "title": "Serenity AvaCapri",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_AvaCapri.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "23f542496bfec1",
       "title": "Serenity AvaCapri V2",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_AvaCapri_V2.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -56465,7 +56465,7 @@
     },
     {
       "name": "Non identifié",
-      "count": 2843
+      "count": 2837
     },
     {
       "name": "Northern Siberia Winds",
@@ -56558,6 +56558,10 @@
     {
       "name": "SUNBERRY",
       "count": 8
+    },
+    {
+      "name": "Serenity-cc",
+      "count": 6
     },
     {
       "name": "Simmerxo",
