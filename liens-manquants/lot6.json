@@ -1,0 +1,34 @@
+{
+  "lot": 6,
+  "branche": "feat/liens-manquants-lot6",
+  "phase1": {
+    "description": "Terminer les 3 préfixes rentables du sondage lot 5",
+    "prefixes": ["BADDDIESIMS", "daylifesims", "SimMattically"],
+    "liens_ajoutes": 31,
+    "detail": {
+      "BADDDIESIMS": {"liens": 4, "post": "Patreon (4 fichiers nommés individuellement)"},
+      "daylifesims": {"liens": 3, "post": "Patreon (3 fichiers nommés individuellement)"},
+      "SimMattically": {"liens": 24, "post": "Patreon (24 fichiers nommés individuellement)", "sans_lien": 1, "fichier_sans_lien": "SimMattically_RefreshedMainMenu_DarkMode.package"}
+    },
+    "fiches_traitees": 31,
+    "notes": "BADDDIESIMS et daylifesims terminés (0 sans lien). SimMattically: 1 fichier sans lien (DarkMode, pas trouvé sur Patreon)."
+  },
+  "phase2": {
+    "description": "Nouveau sondage sur 6 préfixes",
+    "prefixes": ["Sim", "Twistedcat", "CB", "Stealthic", "MMSIMS", "vyxated"],
+    "fiches_par_prefixe": 8,
+    "liens_ajoutes": 31,
+    "resultats": {
+      "Sim": {"fiches_traitees": 8, "liens_ajoutes": 0, "rendement": 0.0, "decision": "abandonner"},
+      "Twistedcat": {"fiches_traitees": 8, "liens_ajoutes": 8, "rendement": 1.0, "decision": "continuer"},
+      "CB": {"fiches_traitees": 8, "liens_ajoutes": 8, "rendement": 1.0, "decision": "continuer"},
+      "Stealthic": {"fiches_traitees": 8, "liens_ajoutes": 8, "rendement": 1.0, "decision": "continuer"},
+      "MMSIMS": {"fiches_traitees": 7, "liens_ajoutes": 6, "rendement": 0.857, "decision": "continuer"},
+      "vyxated": {"fiches_traitees": 7, "liens_ajoutes": 1, "rendement": 0.143, "decision": "abandonner"}
+    },
+    "notes": "Sim: 0/8 (créateur non identifié, fichiers Sim Info de Lumpinou en ZIP). Twistedcat: 8/8 (Patreon, attachements nommés). CB: 8/8 (Patreon FKA, post 55351097). Stealthic: 8/8 (Patreon, attachements nommés même si verrouillés). MMSIMS: 6/7 (Patreon, 1 refus: Preset Ear 2_dup non nommé). vyxated: 1/7 (Patreon, seul TaxiReplacement_BlackDecal nommé individuellement; les autres sont dans des ZIP)."
+  },
+  "total_liens_lot6": 62,
+  "prefixes_a_garder": ["Twistedcat", "CB", "Stealthic", "MMSIMS"],
+  "prefixes_a_abandonner": ["Sim", "vyxated", "Live", "zenskaia", "obscurus", "Sentate"]
+}

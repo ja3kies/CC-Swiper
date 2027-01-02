@@ -1,6 +1,6 @@
 {
   "total_fiches": 5108,
-  "fiches_sans_lien": 1109,
+  "fiches_sans_lien": 1049,
   "creators_sans_lien": 45,
   "creators_avec_page_connue": 23,
   "creators_sans_page_connue": 22,
@@ -118,5 +118,119 @@
     "files_left_untouched": 14,
     "sources": "Patreon (fichiers individuels nommés)",
     "notes": "Passe ciblée sur 7 posts nommant des fichiers individuels (Scandal, Spite, Christmas 2023/2024, Birthday Gift Redux, Bijou, May 2023). Aucun des 14 fichiers Sentate restants ne correspond. 0 lien ajouté."
+  },
+  "lot6": {
+    "phase1": {
+      "prefixes": [
+        "BADDDIESIMS",
+        "daylifesims",
+        "SimMattically"
+      ],
+      "liens_ajoutes": 31,
+      "notes": "BADDDIESIMS 4, daylifesims 3, SimMattically 24. 1 fichier sans lien (DarkMode)."
+    },
+    "phase2_sondage": {
+      "prefixes": [
+        "Sim",
+        "Twistedcat",
+        "CB",
+        "Stealthic",
+        "MMSIMS",
+        "vyxated"
+      ],
+      "fiches_traitees": 46,
+      "liens_ajoutes": 31,
+      "resultats": {
+        "Sim": {
+          "fiches": 8,
+          "liens": 0,
+          "rendement": 0.0
+        },
+        "Twistedcat": {
+          "fiches": 8,
+          "liens": 8,
+          "rendement": 1.0
+        },
+        "CB": {
+          "fiches": 8,
+          "liens": 8,
+          "rendement": 1.0
+        },
+        "Stealthic": {
+          "fiches": 8,
+          "liens": 8,
+          "rendement": 1.0
+        },
+        "MMSIMS": {
+          "fiches": 7,
+          "liens": 6,
+          "rendement": 0.857
+        },
+        "vyxated": {
+          "fiches": 7,
+          "liens": 1,
+          "rendement": 0.143
+        }
+      },
+      "notes": "Sondage 6 préfixes. Continuer (>=25%): Twistedcat, CB, Stealthic, MMSIMS. Abandonner: Sim, vyxated."
+    },
+    "total_liens_lot6": 62,
+    "prefixes_a_garder": [
+      "Twistedcat",
+      "CB",
+      "Stealthic",
+      "MMSIMS"
+    ],
+    "prefixes_a_abandonner": [
+      "Sim",
+      "vyxated"
+    ]
+  },
+  "rendement_cumule_par_prefixe": {
+    "BADDDIESIMS": {
+      "total": 71,
+      "linked": 71,
+      "yield": 1.0
+    },
+    "daylifesims": {
+      "total": 26,
+      "linked": 26,
+      "yield": 1.0
+    },
+    "SimMattically": {
+      "total": 43,
+      "linked": 42,
+      "yield": 0.977
+    },
+    "Twistedcat": {
+      "total": 18,
+      "linked": 15,
+      "yield": 0.833
+    },
+    "CB": {
+      "total": 9,
+      "linked": 8,
+      "yield": 0.889
+    },
+    "Stealthic": {
+      "total": 11,
+      "linked": 11,
+      "yield": 1.0
+    },
+    "MMSIMS": {
+      "total": 46,
+      "linked": 45,
+      "yield": 0.978
+    },
+    "vyxated": {
+      "total": 40,
+      "linked": 34,
+      "yield": 0.85
+    },
+    "Sim": {
+      "total": 27,
+      "linked": 1,
+      "yield": 0.037
+    }
   }
 }
