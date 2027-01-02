@@ -12,7 +12,7 @@ import * as mods from './js/ui/mods.js';
 import * as conn from './js/ui/connections.js';
 import * as db from './js/core/db.js';
 import * as coffre from './js/ui/coffre.js';
-import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart } from './js/ui/cabine.js';
+import { cabine, spin, lock, keep, turn, setMode, setWho, toggleSlot, toCart, setLookCat, lookMore, tryPiece, removePiece, resetLook, downloadSfs } from './js/ui/cabine.js';
 import { paintCart, toggleCart, emptyCart, openCart, copyList } from './js/ui/cart.js';
 import { bindSuggest } from './js/ui/suggest.js';
 import { bindHeader } from './js/ui/header.js';
@@ -389,6 +389,13 @@ const actions = {
   'outfit-mode': (el) => setMode(el.dataset.mode),
   'outfit-slot': (el) => toggleSlot(el.dataset.slot),
   'outfit-cart': () => toCart(),
+  'look-cat': (el) => setLookCat(el.dataset.cat),
+  'look-more': () => lookMore(),
+  'look-wear': (el) => tryPiece(el.dataset.id),
+  'look-off': (el) => removePiece(el.dataset.slot),
+  'look-reset': () => resetLook(),
+  'look-cart': () => toCart(),
+  'look-download': () => downloadSfs(),
   'new-collection': (el) => newCollection(el.dataset.id),
   async 'delete-collection'(el) {
     if (!confirm('Supprimer cette collection ? Les pièces restent dans ton coffre.')) return;
