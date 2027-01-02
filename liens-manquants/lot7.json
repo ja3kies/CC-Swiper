@@ -1,0 +1,125 @@
+{
+    "lot": 7,
+    "branche": "feat/liens-manquants-lot7",
+    "phase1": {
+        "description": "Terminer les fiches restantes de Twistedcat, CB, Stealthic, MMSIMS, vyxated",
+        "prefixes": [
+            "Twistedcat",
+            "CB",
+            "Stealthic",
+            "MMSIMS",
+            "vyxated"
+        ],
+        "liens_ajoutes": 0,
+        "detail": {
+            "Twistedcat": {
+                "total": 39,
+                "linked": 38,
+                "sans_lien": 1,
+                "fichier_sans_lien": "TwistedCat_Calm_Eyebrows_package.package",
+                "note": "Filename mismatch avec Patreon (TwistedCat_Calm_Eyebrows.package vs _package suffix) — impossible de lier"
+            },
+            "CB": {
+                "total": 9,
+                "linked": 9,
+                "sans_lien": 0,
+                "note": "Complet"
+            },
+            "Stealthic": {
+                "total": 11,
+                "linked": 11,
+                "sans_lien": 0,
+                "note": "Complet"
+            },
+            "MMSIMS": {
+                "total": 46,
+                "linked": 46,
+                "sans_lien": 0,
+                "note": "Complet"
+            },
+            "vyxated": {
+                "total": 40,
+                "linked": 40,
+                "sans_lien": 0,
+                "note": "Complet (85% cumule, continue malgre 14% sondage)"
+            }
+        },
+        "fiches_traitees": 0,
+        "notes": "Tous les prefix sont termines sauf Twistedcat (1 fiche non liable). vyxated conserve 85% cumule."
+    },
+    "phase2": {
+        "description": "Sondage sur 6 nouveaux prefixes",
+        "prefixes": [
+            "serenity",
+            "EH",
+            "FS",
+            "orchiona",
+            "BackTrack",
+            "GlamAffair"
+        ],
+        "fiches_par_prefixe": 8,
+        "liens_ajoutes": 16,
+        "resultats": {
+            "serenity": {
+                "fiches_traitees": 8,
+                "liens_ajoutes": 3,
+                "rendement": 0.375,
+                "decision": "a evaluer"
+            },
+            "EH": {
+                "fiches_traitees": 8,
+                "liens_ajoutes": 8,
+                "rendement": 1.0,
+                "decision": "continuer"
+            },
+            "FS": {
+                "fiches_traitees": 8,
+                "liens_ajoutes": 8,
+                "rendement": 1.0,
+                "decision": "continuer"
+            },
+            "orchiona": {
+                "fiches_traitees": 8,
+                "liens_ajoutes": 1,
+                "rendement": 0.125,
+                "decision": "a evaluer"
+            },
+            "BackTrack": {
+                "fiches_traitees": 8,
+                "liens_ajoutes": 0,
+                "rendement": 0.0,
+                "decision": "a evaluer"
+            },
+            "GlamAffair": {
+                "fiches_traitees": 8,
+                "liens_ajoutes": 0,
+                "rendement": 0.0,
+                "decision": "a evaluer"
+            }
+        },
+        "notes": "EH: 8/8 (Patreon EHsims, posts nommes individuellement). FS: 8/8 (Patreon FashionSimsta, posts nommes individuellement). serenity: 3/8 (Patreon serenitycc, posts sandalwood-set-9, new-moon-by-8, nomade-set-15). orchiona: 1/8 (Patreon orchiona_, fiona-hair). BackTrack: 0/8 (Patreon backtrackcc, posts nomment items mais pas filenames exacts). GlamAffair: 0/8 (Patreon VentaStudio, posts nomment items dans sets mais pas filenames exacts)."
+    },
+    "total_liens_lot7": 16,
+    "prefixes_a_garder": [
+        "Twistedcat",
+        "CB",
+        "Stealthic",
+        "MMSIMS",
+        "vyxated",
+        "EH",
+        "FS"
+    ],
+    "prefixes_a_abandonner": [
+        "Sim",
+        "zenskaia",
+        "obscurus",
+        "Sentate",
+        "Live"
+    ],
+    "prefixes_a_evaluer": [
+        "serenity",
+        "orchiona",
+        "BackTrack",
+        "GlamAffair"
+    ]
+}

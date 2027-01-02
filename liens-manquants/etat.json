@@ -1,6 +1,6 @@
 {
   "total_fiches": 5108,
-  "fiches_sans_lien": 1049,
+  "fiches_sans_lien": 1022,
   "creators_sans_lien": 45,
   "creators_avec_page_connue": 23,
   "creators_sans_page_connue": 22,
@@ -203,14 +203,14 @@
       "yield": 0.977
     },
     "Twistedcat": {
-      "total": 18,
-      "linked": 15,
-      "yield": 0.833
+      "total": 39,
+      "linked": 38,
+      "yield": 0.974
     },
     "CB": {
       "total": 9,
-      "linked": 8,
-      "yield": 0.889
+      "linked": 9,
+      "yield": 1.0
     },
     "Stealthic": {
       "total": 11,
@@ -219,18 +219,55 @@
     },
     "MMSIMS": {
       "total": 46,
-      "linked": 45,
-      "yield": 0.978
+      "linked": 46,
+      "yield": 1.0
     },
     "vyxated": {
       "total": 40,
-      "linked": 34,
-      "yield": 0.85
+      "linked": 40,
+      "yield": 1.0
     },
     "Sim": {
       "total": 27,
       "linked": 1,
       "yield": 0.037
+    },
+    "serenity": {
+      "total": 677,
+      "linked": 347,
+      "yield": 0.513
+    },
+    "EH": {
+      "total": 127,
+      "linked": 115,
+      "yield": 0.906
+    },
+    "FS": {
+      "total": 21,
+      "linked": 13,
+      "yield": 0.619
+    },
+    "orchiona": {
+      "total": 35,
+      "linked": 27,
+      "yield": 0.771
+    },
+    "BackTrack": {
+      "total": 23,
+      "linked": 16,
+      "yield": 0.696
+    },
+    "GlamAffair": {
+      "total": 24,
+      "linked": 17,
+      "yield": 0.708
     }
+  },
+  "lot7": {
+    "liens_ajoutes": 16,
+    "phase1_liens": 0,
+    "phase2_liens": 16,
+    "fiches_sans_lien_avant": 1049,
+    "fiches_sans_lien_apres": 1022
   }
 }
