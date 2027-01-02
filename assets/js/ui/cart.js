@@ -3,6 +3,7 @@ import { html, set, $, icon, toast, plural } from './dom.js';
 import { media } from './card.js';
 import { state, link, store } from './state.js';
 import { siteOf } from '../core/sites.js';
+import { sfsLabel, sfsSourceNote } from '../core/sfs.js';
 
 const items = () => [...state.cart].map((id) => state.items.get(id)).filter(Boolean);
 
@@ -20,6 +21,7 @@ export function paintCart() {
       return html`<li><a class="cart-thumb card-media" href="${link({ item: it.id })}" data-close-cart aria-label="Ouvrir la fiche de ${it.title}">${media(it)}</a>
         <div><strong>${it.title}</strong><small>${it.creator || 'Créateur inconnu'}</small><span class="row">
           ${stored ? html`<button type="button" class="btn small primary" data-action="download-stored" data-id="${stored.id}" title="Télécharger depuis mon coffre">${icon('download-01')} Télécharger ce fichier</button>` : ''}
+          ${it.sfs ? html`<a class="btn small${stored ? '' : ' primary'}" href="${it.sfs.url}" target="_blank" rel="noopener noreferrer" data-sfs-id="${it.sfs.id}" title="${sfsSourceNote(it.sfs)}">${icon('download-01')} ${sfsLabel(it.sfs)}</a>` : ''}
           ${it.pages.map((url) => html`<a class="btn small" href="${url}" target="_blank" rel="noopener noreferrer">${icon(siteOf(url).icon)} Télécharger sur ${siteOf(url).name}</a>`)}
           ${!stored && !it.pages.length ? html`<span class="note">Aucune page connue</span>` : ''}</span></div>
         <button type="button" class="site" data-action="cart" data-id="${it.id}" aria-label="Retirer du panier : ${it.title}" title="Retirer du panier">${icon('cancel-01')}</button></li>`;

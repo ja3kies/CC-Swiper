@@ -6,6 +6,7 @@ import { enrichFromCatalog, applyMeta, applyCreatorIdentity } from './entry-enri
 import { creatorSearch, siteOf } from './sites.js';
 import { thumbIdsFor } from './dbpf.js';
 import { kindOf, audienceOf } from './kind.js';
+import { sfsOf } from './sfs.js';
 
 export const norm = (v) => String(v || '').normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
 export const collator = new Intl.Collator('fr-FR', { sensitivity: 'base', numeric: true });
@@ -82,7 +83,7 @@ function blank(id) {
   return { id, title: '', creator: '', category: '', subcategory: '', description: '', filename: '', platform: '',
     pageUrl: '', pages: [], userPages: [], kind: '', pinUrl: '', images: [], thumbIds: [], files: [], links: [], tags: [], status: '', addedAt: '',
     saved: false, source: false, downloaded: false, installed: false, disabled: false, favorite: false, inCatalogue: false,
-    entry: null, note: '', creatorAvatar: '', creatorSource: null };
+    entry: null, note: '', creatorAvatar: '', creatorSource: null, sfs: null };
 }
 
 /* Page illisible : un nom parlant à l’écran, la donnée enregistrée reste « Sans titre ». */
@@ -106,8 +107,9 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
   for (const c of catalog) {
     const it = Object.assign(blank(c.id), {
       title: pageNames.titles?.[c.id] || c.title, creator: c.creator === UNKNOWN ? '' : c.creator,
-      creatorAliases: [...(names.get(creatorKey(c.creator))?.keys() || [])], category: c.category, subcategory: c.subcategory,
-      description: c.description, filename: c.filename, status: c.status, links: c.links || [], inCatalogue: true,
+      creatorAliases: [...new Set([...(names.get(creatorKey(c.creator))?.keys() || []), ...(c.creatorAliases || [])])],
+      category: c.category, subcategory: c.subcategory,
+      description: c.description, filename: c.filename, status: c.status, links: c.links || [], inCatalogue: true, sfs: sfsOf(c),
       pageUrl: cleanUrl(pageOf(c.links)), creatorAvatar: cleanUrl(c.creatorAvatar) || '',
     });
     const own = localImage(c.previewUrl);
@@ -207,7 +209,7 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
     });
     later('kind', () => kindOf(it));
     later('audience', () => audienceOf(it));
-    later('search', () => searchable([it.title, it.filename, it.creator, it.category, it.subcategory, it.description, it.tags.join(' ')].join(' ')));
+    later('search', () => searchable([it.title, it.filename, it.creator, it.creatorAliases?.join(' ') || '', it.category, it.subcategory, it.description, it.tags.join(' ')].join(' ')));
   }
   return items;
 }

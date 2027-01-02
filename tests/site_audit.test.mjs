@@ -368,7 +368,8 @@ test('fiche CC : une action principale, des groupes et le créateur en pleine la
   const d = read('assets/js/ui/detail.js');
   const css = read('assets/styles.css');
   assert.ok(d.includes('class="detail-get"'), 'detail.js : bloc d’action principal absent');
-  assert.ok(d.includes('pageButton(url, !main && i === 0)'), 'detail.js : première page non mise en avant');
+  assert.ok(d.includes('pageButton(url, !main && !sfs && i === 0)'), 'detail.js : la page ne doit pas concurrencer un bouton Télécharger direct');
+  assert.ok(d.includes('sfs-download${main ? \'\' : \' primary\'}'), 'detail.js : bouton Télécharger direct non mis en avant');
   assert.ok(d.includes('class="detail-group"'), 'detail.js : groupes secondaires absents');
   assert.ok(d.includes('class="detail-more"'), 'detail.js : section Du même créateur absente');
   assert.ok(d.includes('class="detail-foot"'), 'detail.js : pied de fiche absent');

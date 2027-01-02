@@ -5,6 +5,7 @@ Préparer une liste de CC à télécharger ou à partager, sans compte.
 
 ## Comportement attendu
 - Panier local dans le navigateur.
+- Bouton « Télécharger » par pièce quand la fiche a un identifiant SFS (archive : le libellé dit ZIP ou RAR).
 - Jusqu'à 3 pages par CC.
 - Liste de liens à partager.
 - Jetons chiffrables par mot de passe (PBKDF2, 600 000 tours, 8 caractères minimum).

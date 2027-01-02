@@ -7,9 +7,11 @@ import { parseLink, safeUrl } from '../core/links.js';
 import { siteOf, webSearch, creatorSearch, tumblrAvatar } from '../core/sites.js';
 import { norm } from '../core/library.js';
 import { track } from '../core/analytics.js';
+import { sfsLabel, sfsSourceNote } from '../core/sfs.js';
 
 const LINK_LABEL = { 'cc-page': 'Page du CC', 'creator-profile': 'Profil du créateur', 'creator-shop': 'Boutique du créateur',
-  'creator-downloads': 'Téléchargements du créateur', 'preview-source': 'Source de l’image', collection: 'Collection d’origine' };
+  'creator-downloads': 'Téléchargements du créateur', 'preview-source': 'Source de l’image', collection: 'Collection d’origine',
+  'sfs-download': 'Téléchargement direct' };
 const external = (url, label, cls = 'quiet') => html`<a class="${cls}" href="${url}" target="_blank" rel="noopener noreferrer">${label} ${icon('external-link')}</a>`;
 
 /* Une épingle sans page : pièces du catalogue dont le titre reprend les mêmes mots. */
@@ -32,10 +34,12 @@ export function detail(it) {
   const modsFiles = it.files.filter((f) => f.root === 'mods' && !f.removed);
   const download = it.files.find((f) => f.root === 'downloads');
   const stored = state.blobs.filter((b) => b.itemId === it.id);
+  const sfs = it.sfs || null;
   const main = stored.length === 1 ? html`<button type="button" class="btn primary" data-action="download-stored" data-id="${stored[0].id}">${icon('download-01')} Télécharger depuis mon coffre</button>`
     : stored.length > 1 ? ''
       : modsFiles[0] && state.handles.has('mods') ? html`<button type="button" class="btn primary" data-action="download-local" data-key="${modsFiles[0].key}">${icon('download-01')} Télécharger depuis mes Mods</button>`
         : !it.installed && download ? html`<button type="button" class="btn primary" data-action="install-download" data-key="${download.key}">${icon('download-01')} Installer dans mes Mods</button>` : '';
+  const sfsButton = sfs ? html`<a class="btn page-btn sfs-download${main ? '' : ' primary'}" href="${sfs.url}" target="_blank" rel="noopener noreferrer" data-sfs-id="${sfs.id}">${icon('download-01')} ${sfsLabel(sfs)}</a><small class="note sfs-source">${sfsSourceNote(sfs)}</small>` : '';
   const profile = it.links.find((l) => l.kind === 'creator-profile')?.url;
   const ownSearch = profile && creatorSearch(profile, it.title);
   const found = suggestions(it);
@@ -56,7 +60,7 @@ export function detail(it) {
       </header>
       ${it.disabled ? html`<p class="warn">Ce CC est désactivé : le jeu ne le charge pas.</p>` : ''}
       <section class="detail-get">
-        <div class="downloads-stack">${main}${it.pages.map((url, i) => pageButton(url, !main && i === 0))}${it.creatorSource ? html`<a class="btn page-btn" href="${it.creatorSource.url}" target="_blank" rel="noopener noreferrer">${it.creatorSource.search ? 'Chercher ce CC chez' : 'Voir la page de'} ${it.creator} ${icon('external-link')}</a>` : ''}</div>
+        <div class="downloads-stack">${sfsButton}${main}${it.pages.map((url, i) => pageButton(url, !main && !sfs && i === 0))}${it.creatorSource ? html`<a class="btn page-btn" href="${it.creatorSource.url}" target="_blank" rel="noopener noreferrer">${it.creatorSource.search ? 'Chercher ce CC chez' : 'Voir la page de'} ${it.creator} ${icon('external-link')}</a>` : ''}</div>
         <div class="row actions">
           <button type="button" class="btn" data-action="favorite" data-id="${it.id}" aria-pressed="${String(!!(it.favorite))}">${icon('heart')} ${it.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button>
           <button type="button" class="btn" data-action="cart" data-id="${it.id}" aria-pressed="${String(!!(state.cart.has(it.id)))}">${icon('cart')} ${state.cart.has(it.id) ? 'Retirer du panier' : 'Ajouter au panier'}</button></div>

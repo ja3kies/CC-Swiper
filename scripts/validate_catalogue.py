@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import unicodedata
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -49,6 +50,39 @@ ID_RE = re.compile(r"^[0-9a-f]{8,32}$")
 CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
 TEXT_LIMITS = {"title": (1, 200), "filename": (1, 255), "creator": (0, 80), "description": (0, 600),
                "category": (1, 60), "subcategory": (0, 60), "previewAlt": (0, 200), "previewCredit": (0, 120)}
+def compact_creator(value):
+    text = unicodedata.normalize("NFKD", str(value or ""))
+    text = "".join(ch for ch in text if not unicodedata.combining(ch)).lower()
+    return re.sub(r"[\W_]+", "", text, flags=re.UNICODE)
+
+
+def spaced_letters(name):
+    """Nom écrit lettre par lettre : « d r e a m g i r l »."""
+    tokens = [token for token in re.split(r"\s+", str(name or "").strip()) if token]
+    return len(tokens) >= 3 and all(len(token) == 1 and token.isalnum() for token in tokens)
+
+
+def creator_name_problems(records):
+    problems = []
+    seen = {}
+    for row in records:
+        creator = row.get("creator", "")
+        if not creator or creator == "Non identifié":
+            continue
+        if spaced_letters(creator):
+            problems.append(f"{row.get('filename')} : nom de créateur avec des lettres espacées ({creator!r})")
+        key = compact_creator(creator)
+        if key and key in seen and seen[key] != creator:
+            problems.append(f"{row.get('filename')} : deux noms de créateur identiques sans espaces ({creator!r} et {seen[key]!r})")
+        elif key:
+            seen[key] = creator
+    return problems
+
+
+name_problems = creator_name_problems(rows)
+if name_problems:
+    raise SystemExit("Noms de créateurs refusés :\n  " + "\n  ".join(name_problems[:20]))
+
 for row in rows:
     if not isinstance(row, dict):
         raise SystemExit("Catalogue record is not an object")
@@ -67,8 +101,17 @@ for row in rows:
             raise SystemExit(f"Caractère de contrôle dans {row['filename']} : {field}")
     if not isinstance(row.get("links", []), list):
         raise SystemExit(f"links doit être une liste : {row['filename']}")
+    aliases = row.get("creatorAliases")
+    if aliases is not None:
+        if not isinstance(aliases, list) or not aliases or len(aliases) > 10:
+            raise SystemExit(f"creatorAliases invalide dans {row['filename']}")
+        for alias in aliases:
+            if not isinstance(alias, str) or not 1 <= len(alias) <= 80 or CONTROL_RE.search(alias):
+                raise SystemExit(f"alias de créateur invalide dans {row['filename']}")
+        if len(set(aliases)) != len(aliases):
+            raise SystemExit(f"alias de créateur en double dans {row['filename']}")
 
-allowed_kinds = {"cc-page", "creator-profile", "preview-source", "creator-shop", "creator-downloads", "collection"}
+allowed_kinds = {"cc-page", "creator-profile", "preview-source", "creator-shop", "creator-downloads", "collection", "sfs-download"}
 # Banned: ccsims.com is not an approved preview source.
 BANNED_HOSTS = {"ccsims.com"}
 # Approved preview image + source hosts: creator-owned pages only.
@@ -115,6 +158,33 @@ for row in rows:
             raise SystemExit(f"Missing or invalid link label in {row['filename']}: {link.get('url')}")
         if host_matches(parsed.hostname, BANNED_HOSTS):
             raise SystemExit(f"Banned source host in {row['filename']}: {parsed.hostname}")
+    sfs = row.get("sfs")
+    sfs_links = [link for link in row.get("links", []) if link.get("kind") == "sfs-download"]
+    if sfs is None:
+        if sfs_links:
+            raise SystemExit(f"Lien sfs-download sans champ sfs : {row['filename']}")
+    else:
+        if not isinstance(sfs, dict):
+            raise SystemExit(f"Champ sfs non objet : {row['filename']}")
+        if set(sfs) - {"id", "source", "url", "archive", "format"}:
+            raise SystemExit(f"Clés sfs inattendues : {row['filename']}")
+        sfs_id = str(sfs.get("id", ""))
+        if not re.match(r"^[1-9][0-9]{0,9}$", sfs_id):
+            raise SystemExit(f"Identifiant SFS invalide : {row['filename']}")
+        if sfs.get("source") not in {"creator", "third-party"}:
+            raise SystemExit(f"Provenance SFS invalide : {row['filename']}")
+        expected_sfs_url = f"https://simfileshare.net/download/{sfs_id}/?dl"
+        if sfs.get("url") != expected_sfs_url:
+            raise SystemExit(f"Adresse SFS inattendue : {row['filename']}")
+        if not isinstance(sfs.get("archive"), bool):
+            raise SystemExit(f"Drapeau archive SFS invalide : {row['filename']}")
+        if sfs["archive"]:
+            if sfs.get("format") not in {"zip", "rar"}:
+                raise SystemExit(f"Format d’archive SFS invalide : {row['filename']}")
+        elif "format" in sfs:
+            raise SystemExit(f"Format présent hors archive : {row['filename']}")
+        if len(sfs_links) != 1 or sfs_links[0].get("url") != expected_sfs_url:
+            raise SystemExit(f"Lien direct SFS absent ou différent : {row['filename']}")
     preview = row.get("previewUrl")
     if preview:
         problem = clean_url_problem(preview)
@@ -187,8 +257,9 @@ for required in (ROOT / "index.html", ASSETS / "app.js", ASSETS / "styles.css", 
         raise SystemExit(f"Missing or empty site asset: {required.relative_to(ROOT)}")
 
 previews = sum(bool(row.get("previewUrl")) for row in rows)
+sfs_records = sum(bool(row.get("sfs")) for row in rows)
 link_records = sum(bool(row.get("links")) for row in rows)
 total_links = sum(len(row.get("links", [])) for row in rows)
 creator_records = sum(any(link.get("kind") == "creator-profile" for link in row.get("links", [])) for row in rows)
 tumblr_records = sum(any(link.get("kind") == "creator-profile" and ".tumblr.com" in link.get("url", "") for link in row.get("links", [])) for row in rows)
-print(f"OK: {len(rows)} records; {previews} public previews; {link_records} records with links; {total_links} links; {creator_records} creator profiles; {tumblr_records} Tumblr destinations.")
+print(f"OK: {len(rows)} records; {previews} public previews; {sfs_records} SFS downloads; {link_records} records with links; {total_links} links; {creator_records} creator profiles; {tumblr_records} Tumblr destinations.")
