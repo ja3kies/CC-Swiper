@@ -92,12 +92,14 @@ function render() {
   }
   const scopeSelect = $('#searchScope');
   if (scopeSelect && path === 'boutique' && !params.source) {
+    const subcats = Array.isArray(params.subcategory) ? params.subcategory : (params.subcategory ? [params.subcategory] : []);
+    const hasPoses = subcats.some((s) => s === 'Poses & animations');
     const scope = params.category === 'Build & Buy' ? 'buildbuy'
-      : params.subcategory && params.subcategory.startsWith('Poses') ? 'poses'
+      : hasPoses ? 'poses'
       : params.category === 'CAS' ? 'cascat' : 'all';
     if (scopeSelect.value !== scope) {
       scopeSelect.value = scope;
-      if (!params.subcategory?.startsWith('Poses')) delete params.subcategory;
+      if (!hasPoses) delete params.subcategory;
       history.replaceState(history.state, '', link({}, 'boutique'));
     }
   }

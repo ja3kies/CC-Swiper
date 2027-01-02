@@ -3,7 +3,7 @@ import { fetchAvatars } from './connections.js';
 import { html, set, $, icon, nf, plural } from './dom.js';
 import { card, grid, empty, media, tint, skeleton } from './card.js';
 import { state, route, link, thumbUrl, shownCount } from './state.js';
-import { query, VIEWS, creators, inVault, collator, norm, pagesOf, STATES, isUserCategory, isUserSubcategory, displayCategory, displaySubcategory, sourcesOfItem, hasOrigLink, SOURCE_VALUES, ORIG_VALUES } from '../core/library.js';
+import { query, VIEWS, creators, inVault, collator, norm, pagesOf, STATES, isUserCategory, isUserSubcategory, isPosesSubcategory, displayCategory, displaySubcategory, sourcesOfItem, hasOrigLink, SOURCE_VALUES, ORIG_VALUES } from '../core/library.js';
 import { discoverModel, trendList, RAYON_LABELS } from '../core/discover.js';
 import { KINDS, AUDIENCES } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
@@ -519,7 +519,11 @@ export const shop = (remote) => ({
     // « Poses » est un sous-rayon CAS : il est valide même sans liste de catégorie.
     if (params.subcategory && params.category) {
       const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory').filter(isUserSubcategory);
-      params.subcategory = asList(params.subcategory).filter((s) => s.startsWith('Poses') || allowed.includes(s));
+      params.subcategory = asList(params.subcategory).filter((s) => isPosesSubcategory(s) || allowed.includes(s));
+    }
+    // Si un sous-rayon demandé n’existe pas dans ce rayon, on l’enlève de l’adresse (comme sur main).
+    if (JSON.stringify(params.subcategory) !== JSON.stringify(p.subcategory)) {
+      history.replaceState(history.state, '', link({ subcategory: params.subcategory, n: '' }, 'boutique'));
     }
     let rows = query(items, params);
     if (params.trend) {

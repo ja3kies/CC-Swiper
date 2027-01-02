@@ -261,9 +261,12 @@ export const hasOrigLink = (it) => (it.links || []).some((l) => l.kind === 'cc-p
 export function query(items, { q = '', category = '', subcategory = '', kind = '', creator = '', state = '', preview = false, who = '', sort = 'curated', source = '', orig = '', creatorKnown = '' } = {}) {
   const words = norm(q).split(/\s+/).filter(Boolean);
   const terms = words.map(matcher);
-  const matchOne = (v, list) => (Array.isArray(list) ? list.includes(v) : (list ? v === list : true));
+  const matchOne = (v, list) => {
+    if (Array.isArray(list)) return list.length === 0 || list.includes(v);
+    return list ? v === list : true;
+  };
   const matchWho = (it, who) => {
-    if (!who) return true;
+    if (!who || (Array.isArray(who) && !who.length)) return true;
     if (Array.isArray(who)) return who.some((a) => (it.audience || []).includes(a));
     return (it.audience || []).includes(who);
   };
