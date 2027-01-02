@@ -1,5 +1,5 @@
 // Connexions : Raindrop, CurseForge, cache du jeu, sauvegarde. Et l’ajout manuel de liens.
-import { html, set, $, icon, toast, plural, nf } from './dom.js';
+import { html, set, $, icon, toast, plural, nf, askConfirm } from './dom.js';
 import { state, changed, link, store } from './state.js';
 import { skeleton } from './card.js';
 import * as db from '../core/db.js';
@@ -454,10 +454,19 @@ export async function disconnect(key) {
 }
 
 export async function clearThumbs() {
-  if (!confirm('Supprimer les vignettes importées du jeu ? Tes fiches, favoris et fichiers restent.')) return;
-  await db.replaceWhere('thumbs', () => true, []);
-  await db.putMany('matches', (await db.getAll('matches')).map((m) => ({ ...m, thumbIds: [] })));
-  await changed();
+  const ok = await askConfirm({
+    title: 'Supprimer les vignettes importées du jeu ?',
+    body: 'Les vignettes importées du jeu seront supprimées. Tes fiches, favoris et fichiers restent. Cette action est définitive.',
+    ok: 'Supprimer les vignettes',
+    cancel: 'Annuler',
+    danger: true,
+    run: async () => {
+      await db.replaceWhere('thumbs', () => true, []);
+      await db.putMany('matches', (await db.getAll('matches')).map((m) => ({ ...m, thumbIds: [] })));
+      await changed();
+    },
+  });
+  if (!ok) return;
   toast('Vignettes supprimées.');
 }
 

@@ -86,52 +86,14 @@ const heroController = createHeroController({
   getConnected: () => state.handles.has('mods') || state.files.length || state.matches.length,
   renderSlide: (picked) => heroSlide(picked),
 });
-/* Les chiffres du hero comptent jusqu’à leur valeur, en échelon, au premier affichage. */
-function countUp(root) {
-  const cells = [...root.querySelectorAll('.discover-stats strong[data-count]')];
-  for (const [i, el] of cells.entries()) {
-    const target = Number(el.dataset.count);
-    if (!Number.isFinite(target) || target <= 0) continue;
-    const start = performance.now() + 540 + i * 90;
-    el.textContent = nf.format(0);
-    const run = (now) => {
-      if (!el.isConnected) return;
-      const t = Math.min(1, Math.max(0, (now - start) / 900));
-      el.textContent = nf.format(Math.round(target * (1 - Math.pow(1 - t, 3))));
-      if (t < 1) requestAnimationFrame(run);
-    };
-    requestAnimationFrame(run);
-  }
-}
+
 
 
 export function nextHero() { heroController.nextHero(); }
 export function prevHero() { heroController.prevHero(); }
 export function currentHeroPicks() { return heroController.currentPicks(); }
 
-/* Les sections apparaissent une fois au défilement ; celles déjà visibles s'affichent tout de suite. */
-let revealObserver = null;
-function bindReveal() {
-  const nodes = [...document.querySelectorAll('#discover .reveal:not(.in)')];
-  if (!nodes.length) return;
-  revealObserver?.disconnect();
-  revealObserver = null;
-  if (noMotion() || typeof IntersectionObserver !== 'function') {
-    for (const n of nodes) n.classList.add('in');
-    return;
-  }
-  revealObserver = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('in');
-      revealObserver?.unobserve(entry.target);
-    }
-  }, { rootMargin: '0px 0px -48px 0px' });
-  for (const n of nodes) {
-    if (n.getBoundingClientRect().top < innerHeight * 0.94) n.classList.add('in');
-    else revealObserver.observe(n);
-  }
-}
+
 
 /* Un fondu sur le bord d'une étagère indique qu'il reste des cartes à voir. */
 function railEdges(rail) {
@@ -233,12 +195,10 @@ export const discover = {
     const hero = $('#discover .discover-hero');
     if (hero && heroController.heroMounted) hero.classList.add('hero-settled');
     else if (hero && firstMount) {
-      if (!noMotion()) countUp($('#discover'));
       // Une fois l’entrée terminée, la loge passe au repos (respiration, sans rejouer l’entrée).
       setTimeout(() => { if (hero.isConnected) hero.classList.add('hero-settled'); }, 1100);
     }
     heroController.heroMounted = true;
-    bindReveal();
     bindRails();
   },
 };
@@ -284,7 +244,7 @@ const creatorPageShell = (p) => html`<p class="back"><a href="#/createurs">Tous 
     <select data-param="sort" id="makerSort" aria-label="Trier">${options([['installed', 'Installés d’abord'], ['title', 'Nom (A → Z)']], p.sort, 'Images d’abord')}</select></div>
   <div id="makerCC"></div>
   <section class="maker-links"><h2>Ses pages</h2><div id="makerLinks"></div>
-    <details class="maker-add"><summary>Ajouter une page ${icon('chevron-down')}</summary>
+    <details class="maker-add"><summary>Ajouter une page</summary>
       <form data-creator-form><label for="makerUrl">Adresse de la page (Patreon, Tumblr…)</label>
         <div class="row"><input id="makerUrl" name="url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" required placeholder="https://…" pattern="https?://.+"><button class="btn primary">Ajouter la page</button></div></form></details></section>`;
 
@@ -447,7 +407,7 @@ export const shop = (remote) => ({
       <div class="shop">
         <aside class="shop-filters" aria-label="Filtres et tri">
           <div class="shop-filter-search"><label class="${isSet('q')}">Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label></div>
-          <details ${filtersOpen || !globalThis.matchMedia?.(NARROW).matches ? 'open' : ''}><summary><h2 class="shop-filters-title">Affiner</h2>${icon('chevron-down')}</summary>
+          <details ${filtersOpen || !globalThis.matchMedia?.(NARROW).matches ? 'open' : ''}><summary><h2 class="shop-filters-title">Affiner</h2></summary>
           <div class="shop-filter-group"><h3>Rayon</h3>
             <label class="${isSet('category')}">Type de contenu<select data-param="category" data-reset="subcategory">${options(facetOptions(items, p, 'category', unique(items, 'category').filter(isUserCategory)), p.category, 'Tous les types de contenu')}</select></label>
             <label class="${isSet('subcategory')}">Plus précis<select data-param="subcategory">${options(facetOptions(items, p, 'subcategory', unique(scoped, 'subcategory').filter(isUserSubcategory)), p.subcategory, 'Tous les styles')}</select></label></div>

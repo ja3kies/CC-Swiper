@@ -1,5 +1,5 @@
 // Panier : la liste de ce qu’on veut télécharger, et le partage d’une liste de liens.
-import { html, set, $, icon, toast, plural } from './dom.js';
+import { html, set, $, icon, toast, plural, askConfirm } from './dom.js';
 import { media } from './card.js';
 import { state, link, store } from './state.js';
 import { siteOf } from '../core/sites.js';
@@ -25,7 +25,7 @@ export function paintCart() {
         <button type="button" class="site" data-action="cart" data-id="${it.id}" aria-label="Retirer du panier : ${it.title}" title="Retirer du panier">${icon('cancel-01')}</button></li>`;
     })}</ul>
     <div class="row cart-actions"><button type="button" class="btn" data-action="copy-list">Copier la liste à partager</button><button type="button" class="btn danger" data-action="empty-cart">Vider le panier</button></div>`
-    : html`<p>Ton panier est vide. Touche l’icône panier d’une pièce.</p>`);
+    : html`<div class="empty"><h2>Ton panier est vide</h2><p>Choisis une pièce dans la boutique, puis ajoute-la avec l’icône panier.</p><div class="row"><a class="btn primary" href="#/boutique" data-close-cart>Voir la boutique</a></div></div>`);
 }
 export async function toggleCart(id) {
   const added = await store.toggleCart(id);
@@ -34,8 +34,15 @@ export async function toggleCart(id) {
 }
 export async function emptyCart() {
   if (!state.cart.size) return;
-  if (!confirm('Vider le panier ? Les pièces restent dans le coffre.')) return;
-  await store.emptyCart();
+  const ok = await askConfirm({
+    title: 'Vider le panier ?',
+    body: 'Les pièces seront retirées du panier. Les pièces restent dans le coffre.',
+    ok: 'Vider le panier',
+    cancel: 'Annuler',
+    danger: true,
+    run: () => store.emptyCart(),
+  });
+  if (!ok) return;
   toast('Panier vidé.');
 }
 export function openCart() { $('#cartDialog').showModal(); paintCart(); }
@@ -45,5 +52,5 @@ export async function copyList(collectionId) {
   const collection = state.collections.find((c) => c.id === collectionId);
   const list = collection ? collection.itemIds.map((id) => state.items.get(id)).filter(Boolean) : items();
   const text = [collection?.name || 'Ma liste Oobega', ...list.map((i) => `- ${i.title}${i.creator ? ` (${i.creator})` : ''} : ${i.pages[0] || 'page inconnue'}`)].join('\n');
-  try { await navigator.clipboard.writeText(text); toast('Liste copiée dans le presse-papiers.'); } catch { toast('Copie refusée par le navigateur.'); }
+  try { await navigator.clipboard.writeText(text); toast('Liste copiée dans le presse-papiers.'); } catch { toast('Copie refusée par le navigateur. Sélectionne la liste et copie-la manuellement.'); }
 }

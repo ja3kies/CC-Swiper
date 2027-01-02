@@ -20,7 +20,7 @@ const loadSearch = () => {
   if (searchPromise) return searchPromise;
   searchPromise = new Promise((resolve) => {
     const build = (Ctor) => {
-      fetch('./assets/search-index.json', { cache: 'no-store' })
+      fetch('./assets/search-index.json', { signal: AbortSignal.timeout(15000) })
         .then((res) => { if (!res.ok) throw new Error(`index : ${res.status}`); return res.json(); })
         .then((data) => {
           const ms = new Ctor({

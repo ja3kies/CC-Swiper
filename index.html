@@ -129,7 +129,7 @@
   </footer>
 
   <dialog id="detailDialog" class="sheet" aria-labelledby="detailTitle">
-    <button type="button" class="close" data-close aria-label="Fermer la fiche"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
+    <button type="button" class="close" data-close aria-label="Fermer la fiche" title="Fermer la fiche"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
     <div id="detailBody"></div>
   </dialog>
   <dialog id="linkDialog" class="small-dialog" aria-labelledby="linkTitle">
@@ -178,12 +178,24 @@
     </form>
   </dialog>
   <dialog id="cartDialog" class="small-dialog cart-dialog" aria-labelledby="cartTitle">
-    <button type="button" class="close" data-close aria-label="Fermer le panier"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
+    <button type="button" class="close" data-close aria-label="Fermer le panier" title="Fermer le panier"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
     <h2 id="cartTitle">Mon panier</h2><div id="cartBody"></div>
   </dialog>
   <dialog id="remoteDialog" class="small-dialog remote-dialog" aria-labelledby="remoteTitle">
-    <button type="button" class="close" data-close aria-label="Fermer"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
+    <button type="button" class="close" data-close aria-label="Fermer" title="Fermer"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
     <div id="remoteBody"></div>
+  </dialog>
+
+  <dialog id="confirmDialog" class="small-dialog" aria-labelledby="confirmTitle">
+    <form method="dialog" id="confirmForm">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmBody" class="note"></p>
+      <p id="confirmStatus" class="note" role="status" aria-live="polite"></p>
+      <div class="row end">
+        <button type="button" class="btn" id="confirmCancel" value="cancel">Annuler</button>
+        <button type="submit" class="btn danger" id="confirmOk" value="ok">Confirmer</button>
+      </div>
+    </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">

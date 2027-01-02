@@ -3,7 +3,7 @@ import { openCreator, addCreatorLink, removeCreatorLink, renameCreator, reviewId
 import { shareView, toggleShareKind, confirmShare } from './js/ui/share.js';
 import { sharedLinkFromSearch } from './js/core/share.js';
 import { nextHero, prevHero, PAGE } from './js/ui/views.js';
-import { html, set, $, toast, policy } from './js/ui/dom.js';
+import { html, set, $, toast, policy, askConfirm } from './js/ui/dom.js';
 import { state, reload, route, link, go, changed, store } from './js/ui/state.js';
 import { discover, shop, creatorsView, vault } from './js/ui/views.js';
 import { remote, saveRemote, previewRemote } from './js/ui/remote.js';
@@ -336,10 +336,20 @@ const actions = {
   'outfit-cart': () => toCart(),
   'new-collection': (el) => newCollection(el.dataset.id),
   async 'delete-collection'(el) {
-    if (!confirm('Supprimer cette collection ? Les pièces restent dans ton coffre.')) return;
-    await db.del('collections', el.dataset.id);
-    history.replaceState(null, '', '#/vault');
-    await changed();
+    const name = state.collections.find((x) => x.id === el.dataset.id)?.name || 'cette collection';
+    const ok = await askConfirm({
+      title: `Supprimer la collection « ${name} » ?`,
+      body: 'La collection sera supprimée. Les pièces restent dans ton coffre. Cette action est définitive.',
+      ok: 'Supprimer la collection',
+      cancel: 'Annuler',
+      danger: true,
+      run: async () => {
+        await db.del('collections', el.dataset.id);
+        history.replaceState(null, '', '#/vault');
+        await changed();
+      },
+    });
+    if (!ok) return;
     toast('Collection supprimée.');
   },
   async 'toggle-collection'(el) {
@@ -353,10 +363,19 @@ const actions = {
     toast(added ? `Pièce ajoutée à « ${c.name} ».` : `Pièce retirée de « ${c.name} ».`);
   },
   async 'delete-entry'(el) {
-    if (!confirm('Supprimer ce lien de ton coffre ? Aucun fichier n’est touché.')) return;
-    await conn.deleteEntry(el.dataset.id);
-    history.replaceState(null, '', link({ item: '' }));
-    await changed();
+    const ok = await askConfirm({
+      title: 'Supprimer ce lien du coffre ?',
+      body: 'Le lien sera retiré du coffre. Aucun fichier n’est touché. Cette action est définitive.',
+      ok: 'Supprimer le lien',
+      cancel: 'Annuler',
+      danger: true,
+      run: async () => {
+        await conn.deleteEntry(el.dataset.id);
+        history.replaceState(null, '', link({ item: '' }));
+        await changed();
+      },
+    });
+    if (!ok) return;
     toast('Lien supprimé du coffre.');
   },
   gallery(el) {
@@ -405,9 +424,18 @@ const actions = {
   lock: (el) => lock(el.dataset.slot),
   'keep-outfit': () => keep(),
   async wipe() {
-    if (!confirm('Effacer toutes les données d’Oobega dans ce navigateur, y compris le coffre de fichiers ?')) return;
-    await db.wipe();
-    location.hash = '';
+    const ok = await askConfirm({
+      title: 'Effacer toutes les données d’Oobega ?',
+      body: 'Toutes les données d’Oobega dans ce navigateur seront effacées, y compris le coffre de fichiers. Cette action est définitive.',
+      ok: 'Effacer toutes les données',
+      cancel: 'Annuler',
+      danger: true,
+      run: async () => {
+        await db.wipe();
+        location.hash = '';
+      },
+    });
+    if (!ok) return;
     location.reload();
   },
 };
