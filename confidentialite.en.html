@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#170B42">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Privacy on Oobega: what stays on your device, what goes over the network, and what hosts can see.">
+  <title>Privacy · Oobega</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <script src="./assets/theme.js"></script>
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="./"><img src="./assets/brand/oobega-mark.svg" alt="" width="44" height="44">Oobega</a>
+  </header>
+  <main class="legal">
+    <p><a href="./">← Back to the site</a> · <a href="./confidentialite.html" lang="fr">Français</a></p>
+    <h1>Privacy</h1>
+    <p>Oobega has no account, no cookie, and no server that keeps your personal data. The site is made of static files.</p>
+    <p>Last updated: 2 January 2027.</p>
+
+    <h2>What stays on your device</h2>
+    <p>This data stays in your browser (IndexedDB and local storage). Oobega does not send it:</p>
+    <ul>
+      <li>your vault: added links, notes, favourites, collections, cart;</li>
+      <li>files you add, thumbnails, and scans of your Mods folder;</li>
+      <li>your display and sort settings;</li>
+      <li>tokens you enter (CurseForge, Nexus Mods, Raindrop). Saving is not possible without a password. Tokens are encrypted in your browser (AES-GCM, key derived from the password with PBKDF2). The password is kept in memory only during the session. Tokens are never sent to Oobega or its host; they go only to the API of the service you use.</li>
+    </ul>
+    <p>The “Erase my data” button in Connections removes this data from this browser.</p>
+
+    <h2>What goes over the network</h2>
+    <ul>
+      <li><strong>Images and previews.</strong> Most previews are stored on the site (<code>assets/previews</code> folder). Others load from the source sites (for example Tumblr or Wix). Those sites receive your request, as when you open their page.</li>
+      <li><strong>Reading link pages.</strong> To find the name, creator, and image, Oobega reads the page of links you paste or import. With the Oobega relay (Cloudflare, <code>/api/meta</code>), only that relay receives the requested address, and only for allowed creator pages. Without the relay, the site may use public readers (AllOrigins, CodeTabs, Microlink), which may see the address or change the response. Do not import private addresses.</li>
+      <li><strong>Platform APIs.</strong> When you start an action from Connections or Shop, your browser calls the API directly: Raindrop (<code>api.raindrop.io</code>), CurseForge (<code>api.curseforge.com</code>), or Nexus Mods (<code>api.nexusmods.com</code>), with your key if you saved it.</li>
+      <li><strong>Hosting.</strong> The site is served by GitHub Pages and by Cloudflare (<code>oobega.ja3kies.workers.dev</code>). Like any host, they receive page requests and may keep technical logs, including the IP address, under their own rules.</li>
+    </ul>
+
+    <h2>Audience measurement</h2>
+    <p>Oobega counts aggregated views, with no cookie and no tracker. Only these fields are sent to the relay (<code>/api/event</code>): event name (page view, search, item opened, favourite, error), page name (discover, shop, cabin, creators, vault, mods, connections, item, other), and display language (fr, en, es, ko, ru, zh, or other). No search text, no item ID, and no IP address are put in these counters.</p>
+    <p>The Cloudflare relay uses your IP address only to limit too many requests. It does not add it to the counters. Counters are stored in Cloudflare Analytics Engine. Cloudflare keeps these counters according to its configuration; Oobega does not set a retention period.</p>
+    <p>If your browser asks not to be tracked, or turns on Global Privacy Control (GPC), nothing is sent. The “Erase my data” button does not affect these counters, because they are not linked to you.</p>
+
+    <h2>Browser extension</h2>
+    <p>The extension reads the page you ask it to analyse, when you click in its panel. It sends the result to the site to fill the add form. Nothing is added without your confirmation.</p>
+
+    <h2>Contact</h2>
+    <p>Question, error, or request: <a href="https://github.com/ja3kies/Oobega/issues" target="_blank" rel="noopener noreferrer">github.com/ja3kies/Oobega/issues</a> or the <a href="./signaler.en.html">Takedown and reporting</a> page.</p>
+  </main>
+  <footer class="footer"><p>Creations belong to their creators. Oobega is a free project, not linked to Electronic Arts. · <a href="./confidentialite.html" lang="fr">Confidentialité (FR)</a></p></footer>
+</body>
+</html>

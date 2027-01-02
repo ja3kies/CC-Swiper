@@ -20,7 +20,7 @@ Posture : attaquant qui contrôle un lien, une sauvegarde, une archive, un nom d
 ### Reste ouvert
 
 - **Origine partagée.** Tous les sites `ja3kies.github.io/*` partagent le même stockage : une page d’un autre de tes dépôts (ou une faille dedans) peut lire les jetons, le coffre et l’accès au dossier Mods d’Oobega. Remède : un nom de domaine réservé à Oobega.
-- Les jetons sont stockés en clair dans le navigateur ; une extension peut les lire.
+- Les jetons sont chiffrés dans le navigateur avec un mot de passe (obligatoire pour les enregistrer). Le mot de passe reste en mémoire pendant la session ; une extension du navigateur peut lire les données du navigateur.
 - Une image distante (couverture d’un favori) révèle ton adresse IP à son hébergeur.
 
 ### Vitesse

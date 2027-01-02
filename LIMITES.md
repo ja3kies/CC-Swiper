@@ -4,7 +4,7 @@ Décisions et chiffres du dépôt au 31/12/2026. Chaque ligne dit la limite, pas
 
 ## Accepté
 
-- Catalogue public de 5 084 fiches, en 6 fichiers `assets/catalogue-01..06.ndjson`, avec manifeste et empreinte SHA-256.
+- Catalogue public de 5 108 fiches, en 6 fichiers `assets/catalogue-01..06.ndjson`, avec manifeste et empreinte SHA-256.
 - Coffre local dans le navigateur (IndexedDB) : favoris, liens, collections, notes, copies de fichiers.
 - Aperçus hébergés localement : images réduites à 640 px, en WebP dans `assets/previews/`, créditées, avec lien vers la source. Les sites qui bloquent (Wix, Patreon) restent en image distante.
 - Interface en français et en anglais (langue du navigateur, choix manuel, `?lang=en`).
@@ -33,7 +33,7 @@ Décisions et chiffres du dépôt au 31/12/2026. Chaque ligne dit la limite, pas
 
 | Élément | Budget | Source |
 | --- | --- | --- |
-| Catalogue | 6 morceaux NDJSON, 5 084 fiches, manifeste + SHA-256 vérifiés en CI | `README.md`, `validate_catalogue.py` |
+| Catalogue | 6 morceaux NDJSON, 5 108 fiches, manifeste + SHA-256 vérifiés en CI | `README.md`, `validate_catalogue.py` |
 | Aperçus en cache | 640 px de large, WebP, environ 230 images pour 4,5 Mo | `scripts/cache_previews.py` |
 | Coffre local | 200 Mo | `docs/SECURITE.md` |
 | Archive ZIP lue | 1 Go décompressé max (arrêt à la taille annoncée) | `docs/SECURITE.md` |
