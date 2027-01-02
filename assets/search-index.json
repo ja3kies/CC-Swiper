@@ -35193,29 +35193,29 @@
     {
       "id": "cbe658d267e8b7",
       "title": "Serenity am DiegoNecklaceV2",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_am_DiegoNecklaceV2.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "2802f49148cd0b",
       "title": "Serenity am EvaEarrings",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_am_EvaEarrings.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "7e2eed8c902068",
       "title": "Serenity am EvaNecklace",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_am_EvaNecklace.package",
@@ -35237,23 +35237,23 @@
     {
       "id": "f78103f4f0355c",
       "title": "Serenity am FrankiePants",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_am_FrankiePants.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "492690f834ebd5",
       "title": "Serenity am FrankieTop",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_am_FrankieTop.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -35303,34 +35303,34 @@
     {
       "id": "37f893009fa238",
       "title": "Serenity am KeeperBoxerShorts",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_am_KeeperBoxerShorts.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "7d6db366c61622",
       "title": "Serenity am LucasBlazer",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements · haut",
       "filename": "serenity_am_LucasBlazer.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "a1886bd20917da",
       "title": "Serenity am LucasPants",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_am_LucasPants.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -35369,34 +35369,34 @@
     {
       "id": "69769a9f18c264",
       "title": "Serenity am MiguelTop",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_am_MiguelTop.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "4840de84b2624a",
       "title": "Serenity am MiguelTopV2",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_am_MiguelTopV2.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "1985eb0e856f38",
       "title": "Serenity am OversizedCargos",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements · bas",
       "filename": "serenity_am_OversizedCargos.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -56489,7 +56489,7 @@
     },
     {
       "name": "Non identifié",
-      "count": 2748
+      "count": 2737
     },
     {
       "name": "Northern Siberia Winds",
@@ -56597,7 +56597,7 @@
     },
     {
       "name": "Serenity-cc",
-      "count": 63
+      "count": 74
     },
     {
       "name": "Simmerxo",
