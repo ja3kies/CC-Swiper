@@ -34,6 +34,8 @@ jobs:
           fi
       - name: Lire les compteurs
         if: steps.secrets.outputs.ok == 'true'
+        env:
+          DAYS: ${{ inputs.days || '7' }}
         run: |
           set -o pipefail
-          python3 scripts/analytics_report.py --days "${{ inputs.days || '7' }}" --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 scripts/analytics_report.py --days "$DAYS" --markdown | tee -a "$GITHUB_STEP_SUMMARY"

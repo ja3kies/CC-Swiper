@@ -280,6 +280,50 @@ function newCollection(itemId) {
   dialog.showModal();
 }
 
+/* Boîte de dialogue commune : mot de passe pour chiffrer, migrer ou déverrouiller les jetons. */
+const SECRET_PROMPTS = {
+  create: { title: 'Choisir un mot de passe', label: 'Nouveau mot de passe (8 caractères minimum)', button: 'Chiffrer mes jetons', note: 'Choisis un mot de passe avant d’enregistrer un jeton ou une clé.', autocomplete: 'new-password' },
+  migrate: { title: 'Chiffrer tes jetons en clair', label: 'Nouveau mot de passe (8 caractères minimum)', button: 'Chiffrer mes jetons', note: 'Des jetons sont enregistrés en clair. Choisis un mot de passe pour les chiffrer maintenant.', autocomplete: 'new-password' },
+  unlock: { title: 'Déverrouiller tes jetons', label: 'Mot de passe', button: 'Déverrouiller', note: 'Entre ton mot de passe pour utiliser tes jetons. Il n’est enregistré nulle part.', autocomplete: 'current-password' },
+};
+let secretPromptPending = null;
+function promptSecret(mode) {
+  if (secretPromptPending) return secretPromptPending;
+  secretPromptPending = new Promise((resolve, reject) => {
+    const dialog = $('#secretDialog'), form = $('#secretForm'), input = $('#secretPassword'), error = $('#secretError');
+    const text = SECRET_PROMPTS[mode] || SECRET_PROMPTS.create;
+    $('#secretTitle').textContent = text.title;
+    $('#secretLabel').textContent = text.label;
+    $('#secretNote').textContent = text.note;
+    $('#secretSubmit').textContent = text.button;
+    input.autocomplete = text.autocomplete;
+    input.value = '';
+    error.hidden = true;
+    error.textContent = '';
+    let sent = false;
+    const finish = (value) => {
+      form.onsubmit = null;
+      dialog.removeEventListener('close', onClose);
+      secretPromptPending = null;
+      if (value == null) reject(new Error('Mot de passe non saisi.'));
+      else resolve(value);
+    };
+    const onClose = () => finish(sent ? input.value : null);
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const secret = input.value;
+      if (secret.length < 8) { error.textContent = '8 caractères au minimum.'; error.hidden = false; return; }
+      sent = true;
+      dialog.close();
+    };
+    dialog.addEventListener('close', onClose, { once: true });
+    dialog.showModal();
+    input.focus();
+  });
+  return secretPromptPending;
+}
+secrets.setPasswordPrompt(promptSecret);
+
 const actions = {
   favorite: (el) => { trackFavorite(); return toggleFavorite(el.dataset.id); },
   more: (el) => go({ n: el.dataset.n }, undefined, true),
@@ -618,6 +662,7 @@ function bindEvents() {
     if (form.matches('[data-token]')) {
       const value = new FormData(form).get('token').trim();
       try {
+        await secrets.ensureUnlocked();
         if (form.dataset.token === 'raindropToken') await conn.loadRaindropCollections(value);
         await secrets.set(form.dataset.token, value);
         document.activeElement.blur();
@@ -794,7 +839,7 @@ async function start() {
         await db.openDB();
         // Ancienne version : clé CurseForge sous un autre nom, résultats mis en cache (interdit par CurseForge).
         const oldKey = await db.pref('curseforgeApiKey', '');
-        if (oldKey) await db.setPref('curseforgeKey', oldKey);
+        if (oldKey && !(await db.pref('curseforgeKey', ''))) await db.setPref('curseforgeKey', oldKey);
         await db.del('prefs', 'curseforgeApiKey');
         await db.del('prefs', 'curseforgeItems');
       })(),
@@ -806,6 +851,8 @@ async function start() {
     await reload();
     bindEvents();
     render();
+    // Jeton en clair trouvé au chargement : demander le mot de passe pour le chiffrer et effacer l’ancienne valeur.
+    secrets.status().then((st) => { if (st.plain.length) secrets.ensureUnlocked().catch(() => {}); }).catch(() => {});
     conn.enrichPending().catch((e) => console.warn(e));
     if ('serviceWorker' in navigator) {
       const sw = navigator.serviceWorker;
