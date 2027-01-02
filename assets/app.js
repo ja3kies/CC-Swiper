@@ -419,6 +419,7 @@ async function onFiles(input) {
     if (kind === 'coffre') await coffre.add(input.dataset.item, files[0]);
     if (kind === 'install') await mods.installFiles(files);
     if (kind === 'readonly') await mods.scanReadOnly(files);
+    if (kind === 'inventory') await mods.importInventory(files);
     if (kind === 'cache') {
       const status = () => $('#cacheStatus');
       const { count, skipped } = await conn.importCache(files[0], (d, t) => { if (status()) status().textContent = `Lecture des vignettes : ${d} sur ${t}`; });
@@ -552,6 +553,7 @@ function bindEvents() {
     e.preventDefault();
     if (form.id === 'linkForm') return conn.submitLink(form);
     if (form.matches('[data-creator-form]')) return addCreatorLink(form);
+    if (form.matches('[data-mod-inventory-form]')) return mods.importInventory(new FormData(form).get('names') || '');
     if (form.matches('[data-rename-form]')) {
       const old = form.dataset.name, next = new FormData(form).get('name');
       $('#creatorDialog').close();
@@ -600,7 +602,10 @@ function bindEvents() {
     document.addEventListener(type, (e) => {
       if (!e.dataTransfer?.types.includes('Files')) return;
       e.preventDefault();
-      if (type === 'drop' && e.target.closest('[data-drop]')) mods.installFiles([...e.dataTransfer.files]);
+      if (type === 'drop') {
+        if (e.target.closest('[data-inventory-drop]')) mods.importInventory([...e.dataTransfer.files]);
+        else if (e.target.closest('[data-drop]')) mods.installFiles([...e.dataTransfer.files]);
+      }
     });
   }
   // Les aperçus de créateurs ne se chargent qu’au premier survol ou focus de la vignette.
