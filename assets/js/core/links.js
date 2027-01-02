@@ -422,6 +422,71 @@ export function normalizeCreatorName(value) {
   return String(value || '').normalize('NFKC').normalize('NFD').replace(/\p{M}/gu, '')
     .toLowerCase().replace(/^@/, '').replace(CREATOR_SUFFIX, '').replace(/[^\p{L}\p{N}]+/gu, '').trim();
 }
+/* Nom d’affichage lu sur une page de créateur : nom du profil ou titre nettoyé de la décoration du site.
+   Sans nom écrit sur la page, on ne déduit rien de l’adresse. */
+export function creatorPageProfile(meta, currentName = '') {
+  const avatar = safeUrl(meta?.creatorAvatar) || safeUrl(meta?.cover) || '';
+  const names = [];
+  if (meta && Object.prototype.hasOwnProperty.call(meta, 'displayName')) {
+    const clean = cleanTitle(String(meta.displayName ?? '').replace(/\s+/g, ' ').trim());
+    if (clean && !/^sans titre$/i.test(clean)) names.push(clean.slice(0, 80));
+  } else {
+    const title = cleanTitle(String(meta?.title ?? '').replace(/\s+/g, ' ').trim());
+    if (title && !/^sans titre$/i.test(title)) names.push(title.slice(0, 80));
+    const author = cleanTitle(String(meta?.creator ?? '').replace(/^@+/, '').replace(/\s+/g, ' ').trim());
+    if (author) names.push(author.slice(0, 80));
+  }
+  const key = normalizeCreatorName(currentName);
+  const same = key ? names.find((name) => normalizeCreatorName(name) === key) : '';
+  return { avatar, name: same || names[0] || '' };
+}
+
+/* Décision complète après lecture de la page d’un créateur : photo à adopter, graphie à corriger ou à proposer.
+   Une photo locale qui ne vient pas d’un site connu est un choix de la personne : on n’y touche pas. */
+export function creatorPageUpdate({ currentName = '', meta = null, localAvatar = '', catalogAvatar = '', siteAvatars = [], profileUrl = '', now = Date.now() } = {}) {
+  const profile = creatorPageProfile(meta, currentName);
+  const local = safeUrl(localAvatar);
+  const catalog = safeUrl(catalogAvatar);
+  const incoming = profile.avatar;
+  let avatar = local || catalog;
+  let avatarChanged = false;
+  if (incoming) {
+    if (local) {
+      const fromSite = local === catalog || local === avatarForProfile(profileUrl)
+        || siteAvatars.some((url) => safeUrl(url) === local);
+      if (local === incoming) avatar = local;
+      else if (fromSite) { avatar = incoming; avatarChanged = true; }
+      else avatar = local;
+    } else if (catalog !== incoming) {
+      avatar = incoming;
+      avatarChanged = true;
+    } else {
+      avatar = catalog;
+    }
+  }
+  const oldKey = normalizeCreatorName(currentName);
+  const newKey = normalizeCreatorName(profile.name);
+  let renameTo = '';
+  let review = null;
+  if (profile.name && profile.name !== currentName) {
+    if (oldKey && newKey && oldKey === newKey) renameTo = profile.name;
+    else {
+      review = {
+        id: `creator-name:${oldKey || currentName}`,
+        type: 'creator-name',
+        title: currentName,
+        creator: currentName,
+        createdAt: now,
+        status: 'pending',
+        identityStatus: 'name-mismatch',
+        suggestions: [{ creator: profile.name, creatorPage: creatorProfileUrl(profileUrl, true) || safeUrl(profileUrl) || '', score: 0, reasons: ['nom-different-sur-la-page'] }],
+        duplicates: [],
+      };
+    }
+  }
+  return { avatar, avatarChanged, proposedName: profile.name, renameTo, review, changed: avatarChanged || !!renameTo };
+}
+
 export function creatorNameAliases(value) {
   const raw = String(value || '').trim();
   const normalized = normalizeCreatorName(raw);
