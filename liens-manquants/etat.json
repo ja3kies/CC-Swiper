@@ -1,6 +1,6 @@
 {
   "total_fiches": 5108,
-  "fiches_sans_lien": 983,
+  "fiches_sans_lien": 959,
   "creators_sans_lien": 45,
   "creators_avec_page_connue": 23,
   "creators_sans_page_connue": 22,
@@ -234,8 +234,8 @@
     },
     "serenity": {
       "total": 677,
-      "linked": 360,
-      "yield": 0.532
+      "linked": 384,
+      "yield": 0.567
     },
     "EH": {
       "total": 127,
@@ -280,6 +280,20 @@
   },
   "prefixes_abandonnes": {
     "BackTrack": "Posts Patreon nomment les items mais pas les filenames exacts. Pas de preuve suffisante.",
-    "GlamAffair": "Posts Patreon nomment les items dans des sets mais pas les filenames exacts. Pas de preuve suffisante."
+    "GlamAffair": "Posts Patreon nomment les items dans des sets mais pas les filenames exacts. Pas de preuve suffisante.",
+    "Daft": "Patreon posts verrouillés, filenames ne correspondent pas exactement.",
+    "Klimter": "Filenames différents entre Patreon et catalogue.",
+    "richierichiet": "Aucun post Patreon/Tumblr trouvé nommant les filenames exacts.",
+    "[WS]": "Créateur inconnu, aucune source prouvée.",
+    "Fank": "Aucun post Patreon/Tumblr trouvé nommant les filenames exacts.",
+    "NNS": "Aucun post Patreon/Tumblr trouvé nommant les filenames exacts."
+  },
+  "lot9": {
+    "liens_ajoutes": 24,
+    "phase1_liens": 24,
+    "phase2_liens": 0,
+    "phase3_liens": 0,
+    "fiches_sans_lien_avant": 983,
+    "fiches_sans_lien_apres": 959
   }
 }

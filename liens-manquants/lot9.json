@@ -1,0 +1,108 @@
+{
+    "lot": 9,
+    "branche": "feat/liens-manquants-lot9",
+    "phase1": {
+        "description": "serenity: 80 fiches (deux tranches de 40)",
+        "prefixes": ["serenity"],
+        "liens_ajoutes": 24,
+        "detail": {
+            "serenity": {
+                "total": 677,
+                "linked": 384,
+                "sans_lien": 293,
+                "rendement_lot8": 0.325,
+                "rendement_lot9": 0.3,
+                "notes": "24 nouveaux liens ajoutés (Barbie set 7, Birthstone 5, Apricot 7, Pompom 4, Canela 1, Vanilla 2, Daisy 2, Cherry 1). Rendement lot9 tranche: 24/80 ≈ 0.3. Cumulé: 384/677 = 56.7%."
+            }
+        },
+        "fiches_traitees": 80,
+        "notes": "Deux tranches de 40 sondées. Rendement ≈ 30% (> 20% seuil). Continuer."
+    },
+    "phase2": {
+        "description": "EH: laisser les 2 fiches SisterLOCS tranquilles (refusées)",
+        "prefixes": ["EH"],
+        "liens_ajoutes": 0,
+        "notes": "EH reste à 125/127 (98.4%). Les 2 fiches SisterLOCS restent sans lien (refusées)."
+    },
+    "phase3": {
+        "description": "Sondage: 6 préfixes non encore tranchés, 8 fiches chacun",
+        "prefixes": ["Daft", "Klimter", "richierichiet", "[WS]", "Fank", "NNS"],
+        "fiches_par_prefixe": 8,
+        "liens_ajoutes": 0,
+        "resultats": {
+            "Daft": {
+                "fiches": 6,
+                "liens": 0,
+                "rendement": 0.0,
+                "decision": "abandonner",
+                "notes": "Patreon DaftVu: posts verrouillés, filenames ne correspondent pas exactement (Daft - Hermes Constance Gold_CAS Items.package vs Daft_HermesConstance.package)."
+            },
+            "Klimter": {
+                "fiches": 6,
+                "liens": 0,
+                "rendement": 0.0,
+                "decision": "abandonner",
+                "notes": "Patreon klimter: filenames différents (Klimter_OddTraits_Anxious.package vs Klimter_AnxiousTrait.package). Pas de correspondance exacte."
+            },
+            "richierichiet": {
+                "fiches": 6,
+                "liens": 0,
+                "rendement": 0.0,
+                "decision": "abandonner",
+                "notes": "Aucun post Patreon/Tumblr trouvé nommant les filenames exacts."
+            },
+            "[WS]": {
+                "fiches": 6,
+                "liens": 0,
+                "rendement": 0.0,
+                "decision": "abandonner",
+                "notes": "Créateur WS inconnu. Aucune source prouvée trouvée."
+            },
+            "Fank": {
+                "fiches": 5,
+                "liens": 0,
+                "rendement": 0.0,
+                "decision": "abandonner",
+                "notes": "Aucun post Patreon/Tumblr trouvé nommant les filenames exacts."
+            },
+            "NNS": {
+                "fiches": 5,
+                "liens": 0,
+                "rendement": 0.0,
+                "decision": "abandonner",
+                "notes": "Aucun post Patreon/Tumblr trouvé nommant les filenames exacts."
+            }
+        },
+        "notes": "Sondage 6 préfixes. Tous à 0% de rendement. Décision: abandonner les 6."
+    },
+    "total_liens_lot9": 24,
+    "fiches_sans_lien_avant": 983,
+    "fiches_sans_lien_apres": 959,
+    "prefixes_a_garder": [
+        "serenity",
+        "Twistedcat",
+        "CB",
+        "Stealthic",
+        "MMSIMS",
+        "vyxated",
+        "EH",
+        "FS",
+        "orchiona"
+    ],
+    "prefixes_a_abandonner": [
+        "Sim",
+        "vyxated",
+        "Live",
+        "zenskaia",
+        "obscurus",
+        "Sentate",
+        "BackTrack",
+        "GlamAffair",
+        "Daft",
+        "Klimter",
+        "richierichiet",
+        "[WS]",
+        "Fank",
+        "NNS"
+    ]
+}

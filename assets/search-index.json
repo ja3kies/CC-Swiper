@@ -35715,7 +35715,7 @@
       "kit": "Vêtements",
       "filename": "serenity_AspenLeggings.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -35726,7 +35726,7 @@
       "kit": "Vêtements",
       "filename": "serenity_AspenLeggings_Tights.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -35737,7 +35737,7 @@
       "kit": "Vêtements",
       "filename": "serenity_AspenTop.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36001,7 +36001,7 @@
       "kit": "Vêtements",
       "filename": "serenity_BarbieDress.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36012,7 +36012,7 @@
       "kit": "Vêtements",
       "filename": "serenity_BarbieFluffySweater.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36023,7 +36023,7 @@
       "kit": "Chaussures",
       "filename": "serenity_BarbieLoaferPumps.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36034,7 +36034,7 @@
       "kit": "Chaussures",
       "filename": "serenity_BarbieLoaferPumps_Metallic.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36056,7 +36056,7 @@
       "kit": "Vêtements",
       "filename": "serenity_BarbieSkirt.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36078,7 +36078,7 @@
       "kit": "Accessoires",
       "filename": "serenity_BarbieVintageGlasses.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36089,7 +36089,7 @@
       "kit": "Accessoires",
       "filename": "serenity_BarbieVintageGlasses_v2.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36177,7 +36177,7 @@
       "kit": "Bijoux",
       "filename": "serenity_BirthstoneAnklet_Left.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36188,7 +36188,7 @@
       "kit": "Bijoux",
       "filename": "serenity_BirthstoneAnklet_Right.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36199,7 +36199,7 @@
       "kit": "Accessoires",
       "filename": "serenity_BirthstoneBracelet_Left.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36221,7 +36221,7 @@
       "kit": "Accessoires",
       "filename": "serenity_BirthstoneRing_Left.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36232,7 +36232,7 @@
       "kit": "Accessoires",
       "filename": "serenity_BirthstoneRing_Right.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36265,7 +36265,7 @@
       "kit": "Vêtements",
       "filename": "serenity_BlancheJacket.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36364,7 +36364,7 @@
       "kit": "Accessoires",
       "filename": "serenity_CameronTop_SecondaryColor_AccGloves.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36474,7 +36474,7 @@
       "kit": "Vêtements",
       "filename": "serenity_CargoMiniSkirt.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36507,7 +36507,7 @@
       "kit": "Vêtements",
       "filename": "serenity_CarmenDress.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36529,7 +36529,7 @@
       "kit": "Vêtements",
       "filename": "serenity_CarmenTop.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36694,7 +36694,7 @@
       "kit": "Vêtements",
       "filename": "serenity_CateSkirt.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36705,7 +36705,7 @@
       "kit": "Vêtements",
       "filename": "serenity_CateTop.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -37629,7 +37629,7 @@
       "kit": "Chaussures",
       "filename": "serenity_GiulianaShoes.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -38652,7 +38652,7 @@
       "kit": "Peau, visage & morphologie",
       "filename": "serenity_LouiseScarf.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
