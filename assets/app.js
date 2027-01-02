@@ -310,6 +310,17 @@ const actions = {
   unlink: (el) => unlinkSource(el.dataset.id, el.dataset.url),
   'link-suggestion': (el) => linkSource(el.dataset.id, el.dataset.url),
   'clear-thumbs': () => conn.clearThumbs(),
+  'set-accent': (el) => {
+    const accent = el.dataset.accent;
+    if (!window.oobegaTheme || window.oobegaTheme.VALID_ACCENTS.indexOf(accent) < 0) return;
+    window.oobegaTheme.saveAccent(accent);
+    window.oobegaTheme.applyAccent(accent);
+    for (const card of document.querySelectorAll('.accent-card')) {
+      const on = card.dataset.accent === accent;
+      card.classList.toggle('is-active', on);
+      card.setAttribute('aria-pressed', String(on));
+    }
+  },
   'lock-secrets': () => { secrets.lock(); render(); },
   'outfit-step': (el) => turn(el.dataset.slot, Number(el.dataset.dir)),
   'outfit-who': (el) => setWho(el.dataset.who),
@@ -369,6 +380,7 @@ const actions = {
   rescan: (el) => runRescan(el.dataset.root),
   duplicates: () => mods.checkDuplicates(),
   'file-op': (el) => mods.fileOp(el.dataset.op, [el.dataset.key]),
+  'inventory-clear': () => mods.clearInventory(),
   bulk: (el) => mods.fileOp(el.dataset.op, mods.selection()),
   undo: (el) => mods.undoOp(Number(el.dataset.id)),
   'install-download': (el) => mods.installDownload(el.dataset.key),
