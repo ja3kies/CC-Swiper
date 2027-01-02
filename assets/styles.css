@@ -30,7 +30,7 @@
 }
 
 :root {
-  --ink: #170B42; --ink-soft: #55507a; --paper: #F8F9FC; --white: #FAFAFA; --black: #1A1A2E; --line: #e0ddf5; --field-line: #85809f;
+  --ink: #170B42; --ink-soft: #55507a; --paper: #F8F9FC; --white: #FAFAFA; --black: #1A1A2E; --line: #867FA3; --field-line: #85809f;
   /* Rayons de bordure équilibrés */
   --radius-xs: 2px; --radius-sm: 4px; --radius-md: 8px; --radius-lg: 16px; --radius-xl: 24px; --radius-full: 999px;
   --cobalt: #6B2BEC; --cobalt-dark: #4e1cc0; --live: #07764A; --sun: #ffb830; --orchid: #9258D8; --pink: #cb3189; --danger: #C02A22; --teal: #16D4CD; --gem: #9BFF0A;
