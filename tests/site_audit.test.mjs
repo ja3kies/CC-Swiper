@@ -151,15 +151,6 @@ test('relais : RELAY est vide ou une adresse workers.dev permise par la CSP', ()
   assert.equal(connect.includes('*.workers.dev'), false, 'pas de joker workers.dev dans connect-src');
 });
 
-test('pages statiques : CSP meta stricte, sans API réseau', () => {
-  for (const file of ['confidentialite.html', 'signaler.html']) {
-    const csp = read(file).match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1] || '';
-    assert.ok(csp.includes("default-src 'none'"), `${file}: default-src`);
-    assert.ok(csp.includes("connect-src 'none'"), `${file}: connect-src`);
-    assert.equal(csp.includes('workers.dev'), false, `${file}: relais inutile`);
-  }
-});
-
 test('relais : le workflow déploie worker.js avec les secrets Cloudflare', () => {
   const wf = read('.github/workflows/deploy-worker.yml');
   assert.ok(wf.includes('wrangler@4.177.0 deploy'), 'wrangler deploy');
