@@ -28,7 +28,7 @@ jobs:
           node-version: 22
 
       - name: Run Lighthouse CI
-        run: npx --yes @lhci/cli autorun
+        run: npx --yes @lhci/cli@0.18.0 autorun
         env:
           LHCI_GITHUB_APP_TOKEN: ""
 

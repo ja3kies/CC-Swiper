@@ -2,7 +2,8 @@
 """Contrôle avant push : refuse un fichier suivi qui contient une clé qui ressemble à un secret.
 
 Motifs : github_pat_, ghp_ (et gho_/ghu_/ghs_/ghr_), fc- (Firecrawl), clés longues en
-hexadécimal ou base64 dans un fichier de configuration. Sortie : chemin:ligne et type,
+hexadécimal ou base64 dans un fichier de configuration, action de workflow non épinglée
+par un SHA de 40 caractères, npx sans version exacte. Sortie : chemin:ligne et type,
 valeur masquée. Code de retour 1 si un secret est trouvé.
 """
 from __future__ import annotations
@@ -36,6 +37,44 @@ SAFE_LINE = re.compile(
     r'\buses:\s|\bsha256\b|\bintegrity\b|\bhash\b|git\+https://github\.com/[^\s"\']+#[0-9a-f]{40}',
     re.IGNORECASE,
 )
+WORKFLOW_PATH = re.compile(r'^\.github/workflows/[^/]+\.ya?ml$')
+USES_LINE = re.compile(r'^\s*(?:-\s*)?uses:\s*([^\s#]+)')
+NPX_CALL = re.compile(r'\bnpx\b([^\n]*)')
+PINNED_ACTION = re.compile(r'@[0-9a-f]{40}$')
+FIXED_VERSION = re.compile(r'^(@[^/\s]+/[^@\s]+|[^@\s]+)@(\d+\.\d+\.\d+(?:[-+][^\s]+)?)$')
+NPX_FLAGS_WITH_VALUE = {'--package', '-p'}
+
+
+def is_workflow(rel: str) -> bool:
+    return bool(WORKFLOW_PATH.match(rel))
+
+
+def scan_workflow_line(line: str) -> list[str]:
+    problems = []
+    used = USES_LINE.match(line)
+    if used:
+        value = used.group(1)
+        if not value.startswith('./') and not value.startswith('docker://') and not PINNED_ACTION.search(value):
+            problems.append(f'action non épinglée par un SHA de 40 caractères ({value})')
+    for call in NPX_CALL.finditer(line):
+        tokens = call.group(1).strip().split()
+        package = ''
+        skip = False
+        for token in tokens:
+            if skip:
+                skip = False
+                continue
+            if token in ('--yes', '-y', '--no-install', '--quiet', '-q'):
+                continue
+            if token.startswith('-'):
+                if token in NPX_FLAGS_WITH_VALUE:
+                    skip = True
+                continue
+            package = token
+            break
+        if package and not FIXED_VERSION.match(package):
+            problems.append(f'npx sans version exacte ({package})')
+    return problems
 
 
 def is_config(rel: str) -> bool:
@@ -62,6 +101,9 @@ def scan_text(rel: str, text: str) -> list[str]:
         for label, pattern in TOKEN_PATTERNS:
             for match in pattern.finditer(line):
                 problems.append(f'{rel}:{number} : {label} ({mask(match.group(0))})')
+        if is_workflow(rel):
+            for message in scan_workflow_line(line):
+                problems.append(f'{rel}:{number} : {message}')
         if not config or SAFE_LINE.search(line):
             continue
         for label, pattern in [('clé hexadécimale longue', HEX_PATTERN), ('clé base64 longue', BASE64_PATTERN)]:
