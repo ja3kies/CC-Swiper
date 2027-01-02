@@ -1,10 +1,8 @@
 // Oobega : démarrage, routage et délégation des événements.
 import { openCreator, addCreatorLink, removeCreatorLink, renameCreator, reviewIdentity } from './js/ui/creator.js';
-import { shareView, toggleShareKind, confirmShare } from './js/ui/share.js';
-import { sharedLinkFromSearch } from './js/core/share.js';
 import { nextHero, prevHero, PAGE } from './js/ui/views.js';
-import { html, set, $, toast, policy, askConfirm } from './js/ui/dom.js';
-import { state, reload, route, link, go, changed, store } from './js/ui/state.js';
+import { html, set, $, toast, policy } from './js/ui/dom.js';
+import { state, reload, route, link, go, changed, store, MULTI_PARAMS } from './js/ui/state.js';
 import { discover, shop, creatorsView, vault } from './js/ui/views.js';
 import { remote, saveRemote, previewRemote } from './js/ui/remote.js';
 import { syncDetail, linkSource, unlinkSource, restoreDetailFocus } from './js/ui/detail.js';
@@ -20,11 +18,9 @@ import { track, routeName } from './js/core/analytics.js';
 import { startI18n } from './js/core/i18n.js';
 import * as secrets from './js/core/secrets.js';
 import { extractUrls, parseLink, withScheme, entryFromBookmark } from './js/core/links.js';
-
 import { parseLines } from './js/core/ndjson.js';
-import { startVisualReview } from './js/ui/visual-review.js';
 
-const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine, partager: shareView };
+const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine };
 let mounted = '';
 
 /* La pastille glisse sous l’onglet actif, bord avant en premier ; le texte ne bouge pas. */
@@ -47,18 +43,7 @@ const inkWatch = new ResizeObserver(() => moveInk());
 for (const el of document.querySelectorAll('.main-nav, .main-nav a')) inkWatch.observe(el);
 addEventListener('load', moveInk);
 
-/* Partage Android : les paramètres d’arrivée (url, text, title) deviennent la page d’ajout. */
-function takeSharedLink() {
-  if (!location.search) return;
-  const params = new URLSearchParams(location.search);
-  if (!['url', 'text', 'title'].some((key) => params.has(key))) return;
-  const shared = sharedLinkFromSearch(location.search);
-  const query = shared?.url ? `?${new URLSearchParams({ url: shared.url, ...(shared.title ? { title: shared.title } : {}) })}` : '';
-  history.replaceState(null, '', `${location.pathname}#/partager${query}`);
-}
-
 function render() {
-  takeSharedLink();
   let { path, params } = route();
   if (path === 'ajouter') { incoming(params); ({ path, params } = route()); }
   if (path && !VIEWS[path]) { history.replaceState(null, '', '#/decouvrir'); toast('Page introuvable : retour à l’accueil.'); path = 'decouvrir'; }
@@ -104,6 +89,17 @@ function render() {
   if (globalSearch && document.activeElement !== globalSearch) {
     const want = path === 'boutique' && !params.source ? (params.q || '') : '';
     if (globalSearch.value !== want) globalSearch.value = want;
+  }
+  const scopeSelect = $('#searchScope');
+  if (scopeSelect && path === 'boutique' && !params.source) {
+    const scope = params.category === 'Build & Buy' ? 'buildbuy'
+      : params.subcategory && params.subcategory.startsWith('Poses') ? 'poses'
+      : params.category === 'CAS' ? 'cascat' : 'all';
+    if (scopeSelect.value !== scope) {
+      scopeSelect.value = scope;
+      if (!params.subcategory?.startsWith('Poses')) delete params.subcategory;
+      history.replaceState(history.state, '', link({}, 'boutique'));
+    }
   }
   if (action && !before.isConnected) {
     const match = id ? `[data-id="${CSS.escape(id)}"]` : btnKey ? `[data-key="${CSS.escape(btnKey)}"]` : '';
@@ -265,7 +261,6 @@ function startSiteBatch(urls) {
 }
 state.rerender = render;
 startI18n();
-startVisualReview();
 
 async function toggleFavorite(id) {
   await store.toggleFavorite(id);
@@ -280,55 +275,10 @@ function newCollection(itemId) {
   dialog.showModal();
 }
 
-/* Boîte de dialogue commune : mot de passe pour chiffrer, migrer ou déverrouiller les jetons. */
-const SECRET_PROMPTS = {
-  create: { title: 'Choisir un mot de passe', label: 'Nouveau mot de passe (8 caractères minimum)', button: 'Chiffrer mes jetons', note: 'Choisis un mot de passe avant d’enregistrer un jeton ou une clé.', autocomplete: 'new-password' },
-  migrate: { title: 'Chiffrer tes jetons en clair', label: 'Nouveau mot de passe (8 caractères minimum)', button: 'Chiffrer mes jetons', note: 'Des jetons sont enregistrés en clair. Choisis un mot de passe pour les chiffrer maintenant.', autocomplete: 'new-password' },
-  unlock: { title: 'Déverrouiller tes jetons', label: 'Mot de passe', button: 'Déverrouiller', note: 'Entre ton mot de passe pour utiliser tes jetons. Il n’est enregistré nulle part.', autocomplete: 'current-password' },
-};
-let secretPromptPending = null;
-function promptSecret(mode) {
-  if (secretPromptPending) return secretPromptPending;
-  secretPromptPending = new Promise((resolve, reject) => {
-    const dialog = $('#secretDialog'), form = $('#secretForm'), input = $('#secretPassword'), error = $('#secretError');
-    const text = SECRET_PROMPTS[mode] || SECRET_PROMPTS.create;
-    $('#secretTitle').textContent = text.title;
-    $('#secretLabel').textContent = text.label;
-    $('#secretNote').textContent = text.note;
-    $('#secretSubmit').textContent = text.button;
-    input.autocomplete = text.autocomplete;
-    input.value = '';
-    error.hidden = true;
-    error.textContent = '';
-    let sent = false;
-    const finish = (value) => {
-      form.onsubmit = null;
-      dialog.removeEventListener('close', onClose);
-      secretPromptPending = null;
-      if (value == null) reject(new Error('Mot de passe non saisi.'));
-      else resolve(value);
-    };
-    const onClose = () => finish(sent ? input.value : null);
-    form.onsubmit = (e) => {
-      e.preventDefault();
-      const secret = input.value;
-      if (secret.length < 8) { error.textContent = '8 caractères au minimum.'; error.hidden = false; return; }
-      sent = true;
-      dialog.close();
-    };
-    dialog.addEventListener('close', onClose, { once: true });
-    dialog.showModal();
-    input.focus();
-  });
-  return secretPromptPending;
-}
-secrets.setPasswordPrompt(promptSecret);
-
 const actions = {
   favorite: (el) => { trackFavorite(); return toggleFavorite(el.dataset.id); },
   more: (el) => go({ n: el.dataset.n }, undefined, true),
   'creator-edit': (el) => openCreator(el.dataset.name),
-  'creator-add-page': (el) => openCreator(el.dataset.name, { addPage: true }),
   'creator-unlink': (el) => removeCreatorLink(el.dataset.url, el.dataset.name),
   'identity-accept': (el) => reviewIdentity(el.dataset.id, 'accept', el.dataset.creator),
   'identity-dismiss': (el) => reviewIdentity(el.dataset.id, 'dismiss'),
@@ -360,18 +310,6 @@ const actions = {
   unlink: (el) => unlinkSource(el.dataset.id, el.dataset.url),
   'link-suggestion': (el) => linkSource(el.dataset.id, el.dataset.url),
   'clear-thumbs': () => conn.clearThumbs(),
-  'set-accent': (el) => {
-    const accent = el.dataset.accent;
-    if (!window.oobegaTheme || window.oobegaTheme.VALID_ACCENTS.indexOf(accent) < 0) return;
-    window.oobegaTheme.saveAccent(accent);
-    window.oobegaTheme.applyAccent(accent);
-    // Met à jour l'état visuel des cartes sans recharger la page.
-    for (const card of document.querySelectorAll('.accent-card')) {
-      const on = card.dataset.accent === accent;
-      card.setAttribute('aria-checked', String(on));
-      card.tabIndex = on ? 0 : -1;
-    }
-  },
   'lock-secrets': () => { secrets.lock(); render(); },
   'outfit-step': (el) => turn(el.dataset.slot, Number(el.dataset.dir)),
   'outfit-who': (el) => setWho(el.dataset.who),
@@ -380,20 +318,10 @@ const actions = {
   'outfit-cart': () => toCart(),
   'new-collection': (el) => newCollection(el.dataset.id),
   async 'delete-collection'(el) {
-    const name = state.collections.find((x) => x.id === el.dataset.id)?.name || 'cette collection';
-    const ok = await askConfirm({
-      title: `Supprimer la collection « ${name} » ?`,
-      body: 'La collection sera supprimée. Les pièces restent dans ton coffre. Cette action est définitive.',
-      ok: 'Supprimer la collection',
-      cancel: 'Annuler',
-      danger: true,
-      run: async () => {
-        await db.del('collections', el.dataset.id);
-        history.replaceState(null, '', '#/vault');
-        await changed();
-      },
-    });
-    if (!ok) return;
+    if (!confirm('Supprimer cette collection ? Les pièces restent dans ton coffre.')) return;
+    await db.del('collections', el.dataset.id);
+    history.replaceState(null, '', '#/vault');
+    await changed();
     toast('Collection supprimée.');
   },
   async 'toggle-collection'(el) {
@@ -407,19 +335,10 @@ const actions = {
     toast(added ? `Pièce ajoutée à « ${c.name} ».` : `Pièce retirée de « ${c.name} ».`);
   },
   async 'delete-entry'(el) {
-    const ok = await askConfirm({
-      title: 'Supprimer ce lien du coffre ?',
-      body: 'Le lien sera retiré du coffre. Aucun fichier n’est touché. Cette action est définitive.',
-      ok: 'Supprimer le lien',
-      cancel: 'Annuler',
-      danger: true,
-      run: async () => {
-        await conn.deleteEntry(el.dataset.id);
-        history.replaceState(null, '', link({ item: '' }));
-        await changed();
-      },
-    });
-    if (!ok) return;
+    if (!confirm('Supprimer ce lien de ton coffre ? Aucun fichier n’est touché.')) return;
+    await conn.deleteEntry(el.dataset.id);
+    history.replaceState(null, '', link({ item: '' }));
+    await changed();
     toast('Lien supprimé du coffre.');
   },
   gallery(el) {
@@ -453,7 +372,6 @@ const actions = {
   bulk: (el) => mods.fileOp(el.dataset.op, mods.selection()),
   undo: (el) => mods.undoOp(Number(el.dataset.id)),
   'install-download': (el) => mods.installDownload(el.dataset.key),
-  'inventory-clear': () => mods.clearInventory(),
   sync: () => conn.syncRaindrop(),
   async 'load-collections'() {
     try { await conn.loadRaindropCollections(await secrets.get('raindropToken')); render(); toast('Collections Raindrop chargées : choisis-en une.'); }
@@ -468,18 +386,9 @@ const actions = {
   lock: (el) => lock(el.dataset.slot),
   'keep-outfit': () => keep(),
   async wipe() {
-    const ok = await askConfirm({
-      title: 'Effacer toutes les données d’Oobega ?',
-      body: 'Toutes les données d’Oobega dans ce navigateur seront effacées, y compris le coffre de fichiers. Cette action est définitive.',
-      ok: 'Effacer toutes les données',
-      cancel: 'Annuler',
-      danger: true,
-      run: async () => {
-        await db.wipe();
-        location.hash = '';
-      },
-    });
-    if (!ok) return;
+    if (!confirm('Effacer toutes les données d’Oobega dans ce navigateur, y compris le coffre de fichiers ?')) return;
+    await db.wipe();
+    location.hash = '';
     location.reload();
   },
 };
@@ -495,7 +404,6 @@ async function onFiles(input) {
   try {
     if (kind === 'coffre') await coffre.add(input.dataset.item, files[0]);
     if (kind === 'install') await mods.installFiles(files);
-    if (kind === 'inventory') await mods.importInventory(files);
     if (kind === 'readonly') await mods.scanReadOnly(files);
     if (kind === 'cache') {
       const status = () => $('#cacheStatus');
@@ -567,7 +475,13 @@ function bindEvents() {
     }
     if (el.matches('[data-param]')) {
       clearTimeout(typing);
-      const value = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value;
+      let value;
+      if (el.type === 'checkbox' && MULTI_PARAMS.has(el.dataset.param)) {
+        const cur = route().params[el.dataset.param] || [];
+        value = cur.includes(el.value) ? cur.filter((x) => x !== el.value) : [...cur, el.value];
+      } else {
+        value = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value;
+      }
       const vaultSearch = el.type === 'search' && $('#searchStatus');
       if (vaultSearch) { vaultSearch.textContent = 'Recherche…'; $('#results').classList.add('searching'); }
       typing = setTimeout(() => {
@@ -613,7 +527,6 @@ function bindEvents() {
   document.addEventListener('change', async (e) => {
     const el = e.target;
     if (el.matches('[data-files]')) onFiles(el);
-    if (el.matches('[data-share-form] [name="kind"]')) toggleShareKind(el.form);
     if (el.matches('#linkForm [name="creatorPage"]')) conn.tidyLinkForm(el.form);
     if (el.matches('#linkForm [name="url"]')) { clearTimeout(linkTyping); conn.tidyLinkForm(el.form); conn.prefillLinkForm(el.form); }
     if (el.matches('[data-select]')) mods.toggleSelect(el.dataset.select, el.checked);
@@ -624,9 +537,7 @@ function bindEvents() {
     if (form.method === 'dialog') return;
     e.preventDefault();
     if (form.id === 'linkForm') return conn.submitLink(form);
-    if (form.matches('[data-mod-inventory-form]')) return mods.importInventory(new FormData(form).get('names') || '');
     if (form.matches('[data-creator-form]')) return addCreatorLink(form);
-    if (form.matches('[data-share-form]')) return confirmShare(form);
     if (form.matches('[data-rename-form]')) {
       const old = form.dataset.name, next = new FormData(form).get('name');
       $('#creatorDialog').close();
@@ -636,7 +547,8 @@ function bindEvents() {
       });
       return;
     }
-    if (form.id === 'searchForm') { track('search', 'boutique'); const fd = new FormData(form); const params = new URLSearchParams({ q: fd.get('q') || '' });
+    if (form.id === 'searchForm') { track('search', 'boutique'); const fd = new FormData(form); const scope = fd.get('scope') || $('#searchScope')?.value || 'all'; const params = new URLSearchParams({ q: fd.get('q') || '' }); if (scope === 'buildbuy') params.set('category', 'Build & Buy'); if (scope === 'cascat') params.set('category', 'CAS');
+      if (scope === 'poses') { params.set('category', 'CAS'); params.set('subcategory', 'Poses & animations'); }
       location.hash = `#/boutique?${params}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();
@@ -662,7 +574,6 @@ function bindEvents() {
     if (form.matches('[data-token]')) {
       const value = new FormData(form).get('token').trim();
       try {
-        await secrets.ensureUnlocked();
         if (form.dataset.token === 'raindropToken') await conn.loadRaindropCollections(value);
         await secrets.set(form.dataset.token, value);
         document.activeElement.blur();
@@ -675,10 +586,7 @@ function bindEvents() {
     document.addEventListener(type, (e) => {
       if (!e.dataTransfer?.types.includes('Files')) return;
       e.preventDefault();
-      if (type === 'drop') {
-        if (e.target.closest('[data-inventory-drop]')) mods.importInventory([...e.dataTransfer.files]);
-        else if (e.target.closest('[data-drop]')) mods.installFiles([...e.dataTransfer.files]);
-      }
+      if (type === 'drop' && e.target.closest('[data-drop]')) mods.installFiles([...e.dataTransfer.files]);
     });
   }
   // Les aperçus de créateurs ne se chargent qu’au premier survol ou focus de la vignette.
@@ -839,7 +747,7 @@ async function start() {
         await db.openDB();
         // Ancienne version : clé CurseForge sous un autre nom, résultats mis en cache (interdit par CurseForge).
         const oldKey = await db.pref('curseforgeApiKey', '');
-        if (oldKey && !(await db.pref('curseforgeKey', ''))) await db.setPref('curseforgeKey', oldKey);
+        if (oldKey) await db.setPref('curseforgeKey', oldKey);
         await db.del('prefs', 'curseforgeApiKey');
         await db.del('prefs', 'curseforgeItems');
       })(),
@@ -851,8 +759,6 @@ async function start() {
     await reload();
     bindEvents();
     render();
-    // Jeton en clair trouvé au chargement : demander le mot de passe pour le chiffrer et effacer l’ancienne valeur.
-    secrets.status().then((st) => { if (st.plain.length) secrets.ensureUnlocked().catch(() => {}); }).catch(() => {});
     conn.enrichPending().catch((e) => console.warn(e));
     if ('serviceWorker' in navigator) {
       const sw = navigator.serviceWorker;
