@@ -18,15 +18,15 @@ Règle : le préfixe/nom de fichier doit apparaître sur la page du créateur, o
 | FS | 21 | FashionSimsta | https://www.patreon.com/FashionSimsta | https://www.patreon.com/FashionSimsta/posts/105081892 — pièces jointes « FS_Chiara Braids.package » et « FS_Chiara Skin.package » | confirmé |
 | GPME | 21 | GoppolsMe | https://www.patreon.com/goppolsme | https://goppolsme.tumblr.com/post/637252176095346688 — « GPME-GOLD Lips CC66 » | confirmé |
 | TwistedCat | 21 | TwistedCat | https://www.patreon.com/TwistedCat | https://www.patreon.com/TwistedCat/about — « TwistedCat — creating Custom content for The Sims 4 » | confirmé |
-| Simtury | 20 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces ; indice annuaire : exact: simtury) |
+| Simtury | 20 | Simtury | https://www.patreon.com/Simtury | https://www.patreon.com/Simtury/posts/lovely-valentina-98539055 — Simtury_ValentinaHair.package et Simtury_LovelyHairV1.package ; https://www.patreon.com/Simtury/about — creating Custom Content For The Sims 4 | confirmé |
 | zenskaia | 19 |  |  |  | refusé : Mot russe générique (« féminin »), pas un nom de créateur identifiable. |
-| DECAYED | 18 | Decayed | https://www.patreon.com/decvyed | https://www.patreon.com/decvyed/posts/vibamp-is-now-101431255 — « VIBAMP is now available for Sims » par DECAYED | confirmé |
+| DECAYED | 18 | Decayed | https://www.patreon.com/decvyed | https://www.patreon.com/posts/ariel-bikini-87969537 — DECAYED_XXSBBYTeeIISample_M.package ; https://www.patreon.com/posts/ultimate-ii-feat-97855171 — DECAYED_HeavenGraphicBBYTeeSample_M.package et DECAYED_YProjectJPGEditionSweatshirtSample_M.package | confirmé |
 | R8TERZ | 18 | R8TERZ | https://www.patreon.com/R8TERZ | https://www.patreon.com/R8TERZ — page créateur avec noms de fichiers R8TERZ_* | confirmé |
 | Twistedcat | 18 | TwistedCat | https://www.patreon.com/TwistedCat | https://www.patreon.com/TwistedCat/about — « TwistedCat — creating Custom content for The Sims 4 » | confirmé |
-| GOAmazons | 17 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: goamazons) |
-| Babyetears | 15 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: babyetears , babyetears/) |
-| jellypaws | 15 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: jellypaws) |
-| simstrouble | 15 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces ; indice annuaire : exact: simstrouble , simstrouble/) |
+| GOAmazons | 17 | GoAmazons | https://www.thesimsresource.com/members/GoAmazons | https://www.thesimsresource.com/members/GoAmazons — fichiers GOAmazons_CutiePie_AccRecolor.package et GOAmazons_HeartHair.package par GoAmazons ; https://thesimscatalog.com/sims4/creator/GoAmazons | confirmé |
+| Babyetears | 15 | Babyetears | https://www.patreon.com/babyetears | https://www.patreon.com/babyetears/posts/serenate-128704568 — Babyetears_fBody_Bunny_Lacely_Short_Dress.package ; https://www.patreon.com/babyetears/about — Babyetears Creating sims 4 Custom content | confirmé |
+| jellypaws | 15 | JellyPaws | https://www.patreon.com/melunn | https://www.patreon.com/melunn/posts/frutiger-aero-18-176736880 — jellypawss_FrutigerAeroKidsPack_M.package ; https://www.patreon.com/melunn/about — JellyPaws creating Custom Content | confirmé |
+| simstrouble | 15 | Simstrouble | https://www.patreon.com/simstrouble | https://www.patreon.com/simstrouble/posts/aviva-hairstyle-172142719 — simstrouble_FemaleHair_AvivaSet(V2-Fixed!).zip ; https://www.patreon.com/simstrouble/about — Simstrouble creating Custom Content for The Sims 4 | confirmé |
 | CeeP | 14 | Cee Productions | https://www.patreon.com/ceeproductions | https://www.patreon.com/ceeproductions/about — « Cee — creating Custom Content » | confirmé |
 | mc | 14 | Deaderpool | https://deaderpool-mccc.com | https://www.curseforge.com/sims4/mods/mc-command-center — fichiers mc_career.ts4script etc. | confirmé |
 | Ozii | 13 | Ozii | https://www.patreon.com/ozii_sims | https://www.patreon.com/ozii_sims — « Ozii — The Sims 4 Custom Content » ; post « Ozii_Hair_N23 » | confirmé |
@@ -48,20 +48,20 @@ Règle : le préfixe/nom de fichier doit apparaître sur la page du créateur, o
 | CAS | 8 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | challengers | 8 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | Fank | 8 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| LAVENFUR | 8 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: lavenfur) |
-| NimaluSims | 8 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces) |
-| RemusSirion | 8 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: remussirion) |
-| TresBeau | 8 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| LAVENFUR | 8 | LAVENFURS | https://www.patreon.com/LAVENFURS | https://www.patreon.com/LAVENFURS — page créateur avec noms de fichiers LAVENFUR - UNDERPANTS etc. | confirmé |
+| NimaluSims | 8 | Nimalu Sims | https://www.patreon.com/nimalusims | https://www.patreon.com/nimalusims — page créateur avec fichiers NimaluSims_Better_Name_Randomizer etc. | confirmé |
+| RemusSirion | 8 | RemusSirion | https://www.patreon.com/Remussirion | https://www.patreon.com/Remussirion — page créateur avec fichiers RemusSirion_eyeshadow etc. | confirmé |
+| TresBeau | 8 | Tres Beau | https://www.patreon.com/TresBeau | https://www.patreon.com/TresBeau — « Tres Beau — Custom Content for Sims 4 » ; fichiers TresBeau_Cassie_*.package sur patreon.com/posts | confirmé |
 | BB | 7 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| Christopher067 | 7 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces ; indice annuaire : exact: christopher067) |
-| f5errorf5 | 7 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces) |
-| golyhawhaw | 7 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: golyhawhaw , golyhawhaw/) |
-| kaycreame | 7 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: kaycreame) |
+| Christopher067 | 7 | Christopher067 | https://www.patreon.com/christopher067 | https://www.patreon.com/christopher067 — « Christopher067 — creating Sims 4 Custom Content » ; fichiers Christopher067_Lover_Necklaces.zip, Christopher067_Lover_Earrings.zip | confirmé |
+| f5errorf5 | 7 | F5errorf5 | https://boosty.to/f5errorf5 | https://boosty.to/f5errorf5 — « F5errorf5 — exclusive content » ; fichiers f5errorf5_*.package sur Tumblr (f5errorf5.tumblr.com) | confirmé |
+| golyhawhaw | 7 | Golyhawhaw | https://www.patreon.com/golyhawhaw | https://www.patreon.com/golyhawhaw — « creating custom content for The Sims 4 » ; pièces jointes « golyhawhaw_slider_expandedlength.package », « golyhawhaw_skin_pedropascal.package » | confirmé |
+| kaycreame | 7 | Kaycreame | https://www.patreon.com/kaycreame | https://www.patreon.com/kaycreame — « kaycreame — sims 4 content ❀ » ; fichiers « kaycreame - amaia hair.package », « kaycreame - naeurin hair.package » | confirmé |
 | leLAPEAU | 7 | VENTA | https://www.patreon.com/VentaStudio | https://www.thesimsresource.com/members/VentaStudio/ — « Powered by VENTA » ; Patreon preview-lelapeau | confirmé |
 | NNS | 7 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| OhMyBunnny | 7 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces) |
-| Oranos | 7 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces ; indice annuaire : exact: oranos) |
-| tyjokr | 7 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| OhMyBunnny | 7 | OhMyBunnny | https://www.patreon.com/ohmybunnny | https://www.patreon.com/ohmybunnnyposts/ohmybunnny-cold-169267311 — pièces jointes « OhMyBunnny_fShoes_hot_cocoa_heels.package », « OhMyBunnny_fShoes_cappuccino_boots.package » ; https://www.patreon.com/ohmybunnny — « ♡ sims 4 custom content ♡ » | confirmé |
+| Oranos | 7 | Oranos | https://www.patreon.com/oranos | https://www.patreon.com/oranos — page créateur avec fichiers Oranos_DISTRICT12 etc. | confirmé |
+| tyjokr | 7 | tyjokr | https://www.patreon.com/tyjokr | https://www.patreon.com/tyjokr — « tyjokr — Adding depth to The Sims 4 with mods » ; fichiers « tyjokr_DeeperFriendship.zip », « tyjokr_AutonomousWants.zip » | confirmé |
 | DELICIOUSTHINGS | 6 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: delicious-things) |
 | Garfiel | 6 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: garfiel) |
 | korkassims | 6 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces ; indice annuaire : exact: korkassims) |
@@ -119,46 +119,118 @@ Règle : le préfixe/nom de fichier doit apparaître sur la page du créateur, o
 | euno eye preset 1 | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | euno Eyelash | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | euno Jaw preset 1 | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| fernwehsims | 2 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces ; indice annuaire : exact: fernwehsims) |
-| FKA | 2 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: fka) |
-| frooot | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| GoAmazons | 2 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: goamazons) |
-| HFO | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| ICED tooth gems | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| Kubine | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| Lucie lou | 2 | Lucie Lou | https://www.patreon.com/LucieLouSims | https://www.patreon.com/cw/LucieLouSims — « Lucie Lou — Sims 4 cc » | confirmé |
-| LYNX | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| LyzerVice | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| moonmoonsim | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| MTS | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| November | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| obscurus eye width slider | 2 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: obscurus/) |
-| Olympian | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| pirsing | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| plate | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| s0starz | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| S3M x PBCC | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| SALMOYY Honey hair | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| SALMOYY Starlee hair | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| SIMANDY | 2 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: simandy , simandy/) |
-| Simpliciaty | 2 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: simpliciaty , simpliciaty/) |
-| Soulmate | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| squea | 2 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces) |
-| tamo | 2 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: tamo/) |
-| Tmex | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| TRILLQUEENAcneSetPimplePatchesAU | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| TRILLQUEENAcneSetSkincareHairPinAU | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| euno face shape preset [06 | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| euno Lip preset [41 | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| euno Nose Preset 01 | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| euno nose preset 6 | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| euno nose preset [41 | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| Eva C. Lucena | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| Fashionsimsta | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: FashionSimsta , fashionsimsta) |
+| getry | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| gladlypants MAC Face Blush skin detail | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| GOLY | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| GSTAR | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| HamafuguNails | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| HeiressNails | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| IndiSim | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| InfinitixEarrings | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| jelli | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: jelli-berri) |
+| JMLRH | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| Joyce | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: Joyceisfox , joyceisfox , joyceisfox/) |
+| Kiegross X Brandysims | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: kiegross) |
+| kikoashlocsV2 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| kikoskybohobraids | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| kikosulabraidschildv2 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| koftocka | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| krossovki | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| kyLifetimeAspirationsBaseGame | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| LamaLama | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: lama-lama) |
+| Lily | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| LittleDoxy | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| LMM | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| lotuswhim | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: lotuswhim) |
+| LUKHEYA | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: lukheya) |
+| LVNDR | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: lvndrcc) |
+| maplebell | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: maplebell) |
+| MARSMERIZING | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: marsmerizingsims) |
+| Meatballteeth | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| MillieEarrings | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| MillieNails | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| Mimoto | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| MisaNails | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| miuli | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| MMSIMS Preset Ear 2 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: mmsims , mmsims/) |
+| mobTR | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| MoonBodypreset | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| moonlightruby | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| More | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| NarciCC | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| nariad | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| NC4T | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| nell | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| NESURII | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: nesurii) |
+| No More Forgotten Apps | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| No More Forgotten Games | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| NoMoreForgottenBooks | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| NoNvmeStudios | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: nonvme-studios , nonvmestudios) |
+| NucrestsyfBottomResilientTightsLong | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: nucrests , nucrests/) |
+| NucrestsyuHatOceanFrontCapRegular | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: nucrests , nucrests/) |
+| NV. Eyes Preset 01 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| NV. Eyes Preset 02 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| NV. Eyes Preset 03 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| obscurus esotropia and exotropia slider | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: obscurus/) |
+| obscurus eyebrows sliders N1 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: obscurus/) |
+| obscurus eyelids sliders N1 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: obscurus/) |
+| obscurus nose depth slider | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: obscurus/) |
+| obscurus nose slider N2 nose tip | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: obscurus/) |
+| obscurus nose slider N6 septum slider width | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: obscurus/) |
+| obscurus pupil size slider | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: obscurus/) |
+| ocki | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| OhHelloSpring229 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| ONE'S ROOM | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| Pandasama | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: PandaSama) |
+| PARE | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| PhoenixTheBlack | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| plazasims | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: plazasims) |
+| POX | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| PP | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| PYNKPUNKS | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| pynkpunks | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| Red | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| REDHEADSIMS HeadScalpSlider | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: Red Head Sims , redheadsims) |
+| REDHEADSIMS NoEar | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: Red Head Sims , redheadsims) |
+| resnicy | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| rodinki | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| sc#194 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| Seleng | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: seleng) |
+| Serenity | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: Serenity , serenity , serenity/) |
+| sergi | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| Shion | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| Simbience | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: simbience/) |
+| Simlocker AF Jordan 3 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: simlocker) |
+| sims | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| sims3melanxholic | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| sims4me | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: sims4me) |
+| sims4pack | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| slepancy | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| SoftleeSims | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| sviter | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| tatu | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| tmex | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| ToenailsSet02 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| TRILLQUEENAcneSetPimplePatchesAU | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| TRILLQUEENAcneSetSkincareHairPinAU | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | VICCS | 2 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : exact: viccs) |
 | Vintage | 2 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: vintage-simmer) |
 | WildWeather | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | wrixie | 2 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces) |
-| XmlInjector | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| XmlInjector | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | í¥+²¦¼ | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | 【333】Calm | 2 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 |  | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | 2 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | 2d | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| AlbertinaEarrings | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| AlbertinaEarrings | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: angissi) |
 | ANGISSI MALE EYEBROWS P01 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: angissi) |
 | ARCHIVEFACTION | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | BabyDollSim | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
@@ -294,7 +366,7 @@ Règle : le préfixe/nom de fichier doit apparaître sur la page du créateur, o
 | tatu | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | tmex | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | ToenailsSet02 | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| TRILLQUEENAsicsGelResolution5SetSocksIU | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
+| TRILLQUEENAcneSetPimplePatchesAU | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | TRILLQUEENCo | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | UI | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
 | UNerd | 1 |  |  |  | sans piste (aucune page Patreon au bon nom) |
