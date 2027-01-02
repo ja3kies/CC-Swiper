@@ -35853,29 +35853,29 @@
     {
       "id": "573094afdb21f1",
       "title": "Serenity AvaLeggings",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_AvaLeggings.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "9da2219d71b0ca",
       "title": "Serenity AvaLeggings V2",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_AvaLeggings_V2.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "48ca2b8b780ed3",
       "title": "Serenity AvaSportsBra",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_AvaSportsBra.package",
@@ -35886,12 +35886,12 @@
     {
       "id": "f38cb38502202a",
       "title": "Serenity AvaSportsBra V2",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_AvaSportsBra_V2.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -56465,7 +56465,7 @@
     },
     {
       "name": "Non identifié",
-      "count": 2843
+      "count": 2839
     },
     {
       "name": "Northern Siberia Winds",
@@ -56558,6 +56558,10 @@
     {
       "name": "SUNBERRY",
       "count": 8
+    },
+    {
+      "name": "Serenity-cc",
+      "count": 4
     },
     {
       "name": "Simmerxo",
