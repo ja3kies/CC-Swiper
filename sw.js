@@ -2,7 +2,7 @@
 // jamais les réponses des plateformes (CurseForge l’interdit, et elles sont personnelles).
 // Exception : une adresse d’asset avec ?v=empreinte (morceaux du catalogue) ou une image d’aperçu
 // au nom empreinté ne change jamais de contenu → cache d’abord (à la demande, sans préchargement en bloc).
-const CACHE = 'oobega-v243876761828034';
+const CACHE = 'oobega-v15646538499961';
 const ASSETS_DIR = new URL('./assets/', self.registration.scope).pathname;
 const ASSETS = ['./', './index.html', './confidentialite.html', './signaler.html', './manifest.webmanifest', './assets/styles.css', './assets/theme.js', './assets/app.js', './assets/icon.svg', './assets/signaler.js', './assets/catalogue-manifest.json',
    ...['bricolage-grotesque-latin', 'bricolage-grotesque-latin-ext', 'dm-sans-latin', 'dm-sans-latin-ext', 'jetbrains-mono-latin', 'jetbrains-mono-latin-ext'].map((n) => `./assets/fonts/${n}.woff2`),
@@ -42,6 +42,8 @@ self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) =
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   const url = new URL(e.request.url);
+  // Réponses d’API (relais et compteur sur la copie workers.dev) : jamais mises en cache.
+  if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
   const cacheFirst = versioned(url) || previewAsset(url);
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);

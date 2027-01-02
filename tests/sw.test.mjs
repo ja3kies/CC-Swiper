@@ -144,6 +144,10 @@ test('sw : autre origine et requêtes non GET ne sont pas touchées', async () =
   const sw = loadSw();
   assert.equal(await sw.request('https://img.example/a.jpg?v=1'), null);
   assert.equal(await sw.request(`${CHUNK}?v=abc123`, 'POST'), null);
+  const api = `${new URL('/', SCOPE).href}api/meta?url=https%3A%2F%2Fpatreon.com%2Fandirz`;
+  assert.equal(await sw.request(api), null);
+  assert.deepEqual(sw.calls.fetch, []);
+  assert.deepEqual(sw.calls.put, []);
   const failed = await sw.request(`${SCOPE}assets/styles.css`).catch((e) => e.message);
   assert.match(failed, /hors ligne/);
 });

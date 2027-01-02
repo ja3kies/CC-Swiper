@@ -32,7 +32,10 @@ CONFIG_SKIP = (
     'scripts/creator-profiles.json',
 )
 # Empreintes d’actions GitHub épinglées et hachages déclarés : pas des clés.
-SAFE_LINE = re.compile(r'\buses:\s|\bsha256\b|\bintegrity\b|\bhash\b', re.IGNORECASE)
+SAFE_LINE = re.compile(
+    r'\buses:\s|\bsha256\b|\bintegrity\b|\bhash\b|git\+https://github\.com/[^\s"\']+#[0-9a-f]{40}',
+    re.IGNORECASE,
+)
 
 
 def is_config(rel: str) -> bool:

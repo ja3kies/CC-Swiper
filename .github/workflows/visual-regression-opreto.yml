@@ -32,7 +32,7 @@ jobs:
           node-version: 22
 
       - name: Install Opreto visual regression
-        run: npm install --prefix "$VR_DIR" --no-save --no-audit --no-fund "git+https://github.com/opreto/visual-regression.git"
+        run: npm install --prefix "$VR_DIR" --no-save --no-audit --no-fund "git+https://github.com/opreto/visual-regression.git#9158af81a737569f47b909ab78e4b762decc7ec3"
 
       - name: Install Chromium and system dependencies
         working-directory: /tmp/opreto-vr
