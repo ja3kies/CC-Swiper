@@ -24,6 +24,7 @@ Décisions et chiffres du dépôt au 31/12/2026. Chaque ligne dit la limite, pas
 - Scripts ou CDN tiers à l'exécution (CSP stricte, polices et icônes servies par le site).
 - Nouveaux connecteurs (Raindrop, CurseForge, Nexus restent en l'état ; appels réels non testés).
 - Refonte du design ou de la cabine sans demande.
+- Aperçus d'un site qui fabrique des images IA (sims4mods.cc nommé) : jamais acceptés, domaine refusé dans les scripts.
 - Relancer le domaine personnalisé : décision en pause, ne pas rouvrir le sujet.
 
 ## En attente de décision de Jan

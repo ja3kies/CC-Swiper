@@ -37,6 +37,9 @@ LOCAL_PATH_RE = re.compile(r"^assets/previews/[0-9a-f]{16}\.webp$")
 # Wix refuse les téléchargements depuis les centres de données (403) : ces images restent distantes.
 UNCACHED_HOSTS = {"static.wixstatic.com"}
 
+# Domaines refusés : ces sites fabriquent des images IA de CC sans l'accord des créateurs.
+FORBIDDEN_DOMAINS = {"sims4mods.cc", "img.sims4mods.cc"}
+
 
 def is_remote_only(url) -> bool:
     try:
@@ -44,6 +47,15 @@ def is_remote_only(url) -> bool:
     except (TypeError, ValueError):
         return False
     return any(host == h or host.endswith("." + h) for h in UNCACHED_HOSTS)
+
+
+def is_forbidden(url) -> bool:
+    """Vérifie si l'URL vient d'un domaine refusé (images IA)."""
+    try:
+        host = (urllib.parse.urlparse(url).hostname or "").lower()
+    except (TypeError, ValueError):
+        return False
+    return any(host == h or host.endswith("." + h) for h in FORBIDDEN_DOMAINS)
 
 
 def is_https(url) -> bool:
@@ -74,7 +86,9 @@ def wanted_urls(assets: Path = ASSETS):
                 url = row.get("finalImage") or row.get("imageUrl")
                 if url:
                     urls.add(url)
-    return sorted(u for u in urls if is_https(u) and not is_remote_only(u))
+    return sorted(u for u in urls
+                  if is_https(u) and not is_remote_only(u)
+                  and not is_forbidden(u))
 
 
 def local_path(url: str) -> str:
@@ -164,6 +178,8 @@ def check(assets: Path = ASSETS):
     for url, rel in data.items():
         if not is_https(url):
             problems.append(f"adresse refusée : {url!r}")
+        if is_forbidden(url):
+            problems.append(f"domaine refusé (images IA) : {url!r}")
         if not isinstance(rel, str) or not LOCAL_PATH_RE.match(rel):
             problems.append(f"chemin inattendu : {url!r} → {rel!r}")
             continue
