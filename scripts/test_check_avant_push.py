@@ -29,6 +29,25 @@ class CheckAvantPushTest(unittest.TestCase):
         line = f'run: npm install "git+https://github.com/example/tool.git#{sha}"\n'
         self.assertEqual(scan_text('.github/workflows/x.yml', line), [])
 
+    def test_actions_epinglees_et_npx_fixe(self):
+        sha = 'a1b2c3d4' * 5
+        ok = [
+            f'      - uses: actions/checkout@{sha} # v6.0.3\n',
+            '        run: npx --yes wrangler@4.177.0 deploy\n',
+            '        run: npx --yes eslint@10.16.0 assets sw.js\n',
+            '        run: npx --yes @lhci/cli@0.18.0 autorun\n',
+            '        run: npx --yes playwright@1.66.1 install --with-deps chromium\n',
+        ]
+        for line in ok:
+            self.assertEqual(scan_text('.github/workflows/x.yml', line), [], line)
+        bad = [
+            '        uses: github/codeql-action/init@v3\n',
+            '        run: npx --yes @lhci/cli autorun\n',
+            '        run: npx --yes eslint assets sw.js\n',
+        ]
+        for line in bad:
+            self.assertTrue(scan_text('.github/workflows/x.yml', line), line)
+
     def test_texte_ordinaire_accepte(self):
         self.assertEqual(scan_text('assets/js/core/secrets.js', "export const NAMES = ['raindropToken', 'curseforgeKey'];\n"), [])
 
