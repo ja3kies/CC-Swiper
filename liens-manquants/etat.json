@@ -1,9 +1,9 @@
 {
   "total_fiches": 5108,
-  "fiches_sans_lien": 959,
-  "creators_sans_lien": 45,
+  "fiches_sans_lien": 951,
+  "creators_sans_lien": 43,
   "creators_avec_page_connue": 23,
-  "creators_sans_page_connue": 22,
+  "creators_sans_page_connue": 20,
   "top10": [
     {
       "creator": "Non identifié",
@@ -234,8 +234,8 @@
     },
     "serenity": {
       "total": 677,
-      "linked": 384,
-      "yield": 0.567
+      "linked": 392,
+      "yield": 0.579
     },
     "EH": {
       "total": 127,
@@ -295,5 +295,52 @@
     "phase3_liens": 0,
     "fiches_sans_lien_avant": 983,
     "fiches_sans_lien_apres": 959
+  },
+  "lot10": {
+    "liens_ajoutes": 8,
+    "phase1_liens": 6,
+    "phase2_liens": 2,
+    "fiches_sans_lien_avant": 959,
+    "fiches_sans_lien_apres": 951,
+    "notes": "serenity: 8 nouveaux liens (Camelia Set: AlinaShorts, AlinaTop, EvelynDress, EvelynTop, LoreleiDress, LoreleiTop; Big Day Collection: FayeDress, FayeGloves). Rendement: 8/120 ≈ 6,7 % (bien sous le seuil de 20%). Arrêt du sondage serenity."
+  },
+  "prefixes_en_attente_de_preuve": {
+    "Rusty's": "aucun post ne nomme les noms de fichiers",
+    "poyo": "aucun post ne nomme les noms de fichiers",
+    "317wounds": "aucun post ne nomme les noms de fichiers",
+    "Arnie": "aucun post ne nomme les noms de fichiers",
+    "Cee Productions": "aucun post ne nomme les noms de fichiers",
+    "大侠周DogangJe": "aucun post ne nomme les noms de fichiers",
+    "D1": "aucun post ne nomme les noms de fichiers",
+    "DOGANGJE SGLY 大侠周": "aucun post ne nomme les noms de fichiers",
+    "Ozii": "aucun post ne nomme les noms de fichiers",
+    "Simstrouble": "aucun post ne nomme les noms de fichiers",
+    "三宫六院大侠周": "aucun post ne nomme les noms de fichiers",
+    "pearlean": "aucun post ne nomme les noms de fichiers",
+    "sls": "aucun post ne nomme les noms de fichiers",
+    "三宫六院大侠周DogangJe": "aucun post ne nomme les noms de fichiers",
+    "as": "aucun post ne nomme les noms de fichiers",
+    "AxA": "aucun post ne nomme les noms de fichiers",
+    "BBSims": "aucun post ne nomme les noms de fichiers",
+    "BR": "aucun post ne nomme les noms de fichiers",
+    "charon&roqiqi": "aucun post ne nomme les noms de fichiers",
+    "dreamlike": "aucun post ne nomme les noms de fichiers",
+    "EPY": "aucun post ne nomme les noms de fichiers",
+    "kii": "aucun post ne nomme les noms de fichiers",
+    "MIRO": "aucun post ne nomme les noms de fichiers",
+    "MODCOxTHISISTHEM": "aucun post ne nomme les noms de fichiers",
+    "MURPHY": "aucun post ne nomme les noms de fichiers",
+    "NOCTIS": "aucun post ne nomme les noms de fichiers",
+    "Babyetears": "aucun post ne nomme les noms de fichiers",
+    "OhMyBunnny": "aucun post ne nomme les noms de fichiers",
+    "Oranos": "aucun post ne nomme les noms de fichiers",
+    "R8TERZ": "aucun post ne nomme les noms de fichiers",
+    "Simtury": "aucun post ne nomme les noms de fichiers",
+    "tyjokr": "aucun post ne nomme les noms de fichiers",
+    "SENSASIMS x AZHARMOONN": "aucun post ne nomme les noms de fichiers",
+    "SGLY大侠周DogangJe": "aucun post ne nomme les noms de fichiers",
+    "TAUE": "aucun post ne nomme les noms de fichiers",
+    "ValleyTulya": "aucun post ne nomme les noms de fichiers",
+    "Y": "aucun post ne nomme les noms de fichiers"
   }
 }
