@@ -16,17 +16,118 @@ def run(cmd, cwd=ROOT):
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
 
 
+def _git_ref_exists(ref):
+    r = run(["git", "rev-parse", "--verify", ref])
+    return r.returncode == 0
+
+
 def check_branch():
     errors = []
-    # Ancêtre commun avec main
-    mb = run(["git", "merge-base", "main", "HEAD"])
-    if mb.returncode != 0 or not mb.stdout.strip():
-        errors.append("Pas d'ancêtre commun avec main.")
+    # Choisir la référence : origin/main si elle existe, sinon main local
+    if _git_ref_exists("origin/main"):
+        ref = "origin/main"
+        # Vérifier que main local est à jour
+        if _git_ref_exists("main"):
+            local_sha = run(["git", "rev-parse", "main"]).stdout.strip()
+            remote_sha = run(["git", "rev-parse", "origin/main"]).stdout.strip()
+            if local_sha != remote_sha:
+                errors.append(
+                    "La branche locale 'main' est périmée : elle diffère de 'origin/main'. "
+                    "Faites 'git fetch' puis mettez à jour 'main'."
+                )
+    elif _git_ref_exists("main"):
+        ref = "main"
+    else:
+        errors.append("Ni 'main' ni 'origin/main' n'existe.")
         return errors
-    # Basée sur main : main doit être ancêtre de HEAD
-    anc = run(["git", "merge-base", "--is-ancestor", "main", "HEAD"])
+
+    # Ancêtre commun
+    mb = run(["git", "merge-base", ref, "HEAD"])
+    if mb.returncode != 0 or not mb.stdout.strip():
+        errors.append("Pas d'ancêtre commun avec {}.".format(ref))
+        return errors
+    # Basée sur main : ref doit être ancêtre de HEAD
+    anc = run(["git", "merge-base", "--is-ancestor", ref, "HEAD"])
     if anc.returncode != 0:
-        errors.append("La branche n'est pas basée sur main (main n'est pas ancêtre de HEAD).")
+        errors.append(
+            "La branche n'est pas basée sur {} ({} n'est pas ancêtre de HEAD).".format(
+                ref, ref
+            )
+        )
+    return errors
+
+
+def parse_markdown_tables(text):
+    """Retourne la liste des tableaux, chacun = (header, [rows])."""
+    tables = []
+    lines = text.splitlines()
+    i = 0
+    n = len(lines)
+    while i < n:
+        if lines[i].strip().startswith("|"):
+            block = []
+            while i < n and lines[i].strip().startswith("|"):
+                block.append(lines[i])
+                i += 1
+            if len(block) >= 2:
+                header = [c.strip() for c in block[0].strip().strip("|").split("|")]
+                sep = block[1].strip()
+                if re.match(r"^\|[\s\-:|]+\|$", sep):
+                    rows = []
+                    for row_line in block[2:]:
+                        cells = [c.strip() for c in row_line.strip().strip("|").split("|")]
+                        rows.append(cells)
+                    tables.append((header, rows))
+        else:
+            i += 1
+    return tables
+
+
+def find_proof_column(header):
+    for idx, h in enumerate(header):
+        if "preuve" in h.lower():
+            return idx
+    return None
+
+
+def check_proof_content(text, filename, require_proof_column=False):
+    """Vérifie un texte Markdown et retourne la liste des erreurs de preuve."""
+    errors = []
+    tables = parse_markdown_tables(text)
+    for header, rows in tables:
+        proof_idx = find_proof_column(header)
+        if proof_idx is None:
+            if require_proof_column:
+                errors.append(
+                    "{} : tableau sans colonne Preuve.".format(filename)
+                )
+            continue
+        for row in rows:
+            # compléter la ligne si besoin
+            while len(row) < len(header):
+                row.append("")
+            line_text = " ".join(row)
+            is_confirmed = bool(
+                re.search(r"\bconfirm[eé]s?\b", line_text.lower())
+            )
+            proof_cell = row[proof_idx] if proof_idx < len(row) else ""
+            has_url = "http://" in proof_cell or "https://" in proof_cell
+            if is_confirmed and not has_url:
+                errors.append(
+                    "{} : ligne confirmée sans URL dans la colonne Preuve.".format(
+                        filename
+                    )
+                )
+    # Cas spécial : fichier prefixes-preuves.md doit avoir au moins un tableau
+    # avec colonne Preuve. Si aucun tableau n'a de colonne Preuve, erreur.
+    if require_proof_column:
+        has_proof = any(
+            find_proof_column(h) is not None for h, _ in tables
+        )
+        if tables and not has_proof:
+            errors.append(
+                "{} : aucun tableau avec colonne Preuve.".format(filename)
+            )
     return errors
 
 
@@ -34,30 +135,21 @@ def check_proof_tables():
     errors = []
     md_files = []
     for root, _, files in os.walk(ROOT):
-        # ignorer .git, node_modules, archive
         if "/.git" in root or "/node_modules" in root or "/docs/archive" in root:
             continue
         for fn in files:
             if fn.endswith(".md"):
                 md_files.append(os.path.join(root, fn))
     for path in md_files:
+        rel = os.path.relpath(path, ROOT)
+        require = (rel == "scripts/prefixes-preuves.md")
         try:
             with open(path, encoding="utf-8") as fh:
-                for i, line in enumerate(fh, 1):
-                    # Ne scanner que les lignes de tableau markdown
-                    if not line.lstrip().startswith("|"):
-                        continue
-                    low = line.lower()
-                    if re.search(r"\bconfirm[eé]s?\b", low):
-                        if "http://" not in line and "https://" not in line:
-                            rel = os.path.relpath(path, ROOT)
-                            errors.append(
-                                "Preuve sans URL : {}:{} : {}".format(
-                                    rel, i, line.strip()[:120]
-                                )
-                            )
+                text = fh.read()
         except (OSError, UnicodeDecodeError):
             continue
+        file_errors = check_proof_content(text, rel, require_proof_column=require)
+        errors.extend(file_errors)
     return errors
 
 
