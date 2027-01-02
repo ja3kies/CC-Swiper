@@ -36969,7 +36969,7 @@
       "kit": "Accessoires",
       "filename": "serenity_Clover-Bracelet-v4-R.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36980,7 +36980,7 @@
       "kit": "Accessoires",
       "filename": "serenity_Clover-Earrings-v1.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36991,7 +36991,7 @@
       "kit": "Accessoires",
       "filename": "serenity_Clover-Earrings-v2.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -37140,7 +37140,7 @@
     {
       "id": "14d25d66e2dc3d",
       "title": "Serenity DaisyDress",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_DaisyDress.package",
@@ -37156,7 +37156,7 @@
       "kit": "Vêtements",
       "filename": "serenity_DaniellaDress.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -37167,7 +37167,7 @@
       "kit": "Vêtements",
       "filename": "serenity_DaniellaDress_v2.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -37178,7 +37178,7 @@
       "kit": "Vêtements",
       "filename": "serenity_DawnDress.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -56465,7 +56465,7 @@
     },
     {
       "name": "Non identifié",
-      "count": 2804
+      "count": 2803
     },
     {
       "name": "Northern Siberia Winds",
@@ -56561,7 +56561,7 @@
     },
     {
       "name": "Serenity-cc",
-      "count": 39
+      "count": 40
     },
     {
       "name": "Simmerxo",
