@@ -1,6 +1,6 @@
 {
   "total_fiches": 5108,
-  "fiches_sans_lien": 1168,
+  "fiches_sans_lien": 1143,
   "creators_sans_lien": 45,
   "creators_avec_page_connue": 23,
   "creators_sans_page_connue": 22,
@@ -12,14 +12,6 @@
     {
       "creator": "MB",
       "count": 20
-    },
-    {
-      "creator": "TwistedCat",
-      "count": 15
-    },
-    {
-      "creator": "thatsims4hore",
-      "count": 12
     },
     {
       "creator": "unknown66irl",
@@ -44,6 +36,14 @@
     {
       "creator": "poyo",
       "count": 4
+    },
+    {
+      "creator": "317wounds",
+      "count": 3
+    },
+    {
+      "creator": "Arnie",
+      "count": 3
     }
   ],
   "lot1": {
@@ -53,5 +53,16 @@
     "refus": 20,
     "source_principale": "SimFileShare (dossiers MB)",
     "notes": "Patreon bloqué par Cloudflare ; Wix et Tumblr consultés ; SFS utilisé comme source de téléchargement prouvée"
+  },
+  "lot2": {
+    "creators": [
+      "TwistedCat",
+      "thatsims4hore"
+    ],
+    "fiches_traitees": 27,
+    "liens_ajoutes": 25,
+    "refus": 2,
+    "sources": "Patreon (attachements nommés), CurseForge (variantes nommées dans les sets)",
+    "notes": "TwistedCat: 14 liens (8 Patreon exact, 6 CurseForge variantes), 1 refus (suffixe _package). thatsims4hore: 11 liens (Patreon exact), 1 refus (post verrouillé, attachement non visible)."
   }
 }
