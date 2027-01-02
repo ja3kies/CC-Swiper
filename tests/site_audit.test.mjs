@@ -147,7 +147,8 @@ test('relais : RELAY est vide ou une adresse workers.dev permise par la CSP', ()
   const csp = read('index.html').match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
   const connect = csp.split(';').map((s) => s.trim()).find((s) => s.startsWith('connect-src'));
   assert.ok(connect, 'connect-src présent');
-  assert.ok(connect.split(/\s+/).includes('https://*.workers.dev') || connect.includes(new URL(relay).origin), 'CSP connect-src');
+  assert.ok(connect.split(/\s+/).includes(new URL(relay).origin), 'CSP connect-src');
+  assert.equal(connect.includes('*.workers.dev'), false, 'pas de joker workers.dev dans connect-src');
 });
 
 test('relais : le workflow déploie worker.js avec les secrets Cloudflare', () => {

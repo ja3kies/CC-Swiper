@@ -24,6 +24,11 @@ class CheckAvantPushTest(unittest.TestCase):
         self.assertEqual(scan_text('.github/workflows/validate.yml', f'      - uses: actions/checkout@{sha}\n'), [])
         self.assertEqual(scan_text('assets/catalogue-manifest.json', f'{{"sha256": "{sha * 2}"}}\n'), [])
 
+    def test_epingle_git_n_est_pas_un_secret(self):
+        sha = 'a1b2c3d4' * 5
+        line = f'run: npm install "git+https://github.com/example/tool.git#{sha}"\n'
+        self.assertEqual(scan_text('.github/workflows/x.yml', line), [])
+
     def test_texte_ordinaire_accepte(self):
         self.assertEqual(scan_text('assets/js/core/secrets.js', "export const NAMES = ['raindropToken', 'curseforgeKey'];\n"), [])
 

@@ -42,6 +42,8 @@ self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) =
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   const url = new URL(e.request.url);
+  // Réponses d’API (relais et compteur sur la copie workers.dev) : jamais mises en cache.
+  if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return;
   const cacheFirst = versioned(url) || previewAsset(url);
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
