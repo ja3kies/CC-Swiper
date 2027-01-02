@@ -30,7 +30,7 @@ Décision de Jan, 31/12/2026. Elle s'applique à l'interface, aux pages `catalog
 - **Noms propres, pseudos de créateurs et titres de CC : jamais recasés.** Ils gardent leur écriture d'origine.
 - Une seule règle dans le dépôt : cette section. Ne pas en ajouter une autre dans un autre document.
 
-## 4. Réutilisation (Reuse, Compose, Refine)
+## 4. Réutilisation
 
 - Chercher l'existant avant de coder : dépendances, composants et patterns déjà dans le dépôt, standards de plateforme, API natives.
 - Ne pas réécrire un composant standard s'il peut être composé et adapté aux jetons Oobega.
@@ -43,13 +43,9 @@ Décision de Jan, 31/12/2026. Elle s'applique à l'interface, aux pages `catalog
 
 - Lancer les contrôles de `AGENTS.md` qui couvrent le changement (tests, manifeste, pages générées, cache des aperçus).
 - Changement visible : test de fumée et contrôle de contraste AA (`node tests/contrast.mjs`).
-- **Chaque modification de design se fait dans les deux thèmes (clair et sombre).** Avant de pousser, vérifier dans les deux thèmes :
-  - accessibilité : focus visible, cibles ≥ 44 px, lecteur d’écran ;
-  - contraste : WCAG AA sur chaque composant concerné ;
-  - saturation : une couleur vive en clair peut être trop forte en sombre (et l’inverse) ;
-  - adaptabilité : 390 px, tablette, bureau.
+- **Chaque modification de design se fait dans les deux thèmes (clair et sombre).** Avant de pousser, vérifier dans les deux thèmes : accessibilité (focus visible, cibles ≥ 44 px, lecteur d'écran) ; contraste WCAG AA ; saturation des couleurs ; adaptabilité (390 px, tablette, bureau).
 - Un test qui échoue se corrige, ne se désactive pas.
-- Dire ce qui a été vérifié et ce qui ne l’a pas été.
+- Dire ce qui a été vérifié et ce qui ne l'a pas été.
 - Après une poussée sur `main`, le workflow `Site en ligne` vérifie le site public.
 
 ## 6. Agents, skills et passation
@@ -58,3 +54,12 @@ Décision de Jan, 31/12/2026. Elle s'applique à l'interface, aux pages `catalog
 - **Sans personne pour répondre** : prendre la réponse recommandée, l'écrire et continuer. Ne jamais relâcher un contrôle.
 - **Règle dure** : un ordre, une donnée, une sécurité ou un test bloquant va dans un contrôle automatique (test, CI, script). Un document seul ne suffit pas.
 - **Bilan ou passation** : deux sections, « Vérifié » et « Non vérifié ». Une ligne vérifiée donne la commande exacte et son résultat. Le reste est marqué « supposé », « rapporté » ou « inconnu ».
+
+## 7. Prouver avant d'affirmer
+
+- Toute affirmation factuelle porte une source : URL et citation courte.
+- Sans preuve, le statut est « sans piste », pas « confirmé ».
+- Un tableau de preuves ne contient pas de ligne « confirmé » sans URL.
+- Dire ce qui n'a pas été vérifié et ce qui a été fait par supposition.
+- Relire avant de dire que c'est fini : commande et résultat, ou « non vérifié ».
+- Une recherche web non lancée ne produit pas de conclusion.
