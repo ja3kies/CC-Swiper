@@ -2,7 +2,7 @@
 // jamais les réponses des plateformes (CurseForge l’interdit, et elles sont personnelles).
 // Exception : une adresse d’asset avec ?v=empreinte (morceaux du catalogue) ou une image d’aperçu
 // au nom empreinté ne change jamais de contenu → cache d’abord (à la demande, sans préchargement en bloc).
-const CACHE = 'oobega-v263250138204423';
+const CACHE = 'oobega-v223689528173445';
 const ASSETS_DIR = new URL('./assets/', self.registration.scope).pathname;
 const ASSETS = ['./', './index.html', './confidentialite.html', './signaler.html', './manifest.webmanifest', './assets/styles.css', './assets/theme.js', './assets/app.js', './assets/icon.svg', './assets/signaler.js', './assets/catalogue-manifest.json',
    ...['bricolage-grotesque-latin', 'bricolage-grotesque-latin-ext', 'dm-sans-latin', 'dm-sans-latin-ext', 'jetbrains-mono-latin', 'jetbrains-mono-latin-ext'].map((n) => `./assets/fonts/${n}.woff2`),

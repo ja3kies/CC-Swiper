@@ -35644,7 +35644,7 @@
     {
       "id": "12e9f3d9179ed1",
       "title": "Serenity AriJacket",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_AriJacket.package",
@@ -35655,12 +35655,12 @@
     {
       "id": "b5682a2f7ba5bc",
       "title": "Serenity AriScarf",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Peau, visage & morphologie",
       "filename": "serenity_AriScarf.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -35908,7 +35908,7 @@
     {
       "id": "89bf5b8795d624",
       "title": "Serenity AvocadoCardigan",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_AvocadoCardigan.package",
@@ -35919,45 +35919,45 @@
     {
       "id": "9935a7bb481996",
       "title": "Serenity AvocadoDress",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_AvocadoDress.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "4c8b8cbc87ec51",
       "title": "Serenity AvocadoJeans",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_AvocadoJeans.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "db19ff199dea04",
       "title": "Serenity AvocadoJeans Maternity",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_AvocadoJeans_Maternity.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "68345e54962707",
       "title": "Serenity AvocadoTop",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_AvocadoTop.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -35996,51 +35996,51 @@
     {
       "id": "10e061830c5a94",
       "title": "Serenity BarbieDress",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_BarbieDress.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "fe8ce8c35c5c46",
       "title": "Serenity BarbieFluffySweater",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_BarbieFluffySweater.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "5790b5f03eec75",
       "title": "Serenity BarbieLoaferPumps",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "serenity_BarbieLoaferPumps.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "be28b3acfae1bd",
       "title": "Serenity BarbieLoaferPumps Metallic",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "serenity_BarbieLoaferPumps_Metallic.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "fd2b06d6b8c3cf",
       "title": "Serenity BarbieOpenToeHeels",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "serenity_BarbieOpenToeHeels.package",
@@ -36051,23 +36051,23 @@
     {
       "id": "cf7e2f351b710a",
       "title": "Serenity BarbieSkirt",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_BarbieSkirt.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "4c295d7ad64f25",
       "title": "Serenity BarbieSkirt Metallic",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_BarbieSkirt_Metallic.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36205,7 +36205,7 @@
     {
       "id": "4b7c1b094a53e2",
       "title": "Serenity BirthstoneBracelet Right",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_BirthstoneBracelet_Right.package",
@@ -56469,7 +56469,7 @@
     },
     {
       "name": "Non identifié",
-      "count": 2832
+      "count": 2817
     },
     {
       "name": "Northern Siberia Winds",
@@ -56562,6 +56562,10 @@
     {
       "name": "SUNBERRY",
       "count": 8
+    },
+    {
+      "name": "Serenity-cc",
+      "count": 15
     },
     {
       "name": "Simmerxo",
