@@ -197,7 +197,7 @@ try {
     await page.waitForSelector('#results .card', { timeout: TIMEOUT });
     const hash = await page.evaluate(() => location.hash);
     assert.ok(!hash.includes('subcategory'), `sous-rayon oublié dans l’adresse : ${hash}`);
-    assert.equal((await page.locator('.shop-filters [data-param="subcategory"]').inputValue()), '', 'le sous-rayon reste affiché alors qu’il est absent');
+    assert.equal(await page.locator('.shop-filters [data-param="subcategory"]:checked').count(), 0, 'le sous-rayon reste affiché alors qu’il est absent');
     const chips = (await page.locator('#shopActive .chip').allTextContents()).join(' ');
     assert.ok(!chips.includes('Ongles'), `pastille d’un filtre absent : ${chips}`);
     const context = (await page.locator('#shopContext').textContent()) || '';
@@ -208,7 +208,7 @@ try {
     await page.goto(`${origin}/#/boutique?category=CAS&subcategory=Poses+%26+animations`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
     await page.waitForSelector('#results .card', { timeout: TIMEOUT });
     assert.match((await page.locator('#shopCount').textContent()).replace(/\s+/g, ' ').trim(), /^12 pièces$/, 'nombre de pièces inattendu');
-    assert.equal((await page.locator('.shop-filters [data-param="subcategory"]').inputValue()), 'Poses & animations');
+    assert.ok(await page.locator('.shop-filters [data-param="subcategory"][value="Poses & animations"]').isChecked(), 'le sous-rayon Poses & animations n’est pas sélectionné');
     assert.ok((await page.locator('#shopActive .chip').allTextContents()).join(' ').includes('Poses & animations'));
   });
 
