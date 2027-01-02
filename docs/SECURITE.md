@@ -20,7 +20,7 @@ Posture : attaquant qui contrôle un lien, une sauvegarde, une archive, un nom d
 ### Reste ouvert
 
 - **Origine partagée.** Tous les sites `ja3kies.github.io/*` partagent le même stockage : une page d’un autre de tes dépôts (ou une faille dedans) peut lire les jetons, le coffre et l’accès au dossier Mods d’Oobega. Remède : un nom de domaine réservé à Oobega.
-- Les jetons sont stockés en clair dans le navigateur ; une extension peut les lire.
+- Les jetons sont toujours chiffrés dans le navigateur avec le mot de passe de l’utilisateur (PBKDF2 SHA-256 600 000 tours, AES-GCM 256). Une fois le coffre déverrouillé, une extension malveillante peut encore les lire pendant la session.
 - Une image distante (couverture d’un favori) révèle ton adresse IP à son hébergeur.
 
 ### Vitesse
@@ -36,7 +36,7 @@ Oobega est un site **statique** : pas de serveur, pas de compte, pas de base SQL
 | # | Point | Constat | Changé | Reste à faire |
 |---|---|---|---|---|
 | 1 | Connexion + hachage | Aucun compte | Rien | Seulement si tu veux des comptes (il faut un serveur) |
-| 2 | Clés API côté serveur | Aucune clé à toi ; chaque utilisateur saisit la sienne, gardée chez lui | PBKDF2 porté à 600 000 tours pour le chiffrement facultatif | — |
+| 2 | Clés API côté serveur | Aucune clé à toi ; chaque utilisateur saisit la sienne, gardée chez lui | Chiffrement par défaut, sans stockage en clair ; PBKDF2 SHA-256 600 000 tours, AES-GCM 256 ; mot de passe jamais enregistré | — |
 | 3 | Base cloisonnée | IndexedDB, propre à chaque navigateur | Rien | Domaine à toi : sur `github.io` l'origine est partagée avec tes autres pages |
 | 4 | HTTPS | Aucune adresse `http://` dans le code | `upgrade-insecure-requests`, HSTS dans `_headers` | Fait : `http://ja3kies.github.io/Oobega/` renvoie 301 vers https (vérifié le 30/12/2026) |
 | 5 | Validation serveur | Pas de serveur ; données validées à l'entrée (liens, sauvegarde) | Longueurs max ; avertissement sur formulaire prérempli de l'extérieur | — |

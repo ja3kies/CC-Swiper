@@ -97,6 +97,25 @@ test('langue : la phrase de la page créateur est traduite dans les cinq langues
   }
 });
 
+test('langue : les textes des jetons chiffrés sont traduits dans les cinq langues', () => {
+  const texts = [
+    'Verrouiller', 'Déverrouiller', 'Mot de passe', 'Mot de passe requis', 'À chiffrer',
+    'Choisir un mot de passe', 'Chiffrer tes jetons en clair', 'Déverrouiller tes jetons',
+    'Choisis un mot de passe avant d’enregistrer un jeton ou une clé.',
+    'Des jetons sont enregistrés en clair. Choisis un mot de passe pour les chiffrer maintenant.',
+    'Entre ton mot de passe pour utiliser tes jetons. Il n’est enregistré nulle part.',
+    'Choisis d’abord un mot de passe pour chiffrer tes jetons.', '8 caractères au minimum.',
+    'Mot de passe incorrect.', 'Aucun jeton à déverrouiller.', 'Jeton inconnu.',
+    'Mot de passe requis.', 'Mot de passe non saisi.',
+  ];
+  for (const lang of ['en', 'es', 'ko', 'ru', 'zh']) {
+    for (const text of texts) {
+      const out = translate(text, lang);
+      assert.ok(out && out !== text, `${lang}: ${text}`);
+    }
+  }
+});
+
 test('langue : « Annuler » veut dire annuler, et « rayons » s’accorde en russe', () => {
   assert.equal(translate('Annuler', 'en'), 'Cancel');
   assert.equal(translate('4 rayons', 'ru'), '4 раздела');

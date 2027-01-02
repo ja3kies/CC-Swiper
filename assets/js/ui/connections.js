@@ -467,6 +467,7 @@ export const connections = {
   async update() {
     const [lockState, chosen, syncedAt] = await Promise.all([secrets.status(), db.pref('raindropCollection', 0), db.pref('raindropSyncedAt', 0)]);
     const { raindropToken: token, curseforgeKey: key } = lockState.has;
+    const plainTokens = lockState.plain.length > 0;
     const body = $('#connectionsBody');
     if (!body || body.contains(document.activeElement) && document.activeElement.matches('input:not([type=file]), select')) return;
     const pill = (on) => html`<span class="pill ${on ? 'on' : ''}">${on ? 'Connecté' : 'Non connecté'}</span>`;
@@ -520,10 +521,11 @@ export const connections = {
         <p>S4MM n’a pas d’API. Oobega lit le même dossier Mods, reconnaît les fichiers désactivés (.off, .disabled) et ne change rien sans ta demande. Actualise « Mes Mods » après avoir utilisé S4MM.</p>
         <div class="row"><a class="btn" href="#/mods">Ouvrir Mes Mods</a></div></div></section>
 
-      <section class="conn"><div><h2>Protection des jetons</h2>${lockState.sealed ? html`<span class="pill on">${lockState.locked ? 'Verrouillés' : 'Chiffrés'}</span>` : html`<span class="pill">En clair</span>`}</div><div>
+      <section class="conn"><div><h2>Protection des jetons</h2>${plainTokens ? html`<span class="pill">À chiffrer</span>` : lockState.sealed ? html`<span class="pill on">${lockState.locked ? 'Verrouillés' : 'Chiffrés'}</span>` : lockState.unlocked ? html`<span class="pill on">Chiffrés</span>` : html`<span class="pill">Mot de passe requis</span>`}</div><div>
         <p>Un mot de passe chiffre ton jeton Raindrop et ta clé CurseForge dans ce navigateur. Il n’est enregistré nulle part : oublié, il faut déconnecter puis ressaisir les jetons.</p>
-        ${lockState.sealed && !lockState.locked ? html`<button type="button" class="btn" data-action="lock-secrets">Verrouiller maintenant</button>`
-          : html`<form data-password="${lockState.locked ? 'unlock' : 'protect'}"><label for="pw">${lockState.locked ? 'Mot de passe' : 'Nouveau mot de passe (8 caractères minimum)'}</label><div class="row"><input id="pw" name="password" type="password" minlength="8" required autocomplete="${lockState.locked ? 'current-password' : 'new-password'}"><button class="btn primary">${lockState.locked ? 'Déverrouiller' : 'Chiffrer mes jetons'}</button></div></form>`}</div></section>
+        ${plainTokens ? html`<p class="warn" role="status">Des jetons sont enregistrés en clair. Choisis un mot de passe pour les chiffrer maintenant.</p>` : ''}
+        ${lockState.unlocked && !plainTokens ? html`<div class="row"><button type="button" class="btn" data-action="lock-secrets">Verrouiller</button></div>`
+          : html`<form data-password="${lockState.locked && !plainTokens ? 'unlock' : 'protect'}"><label for="pw">${lockState.locked && !plainTokens ? 'Mot de passe' : 'Nouveau mot de passe (8 caractères minimum)'}</label>${!plainTokens && !lockState.locked ? html`<p class="note">Choisis un mot de passe avant d’enregistrer un jeton ou une clé.</p>` : ''}<div class="row"><input id="pw" name="password" type="password" minlength="8" required autocomplete="${lockState.locked && !plainTokens ? 'current-password' : 'new-password'}"><button class="btn primary">${lockState.locked && !plainTokens ? 'Déverrouiller' : 'Chiffrer mes jetons'}</button></div></form>`}</div></section>
 
       <section class="conn"><div><h2>Sauvegarde</h2></div><div>
         <p>Favoris, notes, liens, collections, panier et pages de créateurs. La restauration ajoute à ce qui existe, sans rien effacer.</p>

@@ -185,6 +185,16 @@
     <button type="button" class="close" data-close aria-label="Fermer"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
     <div id="remoteBody"></div>
   </dialog>
+  <dialog id="secretDialog" class="small-dialog" aria-labelledby="secretTitle">
+    <form id="secretForm">
+      <h2 id="secretTitle">Choisir un mot de passe</h2>
+      <p class="note" id="secretNote">Un mot de passe chiffre ton jeton Raindrop et ta clé CurseForge dans ce navigateur. Il n’est enregistré nulle part : oublié, il faut déconnecter puis ressaisir les jetons.</p>
+      <label for="secretPassword" id="secretLabel">Nouveau mot de passe (8 caractères minimum)</label>
+      <input id="secretPassword" name="password" type="password" minlength="8" required autocomplete="new-password">
+      <p class="warn" id="secretError" role="alert" hidden></p>
+      <div class="row end"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary" id="secretSubmit">Chiffrer mes jetons</button></div>
+    </form>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
   <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 6l-6 6l6 6" /></symbol>
