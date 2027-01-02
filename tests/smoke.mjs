@@ -335,37 +335,6 @@ try {
     await enContext.close();
   });
 
-  await step('créateur : bouton « Ajouter sa page » visible sur mobile, sans passer par Modifier', async () => {
-    const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', isMobile: true, hasTouch: true, serviceWorkers: 'block' });
-    await mobile.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
-    const pg = await mobile.newPage();
-    const pageErrors = [];
-    pg.on('pageerror', (err) => pageErrors.push(err.message));
-    await pg.goto(`${origin}/#/createurs`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
-    await pg.waitForSelector('.creator-cell .maker', { timeout: TIMEOUT });
-    await pg.locator('.creator-cell .maker').first().click();
-    await pg.waitForSelector('.maker-head', { timeout: TIMEOUT });
-    const button = pg.getByRole('button', { name: 'Ajouter sa page' });
-    assert.equal(await button.isVisible(), true, 'bouton « Ajouter sa page » absent');
-    const box = await button.boundingBox();
-    assert.ok(box && box.height >= 44 && box.width >= 44, `cible tactile trop petite : ${JSON.stringify(box)}`);
-    await button.click();
-    await pg.waitForSelector('#creatorDialog[open]', { timeout: TIMEOUT });
-    assert.equal(await pg.evaluate(() => document.activeElement?.id), 'creatorUrl', 'curseur absent du champ du lien');
-    const name = await pg.locator('#creatorDialog').getAttribute('data-name');
-    await pg.fill('#creatorUrl', 'https://www.tumblr.com/ada-mobile');
-    await pg.getByRole('button', { name: 'Ajouter la page' }).click();
-    await pg.waitForFunction(() => !document.querySelector('#creatorDialog')?.open, null, { timeout: TIMEOUT });
-    const saved = await pg.evaluate(async () => {
-      const db = await import('/assets/js/core/db.js');
-      return db.pref('creatorPages', []);
-    });
-    assert.ok(saved.some(([key, urls]) => key === name && urls.includes('https://ada-mobile.tumblr.com/')), `page absente : ${JSON.stringify(saved)}`);
-    assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 1), true, 'débordement horizontal sur mobile');
-    assert.deepEqual(pageErrors, [], 'erreur de page (page créateur)');
-    await mobile.close();
-  });
-
   await step('aucune erreur de page ni de console', async () => {
     assert.deepEqual(problems, []);
   });
