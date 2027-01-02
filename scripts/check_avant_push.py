@@ -57,6 +57,22 @@ def check_branch():
     return errors
 
 
+def check_branch_name():
+    errors = []
+    r = run(["git", "rev-parse", "--abbrev-ref", "HEAD"])
+    name = r.stdout.strip()
+    if name in ("main", "master", "HEAD"):
+        return errors
+    prefixes = ("feat/", "chore/", "fix/", "docs/")
+    if not any(name.startswith(p) for p in prefixes):
+        errors.append(
+            "Nom de branche sans préfixe reconnu (feat/, chore/, fix/, docs/) : {}.".format(
+                name
+            )
+        )
+    return errors
+
+
 def parse_markdown_tables(text):
     """Retourne la liste des tableaux, chacun = (header, [rows])."""
     tables = []
@@ -245,6 +261,10 @@ def main():
     for e in be:
         print("ERREUR:", e)
     all_errors.extend(be)
+    bne = check_branch_name()
+    for e in bne:
+        print("ERREUR:", e)
+    all_errors.extend(bne)
 
     if not args.no_proof_scan:
         print("=== Preuves ===")
