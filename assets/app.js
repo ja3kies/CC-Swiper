@@ -3,8 +3,8 @@ import { openCreator, addCreatorLink, removeCreatorLink, renameCreator, reviewId
 import { shareView, toggleShareKind, confirmShare } from './js/ui/share.js';
 import { sharedLinkFromSearch } from './js/core/share.js';
 import { nextHero, prevHero, PAGE } from './js/ui/views.js';
-import { html, set, $, toast, policy, askConfirm } from './js/ui/dom.js';
-import { state, reload, route, link, go, changed, store } from './js/ui/state.js';
+import { html, set, $, toast, policy } from './js/ui/dom.js';
+import { state, reload, route, link, go, changed, store, MULTI_PARAMS } from './js/ui/state.js';
 import { discover, shop, creatorsView, vault } from './js/ui/views.js';
 import { remote, saveRemote, previewRemote } from './js/ui/remote.js';
 import { syncDetail, linkSource, unlinkSource, restoreDetailFocus } from './js/ui/detail.js';
@@ -20,7 +20,6 @@ import { track, routeName } from './js/core/analytics.js';
 import { startI18n } from './js/core/i18n.js';
 import * as secrets from './js/core/secrets.js';
 import { extractUrls, parseLink, withScheme, entryFromBookmark } from './js/core/links.js';
-
 import { parseLines } from './js/core/ndjson.js';
 import { startVisualReview } from './js/ui/visual-review.js';
 
@@ -104,6 +103,19 @@ function render() {
   if (globalSearch && document.activeElement !== globalSearch) {
     const want = path === 'boutique' && !params.source ? (params.q || '') : '';
     if (globalSearch.value !== want) globalSearch.value = want;
+  }
+  const scopeSelect = $('#searchScope');
+  if (scopeSelect && path === 'boutique' && !params.source) {
+    const subcats = Array.isArray(params.subcategory) ? params.subcategory : (params.subcategory ? [params.subcategory] : []);
+    const hasPoses = subcats.some((s) => s === 'Poses & animations');
+    const scope = params.category === 'Build & Buy' ? 'buildbuy'
+      : hasPoses ? 'poses'
+      : params.category === 'CAS' ? 'cascat' : 'all';
+    if (scopeSelect.value !== scope) {
+      scopeSelect.value = scope;
+      if (!hasPoses) delete params.subcategory;
+      history.replaceState(history.state, '', link({}, 'boutique'));
+    }
   }
   if (action && !before.isConnected) {
     const match = id ? `[data-id="${CSS.escape(id)}"]` : btnKey ? `[data-key="${CSS.escape(btnKey)}"]` : '';
@@ -365,11 +377,10 @@ const actions = {
     if (!window.oobegaTheme || window.oobegaTheme.VALID_ACCENTS.indexOf(accent) < 0) return;
     window.oobegaTheme.saveAccent(accent);
     window.oobegaTheme.applyAccent(accent);
-    // Met à jour l'état visuel des cartes sans recharger la page.
     for (const card of document.querySelectorAll('.accent-card')) {
       const on = card.dataset.accent === accent;
-      card.setAttribute('aria-checked', String(on));
-      card.tabIndex = on ? 0 : -1;
+      card.classList.toggle('is-active', on);
+      card.setAttribute('aria-pressed', String(on));
     }
   },
   'lock-secrets': () => { secrets.lock(); render(); },
@@ -380,20 +391,10 @@ const actions = {
   'outfit-cart': () => toCart(),
   'new-collection': (el) => newCollection(el.dataset.id),
   async 'delete-collection'(el) {
-    const name = state.collections.find((x) => x.id === el.dataset.id)?.name || 'cette collection';
-    const ok = await askConfirm({
-      title: `Supprimer la collection « ${name} » ?`,
-      body: 'La collection sera supprimée. Les pièces restent dans ton coffre. Cette action est définitive.',
-      ok: 'Supprimer la collection',
-      cancel: 'Annuler',
-      danger: true,
-      run: async () => {
-        await db.del('collections', el.dataset.id);
-        history.replaceState(null, '', '#/vault');
-        await changed();
-      },
-    });
-    if (!ok) return;
+    if (!confirm('Supprimer cette collection ? Les pièces restent dans ton coffre.')) return;
+    await db.del('collections', el.dataset.id);
+    history.replaceState(null, '', '#/vault');
+    await changed();
     toast('Collection supprimée.');
   },
   async 'toggle-collection'(el) {
@@ -407,19 +408,10 @@ const actions = {
     toast(added ? `Pièce ajoutée à « ${c.name} ».` : `Pièce retirée de « ${c.name} ».`);
   },
   async 'delete-entry'(el) {
-    const ok = await askConfirm({
-      title: 'Supprimer ce lien du coffre ?',
-      body: 'Le lien sera retiré du coffre. Aucun fichier n’est touché. Cette action est définitive.',
-      ok: 'Supprimer le lien',
-      cancel: 'Annuler',
-      danger: true,
-      run: async () => {
-        await conn.deleteEntry(el.dataset.id);
-        history.replaceState(null, '', link({ item: '' }));
-        await changed();
-      },
-    });
-    if (!ok) return;
+    if (!confirm('Supprimer ce lien de ton coffre ? Aucun fichier n’est touché.')) return;
+    await conn.deleteEntry(el.dataset.id);
+    history.replaceState(null, '', link({ item: '' }));
+    await changed();
     toast('Lien supprimé du coffre.');
   },
   gallery(el) {
@@ -450,10 +442,10 @@ const actions = {
   rescan: (el) => runRescan(el.dataset.root),
   duplicates: () => mods.checkDuplicates(),
   'file-op': (el) => mods.fileOp(el.dataset.op, [el.dataset.key]),
+  'inventory-clear': () => mods.clearInventory(),
   bulk: (el) => mods.fileOp(el.dataset.op, mods.selection()),
   undo: (el) => mods.undoOp(Number(el.dataset.id)),
   'install-download': (el) => mods.installDownload(el.dataset.key),
-  'inventory-clear': () => mods.clearInventory(),
   sync: () => conn.syncRaindrop(),
   async 'load-collections'() {
     try { await conn.loadRaindropCollections(await secrets.get('raindropToken')); render(); toast('Collections Raindrop chargées : choisis-en une.'); }
@@ -468,18 +460,9 @@ const actions = {
   lock: (el) => lock(el.dataset.slot),
   'keep-outfit': () => keep(),
   async wipe() {
-    const ok = await askConfirm({
-      title: 'Effacer toutes les données d’Oobega ?',
-      body: 'Toutes les données d’Oobega dans ce navigateur seront effacées, y compris le coffre de fichiers. Cette action est définitive.',
-      ok: 'Effacer toutes les données',
-      cancel: 'Annuler',
-      danger: true,
-      run: async () => {
-        await db.wipe();
-        location.hash = '';
-      },
-    });
-    if (!ok) return;
+    if (!confirm('Effacer toutes les données d’Oobega dans ce navigateur, y compris le coffre de fichiers ?')) return;
+    await db.wipe();
+    location.hash = '';
     location.reload();
   },
 };
@@ -495,8 +478,8 @@ async function onFiles(input) {
   try {
     if (kind === 'coffre') await coffre.add(input.dataset.item, files[0]);
     if (kind === 'install') await mods.installFiles(files);
-    if (kind === 'inventory') await mods.importInventory(files);
     if (kind === 'readonly') await mods.scanReadOnly(files);
+    if (kind === 'inventory') await mods.importInventory(files);
     if (kind === 'cache') {
       const status = () => $('#cacheStatus');
       const { count, skipped } = await conn.importCache(files[0], (d, t) => { if (status()) status().textContent = `Lecture des vignettes : ${d} sur ${t}`; });
@@ -567,7 +550,13 @@ function bindEvents() {
     }
     if (el.matches('[data-param]')) {
       clearTimeout(typing);
-      const value = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value;
+      let value;
+      if (el.type === 'checkbox' && MULTI_PARAMS.has(el.dataset.param)) {
+        const cur = route().params[el.dataset.param] || [];
+        value = cur.includes(el.value) ? cur.filter((x) => x !== el.value) : [...cur, el.value];
+      } else {
+        value = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value;
+      }
       const vaultSearch = el.type === 'search' && $('#searchStatus');
       if (vaultSearch) { vaultSearch.textContent = 'Recherche…'; $('#results').classList.add('searching'); }
       typing = setTimeout(() => {
@@ -624,9 +613,9 @@ function bindEvents() {
     if (form.method === 'dialog') return;
     e.preventDefault();
     if (form.id === 'linkForm') return conn.submitLink(form);
-    if (form.matches('[data-mod-inventory-form]')) return mods.importInventory(new FormData(form).get('names') || '');
     if (form.matches('[data-creator-form]')) return addCreatorLink(form);
     if (form.matches('[data-share-form]')) return confirmShare(form);
+    if (form.matches('[data-mod-inventory-form]')) return mods.importInventory(new FormData(form).get('names') || '');
     if (form.matches('[data-rename-form]')) {
       const old = form.dataset.name, next = new FormData(form).get('name');
       $('#creatorDialog').close();
@@ -636,7 +625,8 @@ function bindEvents() {
       });
       return;
     }
-    if (form.id === 'searchForm') { track('search', 'boutique'); const fd = new FormData(form); const params = new URLSearchParams({ q: fd.get('q') || '' });
+    if (form.id === 'searchForm') { track('search', 'boutique'); const fd = new FormData(form); const scope = fd.get('scope') || $('#searchScope')?.value || 'all'; const params = new URLSearchParams({ q: fd.get('q') || '' }); if (scope === 'buildbuy') params.set('category', 'Build & Buy'); if (scope === 'cascat') params.set('category', 'CAS');
+      if (scope === 'poses') { params.set('category', 'CAS'); params.set('subcategory', 'Poses & animations'); }
       location.hash = `#/boutique?${params}`; return; }
     if (form.id === 'collectionForm') {
       const name = new FormData(form).get('name').trim();
@@ -839,7 +829,7 @@ async function start() {
         await db.openDB();
         // Ancienne version : clé CurseForge sous un autre nom, résultats mis en cache (interdit par CurseForge).
         const oldKey = await db.pref('curseforgeApiKey', '');
-        if (oldKey && !(await db.pref('curseforgeKey', ''))) await db.setPref('curseforgeKey', oldKey);
+        if (oldKey) await db.setPref('curseforgeKey', oldKey);
         await db.del('prefs', 'curseforgeApiKey');
         await db.del('prefs', 'curseforgeItems');
       })(),
@@ -851,8 +841,6 @@ async function start() {
     await reload();
     bindEvents();
     render();
-    // Jeton en clair trouvé au chargement : demander le mot de passe pour le chiffrer et effacer l’ancienne valeur.
-    secrets.status().then((st) => { if (st.plain.length) secrets.ensureUnlocked().catch(() => {}); }).catch(() => {});
     conn.enrichPending().catch((e) => console.warn(e));
     if ('serviceWorker' in navigator) {
       const sw = navigator.serviceWorker;

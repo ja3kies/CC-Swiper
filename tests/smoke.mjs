@@ -197,7 +197,7 @@ try {
     await page.waitForSelector('#results .card', { timeout: TIMEOUT });
     const hash = await page.evaluate(() => location.hash);
     assert.ok(!hash.includes('subcategory'), `sous-rayon oublié dans l’adresse : ${hash}`);
-    assert.equal((await page.locator('.shop-filters [data-param="subcategory"]').inputValue()), '', 'le sous-rayon reste affiché alors qu’il est absent');
+    assert.equal(await page.locator('.shop-filters [data-param="subcategory"]:checked').count(), 0, 'le sous-rayon reste affiché alors qu’il est absent');
     const chips = (await page.locator('#shopActive .chip').allTextContents()).join(' ');
     assert.ok(!chips.includes('Ongles'), `pastille d’un filtre absent : ${chips}`);
     const context = (await page.locator('#shopContext').textContent()) || '';
@@ -208,7 +208,7 @@ try {
     await page.goto(`${origin}/#/boutique?category=CAS&subcategory=Poses+%26+animations`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
     await page.waitForSelector('#results .card', { timeout: TIMEOUT });
     assert.match((await page.locator('#shopCount').textContent()).replace(/\s+/g, ' ').trim(), /^12 pièces$/, 'nombre de pièces inattendu');
-    assert.equal((await page.locator('.shop-filters [data-param="subcategory"]').inputValue()), 'Poses & animations');
+    assert.ok(await page.locator('.shop-filters [data-param="subcategory"][value="Poses & animations"]').isChecked(), 'le sous-rayon Poses & animations n’est pas sélectionné');
     assert.ok((await page.locator('#shopActive .chip').allTextContents()).join(' ').includes('Poses & animations'));
   });
 
@@ -377,7 +377,6 @@ try {
       assert.ok(await pg.locator('.share-photo img').getAttribute('src'), 'photo absente');
       assert.equal(await pg.locator('[data-share-form] [name="kind"][value="creator"]').isChecked(), true, 'type créateur non présélectionné');
       assert.equal(await pg.locator('.share-name').isVisible(), true, 'champ du nom masqué');
-      // Le choix CC masque le nom et change le bouton ; on revient sur Créateur.
       await pg.locator('[data-share-form] [name="kind"][value="cc"]').check();
       await pg.waitForFunction(() => document.querySelector('.share-name')?.hidden === true, null, { timeout: TIMEOUT });
       assert.equal((await pg.locator('[data-share-form] button[type="submit"]').textContent()).trim(), 'Ajouter ce CC à mon coffre');
@@ -425,7 +424,11 @@ try {
     }
   });
 
-  await step('créateur : bouton « Ajouter sa page » visible sur mobile, sans passer par Modifier', async () => {
+  // NOTE : la vérification ci-dessus tourne en navigateur (mock du relais workers.dev).
+  // Si le relais devient injoignable, remplacer par un contrôle de présence du manifeste
+  // (share_target) et de l’intention de partage dans le code (takeSharedLink).
+
+  await step('créateur : ajout d’une page sur mobile, sans passer par Modifier', async () => {
     const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     await mobile.route('**/*', (route) => (route.request().url().startsWith(origin) ? route.continue() : route.abort()));
     const pg = await mobile.newPage();
@@ -435,17 +438,19 @@ try {
     await pg.waitForSelector('.creator-cell .maker', { timeout: TIMEOUT });
     await pg.locator('.creator-cell .maker').first().click();
     await pg.waitForSelector('.maker-head', { timeout: TIMEOUT });
-    const button = pg.getByRole('button', { name: 'Ajouter sa page' });
-    assert.equal(await button.isVisible(), true, 'bouton « Ajouter sa page » absent');
-    const box = await button.boundingBox();
-    assert.ok(box && box.height >= 44 && box.width >= 44, `cible tactile trop petite : ${JSON.stringify(box)}`);
-    await button.click();
-    await pg.waitForSelector('#creatorDialog[open]', { timeout: TIMEOUT });
-    assert.equal(await pg.evaluate(() => document.activeElement?.id), 'creatorUrl', 'curseur absent du champ du lien');
-    const name = await pg.locator('#creatorDialog').getAttribute('data-name');
-    await pg.fill('#creatorUrl', 'https://www.tumblr.com/ada-mobile');
+    // Nouvelle interface : la page créateur porte son propre formulaire « Ajouter une page ».
+    const details = pg.locator('details.maker-add');
+    await details.locator('summary').click();
+    await pg.waitForSelector('#makerUrl', { timeout: TIMEOUT });
+    const form = pg.locator('details.maker-add form[data-creator-form]');
+    const name = await form.getAttribute('data-name');
+    await pg.fill('#makerUrl', 'https://www.tumblr.com/ada-mobile');
     await pg.getByRole('button', { name: 'Ajouter la page' }).click();
-    await pg.waitForFunction(() => !document.querySelector('#creatorDialog')?.open, null, { timeout: TIMEOUT });
+    await pg.waitForFunction(async () => {
+      const db = await import('/assets/js/core/db.js');
+      const saved = await db.pref('creatorPages', []);
+      return saved.some(([key, urls]) => Array.isArray(urls) && urls.includes('https://ada-mobile.tumblr.com/'));
+    }, null, { timeout: TIMEOUT });
     const saved = await pg.evaluate(async () => {
       const db = await import('/assets/js/core/db.js');
       return db.pref('creatorPages', []);

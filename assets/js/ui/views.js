@@ -3,66 +3,46 @@ import { fetchAvatars } from './connections.js';
 import { html, set, $, icon, nf, plural } from './dom.js';
 import { card, grid, empty, media, tint, skeleton } from './card.js';
 import { state, route, link, thumbUrl, shownCount } from './state.js';
-import { query, VIEWS, creators, inVault, collator, norm, pagesOf, STATES, isUserCategory, isUserSubcategory, displayCategory, displaySubcategory } from '../core/library.js';
+import { query, VIEWS, creators, inVault, collator, norm, pagesOf, STATES, isUserCategory, isUserSubcategory, isPosesSubcategory, displayCategory, displaySubcategory, sourcesOfItem, hasOrigLink, SOURCE_VALUES, ORIG_VALUES } from '../core/library.js';
 import { discoverModel, trendList, RAYON_LABELS } from '../core/discover.js';
-import { createHeroController } from './hero-controller.js';
 import { KINDS, AUDIENCES } from '../core/kind.js';
 import { siteOf, tumblrAvatar, webSearch } from '../core/sites.js';
-import { groupCreatorKits } from '../core/creator-kits.js';
 import * as db from '../core/db.js';
-
-const NARROW = '(max-width: 859px)';
-let filtersOpen = false;
-globalThis.document?.addEventListener?.('toggle', (e) => { if (e.target.parentElement?.classList.contains('shop-filters') && globalThis.matchMedia?.(NARROW).matches) filtersOpen = e.target.open; }, true);
-globalThis.matchMedia?.(NARROW).addEventListener?.('change', (e) => { const d = document.querySelector('.shop-filters details'); if (d) d.open = !e.matches; });
 
 export const PAGE = 48;
 const all = () => [...state.items.values()];
 const catalogueItems = () => all().filter((i) => i.inCatalogue);
 const options = (values, selected, first) => html`<option value="">${first}</option>${values.map((v) => {
-  const [value, label, count, disabled] = Array.isArray(v) ? v : [v, v];
-  return html`<option value="${value}" ${value === selected ? 'selected' : ''} ${disabled && value !== selected ? 'disabled' : ''}>${label}${Number.isFinite(count) ? ` (${nf.format(count)})` : ''}</option>`;
+  const [value, label] = Array.isArray(v) ? v : [v, v];
+  return html`<option value="${value}" ${value === selected ? 'selected' : ''}>${label}</option>`;
 })}`;
 export const unique = (items, field) => [...new Set(items.map((i) => i[field]).filter(Boolean))].sort(collator.compare);
 
-function facetOptions(items, params, key, values) {
-  const base = { ...params };
-  delete base[key];
-  if (key === 'category') delete base.subcategory;
-  delete base.n;
-  let rows = query(items, base);
-  if (base.trend) {
-    const trending = new Set(trendList(items).map((item) => item.id));
-    rows = rows.filter((item) => trending.has(item.id));
-  }
-  const counts = new Map(values.map((v) => [Array.isArray(v) ? v[0] : v, 0]));
-  for (const item of rows) {
-    if (key === 'state') {
-      for (const value of counts.keys()) {
-        if (value === 'none' ? !inVault(item) : item[value]) counts.set(value, counts.get(value) + 1);
-      }
-    } else if (counts.has(item[key])) counts.set(item[key], counts.get(item[key]) + 1);
-  }
-  const available = new Set(values.map((v) => Array.isArray(v) ? v[0] : v));
-  if (params[key] && !available.has(params[key])) values = [...values, params[key]];
-  return values.map((v) => {
-    const [value, label] = Array.isArray(v) ? v : [v, v];
-    const count = counts.get(value) || 0;
-    return [value, label, count, count === 0];
-  });
-}
+const asList = (v) => (Array.isArray(v) ? v : (v ? [v] : []));
+const listHas = (list, v) => asList(list).includes(v);
 
-function facetCount(items, params, key, predicate) {
-  const base = { ...params };
-  delete base[key];
-  delete base.n;
-  let rows = query(items, base);
-  if (base.trend) {
-    const trending = new Set(trendList(items).map((item) => item.id));
-    rows = rows.filter((item) => trending.has(item.id));
-  }
-  return rows.filter(predicate).length;
-}
+/* Cases à cocher (sous-rayon, créateur) avec compteur ; les valeurs vides sont retirées. */
+const multiCheckboxes = (items, field, display, selected, allowed) => {
+  const vals = [...new Set(items.map((i) => i[field]).filter(Boolean))].filter((v) => !allowed || allowed.includes(v));
+  return vals.map((v) => {
+    const n = items.filter((i) => i[field] === v).length;
+    if (!n) return '';
+    return html`<label class="check"><input type="checkbox" data-param="${field}" value="${v}" ${listHas(selected, v) ? 'checked' : ''}> ${display(v)} <span>${nf.format(n)}</span></label>`;
+  });
+};
+
+const countedOptions = (values, counts, selected) => html`${values.map((v) => {
+  const n = counts.get(v) || 0;
+  if (!n) return '';
+  return html`<option value="${v}" ${v === selected ? 'selected' : ''}>${v} <span>${nf.format(n)}</span></option>`;
+})}`;
+
+/* Options à cocher avec compteur et libellés [valeur, libellé]. */
+const countedSelect = (pairs, counts, selected) => html`${pairs.map(([v, label]) => {
+  const n = counts.get(v) || 0;
+  if (!n) return '';
+  return html`<option value="${v}" ${v === selected ? 'selected' : ''}>${label} <span>${nf.format(n)}</span></option>`;
+})}`;
 
 function shelf(title, items, href, more = 'Tout voir', sub = '') {
   if (!items.length) return '';
@@ -71,7 +51,12 @@ function shelf(title, items, href, more = 'Tout voir', sub = '') {
 }
 
 /* La loge : trois pièces, chevrons pour avancer ou reculer. */
+let turn = 0;
+let heroMounted = false;
+
 const noMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const heroConnected = () => state.handles.has('mods') || state.files.length || state.matches.length;
+const heroPicked = (t) => discoverModel({ items: all(), turn: t, connected: heroConnected() }).picked;
 const lookCard = (it, cls, eager = false) => html`<a class="loge-item ${cls}" href="${link({ item: it.id })}" title="${it.title}">
   <span class="card-media loge-frame">${media(it, { eager })}</span>
   <span class="loge-info"><strong>${it.title}</strong><small>${it.creator || displayCategory(it.category) || 'Sans créateur'}</small></span></a>`;
@@ -80,20 +65,109 @@ const heroSlide = (picked) => {
   if (!main) return '';
   return html`<div class="loge-slide">${lookCard(main, 'loge-main', true)}<div class="loge-minis">${minis.map((it) => lookCard(it, 'loge-mini'))}</div></div>`;
 };
+/* Les chiffres du hero comptent jusqu’à leur valeur, en échelon, au premier affichage. */
+function countUp(root) {
+  const cells = [...root.querySelectorAll('.discover-stats strong[data-count]')];
+  for (const [i, el] of cells.entries()) {
+    const target = Number(el.dataset.count);
+    if (!Number.isFinite(target) || target <= 0) continue;
+    const start = performance.now() + 540 + i * 90;
+    el.textContent = nf.format(0);
+    const run = (now) => {
+      if (!el.isConnected) return;
+      const t = Math.min(1, Math.max(0, (now - start) / 900));
+      el.textContent = nf.format(Math.round(target * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) requestAnimationFrame(run);
+    };
+    requestAnimationFrame(run);
+  }
+}
 
-const heroController = createHeroController({
-  getItems: () => all(),
-  getConnected: () => state.handles.has('mods') || state.files.length || state.matches.length,
-  renderSlide: (picked) => heroSlide(picked),
-});
 
+/* Les cartes sortantes glissent à gauche et s'effacent dans le blanc ; les entrantes viennent de la droite. */
+/* Sous cette largeur, les filtres de la boutique sont repliés ; au-delà, toujours ouverts. */
+const NARROW = '(max-width: 859px)';
+// Un choix de filtre redessine la page : on garde le volet tel que la personne l’a laissé.
+let filtersOpen = false;
+globalThis.document?.addEventListener?.('toggle', (e) => { if (e.target.parentElement?.classList.contains('shop-filters') && globalThis.matchMedia?.(NARROW).matches) filtersOpen = e.target.open; }, true);
+globalThis.matchMedia?.(NARROW).addEventListener?.('change', (e) => { const d = document.querySelector('.shop-filters details'); if (d) d.open = !e.matches; });
 
+const HERO_OUT = 1000;
+const HERO_SHRINK = 0.45;
+/* Chaque carte rétrécit et s’efface en finissant au bord de la vitrine : jamais sur le texte. */
+function aspire(ghost, edge) {
+  for (const card of ghost.querySelectorAll('.loge-item')) {
+    const box = card.getBoundingClientRect();
+    const x = Math.min(0, edge - box.left - (box.width * (1 - HERO_SHRINK)) / 2);
+    card.style.animation = 'none';
+    card.animate?.([
+      { translate: '0 0', scale: 1, opacity: 1, filter: 'blur(0px)' },
+      { opacity: 0, offset: 0.9 },
+      { translate: `${x}px 30px`, scale: HERO_SHRINK, opacity: 0, filter: 'blur(8px)' },
+    ], { duration: HERO_OUT, easing: 'cubic-bezier(.45, .05, .5, 1)', fill: 'both' });
+  }
+}
 
-export function nextHero() { heroController.nextHero(); }
-export function prevHero() { heroController.prevHero(); }
-export function currentHeroPicks() { return heroController.currentPicks(); }
+function swapHero(picked, dir) {
+  const collage = $('#discover .discover-collage');
+  const current = collage?.querySelector('.loge-slide');
+  if (!collage || !current) return;
+  const box = document.createElement('div');
+  set(box, heroSlide(picked));
+  const next = box.firstElementChild;
+  if (!next) return;
+  collage.querySelector('.loge-ghost')?.remove();
+  if (noMotion()) { current.replaceWith(next); return; }
+  const ghost = current.cloneNode(true);
+  ghost.classList.remove('enter-next', 'enter-prev');
+  ghost.classList.add('loge-ghost', ...(dir > 0 ? [] : ['leave-prev']));
+  ghost.setAttribute('aria-hidden', 'true');
+  for (const el of ghost.querySelectorAll('a, button')) el.tabIndex = -1;
+  next.classList.add(dir > 0 ? 'enter-next' : 'enter-prev');
+  const settle = () => next.classList.remove('enter-next', 'enter-prev');
+  next.addEventListener('animationend', (e) => { if (e.target === next) settle(); });
+  setTimeout(settle, 1100);
+  current.replaceWith(next);
+  collage.append(ghost);
+  if (dir > 0) aspire(ghost, collage.getBoundingClientRect().left);
+  setTimeout(() => ghost.remove(), HERO_OUT);
+}
 
+function stepHero(dir) {
+  if (!$('#discover .discover-collage')) return;
+  const before = heroPicked(turn).map((it) => it.id).join();
+  const nextTurn = turn + dir;
+  const picked = heroPicked(nextTurn);
+  if (!picked.length || picked.map((it) => it.id).join() === before) return;
+  turn = nextTurn;
+  swapHero(picked, dir);
+}
+export function nextHero() { stepHero(1); }
+export function prevHero() { stepHero(-1); }
 
+/* Les sections apparaissent une fois au défilement ; celles déjà visibles s'affichent tout de suite. */
+let revealObserver = null;
+function bindReveal() {
+  const nodes = [...document.querySelectorAll('#discover .reveal:not(.in)')];
+  if (!nodes.length) return;
+  revealObserver?.disconnect();
+  revealObserver = null;
+  if (noMotion() || typeof IntersectionObserver !== 'function') {
+    for (const n of nodes) n.classList.add('in');
+    return;
+  }
+  revealObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('in');
+      revealObserver?.unobserve(entry.target);
+    }
+  }, { rootMargin: '0px 0px -48px 0px' });
+  for (const n of nodes) {
+    if (n.getBoundingClientRect().top < innerHeight * 0.94) n.classList.add('in');
+    else revealObserver.observe(n);
+  }
+}
 
 /* Un fondu sur le bord d'une étagère indique qu'il reste des cartes à voir. */
 function railEdges(rail) {
@@ -123,9 +197,6 @@ if (typeof document !== 'undefined') {
   addEventListener('resize', () => {
     for (const rail of document.querySelectorAll('#discover .shelf .rail')) railEdges(rail);
   }, { passive: true });
-  document.addEventListener('pointerdown', (e) => e.target.closest?.('#discover .discover-hero')?.classList.add('is-touching'));
-  document.addEventListener('pointerup', () => document.querySelector('#discover .discover-hero.is-touching')?.classList.remove('is-touching'));
-  document.addEventListener('pointercancel', () => document.querySelector('#discover .discover-hero.is-touching')?.classList.remove('is-touching'));
 }
 
 export const discover = {
@@ -134,13 +205,13 @@ export const discover = {
   update() {
     const items = all();
     const connected = state.handles.has('mods') || state.files.length || state.matches.length;
-    const { picked, mine, todoAll, recent, quick, rays, trend: trendAll, topCreators, secondary } = discoverModel({ items, turn: heroController.turn, connected });
+    const { picked, mine, todoAll, recent, quick, rays, trend: trendAll, topCreators, secondary } = discoverModel({ items, turn, connected });
     const trend = trendAll.filter((i) => i.source || i.creatorSource);
     const todo = todoAll.slice(0, 12);
     const catalogue = items.filter((it) => it.inCatalogue);
     const creatorTotal = unique(catalogue, 'creator').length;
     const totals = [[catalogue.length, 'pièces'], [creatorTotal, 'créateurs'], [rays.length, 'rayons']];
-    const firstMount = !heroController.heroMounted;
+    const firstMount = !heroMounted;
     // Un favori ou un panier ne doit pas remettre les étagères au début.
     const rails = new Map();
     for (const section of document.querySelectorAll('#discover .shelf')) {
@@ -151,7 +222,7 @@ export const discover = {
     set($('#discover'), html`
       <section class="discover-hero hero-cascade">
         <div class="discover-intro">
-          <h1><span>Moins de fouille,</span> <span>plus de style.</span></h1>
+          <h1><span>Moins de</span> <span>fouille,</span> <span>plus de style.</span></h1>
           <p class="discover-lead">Tes liens et tes fichiers restent sur ton appareil.</p>
           <div class="row discover-actions"><a class="btn go" href="#/boutique">Trouver un CC</a>
             <a class="btn" href="${secondary[1]}">${secondary[0]}</a></div>
@@ -193,12 +264,14 @@ export const discover = {
       if (id && rail && rails.has(id)) rail.scrollLeft = rails.get(id);
     }
     const hero = $('#discover .discover-hero');
-    if (hero && heroController.heroMounted) hero.classList.add('hero-settled');
+    if (hero && heroMounted) hero.classList.add('hero-settled');
     else if (hero && firstMount) {
+      if (!noMotion()) countUp($('#discover'));
       // Une fois l’entrée terminée, la loge passe au repos (respiration, sans rejouer l’entrée).
       setTimeout(() => { if (hero.isConnected) hero.classList.add('hero-settled'); }, 1100);
     }
-    heroController.heroMounted = true;
+    heroMounted = true;
+    bindReveal();
     bindRails();
   },
 };
@@ -228,9 +301,13 @@ function creatorLinks(c) {
 /* Pastilles de public, partagées par la boutique et la page créateur. */
 function whoChips(p, items) {
   const count = (id) => items.filter((i) => i.audience?.includes(id)).length;
-  const chip = (id, label, n) => html`<a class="chip" href="${link({ who: id, n: '' })}" aria-current="${String((p.who || '') === id)}">${label} <span>${nf.format(n)}</span></a>`;
+  const chip = (id, label, n) => {
+    const has = asList(p.who).includes(id);
+    const next = has ? asList(p.who).filter((x) => x !== id) : (id ? [...asList(p.who), id] : []);
+    return html`<a class="chip" href="${link({ who: next, n: '' })}" aria-current="${String(has)}">${label} <span>${nf.format(n)}</span></a>`;
+  };
   const unknown = items.filter((i) => !i.audience?.length).length;
-  return html`<nav class="chips who" aria-label="Public">${chip('', 'Tous', items.length)}${Object.entries(AUDIENCES).map(([id, label]) => (count(id) || p.who === id) && chip(id, label, count(id)))}</nav>
+  return html`<nav class="chips who" aria-label="Public">${chip('', 'Tous', items.length)}${Object.entries(AUDIENCES).map(([id, label]) => (count(id) || asList(p.who).includes(id)) && chip(id, label, count(id)))}</nav>
     ${p.who && unknown ? html`<p class="note">${plural(unknown, 'pièce')} sans public indiqué par le créateur : visibles sous « Tous ».</p>` : ''}`;
 }
 
@@ -240,11 +317,10 @@ const SITE_FILTERS = [['Patreon', 'Sur Patreon'], ['Tumblr', 'Sur Tumblr'], ['Cu
 const creatorPageShell = (p) => html`<p class="back"><a href="#/createurs">Tous les créateurs</a></p>
   <div id="makerHead"></div>
   <div class="maker-tools" id="makerSearch"><input type="search" data-param="q" value="${p.q || ''}" placeholder="Chercher dans ses CC" aria-label="Chercher dans ses CC">
-    <select data-param="kit" id="makerKit" aria-label="Filtrer par kit"><option value="">Tous les kits</option></select>
-    <select data-param="sort" id="makerSort" aria-label="Trier">${options([['installed', 'Installés d’abord'], ['title', 'Nom (A → Z)']], p.sort, 'Images d’abord')}</select></div>
+    <select data-param="sort" aria-label="Trier">${options([['installed', 'Installés d’abord'], ['title', 'Nom (A → Z)']], p.sort, 'Images d’abord')}</select></div>
   <div id="makerCC"></div>
   <section class="maker-links"><h2>Ses pages</h2><div id="makerLinks"></div>
-    <details class="maker-add"><summary>Ajouter une page</summary>
+    <details class="maker-add"><summary>Ajouter une page ${icon('chevron-down')}</summary>
       <form data-creator-form><label for="makerUrl">Adresse de la page (Patreon, Tumblr…)</label>
         <div class="row"><input id="makerUrl" name="url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" required placeholder="https://…" pattern="https?://.+"><button class="btn primary">Ajouter la page</button></div></form></details></section>`;
 
@@ -264,20 +340,6 @@ function creatorPage(p) {
   }
   const items = all().filter((i) => c.aliases.includes(i.creator) || i.creator === c.name);
   const rows = query(items, { who: p.who, q: p.q, sort: p.sort });
-  const kits = groupCreatorKits(rows);
-  const selectedKits = p.kit ? kits.filter((kit) => kit.id === p.kit) : kits;
-  const dated = items.some((item) => item.addedAt);
-  const kitSelect = $('#makerKit');
-  if (kitSelect) {
-    const chosen = p.kit || '';
-    set(kitSelect, html`<option value="">Tous les kits</option>${kits.filter((kit) => kit.items.length > 1).map((kit) => html`<option value="${kit.id}">${kit.title} · ${kit.items.length}</option>`)}`);
-    kitSelect.value = chosen;
-  }
-  const sortSelect = $('#makerSort');
-  if (sortSelect) {
-    const sortOptions = [['installed', 'Installés d’abord'], ['title', 'Nom (A → Z)'], ...(dated ? [['recent', 'Date récente']] : [])];
-    set(sortSelect, html`${options(sortOptions, p.sort, 'Images d’abord')}`);
-  }
   const shown = shownCount(p.n, PAGE);
   const exact = items.filter((i) => i.pageUrl).length;
   const sites = creatorSites(c);
@@ -286,7 +348,6 @@ function creatorPage(p) {
     <p>${summary}</p>
     <div class="row">${sites.map(([name, url]) => html`<a class="btn" href="${url}" target="_blank" rel="noopener noreferrer">${icon(siteOf(url).icon)} ${name}</a>`)}
       ${sites.length ? '' : html`<a class="btn" href="${webSearch(c.name)}" target="_blank" rel="noopener noreferrer">${icon('search-01')} Chercher sa page sur le web</a>`}
-      <button type="button" class="btn primary small" data-action="creator-add-page" data-name="${c.name}">Ajouter sa page</button>
       <button type="button" class="btn small" data-action="creator-edit" data-name="${c.name}">Modifier le créateur</button></div></div></header>`);
   const mine = pagesOf(state.creatorPages, c.name);
   set($('#makerLinks'), mine.length
@@ -295,14 +356,8 @@ function creatorPage(p) {
     : html`<p class="note">Aucune page ajoutée par toi. Une page ajoutée ici sert à tous ses CC qui n’ont pas la leur.</p>`);
   // Recherche ou public choisi : on dit combien de pièces restent sur le total.
   const count = p.q || p.who ? html`<p class="maker-count note" role="status">${plural(rows.length, 'pièce')} sur ${nf.format(items.length)}${p.q ? ` pour « ${p.q} »` : ''}${p.who ? ` · ${AUDIENCES[p.who] || p.who}` : ''}</p>` : '';
-  const visibleKits = selectedKits.slice(0, shown);
   set($('#makerCC'), html`<h2>Ses CC</h2>${whoChips(p, items)}${count}
-    ${rows.length ? html`<p class="maker-count note">${plural(rows.length, 'pièce')}</p>
-      <div class="creator-kit-list">${visibleKits.map((kit) => kit.items.length > 1
-        ? html`<details class="creator-kit" data-kit="${kit.id}" ${p.kit === kit.id ? 'open' : ''}>
-            <summary><span class="creator-kit-title">${kit.title}</span><span class="creator-kit-count">${plural(kit.items.length, 'pièce')}</span></summary>
-            ${kit.officialUrl ? html`<a class="btn small creator-kit-official" href="${kit.officialUrl}" target="_blank" rel="noopener noreferrer">Voir le post officiel ${icon('external-link')}</a>` : ''}
-            ${grid(kit.items)}</details>` : grid(kit.items))}</div>${moreButton(kits.length, shown)}`
+    ${rows.length ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}`
       : p.q ? empty('Aucune pièce trouvée', 'Essaie un autre mot ou efface la recherche.', html`<a class="btn" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`, 'searching')
         : empty('Aucune pièce pour ce public', 'Choisis « Tous » pour voir toutes ses pièces.', html`<a class="btn" href="${link({ who: '', n: '' })}">Voir toutes ses pièces</a>`, 'filter')}`);
   if (!avatarOf(c)) fetchAvatars([c]);
@@ -362,14 +417,14 @@ export const creatorsView = {
       <a class="chip" id="creatorMineChip" href="${link({ mine: p.mine ? '' : '1', n: '' })}" aria-current="${String(!!p.mine)}">Dans ton jeu <span id="creatorMine"></span></a>
       <select data-param="site" aria-label="Filtrer par site">${options(SITE_FILTERS, p.site, 'Tous les sites')}</select>
       <select data-param="sort" aria-label="Trier">${options([['name', 'Nom (A → Z)']], p.sort, 'Plus de pièces')}</select></div>
-    <p class="note">Touche un créateur pour voir ses CC et ajouter ses pages.</p>
+    <p class="note">${globalThis.matchMedia?.('(hover: none)').matches ? 'Touche un créateur pour voir ses CC et ajouter ses pages.' : 'Touche un créateur pour voir ses CC et ajouter ses pages. Sur ordinateur, le clic droit ouvre l’ajout rapide d’un lien.'}</p>
     <div id="creatorReviewQueue"></div>
     <div id="creatorList"></div>`,
   update: (p) => p.name ? creatorPage(p) : directory(p),
 };
 
-export const SOURCES = [['', 'Catalogue'], ['curseforge', 'CurseForge'], ['nexus', 'Nexus Mods'], ['tsr', 'The Sims Resource']];
-const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview', 'who', 'trend'];
+export const SOURCES = [['', 'Catalogue'], ['Patreon', 'Patreon'], ['Tumblr', 'Tumblr'], ['CurseForge', 'CurseForge'], ['TSR', 'TSR'], ['SimFileShare', 'SimFileShare'], ['Site du créateur', 'Site du créateur']];
+const filterKeys = ['q', 'category', 'subcategory', 'kind', 'creator', 'state', 'preview', 'who', 'trend', 'source', 'orig', 'creatorKnown'];
 const SHOP_STATES = [['installed', 'Installée'], ['downloaded', 'Téléchargée'], ['saved', 'Dans mon coffre'], ['source', 'Page de CC connue'], ['none', 'Pas encore chez moi']];
 const STATE_LABELS = Object.fromEntries(SHOP_STATES);
 // Légende des losanges d’état, sous les filtres de la Boutique.
@@ -381,9 +436,12 @@ const activeChips = (p) => {
   const list = [];
   if (p.q) list.push(chip(`« ${p.q} »`, { q: '', n: '' }, true));
   if (p.category) list.push(chip(displayCategory(p.category), { category: '', subcategory: '', n: '' }));
-  if (p.subcategory) list.push(chip(displaySubcategory(p.subcategory), { subcategory: '', n: '' }));
+  if (p.subcategory?.length) list.push(chip(asList(p.subcategory).map(displaySubcategory).join(', ') || p.subcategory.join(','), { subcategory: '', n: '' }));
   if (p.kind) list.push(chip(KINDS[p.kind] || p.kind, { kind: '', n: '' }));
-  if (p.creator) list.push(chip(p.creator, { creator: '', n: '' }, true));
+  if (p.creator?.length) list.push(chip(asList(p.creator).join(', '), { creator: '', n: '' }, true));
+  if (p.source) list.push(chip(p.source, { source: '', n: '' }));
+  if (p.orig) list.push(chip(ORIG_VALUES.find(([v]) => v === p.orig)?.[1] || p.orig, { orig: '', n: '' }));
+  if (p.creatorKnown) list.push(chip(p.creatorKnown === 'yes' ? 'Créateur identifié' : 'Non', { creatorKnown: '', n: '' }));
   if (p.state) list.push(chip(STATE_LABELS[p.state] || p.state, { state: '', n: '' }));
   if (p.preview) list.push(chip('Avec une image', { preview: '', n: '' }));
   if (p.trend) list.push(chip('Tendance', { trend: '', n: '' }));
@@ -396,30 +454,39 @@ export const shop = (remote) => ({
   key: (p) => p.source || `catalogue:${p.category || ''}`,
   shell(p) {
     const items = catalogueItems();
-    const tabs = html`<nav class="tabs" aria-label="Sources">${SOURCES.map(([id, label]) => html`<a href="${`#/boutique${id ? '?source=' + id : ''}`}" aria-current="${(p.source || '') === id}">${label}${id === '' ? html` <span>${nf.format(items.length)}</span>` : ''}</a>`)}</nav>`;
+    const tabs = html`<nav class="tabs" aria-label="Sources">${SOURCES.filter(([id]) => !id || items.some((i) => sourcesOfItem(i).has(id))).map(([id, label]) => html`<a href="${link({ source: id })}" aria-current="${(p.source || '') === id}">${label}${id === '' ? html` <span>${nf.format(items.length)}</span>` : ''}</a>`)}</nav>`;
     if (p.source) return html`<header class="page-head"><h1>Boutique</h1><p>Le catalogue public : aperçus, créateurs et liens vers les pages d’origine.</p></header>${tabs}${remote.shell(p)}`;
     const scoped = p.category ? items.filter((i) => i.category === p.category) : items;
     const isSet = (key) => (p[key] ? 'is-set' : '');
-    const previewCount = facetCount(items, p, 'preview', (i) => !!(i.images.length || i.thumbIds.length));
-    const trendingIds = new Set(trendList(items).map((item) => item.id));
-    const trendCount = facetCount(items, p, 'trend', (i) => trendingIds.has(i.id));
+    const sourceCounts = new Map();
+    for (const v of SOURCE_VALUES) {
+      const n = items.filter((i) => sourcesOfItem(i).has(v)).length;
+      if (n) sourceCounts.set(v, n);
+    }
+    let origPage = 0;
+    for (const i of items) if (hasOrigLink(i)) origPage++;
+    const origCounts = new Map([['page', origPage], ['profile', items.length - origPage]]);
+    const creatorKnownCounts = new Map([['yes', items.filter((i) => i.creator).length], ['no', items.filter((i) => !i.creator).length]]);
     return html`<header class="page-head"><h1>Boutique</h1><p>Le catalogue public : aperçus, créateurs et liens vers les pages d’origine.</p></header>${tabs}
       <div class="shop">
         <aside class="shop-filters" aria-label="Filtres et tri">
-          <div class="shop-filter-search"><label class="${isSet('q')}">Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label></div>
-          <details ${filtersOpen || !globalThis.matchMedia?.(NARROW).matches ? 'open' : ''}><summary><h2 class="shop-filters-title">Affiner</h2></summary>
+          <details ${filtersOpen || !globalThis.matchMedia?.(NARROW).matches ? 'open' : ''}><summary><h2 class="shop-filters-title">Filtres</h2>${icon('chevron-down')}</summary>
+          <div class="shop-filter-group"><label class="${isSet('q')}">Recherche<input type="search" data-param="q" value="${p.q || ''}" placeholder="Robe, cheveux, créateur"></label></div>
           <div class="shop-filter-group"><h3>Rayon</h3>
-            <label class="${isSet('category')}">Type de contenu<select data-param="category" data-reset="subcategory">${options(facetOptions(items, p, 'category', unique(items, 'category').filter(isUserCategory)), p.category, 'Tous les types de contenu')}</select></label>
-            <label class="${isSet('subcategory')}">Plus précis<select data-param="subcategory">${options(facetOptions(items, p, 'subcategory', unique(scoped, 'subcategory').filter(isUserSubcategory)), p.subcategory, 'Tous les styles')}</select></label></div>
+            <label class="${isSet('category')}">Rayon<select data-param="category" data-reset="subcategory">${options(unique(items, 'category').filter(isUserCategory), p.category, 'Tous les rayons')}</select></label>
+            ${multiCheckboxes(scoped, 'subcategory', displaySubcategory, p.subcategory, unique(scoped, 'subcategory').filter(isUserSubcategory))}</div>
           <div class="shop-filter-group"><h3>Pièce et créateur</h3>
-            <label class="${isSet('kind')}">Pièce<select data-param="kind">${options(facetOptions(items, p, 'kind', Object.entries(KINDS)), p.kind, 'Toutes les pièces')}</select></label>
-            <label class="${isSet('creator')}">Créateur<select data-param="creator">${options(facetOptions(items, p, 'creator', unique(items, 'creator')), p.creator, 'Tous les créateurs')}</select></label></div>
+            <label class="${isSet('kind')}">Type de pièce<select data-param="kind">${options(Object.entries(KINDS), p.kind, 'Tous les types')}</select></label>
+            ${multiCheckboxes(items, 'creator', (c) => c, p.creator)}</div>
+          <div class="shop-filter-group"><h3>Source, page d’origine, créateur identifié</h3>
+            <label class="${isSet('source')}">Source<select data-param="source">${html`<option value="">Tous</option>`}${countedOptions(SOURCE_VALUES.filter((v) => items.some((i) => sourcesOfItem(i).has(v))), sourceCounts, p.source)}</select></label>
+            <label class="${isSet('orig')}">Page d'origine<select data-param="orig">${html`<option value="">Tous</option>`}${countedSelect(ORIG_VALUES, origCounts, p.orig)}</select></label>
+            <label class="${isSet('creatorKnown')}">Créateur identifié<select data-param="creatorKnown">${html`<option value="">Tous</option>`}${countedSelect([['yes', 'Créateur identifié'], ['no', 'Non']], creatorKnownCounts, p.creatorKnown)}</select></label></div>
           <div class="shop-filter-group"><h3>État et tri</h3>
-            <label class="${isSet('state')}">Dans ton jeu ou ton coffre<select data-param="state">${options(facetOptions(items, p, 'state', SHOP_STATES), p.state, 'Peu importe')}</select></label>
-            <label class="${isSet('sort')}">Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Aperçus d’abord')}</select></label>
-            <p class="shop-sort-reason">Les aperçus passent devant pour comparer les pièces plus vite.</p>
-            <label class="check ${isSet('preview')}"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''} ${previewCount ? '' : 'disabled'}> Avec une image (${nf.format(previewCount)})</label>
-            <label class="check ${isSet('trend')}" title="Les créateurs les plus présents d’abord, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''} ${trendCount ? '' : 'disabled'}> Tendance (${nf.format(trendCount)})</label></div>
+            <label class="${isSet('state')}">Où elle en est<select data-param="state">${options(SHOP_STATES, p.state, 'Peu importe')}</select></label>
+            <label class="${isSet('sort')}">Trier par<select data-param="sort">${options([['title', 'Nom'], ['creator', 'Créateur']], p.sort, 'Images d’abord')}</select></label>
+            <label class="check ${isSet('preview')}"><input type="checkbox" data-param="preview" ${p.preview ? 'checked' : ''}> Avec une image</label>
+            <label class="check ${isSet('trend')}" title="Les créateurs les plus présents d’abord, avec aperçu"><input type="checkbox" data-param="trend" ${p.trend ? 'checked' : ''}> Tendance</label></div>
           <a class="btn small shop-reset" href="#/boutique">Tout effacer</a>
           ${legend()}
           </details>
@@ -432,23 +499,30 @@ export const shop = (remote) => ({
   },
   update(p) {
     if (p.source) return remote.update(p);
-    const params = { ...p };
-    const items = catalogueItems();
-    // Un sous-rayon qui n'existe pas dans le rayon choisi est retiré avant
-    // de mettre à jour les contrôles, pour que URL, liste et filtre concordent.
-    if (params.subcategory && params.category) {
-      const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory').filter(isUserSubcategory);
-      if (!allowed.includes(params.subcategory)) params.subcategory = '';
-    }
-    if (params.subcategory !== p.subcategory) history.replaceState(history.state, '', link({ subcategory: params.subcategory, n: '' }, 'boutique'));
     // Les champs suivent l’adresse (retour arrière, liens), sauf celui en cours de saisie.
     // Un filtre réglé se voit : son libellé et son champ prennent l’accent.
     for (const el of document.querySelectorAll('.shop-filters [data-param]')) {
       if (el !== document.activeElement) {
-        if (el.type === 'checkbox') el.checked = !!params[el.dataset.param]; else el.value = params[el.dataset.param] || '';
+        if (el.type === 'checkbox') {
+          if (['subcategory', 'creator', 'who'].includes(el.dataset.param)) el.checked = asList(p[el.dataset.param]).includes(el.value);
+          else el.checked = !!p[el.dataset.param];
+        } else {
+          el.value = p[el.dataset.param] || '';
+        }
       }
-      const active = el.type === 'checkbox' ? el.checked : !!params[el.dataset.param];
+      const active = el.type === 'checkbox' ? el.checked : !!p[el.dataset.param];
       el.closest('label')?.classList.toggle('is-set', active);
+    }
+    const items = catalogueItems();
+    const params = { ...p };
+    // « Poses » est un sous-rayon CAS : il est valide même sans liste de catégorie.
+    if (params.subcategory && params.category) {
+      const allowed = unique(items.filter((i) => i.category === params.category), 'subcategory').filter(isUserSubcategory);
+      params.subcategory = asList(params.subcategory).filter((s) => isPosesSubcategory(s) || allowed.includes(s));
+    }
+    // Si un sous-rayon demandé n’existe pas dans ce rayon, on l’enlève de l’adresse (comme sur main).
+    if (JSON.stringify(params.subcategory) !== JSON.stringify(p.subcategory)) {
+      history.replaceState(history.state, '', link({ subcategory: params.subcategory, n: '' }, 'boutique'));
     }
     set($('#shopActive'), activeChips(params));
     let rows = query(items, params);
@@ -460,7 +534,7 @@ export const shop = (remote) => ({
     const shown = shownCount(p.n, PAGE);
     $('#shopCount').textContent = (rows.fuzzy ? `Résultats proches de « ${p.q} » : ` : '') + plural(rows.length, 'pièce');
     const where = params.category ? `dans ${displayCategory(params.category)}` : 'dans tout le catalogue';
-    $('#shopContext').textContent = `${where} · ${p.sort ? `tri : ${p.sort === 'title' ? 'nom' : 'créateur'}` : 'aperçus d’abord'}`;
+    $('#shopContext').textContent = `${where} · ${p.sort ? `tri : ${p.sort === 'title' ? 'nom' : 'créateur'}` : 'images d’abord'}`;
     set($('#results'), rows.length
       ? html`${grid(rows.slice(0, shown))}${moreButton(rows.length, shown)}`
       : p.q ? empty('Aucun résultat', 'Essaie un autre mot ou efface la recherche.', html`<a class="btn primary" href="${link({ q: '', n: '' })}">Effacer la recherche</a>`, 'searching')

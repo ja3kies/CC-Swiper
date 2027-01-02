@@ -244,14 +244,43 @@ function closeWord(a, b) {
   return true;
 }
 
-export function query(items, { q = '', category = '', subcategory = '', kind = '', creator = '', state = '', preview = false, who = '', sort = 'curated' } = {}) {
+export const SOURCE_VALUES = ['Patreon', 'Tumblr', 'CurseForge', 'TSR', 'SimFileShare', 'Site du créateur'];
+export const ORIG_VALUES = [['page', 'Avec page d’origine'], ['profile', 'Profil seul']];
+export const sourcesOfItem = (it) => {
+  const found = new Set();
+  for (const l of (it.links || [])) {
+    const u = l.url || '';
+    if (u.includes('patreon.com')) found.add('Patreon');
+    else if (u.includes('tumblr.com')) found.add('Tumblr');
+    else if (u.includes('curseforge.com')) found.add('CurseForge');
+    else if (u.includes('thesimsresource') || u.includes('/tsr/')) found.add('TSR');
+    else if (u.includes('simfileshare')) found.add('SimFileShare');
+  }
+  if (!found.size) found.add('Site du créateur');
+  return found;
+};
+export const hasOrigLink = (it) => (it.links || []).some((l) => l.kind === 'cc-page');
+
+export function query(items, { q = '', category = '', subcategory = '', kind = '', creator = '', state = '', preview = false, who = '', sort = 'curated', source = '', orig = '', creatorKnown = '' } = {}) {
   const words = norm(q).split(/\s+/).filter(Boolean);
   const terms = words.map(matcher);
-  const base = items.filter((it) => (!category || it.category === category) && (!subcategory || it.subcategory === subcategory) && (!kind || it.kind === kind)
-    && (!creator || it.creator === creator)
-    && (!who || it.audience?.includes(who))
+  const matchOne = (v, list) => {
+    if (Array.isArray(list)) return list.length === 0 || list.includes(v);
+    return list ? v === list : true;
+  };
+  const matchWho = (it, who) => {
+    if (!who || (Array.isArray(who) && !who.length)) return true;
+    if (Array.isArray(who)) return who.some((a) => (it.audience || []).includes(a));
+    return (it.audience || []).includes(who);
+  };
+  const base = items.filter((it) => (!category || it.category === category) && (!subcategory || matchOne(it.subcategory, subcategory)) && (!kind || it.kind === kind)
+    && (!creator || matchOne(it.creator, creator))
+    && matchWho(it, who)
     && (!state || (state === 'none' ? !inVault(it) : it[state]))
-    && (!preview || it.images.length || it.thumbIds.length));
+    && (!preview || it.images.length || it.thumbIds.length)
+    && (!source || sourcesOfItem(it).has(source))
+    && (!orig || (orig === 'page') === hasOrigLink(it))
+    && (!creatorKnown || (creatorKnown === 'yes') === !!it.creator));
   let rows = base.filter((it) => terms.every((match) => match(it.search)));
   // Aucun résultat : on retente avec une faute de frappe par mot (4 lettres ou plus).
   if (!rows.length && words.length && words.every((w) => w.length >= 4)) {
