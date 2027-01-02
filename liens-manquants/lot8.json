@@ -1,0 +1,84 @@
+{
+    "lot": 8,
+    "branche": "feat/liens-manquants-lot8",
+    "phase1": {
+        "description": "Terminer EH (12 fiches) et FS (8 fiches)",
+        "prefixes": ["EH", "FS"],
+        "liens_ajoutes": 18,
+        "detail": {
+            "EH": {
+                "total": 127,
+                "linked": 125,
+                "sans_lien": 2,
+                "fichiers_sans_lien": [
+                    "EH Sims - SisterLOCS (short-child).package",
+                    "EH Sims - SisterLOCS tucked (short-adult).package"
+                ],
+                "note": "2 fiches non liables (filenames non nommes dans le post Patreon)"
+            },
+            "FS": {
+                "total": 21,
+                "linked": 21,
+                "sans_lien": 0,
+                "note": "Complet"
+            }
+        },
+        "fiches_traitees": 20,
+        "notes": "EH: 10/12 liens ajoutes (2 non liables). FS: 8/8 liens ajoutes (complet)."
+    },
+    "phase2": {
+        "description": "Sondage serenity, 40 fiches max, ordre alphabetique",
+        "prefixes": ["serenity"],
+        "fiches_par_prefixe": 40,
+        "liens_ajoutes": 13,
+        "resultats": {
+            "serenity": {
+                "fiches_traitees": 40,
+                "liens_ajoutes": 13,
+                "rendement": 0.325,
+                "decision": "continuer"
+            }
+        },
+        "notes": "13/40 liens trouves (AdalineJacket_v2, AliceDress, AliceEarrings, AmaraPants, AmorBodysuit, AmorBralette, AmorGloves, AmorThong, AvocadoDress, AvocadoJeans, AvocadoJeans_Maternity, AvocadoTop, ArizonaDress). Rendement 32.5% > 25% → continuer par tranches."
+    },
+    "phase3": {
+        "description": "orchiona, toutes les fiches restantes",
+        "prefixes": ["orchiona"],
+        "liens_ajoutes": 8,
+        "detail": {
+            "orchiona": {
+                "total": 35,
+                "linked": 35,
+                "sans_lien": 0,
+                "note": "Complet (100%)"
+            }
+        },
+        "fiches_traitees": 8,
+        "notes": "8/8 liens ajoutes (autumn locs, elliana curly puff, fiona hair, francesca braids, journey locs, kaliyah curly puff, mona skin, orchidbarn wooden combs). Complet."
+    },
+    "total_liens_lot8": 39,
+    "prefixes_a_garder": [
+        "Twistedcat",
+        "CB",
+        "Stealthic",
+        "MMSIMS",
+        "vyxated",
+        "EH",
+        "FS",
+        "serenity",
+        "orchiona"
+    ],
+    "prefixes_a_abandonner": [
+        "Sim",
+        "zenskaia",
+        "obscurus",
+        "Sentate",
+        "Live",
+        "BackTrack",
+        "GlamAffair"
+    ],
+    "prefixes_abandonnes_raison": {
+        "BackTrack": "Posts Patreon nomment les items mais pas les filenames exacts. Pas de preuve suffisante.",
+        "GlamAffair": "Posts Patreon nomment les items dans des sets mais pas les filenames exacts. Pas de preuve suffisante."
+    }
+}

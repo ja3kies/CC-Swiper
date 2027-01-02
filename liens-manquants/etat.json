@@ -1,6 +1,6 @@
 {
   "total_fiches": 5108,
-  "fiches_sans_lien": 1022,
+  "fiches_sans_lien": 983,
   "creators_sans_lien": 45,
   "creators_avec_page_connue": 23,
   "creators_sans_page_connue": 22,
@@ -234,23 +234,23 @@
     },
     "serenity": {
       "total": 677,
-      "linked": 347,
-      "yield": 0.513
+      "linked": 360,
+      "yield": 0.532
     },
     "EH": {
       "total": 127,
-      "linked": 115,
-      "yield": 0.906
+      "linked": 125,
+      "yield": 0.984
     },
     "FS": {
       "total": 21,
-      "linked": 13,
-      "yield": 0.619
+      "linked": 21,
+      "yield": 1.0
     },
     "orchiona": {
       "total": 35,
-      "linked": 27,
-      "yield": 0.771
+      "linked": 35,
+      "yield": 1.0
     },
     "BackTrack": {
       "total": 23,
@@ -269,5 +269,17 @@
     "phase2_liens": 16,
     "fiches_sans_lien_avant": 1049,
     "fiches_sans_lien_apres": 1022
+  },
+  "lot8": {
+    "liens_ajoutes": 39,
+    "phase1_liens": 18,
+    "phase2_liens": 13,
+    "phase3_liens": 8,
+    "fiches_sans_lien_avant": 1022,
+    "fiches_sans_lien_apres": 983
+  },
+  "prefixes_abandonnes": {
+    "BackTrack": "Posts Patreon nomment les items mais pas les filenames exacts. Pas de preuve suffisante.",
+    "GlamAffair": "Posts Patreon nomment les items dans des sets mais pas les filenames exacts. Pas de preuve suffisante."
   }
 }
