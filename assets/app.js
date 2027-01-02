@@ -343,11 +343,13 @@ const actions = {
       ok: 'Supprimer la collection',
       cancel: 'Annuler',
       danger: true,
+      run: async () => {
+        await db.del('collections', el.dataset.id);
+        history.replaceState(null, '', '#/vault');
+        await changed();
+      },
     });
     if (!ok) return;
-    await db.del('collections', el.dataset.id);
-    history.replaceState(null, '', '#/vault');
-    await changed();
     toast('Collection supprimée.');
   },
   async 'toggle-collection'(el) {
@@ -367,11 +369,13 @@ const actions = {
       ok: 'Supprimer le lien',
       cancel: 'Annuler',
       danger: true,
+      run: async () => {
+        await conn.deleteEntry(el.dataset.id);
+        history.replaceState(null, '', link({ item: '' }));
+        await changed();
+      },
     });
     if (!ok) return;
-    await conn.deleteEntry(el.dataset.id);
-    history.replaceState(null, '', link({ item: '' }));
-    await changed();
     toast('Lien supprimé du coffre.');
   },
   gallery(el) {
@@ -426,10 +430,12 @@ const actions = {
       ok: 'Effacer toutes les données',
       cancel: 'Annuler',
       danger: true,
+      run: async () => {
+        await db.wipe();
+        location.hash = '';
+      },
     });
     if (!ok) return;
-    await db.wipe();
-    location.hash = '';
     location.reload();
   },
 };

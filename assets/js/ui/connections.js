@@ -460,11 +460,13 @@ export async function clearThumbs() {
     ok: 'Supprimer les vignettes',
     cancel: 'Annuler',
     danger: true,
+    run: async () => {
+      await db.replaceWhere('thumbs', () => true, []);
+      await db.putMany('matches', (await db.getAll('matches')).map((m) => ({ ...m, thumbIds: [] })));
+      await changed();
+    },
   });
   if (!ok) return;
-  await db.replaceWhere('thumbs', () => true, []);
-  await db.putMany('matches', (await db.getAll('matches')).map((m) => ({ ...m, thumbIds: [] })));
-  await changed();
   toast('Vignettes supprimées.');
 }
 

@@ -54,7 +54,7 @@ export function toast(message, action) {
 }
 
 /* Modale de confirmation (règle 4) : titre = action + objet, corps = conséquence, boutons nommés. */
-export function askConfirm({ title, body, ok = 'Confirmer', cancel = 'Annuler', danger = true }) {
+export function askConfirm({ title, body, ok = 'Confirmer', cancel = 'Annuler', danger = true, run }) {
   const dialog = $('#confirmDialog');
   const titleEl = $('#confirmTitle');
   const bodyEl = $('#confirmBody');
@@ -71,6 +71,7 @@ export function askConfirm({ title, body, ok = 'Confirmer', cancel = 'Annuler', 
   cancelBtn.disabled = false;
   return new Promise((resolve) => {
     let done = false;
+    let busy = false;
     const finish = (value) => {
       if (done) return;
       done = true;
@@ -79,10 +80,35 @@ export function askConfirm({ title, body, ok = 'Confirmer', cancel = 'Annuler', 
       okBtn.onclick = null;
       resolve(value);
     };
-    const onClose = () => finish(dialog.returnValue === 'ok');
-    const onCancel = () => { dialog.returnValue = 'cancel'; dialog.close(); };
-    okBtn.onclick = (e) => {
+    const onClose = () => { if (busy) return; finish(dialog.returnValue === 'ok'); };
+    const onCancel = () => { if (busy) return; dialog.returnValue = 'cancel'; dialog.close(); };
+    okBtn.onclick = async (e) => {
       e.preventDefault();
+      if (busy) return;
+      if (typeof run === 'function') {
+        busy = true;
+        okBtn.disabled = true;
+        cancelBtn.disabled = true;
+        okBtn.textContent = 'En cours…';
+        statusEl.textContent = '';
+        try {
+          const started = Date.now();
+          await run();
+          const elapsed = Date.now() - started;
+          if (elapsed < 350) await new Promise((r) => setTimeout(r, 350 - elapsed));
+        } catch (err) {
+          busy = false;
+          okBtn.disabled = false;
+          cancelBtn.disabled = false;
+          okBtn.textContent = ok;
+          statusEl.textContent = 'Ça n’a pas marché. Réessaie.';
+          return;
+        }
+        busy = false;
+        dialog.returnValue = 'ok';
+        dialog.close();
+        return;
+      }
       dialog.returnValue = 'ok';
       dialog.close();
     };

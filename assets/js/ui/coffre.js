@@ -49,9 +49,11 @@ export async function removeStored(id) {
     ok: 'Retirer le fichier',
     cancel: 'Annuler',
     danger: true,
+    run: async () => {
+      await db.del('blobs', id);
+      await changed();
+    },
   });
   if (!ok) return;
-  await db.del('blobs', id);
-  await changed();
   toast('Fichier retiré du coffre.');
 }

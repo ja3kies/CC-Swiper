@@ -33,7 +33,7 @@
   --ink: #170B42; --ink-soft: #55507a; --paper: #F8F9FC; --white: #FAFAFA; --black: #1A1A2E; --line: #867FA3; --field-line: #85809f; --separator: rgba(0,0,0,0.06);
   /* Rayons de bordure équilibrés */
   --radius-xs: 2px; --radius-sm: 4px; --radius-md: 8px; --radius-lg: 16px; --radius-xl: 24px; --radius-full: 999px;
-  --cobalt: #6B2BEC; --cobalt-dark: #4e1cc0; --live: #07764A; --sun: #ffb830; --orchid: #9258D8; --pink: #cb3189; --danger: #C02A22; --teal: #16D4CD; --gem: #9BFF0A;
+  --cobalt: #6B2BEC; --cobalt-dark: #4e1cc0; --live: #066040; --sun: #ffb830; --orchid: #9258D8; --pink: #cb3189; --danger: #A61B1B; --teal: #16D4CD; --gem: #9BFF0A;
   /* Jetons de psychologie des couleurs (alias sémantiques) */
   --color-trust: var(--cobalt); /* confiance, stabilité, actions principales, liens */
   --color-success: var(--live); /* réussite, complétion, « go », croissance */
@@ -1146,7 +1146,7 @@ html { background: var(--paper); }
   --ink: #F1EFF8; --ink-soft: #ADA8C3; --paper: #100E1A; --white: #1A1726; --black: #100E1A; --line: #6E6990;
   --raised: #242036; --field-line: #6E6990; --hair: #322E47; --separator: rgba(255,255,255,0.08); /* --hair : séparateurs décoratifs ; --line : contours à 3:1 */
   --radius-xs: 2px; --radius-sm: 4px; --radius-md: 8px; --radius-lg: 16px; --radius-xl: 24px; --radius-full: 999px;
-  --cobalt: #A98BFF; --cobalt-dark: #7A55F5; --live: #35C79F; --sun: #FFC65C;
+  --cobalt: #B79DFF; --cobalt-dark: #8A63F5; --live: #35C79F; --sun: #FFC65C;
   --orchid: #B58CFF; --pink: #FF74B4; --danger: #FF8F86; --teal: #2DD4CF; --gem: #B7FF2E;
   --muted: var(--ink-soft);
   /* Jetons de psychologie des couleurs (alias sémantiques) — thème sombre */

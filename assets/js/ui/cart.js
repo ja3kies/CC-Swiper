@@ -25,7 +25,7 @@ export function paintCart() {
         <button type="button" class="site" data-action="cart" data-id="${it.id}" aria-label="Retirer du panier : ${it.title}" title="Retirer du panier">${icon('cancel-01')}</button></li>`;
     })}</ul>
     <div class="row cart-actions"><button type="button" class="btn" data-action="copy-list">Copier la liste à partager</button><button type="button" class="btn danger" data-action="empty-cart">Vider le panier</button></div>`
-    : html`<p>Ton panier est vide. Touche l’icône panier d’une pièce.</p>`);
+    : html`<div class="empty"><h2>Ton panier est vide</h2><p>Choisis une pièce dans la boutique, puis ajoute-la avec l’icône panier.</p><div class="row"><a class="btn primary" href="#/boutique" data-close-cart>Voir la boutique</a></div></div>`);
 }
 export async function toggleCart(id) {
   const added = await store.toggleCart(id);
@@ -40,9 +40,9 @@ export async function emptyCart() {
     ok: 'Vider le panier',
     cancel: 'Annuler',
     danger: true,
+    run: () => store.emptyCart(),
   });
   if (!ok) return;
-  await store.emptyCart();
   toast('Panier vidé.');
 }
 export function openCart() { $('#cartDialog').showModal(); paintCart(); }
