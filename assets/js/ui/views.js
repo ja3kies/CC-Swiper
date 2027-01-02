@@ -513,7 +513,6 @@ export const shop = (remote) => ({
       const active = el.type === 'checkbox' ? el.checked : !!p[el.dataset.param];
       el.closest('label')?.classList.toggle('is-set', active);
     }
-    set($('#shopActive'), activeChips(p));
     const items = catalogueItems();
     const params = { ...p };
     // « Poses » est un sous-rayon CAS : il est valide même sans liste de catégorie.
@@ -525,12 +524,13 @@ export const shop = (remote) => ({
     if (JSON.stringify(params.subcategory) !== JSON.stringify(p.subcategory)) {
       history.replaceState(history.state, '', link({ subcategory: params.subcategory, n: '' }, 'boutique'));
     }
+    set($('#shopActive'), activeChips(params));
     let rows = query(items, params);
     if (params.trend) {
       const order = new Map(trendList(items).map((it, i) => [it.id, i]));
       rows = rows.filter((it) => order.has(it.id)).sort((a, b) => order.get(a.id) - order.get(b.id));
     }
-    set($('#who'), whoChips(p, query(items, { ...params, who: '' })));
+    set($('#who'), whoChips(params, query(items, { ...params, who: '' })));
     const shown = shownCount(p.n, PAGE);
     $('#shopCount').textContent = (rows.fuzzy ? `Résultats proches de « ${p.q} » : ` : '') + plural(rows.length, 'pièce');
     const where = params.category ? `dans ${displayCategory(params.category)}` : 'dans tout le catalogue';
