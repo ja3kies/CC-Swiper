@@ -650,6 +650,7 @@ function bindEvents() {
     if (form.matches('[data-token]')) {
       const value = new FormData(form).get('token').trim();
       try {
+        await secrets.ensureUnlocked();
         if (form.dataset.token === 'raindropToken') await conn.loadRaindropCollections(value);
         await secrets.set(form.dataset.token, value);
         document.activeElement.blur();
