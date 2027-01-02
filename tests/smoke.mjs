@@ -442,7 +442,7 @@ try {
     const details = pg.locator('details.maker-add');
     await details.locator('summary').click();
     await pg.waitForSelector('#makerUrl', { timeout: TIMEOUT });
-    const form = pg.locator('form[data-creator-form]');
+    const form = pg.locator('details.maker-add form[data-creator-form]');
     const name = await form.getAttribute('data-name');
     await pg.fill('#makerUrl', 'https://www.tumblr.com/ada-mobile');
     await pg.getByRole('button', { name: 'Ajouter la page' }).click();
