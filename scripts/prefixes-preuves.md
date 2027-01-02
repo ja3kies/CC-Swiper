@@ -30,12 +30,12 @@ Règle : le préfixe/nom de fichier doit apparaître sur la page du créateur, o
 | CeeP | 14 | Cee Productions | https://www.patreon.com/ceeproductions | https://www.patreon.com/ceeproductions/about — « Cee — creating Custom Content » | confirmé |
 | mc | 14 | Deaderpool | https://deaderpool-mccc.com | https://www.curseforge.com/sims4/mods/mc-command-center — fichiers mc_career.ts4script etc. | confirmé |
 | Ozii | 13 | Ozii | https://www.patreon.com/ozii_sims | https://www.patreon.com/ozii_sims — « Ozii — The Sims 4 Custom Content » ; post « Ozii_Hair_N23 » | confirmé |
-| Bergdorf | 12 |  |  |  | sans piste (aucune page Patreon au bon nom ; indice annuaire : proche: bergdorfverse) |
+| Bergdorf | 12 |  |  |  | piste annuaire (sims4game.ru liste « Bergdorf » comme créateur, mais pas de preuve par nom de fichier) |
 | Sim info | 12 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| ts4h | 12 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces) |
+| ts4h | 12 |  |  |  | prouvé par fichier (Patreon posts show ts4h - astana rings [left].package etc. — thatsims4hore) |
 | 3 | 11 |  |  |  | sans piste (aucune page Patreon au bon nom) |
-| filipesims | 11 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces) |
-| GiuliettaSims | 11 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces ; indice annuaire : exact: Giulietta Sims , giuliettasims) |
+| filipesims | 11 |  |  |  | prouvé par fichier (Patreon posts show filipesims_Sulani_HD_MAP.package etc. — filipesims) |
+| GiuliettaSims | 11 |  |  |  | prouvé par fichier (Patreon post montre GiuliettaSims_Antelope_Skull_Choker.package — GiuliettaSims) |
 | BoatAom | 10 | BoatAom | https://www.patreon.com/BoatAom | https://www.patreon.com/BoatAom — « BoatAom — Creating Skins & Hairstyles for Sim 4 » | confirmé |
 | LUUMIA | 10 |  |  |  | sans piste (blog Sims 4 mais posts sans les pieces ; indice annuaire : exact: luumia , luumia/) |
 | Unknown66irl | 10 | unknown66irl | https://www.patreon.com/unknown66irl | https://www.patreon.com/unknown66irl/posts/xmas-dress-146526227 — pièce jointe « Unknown66irl_F_Xmas_Dress.package » | confirmé |
