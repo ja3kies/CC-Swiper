@@ -30,7 +30,7 @@ CONFIG_NAMES = {'.env', 'wrangler.jsonc'}
 CONFIG_SKIP = (
     'assets/catalogue-', 'assets/catalogue-manifest.json', 'assets/preview-cache.json',
     'assets/search-index.json', 'assets/creator-pages.json', 'scripts/cc-pages',
-    'scripts/creator-profiles.json',
+    'scripts/creator-profiles.json', 'apercus-non-identifies-',
 )
 # Empreintes d’actions GitHub épinglées et hachages déclarés : pas des clés.
 SAFE_LINE = re.compile(
