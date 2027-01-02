@@ -277,6 +277,50 @@ function newCollection(itemId) {
   dialog.showModal();
 }
 
+/* Boîte de dialogue commune : mot de passe pour chiffrer, migrer ou déverrouiller les jetons. */
+const SECRET_PROMPTS = {
+  create: { title: 'Choisir un mot de passe', label: 'Nouveau mot de passe (8 caractères minimum)', button: 'Chiffrer mes jetons', note: 'Choisis un mot de passe avant d’enregistrer un jeton ou une clé.', autocomplete: 'new-password' },
+  migrate: { title: 'Chiffrer tes jetons en clair', label: 'Nouveau mot de passe (8 caractères minimum)', button: 'Chiffrer mes jetons', note: 'Des jetons sont enregistrés en clair. Choisis un mot de passe pour les chiffrer maintenant.', autocomplete: 'new-password' },
+  unlock: { title: 'Déverrouiller tes jetons', label: 'Mot de passe', button: 'Déverrouiller', note: 'Entre ton mot de passe pour utiliser tes jetons. Il n’est enregistré nulle part.', autocomplete: 'current-password' },
+};
+let secretPromptPending = null;
+function promptSecret(mode) {
+  if (secretPromptPending) return secretPromptPending;
+  secretPromptPending = new Promise((resolve, reject) => {
+    const dialog = $('#secretDialog'), form = $('#secretForm'), input = $('#secretPassword'), error = $('#secretError');
+    const text = SECRET_PROMPTS[mode] || SECRET_PROMPTS.create;
+    $('#secretTitle').textContent = text.title;
+    $('#secretLabel').textContent = text.label;
+    $('#secretNote').textContent = text.note;
+    $('#secretSubmit').textContent = text.button;
+    input.autocomplete = text.autocomplete;
+    input.value = '';
+    error.hidden = true;
+    error.textContent = '';
+    let sent = false;
+    const finish = (value) => {
+      form.onsubmit = null;
+      dialog.removeEventListener('close', onClose);
+      secretPromptPending = null;
+      if (value == null) reject(new Error('Mot de passe non saisi.'));
+      else resolve(value);
+    };
+    const onClose = () => finish(sent ? input.value : null);
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const secret = input.value;
+      if (secret.length < 8) { error.textContent = '8 caractères au minimum.'; error.hidden = false; return; }
+      sent = true;
+      dialog.close();
+    };
+    dialog.addEventListener('close', onClose, { once: true });
+    dialog.showModal();
+    input.focus();
+  });
+  return secretPromptPending;
+}
+secrets.setPasswordPrompt(promptSecret);
+
 const actions = {
   favorite: (el) => { trackFavorite(); return toggleFavorite(el.dataset.id); },
   more: (el) => go({ n: el.dataset.n }, undefined, true),
