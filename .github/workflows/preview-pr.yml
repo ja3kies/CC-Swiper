@@ -1,0 +1,151 @@
+name: Aperçu PR (Cloudflare Pages)
+
+# Publie le contenu de chaque PR à une adresse publique temporaire, puis la supprime à la fermeture.
+# Sans les secrets Cloudflare (ou pour une PR de fork), le job s’arrête proprement sans échouer.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: apercu-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: oobega-preview
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Vérifier les secrets et l’origine de la PR
+        id: secrets
+        run: |
+          if [ "${{ github.event.pull_request.head.repo.full_name }}" != "${{ github.repository }}" ]; then
+            echo "::notice::Aperçu sauté : PR d’un fork, les secrets Cloudflare ne sont pas disponibles pour ces PR."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Aperçu sauté : ajoute CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID dans Settings → Secrets and variables → Actions."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.secrets.outputs.ok == 'true'
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          node-version: 22
+
+      - name: Préparer le projet Cloudflare Pages
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          if ! curl -sf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/$PROJECT" > /dev/null; then
+            curl -sf -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+              --data "{\"name\":\"$PROJECT\",\"production_branch\":\"main\"}" "$api" > /dev/null
+          fi
+
+      - name: Déployer l’aperçu (upload direct)
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          # Même contenu que le site statique : on retire les fichiers de développement.
+          mkdir -p dist
+          rsync -a ./ dist/ \
+            --exclude .git --exclude .github --exclude .githooks --exclude .gitignore \
+            --exclude tests --exclude scripts --exclude docs --exclude extension --exclude node_modules \
+            --exclude '*.md' --exclude wrangler.jsonc --exclude worker.js
+          npx --yes wrangler@4.177.0 pages deploy dist \
+            --project-name="$PROJECT" \
+            --branch="pr-$PR_NUMBER" \
+            --commit-hash="${{ github.event.pull_request.head.sha }}" \
+            --commit-message="PR #$PR_NUMBER" 2>&1 | tee deploy.log
+          url="https://pr-$PR_NUMBER.$PROJECT.pages.dev"
+          if ! grep -Eq "https://pr-$PR_NUMBER\.$PROJECT\.pages\.dev" deploy.log; then
+            echo "::notice::Adresse de branche absente de la sortie wrangler ; l’alias https://pr-$PR_NUMBER.$PROJECT.pages.dev reste l’adresse publiée."
+          fi
+          # Vérifie que le site répond avant de commenter le lien.
+          code="000"
+          for _ in 1 2 3 4 5 6 7 8 9 10; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url/" || true)
+            [ "$code" = "200" ] && break
+            sleep 3
+          done
+          echo "preview_url=$url" >> "$GITHUB_ENV"
+          echo "preview_code=$code" >> "$GITHUB_ENV"
+          echo "### Aperçu publié" >> "$GITHUB_STEP_SUMMARY"
+          echo "$url (HTTP $code)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commenter le lien dans la PR
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREVIEW_URL: ${{ env.preview_url }}
+          PREVIEW_CODE: ${{ env.preview_code }}
+        run: |
+          set -euo pipefail
+          marker='<!-- oobega-preview -->'
+          body="$marker
+          Aperçu de cette PR : $PREVIEW_URL (HTTP $PREVIEW_CODE)
+
+          Déploiement temporaire Cloudflare Pages. Il est supprimé à la fermeture de la PR."
+          existing=$(gh api "repos/${{ github.repository }}/issues/$PR_NUMBER/comments" --paginate \
+            --jq ".[] | select(.body | contains(\"$marker\")) | .id" | head -n 1 || true)
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$existing" -f body="$body" > /dev/null
+          else
+            gh api -X POST "repos/${{ github.repository }}/issues/$PR_NUMBER/comments" -f body="$body" > /dev/null
+          fi
+
+  cleanup:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: oobega-preview
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Vérifier les secrets
+        id: secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Suppression sautée : secrets Cloudflare absents (PR de fork ou secrets non réglés)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Supprimer les déploiements de la PR
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          base="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT/deployments"
+          ids=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$base?per_page=100" \
+            | jq -r --arg branch "pr-$PR_NUMBER" '.result[]? | select(.deployment_trigger.metadata.branch == $branch) | .id')
+          if [ -z "$ids" ]; then
+            echo "::notice::Aucun déploiement d’aperçu à supprimer pour pr-$PR_NUMBER."
+            exit 0
+          fi
+          for id in $ids; do
+            curl -sf -X DELETE -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$base/$id" > /dev/null
+            echo "Déploiement supprimé : $id"
+          done
