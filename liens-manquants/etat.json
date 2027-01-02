@@ -1,13 +1,13 @@
 {
   "total_fiches": 5108,
-  "fiches_sans_lien": 1129,
+  "fiches_sans_lien": 1127,
   "creators_sans_lien": 45,
   "creators_avec_page_connue": 23,
   "creators_sans_page_connue": 22,
   "top10": [
     {
       "creator": "Non identifié",
-      "count": 1025
+      "count": 1023
     },
     {
       "creator": "MB",
@@ -84,5 +84,14 @@
     "refus": 9,
     "source": "Patreon (simkoos plumbline pro post)",
     "notes": "Plumbline pro: 5 liens (BG phone override, charging wire, cell phone V2, phone box, USB dock). Urumime eyes: 9 refus (post ne nomme que simkoosUrumimEyesNDAddon.package, pas les variantes)."
+  },
+  "lot4": {
+    "creator": "Sentate",
+    "creator_canonical": "sentate",
+    "fiches_traitees": 40,
+    "liens_ajoutes": 2,
+    "refus": 38,
+    "sources": "Patreon (exact filename matches only)",
+    "notes": "Tranche 1/4 (40 premières fiches). 2 liens (MilkDress Redux, ClaraDress). 38 refus (posts collection avec ZIP uniquement, pas de filenames individuels). Rendement: 5%. 93 fiches Sentate restantes."
   }
 }

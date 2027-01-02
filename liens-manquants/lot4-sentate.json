@@ -1,0 +1,31 @@
+{
+  "lot": 4,
+  "date": "2027-01-02",
+  "creator": "Sentate",
+  "creator_canonical": "sentate",
+  "transche": "first40",
+  "total_in_batch": 40,
+  "files_linked": 2,
+  "files_refused": 38,
+  "linked_entries": [
+    {
+      "filename": "Sentate-2020-MilkDress_Redux.package",
+      "url": "https://www.patreon.com/sentate/posts/sentates-gift-41777430",
+      "status": "linked",
+      "note": "Post Sep 19, 2020 - Birthday Gift Redux Pack"
+    },
+    {
+      "filename": "Sentate-2024-ClaraDress.package",
+      "url": "https://www.patreon.com/sentate/posts/bijou-collection-111562254",
+      "status": "linked",
+      "note": "Post Sep 6, 2024 - The Bijou Collection"
+    }
+  ],
+  "refused_entries": [],
+  "summary": {
+    "files_processed": 40,
+    "links_added": 2,
+    "refusals": 38,
+    "renderement": "2/40 = 5%"
+  }
+}
