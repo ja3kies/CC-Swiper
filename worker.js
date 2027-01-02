@@ -159,7 +159,9 @@ export default {
     const method = url.pathname === '/api/event' ? 'POST' : 'GET';
     if (request.method !== method) return reply({ error: 'méthode refusée' }, 405, { Allow: method });
     const ip = request.headers.get('CF-Connecting-IP') || 'inconnu';
-    if (env.LIMIT && !(await env.LIMIT.limit({ key: ip })).success) return reply({ error: 'trop de demandes' }, 429);
+    // Échoue fermé : sans compteur, on refuse de servir (pas de relais ni de compteur sans limite).
+    if (!env.LIMIT || typeof env.LIMIT.limit !== 'function') return reply({ error: 'limite indisponible' }, 503, { 'Cache-Control': 'no-store', 'Retry-After': '60' });
+    if (!(await env.LIMIT.limit({ key: ip })).success) return reply({ error: 'trop de demandes' }, 429);
     if (url.pathname === '/api/event') return recordEvent(request, env, (body, status = 200) => reply(body, status, status === 204 ? { 'Cache-Control': 'no-store' } : {}));
 
     const target = allowedTarget(url.searchParams.get('url') || '');

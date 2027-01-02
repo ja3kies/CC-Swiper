@@ -8,16 +8,18 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: opreto-visual-regression-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  visual-regression:
+  pull-request:
     name: Render and compare pages
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -36,7 +38,7 @@ jobs:
 
       - name: Install Chromium and system dependencies
         working-directory: /tmp/opreto-vr
-        run: npx playwright install --with-deps chromium
+        run: npx --yes playwright@1.66.1 install --with-deps chromium
 
       - name: Check internal links
         run: |
@@ -47,13 +49,11 @@ jobs:
           "$VR_DIR/node_modules/.bin/visual-regression" shots --config ./visual-regression.config.js
 
       - name: Compare with main baseline
-        if: github.event_name == 'pull_request'
         continue-on-error: true
         run: |
           "$VR_DIR/node_modules/.bin/visual-regression" compare --config ./visual-regression.config.js
 
       - name: Detect first run
-        if: github.event_name == 'pull_request'
         id: first_run
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -70,15 +70,44 @@ jobs:
             echo "[first-run] baseline release found (HTTP $STATUS) — normal enforcement"
           fi
 
-      - name: Post pull request comment
-        if: github.event_name == 'pull_request'
-        run: |
-          "$VR_DIR/node_modules/.bin/visual-regression" comment --config ./visual-regression.config.js
-
       - name: Enforce visual regression gate
-        if: github.event_name == 'pull_request' && steps.first_run.outputs.first_run != 'true'
+        if: steps.first_run.outputs.first_run != 'true'
         run: |
           "$VR_DIR/node_modules/.bin/visual-regression" enforce --config ./visual-regression.config.js
+
+  main:
+    name: Publish baseline on main
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      VR_DIR: /tmp/opreto-vr
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+
+      - name: Install Opreto visual regression
+        run: npm install --prefix "$VR_DIR" --no-save --no-audit --no-fund "git+https://github.com/opreto/visual-regression.git#9158af81a737569f47b909ab78e4b762decc7ec3"
+
+      - name: Install Chromium and system dependencies
+        working-directory: /tmp/opreto-vr
+        run: npx --yes playwright@1.66.1 install --with-deps chromium
+
+      - name: Check internal links
+        run: |
+          python3 scripts/check_internal_links.py .
+
+      - name: Capture screenshots
+        run: |
+          "$VR_DIR/node_modules/.bin/visual-regression" shots --config ./visual-regression.config.js
 
       - name: Publish baseline on main
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
