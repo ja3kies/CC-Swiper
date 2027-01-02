@@ -6,7 +6,7 @@
   <meta name="google-site-verification" content="L7pYw9eKXgClTKYoE-pTLM523BiORtpVZbnBp4pPo0c">
   <meta name="theme-color" content="#170B42">
   <meta name="color-scheme" content="light dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; upgrade-insecure-requests; manifest-src 'self'; worker-src 'self'; require-trusted-types-for 'script'; trusted-types oobega; script-src 'self'; style-src 'self'; img-src 'self' https: blob: data:; font-src 'self'; connect-src 'self' https://*.workers.dev https://api.raindrop.io https://api.curseforge.com https://api.nexusmods.com https://api.microlink.io https://api.allorigins.win https://api.codetabs.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; upgrade-insecure-requests; manifest-src 'self'; worker-src 'self'; require-trusted-types-for 'script'; trusted-types oobega; script-src 'self'; style-src 'self'; img-src 'self' https: blob: data:; font-src 'self'; connect-src 'self' https://oobega.ja3kies.workers.dev https://api.raindrop.io https://api.curseforge.com https://api.nexusmods.com https://api.microlink.io https://api.allorigins.win https://api.codetabs.com; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="description" content="Trouve, range et installe tes CC Sims 4. Un catalogue avec aperçu et page de téléchargement, et tout ce que tu gardes reste sur ton appareil.">
   <link rel="canonical" href="https://ja3kies.github.io/Oobega/">
   <meta property="og:type" content="website">
@@ -122,14 +122,14 @@
       </div>
       <nav class="footer-nav" aria-label="Liens de pied de page">
         <div><h2>Explorer</h2><a href="#/boutique">Boutique</a><a href="#/createurs">Créateurs</a><a href="#/cabine">La cabine</a><a href="./catalogue/">Catalogue complet</a></div>
-        <div><h2>Infos</h2><a href="#/connexions">Connexions</a><a href="./confidentialite.html">Confidentialité</a><a href="./signaler.html">Retrait et signalement</a></div>
+        <div><h2>Infos</h2><a href="#/connexions">Connexions</a><a href="./confidentialite.html">Confidentialité</a><a href="./confidentialite.en.html" lang="en">Privacy (EN)</a><a href="./signaler.html">Retrait et signalement</a><a href="./signaler.en.html" lang="en">Takedown (EN)</a></div>
       </nav>
     </div>
     <div class="footer-bottom"><p>Les créations appartiennent à leurs créateurs. Oobega est un projet libre, sans lien avec Electronic Arts.</p></div>
   </footer>
 
   <dialog id="detailDialog" class="sheet" aria-labelledby="detailTitle">
-    <button type="button" class="close" data-close aria-label="Fermer la fiche"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
+    <button type="button" class="close" data-close aria-label="Fermer la fiche" title="Fermer la fiche"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
     <div id="detailBody"></div>
   </dialog>
   <dialog id="linkDialog" class="small-dialog" aria-labelledby="linkTitle">
@@ -178,12 +178,36 @@
     </form>
   </dialog>
   <dialog id="cartDialog" class="small-dialog cart-dialog" aria-labelledby="cartTitle">
-    <button type="button" class="close" data-close aria-label="Fermer le panier"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
+    <button type="button" class="close" data-close aria-label="Fermer le panier" title="Fermer le panier"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
     <h2 id="cartTitle">Mon panier</h2><div id="cartBody"></div>
   </dialog>
   <dialog id="remoteDialog" class="small-dialog remote-dialog" aria-labelledby="remoteTitle">
-    <button type="button" class="close" data-close aria-label="Fermer"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
+    <button type="button" class="close" data-close aria-label="Fermer" title="Fermer"><svg class="icon" aria-hidden="true"><use href="#i-cancel-01"></use></svg></button>
     <div id="remoteBody"></div>
+  </dialog>
+  <dialog id="confirmDialog" class="small-dialog" aria-labelledby="confirmTitle">
+    <form method="dialog" id="confirmForm">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmBody" class="note"></p>
+      <p id="confirmStatus" class="note" role="status" aria-live="polite"></p>
+      <div class="row end">
+        <button type="button" class="btn" id="confirmCancel" value="cancel">Annuler</button>
+        <button type="submit" class="btn danger" id="confirmOk" value="ok">Confirmer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="secretDialog" class="small-dialog" aria-labelledby="secretTitle">
+    <form id="secretForm">
+      <h2 id="secretTitle">Choisir un mot de passe</h2>
+      <p class="note" id="secretNote">Un mot de passe chiffre ton jeton Raindrop et ta clé CurseForge dans ce navigateur. Il n’est enregistré nulle part : oublié, il faut déconnecter puis ressaisir les jetons.</p>
+      <label for="secretPassword" id="secretLabel">Nouveau mot de passe (8 caractères minimum)</label>
+      <input id="secretPassword" name="password" type="password" minlength="8" required autocomplete="new-password">
+      <p class="warn" id="secretError" role="alert" hidden></p>
+      <div class="row end"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary" id="secretSubmit">Chiffrer mes jetons</button></div>
+    </form>
+  </dialog>
+    </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">

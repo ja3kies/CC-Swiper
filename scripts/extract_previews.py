@@ -46,7 +46,7 @@ ALLOWED_DOMAINS = {
     "wixsite.com",
     "kijiko-catfood.com",
 }
-BANNED_DOMAINS = {"ccsims.com"}
+BANNED_DOMAINS = {"ccsims.com", "sims4mods.cc", "img.sims4mods.cc"}
 MIN_INTERVAL_SECONDS = 1.0  # per-domain politeness delay
 REQUEST_TIMEOUT = 15.0
 MAX_TRANSIENT_RETRIES = 1

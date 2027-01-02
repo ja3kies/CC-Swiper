@@ -1,5 +1,5 @@
 // Mes Mods : dossier local, installation, désactivation, retrait, journal.
-import { html, set, $, icon, toast, plural, fileSize, nf } from './dom.js';
+import { html, set, $, icon, toast, plural, fileSize, nf, askConfirm } from './dom.js';
 import { empty, media, tint, skeleton } from './card.js';
 import { state, link, changed, route, shownCount } from './state.js';
 import * as db from '../core/db.js';
@@ -52,7 +52,13 @@ export async function rescan(root, handle) {
 export const connect = (root) => guard(async () => {
   const handle = await window.showDirectoryPicker({ id: `oobega-${root}`, mode: 'readwrite', startIn: root === 'mods' ? 'documents' : 'downloads' });
   if (root === 'mods' && handle.name.toLowerCase() !== 'mods'
-    && !confirm(`Ce dossier s’appelle « ${handle.name} », pas « Mods ». L’utiliser quand même ?`)) return;
+    && !await askConfirm({
+      title: `Utiliser le dossier « ${handle.name} » ?`,
+      body: `Ce dossier ne s’appelle pas « Mods ». Oobega pourra y lire et déplacer des fichiers si tu continues.`,
+      ok: 'Utiliser ce dossier',
+      cancel: 'Annuler',
+      danger: false,
+    })) return;
   await db.put('handles', { key: root, handle });
   const records = await rescan(root, handle);
   toast(plural(records.length, 'fichier trouvé', 'fichiers trouvés'));
@@ -74,7 +80,16 @@ export const fileOp = (op, keys) => guard(async () => {
   const handle = await folder('mods');
   const targets = state.files.filter((f) => keys.includes(f.key) && !f.removed && (op !== 'disable' || !f.disabled) && (op !== 'enable' || f.disabled));
   if (!targets.length) return toast('Aucun fichier concerné.');
-  if (op === 'remove' && !confirm(`Retirer ${plural(targets.length, 'fichier')} ? Ils sont déplacés dans « ${fs.REMOVED_DIR} », jamais supprimés.`)) return;
+  if (op === 'remove') {
+    const ok = await askConfirm({
+      title: `Retirer ${plural(targets.length, 'fichier')} de Mods ?`,
+      body: `${plural(targets.length, 'fichier sera déplacé', 'fichiers seront déplacés')} dans « ${fs.REMOVED_DIR} », jamais supprimé définitivement. Tu pourras les remettre plus tard.`,
+      ok: `Retirer ${targets.length === 1 ? 'le fichier' : 'les fichiers'}`,
+      cancel: 'Annuler',
+      danger: true,
+    });
+    if (!ok) return;
+  }
   let done = 0;
   const failed = [];
   for (const f of targets) {
@@ -101,7 +116,16 @@ export const installFiles = (list) => guard(async () => {
     } catch (err) { rejected.push(`${file.name} : ${err.message}`); }
   }
   const scripts = candidates.filter((f) => /\.ts4script$/i.test(f.name));
-  if (scripts.length && !confirm(`Attention : ${scripts.map((f) => f.name).join(', ')} contient du code qui s’exécute sur ton ordinateur avec le jeu. N’installe que si tu fais confiance au créateur. Continuer ?`)) return;
+  if (scripts.length) {
+    const ok = await askConfirm({
+      title: `Installer ${plural(scripts.length, 'fichier avec du code', 'fichiers avec du code')} ?`,
+      body: `${scripts.map((f) => f.name).join(', ')} contient du code qui s’exécute sur ton ordinateur avec le jeu. N’installe que si tu fais confiance au créateur.`,
+      ok: 'Installer quand même',
+      cancel: 'Annuler',
+      danger: true,
+    });
+    if (!ok) return;
+  }
   for (const file of candidates) {
     try {
       const op = await fs.install(handle, file);

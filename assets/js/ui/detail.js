@@ -58,8 +58,8 @@ export function detail(it) {
       <section class="detail-get">
         <div class="downloads-stack">${main}${it.pages.map((url, i) => pageButton(url, !main && i === 0))}${it.creatorSource ? html`<a class="btn page-btn" href="${it.creatorSource.url}" target="_blank" rel="noopener noreferrer">${it.creatorSource.search ? 'Chercher ce CC chez' : 'Voir la page de'} ${it.creator} ${icon('external-link')}</a>` : ''}</div>
         <div class="row actions">
-          <button type="button" class="btn" data-action="favorite" data-id="${it.id}" aria-pressed="${String(!!(it.favorite))}">${icon('heart')} ${it.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button>
-          <button type="button" class="btn" data-action="cart" data-id="${it.id}" aria-pressed="${String(!!(state.cart.has(it.id)))}">${icon('cart')} ${state.cart.has(it.id) ? 'Retirer du panier' : 'Ajouter au panier'}</button></div>
+          <button type="button" class="btn" data-action="cart" data-id="${it.id}" aria-pressed="${String(!!(state.cart.has(it.id)))}">${icon('cart')} ${state.cart.has(it.id) ? 'Retirer du panier' : 'Ajouter au panier'}</button>
+          <button type="button" class="btn quiet" data-action="favorite" data-id="${it.id}" aria-pressed="${String(!!(it.favorite))}">${icon('heart')} ${it.favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}</button></div>
       </section>
       ${it.description ? html`<p class="detail-desc">${it.description}</p>` : ''}
       <ol class="states">${STATES.map((s) => html`<li class="${it[s.key] ? 'on ' + s.key : ''}"><i class="gem" aria-hidden="true"></i><span>${s.label}</span><small>${it[s.key] ? 'oui' : 'non'}</small></li>`)}</ol>

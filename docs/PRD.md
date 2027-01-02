@@ -4,7 +4,7 @@
 
 ## Problème
 
-Les Custom Content (CC) Sims 4 sont éparpillés sur Patreon, Tumblr, CurseForge, des sites Wix et des blogs. Retrouver une pièce repérée, savoir si elle est déjà téléchargée ou installée, et retrouver sa page d'origine prend du temps. Oobega rassemble un catalogue public de 5 084 fiches et un coffre local (favoris, fichiers, notes) dans le navigateur, sans compte ni serveur.
+Les Custom Content (CC) Sims 4 sont éparpillés sur Patreon, Tumblr, CurseForge, des sites Wix et des blogs. Retrouver une pièce repérée, savoir si elle est déjà téléchargée ou installée, et retrouver sa page d'origine prend du temps. Oobega rassemble un catalogue public de 5 108 fiches et un coffre local (favoris, fichiers, notes) dans le navigateur, sans compte ni serveur.
 
 ## Pour qui
 
@@ -30,7 +30,7 @@ Chaque fonction a sa fiche : problème, comportement attendu, limites, critères
 | Recherche et filtres | [recherche-filtres](features/recherche-filtres.md) | En place |
 | Fiche CC | [fiche-cc](features/fiche-cc.md) | En place |
 | Aperçus | [apercus](features/apercus.md) | Partiel : 488 aperçus (9,6 %), 230 images locales |
-| Créateurs | [createurs](features/createurs.md) | En place ; 54 profils vérifiés sur 139 |
+| Créateurs | [createurs](features/createurs.md) | En place ; 100 profils vérifiés sur 139 |
 | Boutique et connecteurs | [boutique-connecteurs](features/boutique-connecteurs.md) | En place ; appels réels non testés |
 | Cabine | [cabine](features/cabine.md) | En place |
 | Panier et liens | [panier-liens](features/panier-liens.md) | En place |
@@ -67,9 +67,9 @@ La mesure d'audience sans cookie est en place depuis décembre 2026. Les cibles 
 
 - Catalogue affiché en moins de 3 s sur une connexion mobile correcte **(hypothèse)**.
 - Résultats de recherche mis à jour en moins de 500 ms après la frappe **(hypothèse)**.
-- Fiches avec aperçu : 9,6 % (488 / 5 084) ; cible 20 % **(hypothèse)**.
-- Fiches avec page de CC : 9,8 % (499 / 5 084) ; cible 20 % **(hypothèse)**.
-- Fiches sans créateur : 61,9 % (3 147 / 5 084) ; cible 50 % **(hypothèse)**.
+- Fiches avec aperçu : 9,6 % (488 / 5 108) ; cible 20 % **(hypothèse)**.
+- Fiches avec page de CC : 9,8 % (499 / 5 108) ; cible 20 % **(hypothèse)**.
+- Fiches sans créateur : 61,9 % (3 147 / 5 108) ; cible 50 % **(hypothèse)**.
 - Contrôles verts à chaque poussée : tests Node et Python, test de fumée, contrôle du site en ligne.
 
 ## Adresses et reprise

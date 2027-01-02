@@ -52,3 +52,68 @@ export function toast(message, action) {
   el.classList.add('show');
   timer = setTimeout(hide, action ? 8000 : 4200);
 }
+
+/* Modale de confirmation (règle 4) : titre = action + objet, corps = conséquence, boutons nommés. */
+export function askConfirm({ title, body, ok = 'Confirmer', cancel = 'Annuler', danger = true, run }) {
+  const dialog = $('#confirmDialog');
+  const titleEl = $('#confirmTitle');
+  const bodyEl = $('#confirmBody');
+  const statusEl = $('#confirmStatus');
+  const okBtn = $('#confirmOk');
+  const cancelBtn = $('#confirmCancel');
+  titleEl.textContent = title;
+  bodyEl.textContent = body;
+  statusEl.textContent = '';
+  okBtn.textContent = ok;
+  okBtn.className = `btn ${danger ? 'danger' : 'primary'}`;
+  okBtn.disabled = false;
+  cancelBtn.textContent = cancel;
+  cancelBtn.disabled = false;
+  return new Promise((resolve) => {
+    let done = false;
+    let busy = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      dialog.removeEventListener('close', onClose);
+      cancelBtn.removeEventListener('click', onCancel);
+      okBtn.onclick = null;
+      resolve(value);
+    };
+    const onClose = () => { if (busy) return; finish(dialog.returnValue === 'ok'); };
+    const onCancel = () => { if (busy) return; dialog.returnValue = 'cancel'; dialog.close(); };
+    okBtn.onclick = async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      if (typeof run === 'function') {
+        busy = true;
+        okBtn.disabled = true;
+        cancelBtn.disabled = true;
+        okBtn.textContent = 'En cours…';
+        statusEl.textContent = '';
+        try {
+          const started = Date.now();
+          await run();
+          const elapsed = Date.now() - started;
+          if (elapsed < 350) await new Promise((r) => setTimeout(r, 350 - elapsed));
+        } catch (err) {
+          busy = false;
+          okBtn.disabled = false;
+          cancelBtn.disabled = false;
+          okBtn.textContent = ok;
+          statusEl.textContent = 'Ça n’a pas marché. Réessaie.';
+          return;
+        }
+        busy = false;
+        dialog.returnValue = 'ok';
+        dialog.close();
+        return;
+      }
+      dialog.returnValue = 'ok';
+      dialog.close();
+    };
+    dialog.addEventListener('close', onClose, { once: true });
+    cancelBtn.addEventListener('click', onCancel, { once: true });
+    if (!dialog.open) dialog.showModal();
+  });
+}
