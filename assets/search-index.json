@@ -36073,7 +36073,7 @@
     {
       "id": "8bb43dee9f1a95",
       "title": "Serenity BarbieVintageGlasses",
-      "creator": "Non identifié",
+      "creator": "Non identifie",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_BarbieVintageGlasses.package",
@@ -36084,7 +36084,7 @@
     {
       "id": "6ce262b79c506a",
       "title": "Serenity BarbieVintageGlasses v2",
-      "creator": "Non identifié",
+      "creator": "Non identifie",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_BarbieVintageGlasses_v2.package",
@@ -36095,7 +36095,7 @@
     {
       "id": "6dfdfb76392c4d",
       "title": "Serenity BellaBracelet",
-      "creator": "Non identifié",
+      "creator": "Non identifie",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_BellaBracelet.package",
@@ -36161,7 +36161,7 @@
     {
       "id": "be49bd62b966d9",
       "title": "Serenity BiaSkirt",
-      "creator": "Non identifié",
+      "creator": "Non identifie",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_BiaSkirt.package",
@@ -36172,7 +36172,7 @@
     {
       "id": "06020fdb4565ba",
       "title": "Serenity BirthstoneAnklet Left",
-      "creator": "Non identifié",
+      "creator": "Non identifie",
       "type": "CAS",
       "kit": "Bijoux",
       "filename": "serenity_BirthstoneAnklet_Left.package",
@@ -36183,7 +36183,7 @@
     {
       "id": "3192e09adf108c",
       "title": "Serenity BirthstoneAnklet Right",
-      "creator": "Non identifié",
+      "creator": "Non identifie",
       "type": "CAS",
       "kit": "Bijoux",
       "filename": "serenity_BirthstoneAnklet_Right.package",
@@ -36194,7 +36194,7 @@
     {
       "id": "526ee264287f66",
       "title": "Serenity BirthstoneBracelet Left",
-      "creator": "Non identifié",
+      "creator": "Non identifie",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_BirthstoneBracelet_Left.package",
@@ -36216,7 +36216,7 @@
     {
       "id": "5fd5959bb2d352",
       "title": "Serenity BirthstoneRing Left",
-      "creator": "Non identifié",
+      "creator": "Non identifie",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_BirthstoneRing_Left.package",
@@ -36227,7 +36227,7 @@
     {
       "id": "a7f8074041f2a3",
       "title": "Serenity BirthstoneRing Right",
-      "creator": "Non identifié",
+      "creator": "Non identifie",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_BirthstoneRing_Right.package",
@@ -36238,7 +36238,7 @@
     {
       "id": "0053f521237f75",
       "title": "Serenity BlairShoes v1",
-      "creator": "Non identifié",
+      "creator": "Non identifie",
       "type": "CAS",
       "kit": "Chaussures",
       "filename": "serenity_BlairShoes_v1.package",
@@ -36260,7 +36260,7 @@
     {
       "id": "debe2db1875d26",
       "title": "Serenity BlancheJacket",
-      "creator": "Non identifié",
+      "creator": "Non identifie",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_BlancheJacket.package",
@@ -56464,8 +56464,12 @@
       "count": 4
     },
     {
+      "name": "Non identifie",
+      "count": 11
+    },
+    {
       "name": "Non identifié",
-      "count": 2843
+      "count": 2832
     },
     {
       "name": "Northern Siberia Winds",
