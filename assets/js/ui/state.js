@@ -82,16 +82,30 @@ export async function changed() { await reload(); state.rerender(); }
 export const shownCount = (n, pageSize) => Math.min(10000, Math.max(pageSize, Number(n) || pageSize));
 
 /* Routage par ancre : #/boutique?q=robe&item=abc */
+const MULTI_PARAMS = new Set(['subcategory', 'creator', 'who']);
 export function route() {
   const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
-  return { path: path || 'decouvrir', params: Object.fromEntries(new URLSearchParams(query)) };
+  const params = {};
+  for (const [k, v] of new URLSearchParams(query)) {
+    if (MULTI_PARAMS.has(k)) {
+      (params[k] = params[k] || []).push(v);
+    } else {
+      params[k] = v;
+    }
+  }
+  return { path: path || 'decouvrir', params };
 }
 export function link(changes, path) {
   const current = route();
   const params = path && path !== current.path ? {} : { ...current.params };
   Object.assign(params, changes);
-  for (const [k, v] of Object.entries(params)) if (v === '' || v == null || v === false) delete params[k];
-  const query = new URLSearchParams(params).toString();
+  for (const [k, v] of Object.entries(params)) if (v === '' || v == null || v === false || (Array.isArray(v) && v.length === 0)) delete params[k];
+  const search = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (Array.isArray(v)) v.forEach((item) => search.append(k, item));
+    else search.append(k, v);
+  }
+  const query = search.toString();
   return `#/${path || current.path}${query ? '?' + query : ''}`;
 }
 export const go = (changes, path, replace = false) => {
