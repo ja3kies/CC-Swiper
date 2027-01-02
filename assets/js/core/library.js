@@ -88,8 +88,9 @@ function blank(id) {
 /* Page illisible : un nom parlant à l’écran, la donnée enregistrée reste « Sans titre ». */
 const linkTitle = (e) => (parseLink(e.url)?.isCreatorPage && e.creator ? `Page de ${e.creator}` : `Lien ${siteOf(e.url).name}`);
 
-export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previewCache = new Map(), pageNames = {}, thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map() }) {
+export function buildLibrary({ catalog = [], entries = [], files = [], matches = [], favorites = new Set(), notes = new Map(), collections = [], previewCache = new Map(), pageNames = {}, thumbsByInstance = new Map(), blobs = [], pages = new Map(), creatorPages = new Map(), creatorNameOverrides = new Map(), avatars = new Map() }) {
   const items = new Map();
+  const localAvatars = new Map([...avatars].map(([name, url]) => [creatorKey(name), cleanUrl(url)]).filter(([key, url]) => key && url));
   const index = createCatalogIndex();
   // Image d’aperçu locale (assets/preview-cache.json) quand elle existe ; sinon l’adresse distante.
   const localImage = (raw) => {
@@ -179,6 +180,8 @@ export function buildLibrary({ catalog = [], entries = [], files = [], matches =
   const profiles = new Map();
   for (const it of items.values()) {
     it.creator = canonical(it.creator);
+    const ownAvatar = localAvatars.get(creatorKey(it.creator));
+    if (ownAvatar) it.creatorAvatar = ownAvatar;
     const own = it.creator && it.links.find((l) => PROFILE_KINDS.includes(l.kind) && cleanUrl(l.url));
     if (own && !profiles.has(it.creator)) profiles.set(it.creator, cleanUrl(own.url));
   }

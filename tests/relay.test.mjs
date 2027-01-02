@@ -94,6 +94,8 @@ test('le relais refuse les adresses hors liste et les autres sites appelants', a
     assert.equal(allowedTarget(bad), null, bad);
   }
   assert.ok(allowedTarget('https://www.patreon.com/posts/robe-123'));
+  assert.ok(allowedTarget('https://sunberrysims.com/'));
+  assert.ok(allowedTarget('https://www.platinumluxesims.co.uk/'));
   assert.equal((await call('https://patreon.com/andirz', { Origin: 'https://evil.example' })).status, 403);
   assert.equal((await call('https://evil.example/')).status, 400);
   assert.equal((await call('https://patreon.com/andirz', undefined, { LIMIT: { limit: async () => ({ success: false }) } })).status, 429);
