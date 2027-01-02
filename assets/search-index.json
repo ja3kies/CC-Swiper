@@ -35671,7 +35671,7 @@
       "kit": "Vêtements",
       "filename": "serenity_AriTop.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36111,7 +36111,7 @@
       "kit": "Vêtements",
       "filename": "serenity_BellaJeans.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36122,7 +36122,7 @@
       "kit": "Vêtements · haut",
       "filename": "serenity_BellaTank.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36144,7 +36144,7 @@
       "kit": "Vêtements · lingerie",
       "filename": "serenity_BelovedNightGown.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36155,7 +36155,7 @@
       "kit": "Vêtements · haut",
       "filename": "serenity_BiaCoverup.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36254,7 +36254,7 @@
       "kit": "Chaussures",
       "filename": "serenity_BlairShoes_v2.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36276,7 +36276,7 @@
       "kit": "Peau, visage & morphologie",
       "filename": "serenity_BlancheJacket_Overlay(RingCategory).package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36287,7 +36287,7 @@
       "kit": "Vêtements",
       "filename": "serenity_BriannaDress.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36298,7 +36298,7 @@
       "kit": "Vêtements",
       "filename": "serenity_BriannaTop.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36326,18 +36326,18 @@
     {
       "id": "d86175a88c5366",
       "title": "Serenity BuziosBellychain",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Bijoux",
       "filename": "serenity_BuziosBellychain.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "1c0db8fcc2cc51",
       "title": "Serenity BuziosNecklace",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_BuziosNecklace.package",
@@ -36348,12 +36348,12 @@
     {
       "id": "67556054875efa",
       "title": "Serenity BuziosNecklace v2",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_BuziosNecklace_v2.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36370,29 +36370,29 @@
     {
       "id": "305ab89f5b59da",
       "title": "Serenity CamilaBikiniBottom",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_CamilaBikiniBottom.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "555e4902844573",
       "title": "Serenity CamilaBikiniBottom Acc Tights",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Accessoires",
       "filename": "serenity_CamilaBikiniBottom_Acc_Tights.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "14986f620ca271",
       "title": "Serenity CamilaBikiniTop",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_CamilaBikiniTop.package",
@@ -36403,7 +36403,7 @@
     {
       "id": "7b1c98078925ae",
       "title": "Serenity CamilaBikiniTop Base Layer",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_CamilaBikiniTop_Base-Layer.package",
