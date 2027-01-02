@@ -21,6 +21,7 @@ import { startI18n } from './js/core/i18n.js';
 import * as secrets from './js/core/secrets.js';
 import { extractUrls, parseLink, withScheme, entryFromBookmark } from './js/core/links.js';
 import { parseLines } from './js/core/ndjson.js';
+import { startVisualReview } from './js/ui/visual-review.js';
 
 const VIEWS = { decouvrir: discover, boutique: shop(remote), createurs: creatorsView, vault, mods: mods.mods, connexions: conn.connections, cabine, partager: shareView };
 let mounted = '';
@@ -276,6 +277,7 @@ function startSiteBatch(urls) {
 }
 state.rerender = render;
 startI18n();
+startVisualReview();
 
 async function toggleFavorite(id) {
   await store.toggleFavorite(id);
