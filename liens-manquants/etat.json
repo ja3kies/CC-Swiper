@@ -1,13 +1,13 @@
 {
   "total_fiches": 5108,
-  "fiches_sans_lien": 1143,
+  "fiches_sans_lien": 1129,
   "creators_sans_lien": 45,
   "creators_avec_page_connue": 23,
   "creators_sans_page_connue": 22,
   "top10": [
     {
       "creator": "Non identifié",
-      "count": 1030
+      "count": 1025
     },
     {
       "creator": "MB",
@@ -19,7 +19,7 @@
     },
     {
       "creator": "d r e a m g i r l",
-      "count": 9
+      "count": 0
     },
     {
       "creator": "Daft",
@@ -64,5 +64,25 @@
     "refus": 2,
     "sources": "Patreon (attachements nommés), CurseForge (variantes nommées dans les sets)",
     "notes": "TwistedCat: 14 liens (8 Patreon exact, 6 CurseForge variantes), 1 refus (suffixe _package). thatsims4hore: 11 liens (Patreon exact), 1 refus (post verrouillé, attachement non visible)."
+  },
+  "lot3": {
+    "creators": [
+      "d r e a m g i r l",
+      "unknown66irl"
+    ],
+    "fiches_traitees": 19,
+    "liens_ajoutes": 9,
+    "refus": 10,
+    "sources": "Patreon (dreamg_irl exact filenames)",
+    "notes": "dreamgirl: 9 liens (Patreon exact filenames: V1 FIXED, V2, V3, V4, V5, V6, V7, flower lashes, island top). unknown66irl: 0 liens, 10 refus (aucun post ne nomme les filenames exacts sur Tumblr/Patreon/SFS/TSR)."
+  },
+  "lot3_prefixes": {
+    "prefix": "simkoos",
+    "creator_canonical": "simkoos",
+    "fiches_traitees": 14,
+    "liens_ajoutes": 5,
+    "refus": 9,
+    "source": "Patreon (simkoos plumbline pro post)",
+    "notes": "Plumbline pro: 5 liens (BG phone override, charging wire, cell phone V2, phone box, USB dock). Urumime eyes: 9 refus (post ne nomme que simkoosUrumimEyesNDAddon.package, pas les variantes)."
   }
 }

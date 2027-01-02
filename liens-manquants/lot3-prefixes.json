@@ -1,0 +1,88 @@
+{
+  "lot": "3-prefixes",
+  "date": "2027-01-02",
+  "prefix": "simkoos",
+  "creator_canonical": "simkoos",
+  "creator_url": "https://www.patreon.com/simkoos",
+  "files_total": 14,
+  "links_added": 5,
+  "refusals": 9,
+  "source": "Patreon (simkoos)",
+  "entries": [
+    {
+      "filename": "simkoosBGPhoneOverridePlumbLinePro.package",
+      "url": "https://www.patreon.com/simkoos/posts/plumbline-pro-124438990",
+      "status": "linked"
+    },
+    {
+      "filename": "simkoosPlumbLineChargingWireObj.package",
+      "url": "https://www.patreon.com/simkoos/posts/plumbline-pro-124438990",
+      "status": "linked"
+    },
+    {
+      "filename": "simkoosPlumbLineProCellPhoneV2DecoObj.package",
+      "url": "https://www.patreon.com/simkoos/posts/plumbline-pro-124438990",
+      "status": "linked"
+    },
+    {
+      "filename": "simkoosPlumbLineProPhoneBoxObj.package",
+      "url": "https://www.patreon.com/simkoos/posts/plumbline-pro-124438990",
+      "status": "linked"
+    },
+    {
+      "filename": "simkoosPlumbLineUSBChargingDockObj.package",
+      "url": "https://www.patreon.com/simkoos/posts/plumbline-pro-124438990",
+      "status": "linked"
+    },
+    {
+      "filename": "simkoosUrumimeEyesHeterochromiaCU.package",
+      "status": "refused",
+      "reason": "Patreon post (urumime) lists simkoosUrumimEyesNDAddon.package, not this exact filename"
+    },
+    {
+      "filename": "simkoosUrumimeEyesHeterochromiaINF.package",
+      "status": "refused",
+      "reason": "Patreon post (urumime) lists simkoosUrumimEyesNDAddon.package, not this exact filename"
+    },
+    {
+      "filename": "simkoosUrumimeEyesHeterochromiaPU.package",
+      "status": "refused",
+      "reason": "Patreon post (urumime) lists simkoosUrumimEyesNDAddon.package, not this exact filename"
+    },
+    {
+      "filename": "simkoosUrumimeEyesHeterochromiaYU.package",
+      "status": "refused",
+      "reason": "Patreon post (urumime) lists simkoosUrumimEyesNDAddon.package, not this exact filename"
+    },
+    {
+      "filename": "simkoosUrumimEyesNDAddonBlues.package",
+      "status": "refused",
+      "reason": "Patreon post (urumime) lists simkoosUrumimEyesNDAddon.package, not this exact filename"
+    },
+    {
+      "filename": "simkoosUrumimEyesNDAddonBrowns.package",
+      "status": "refused",
+      "reason": "Patreon post (urumime) lists simkoosUrumimEyesNDAddon.package, not this exact filename"
+    },
+    {
+      "filename": "simkoosUrumimEyesNDAddonExtras.package",
+      "status": "refused",
+      "reason": "Patreon post (urumime) lists simkoosUrumimEyesNDAddon.package, not this exact filename"
+    },
+    {
+      "filename": "simkoosUrumimEyesNDAddonFacepaint.package",
+      "status": "refused",
+      "reason": "Patreon post (urumime) lists simkoosUrumimEyesNDAddon.package, not this exact filename"
+    },
+    {
+      "filename": "simkoosUrumimEyesNDAddonGreens.package",
+      "status": "refused",
+      "reason": "Patreon post (urumime) lists simkoosUrumimEyesNDAddon.package, not this exact filename"
+    }
+  ],
+  "summary": {
+    "files_total": 14,
+    "links_added": 5,
+    "refusals": 9
+  }
+}

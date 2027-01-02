@@ -1,0 +1,135 @@
+{
+  "lot": 3,
+  "date": "2027-01-02",
+  "creators": [
+    {
+      "creator": "d r e a m g i r l",
+      "creator_canonical": "dreamgirl",
+      "aliases": [
+        "dream girl",
+        "dream-girl",
+        "dreamg_irl"
+      ],
+      "files_total": 9,
+      "links_added": 9,
+      "refusals": 0,
+      "source": "Patreon (dreamg_irl)",
+      "entries": [
+        {
+          "filename": "[ d r e a m g i r l ] 3 D_l a s h e s_( F I X E D ).package",
+          "url": "https://www.patreon.com/dreamg_irl/posts/3-d-l-s-h-e-s-31608667",
+          "status": "linked"
+        },
+        {
+          "filename": "[ d r e a m g i r l ] 3 D_l a s h e s_V2.package",
+          "url": "https://www.patreon.com/dreamg_irl/posts/3-d-l-s-h-e-s-v-31915390",
+          "status": "linked"
+        },
+        {
+          "filename": "[ d r e a m g i r l ] 3 D_l a s h e s_V3.package",
+          "url": "https://www.patreon.com/dreamg_irl/posts/3-d-l-s-h-e-s-v-33875597",
+          "status": "linked"
+        },
+        {
+          "filename": "[ d r e a m g i r l ] 3 D_L a s h e s_V4.package",
+          "url": "https://www.patreon.com/dreamg_irl/posts/3-d-l-s-h-e-s-v-38121134",
+          "status": "linked"
+        },
+        {
+          "filename": "[ d r e a m g i r l ] 3 D_l a s h e s_V5.package",
+          "url": "https://www.patreon.com/dreamg_irl/posts/3-d-l-s-h-e-s-v-43125656",
+          "status": "linked"
+        },
+        {
+          "filename": "[ d r e a m g i r l ] 3 D_l a s h e s_V6_PLUS_BONUS_LASHES.package",
+          "url": "https://www.patreon.com/dreamg_irl/posts/3d-lashes-ver-6-53587923",
+          "status": "linked"
+        },
+        {
+          "filename": "[ d r e a m g i r l ] 3D_l a s h e s_V7.package",
+          "url": "https://www.patreon.com/dreamg_irl/posts/3d-lashes-ver-7-71352406",
+          "status": "linked"
+        },
+        {
+          "filename": "[ d r e a m g i r l ] f l o w e r_l a s h e s_BASE.package",
+          "url": "https://www.patreon.com/dreamg_irl/posts/mix-n-match-59536665",
+          "status": "linked"
+        },
+        {
+          "filename": "[ d r e a m g i r l ] i s l a n d_t o p.package",
+          "url": "https://www.patreon.com/dreamg_irl/posts/island-set-53217119",
+          "status": "linked"
+        }
+      ]
+    },
+    {
+      "creator": "unknown66irl",
+      "creator_canonical": "unknown66irl",
+      "aliases": [
+        "unknown66irl",
+        "Unknown66irl"
+      ],
+      "files_total": 10,
+      "links_added": 0,
+      "refusals": 10,
+      "source": "Searched Tumblr, Patreon, SFS, TSR - no exact filename matches found",
+      "entries": [
+        {
+          "filename": "Unknown66irl_f_Angel_shirt.package",
+          "status": "refused",
+          "reason": "No Patreon/Tumblr/SFS/TSR post names this exact filename"
+        },
+        {
+          "filename": "Unknown66irl_f_Annie_mini_skirt_with_wamers.package",
+          "status": "refused",
+          "reason": "No Patreon/Tumblr/SFS/TSR post names this exact filename"
+        },
+        {
+          "filename": "Unknown66irl_f_Camper_Joggings.package",
+          "status": "refused",
+          "reason": "No Patreon/Tumblr/SFS/TSR post names this exact filename"
+        },
+        {
+          "filename": "Unknown66irl_f_Cozy_Short_Dress.package",
+          "status": "refused",
+          "reason": "No Patreon/Tumblr/SFS/TSR post names this exact filename"
+        },
+        {
+          "filename": "Unknown66irl_f_Dare_jumpsuit_with_cardigan.package",
+          "status": "refused",
+          "reason": "No Patreon/Tumblr/SFS/TSR post names this exact filename"
+        },
+        {
+          "filename": "Unknown66irl_f_Denim_Mini_Skirt.package",
+          "status": "refused",
+          "reason": "No Patreon/Tumblr/SFS/TSR post names this exact filename"
+        },
+        {
+          "filename": "Unknown66irl_f_Duskoria_shirt.package",
+          "status": "refused",
+          "reason": "No Patreon/Tumblr/SFS/TSR post names this exact filename"
+        },
+        {
+          "filename": "Unknown66irl_f_Mia_cozy_pants.package",
+          "status": "refused",
+          "reason": "No Patreon/Tumblr/SFS/TSR post names this exact filename"
+        },
+        {
+          "filename": "Unknown66irl_f_Misora_Leather_Jacket.package",
+          "status": "refused",
+          "reason": "No Patreon/Tumblr/SFS/TSR post names this exact filename"
+        },
+        {
+          "filename": "Unknown66irl_f_Stars_charms.package",
+          "status": "refused",
+          "reason": "No Patreon/Tumblr/SFS/TSR post names this exact filename"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "files_total": 19,
+    "links_added": 9,
+    "refusals": 10
+  }
+}
