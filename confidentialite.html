@@ -26,8 +26,9 @@
       <li>ton coffre : liens ajoutés, notes, favoris, collections, panier ;</li>
       <li>les fichiers que tu ajoutes, les vignettes et les analyses de ton dossier Mods ;</li>
       <li>tes préférences d’affichage et de tri ;</li>
-      <li>tes clés d’API (CurseForge, Nexus, Raindrop), si tu les enregistres. Elles restent dans ce navigateur et sont envoyées seulement à l’API concernée.</li>
+      <li>tes clés d’API (CurseForge, Nexus, Raindrop), si tu les enregistres. Elles sont chiffrées dans ton navigateur avec ton mot de passe (PBKDF2 et AES-GCM). Oobega et son hébergeur ne les voient jamais. Elles sont envoyées seulement à l’API concernée.</li>
     </ul>
+    <p>Les jetons et clés d’API sont toujours chiffrés dans le navigateur de l’utilisateur avec son mot de passe. Oobega et son hébergeur ne les voient jamais : ils ne quittent ton appareil que pour l’API du service concerné, et le mot de passe n’est enregistré nulle part.</p>
     <p>Le bouton « Effacer mes données » de Connexions supprime ces données de ce navigateur.</p>
 
     <h2>Ce Qui Part sur le Réseau</h2>
