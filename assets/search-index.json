@@ -36744,18 +36744,18 @@
     {
       "id": "4c4b14870102d8",
       "title": "Serenity CharlotteCoat v1",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_CharlotteCoat_v1.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
       "id": "8269ccc53c41df",
       "title": "Serenity CharlotteCoat v2",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_CharlotteCoat_v2.package",
@@ -36766,7 +36766,7 @@
     {
       "id": "83f39107c022ba",
       "title": "Serenity CherDress LongVersion",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_CherDress_LongVersion.package",
@@ -36777,12 +36777,12 @@
     {
       "id": "b6b1f461655142",
       "title": "Serenity CherDress ShortVersion",
-      "creator": "Non identifié",
+      "creator": "Serenity-cc",
       "type": "CAS",
       "kit": "Vêtements",
       "filename": "serenity_CherDress_ShortVersion.package",
       "description": "",
-      "hasPage": false,
+      "hasPage": true,
       "status": "unknown"
     },
     {
@@ -36826,7 +36826,7 @@
       "kit": "Vêtements",
       "filename": "serenity_child_LuaTop.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36848,7 +36848,7 @@
       "kit": "Chaussures",
       "filename": "serenity_ClaudiaBoots.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36903,7 +36903,7 @@
       "kit": "Accessoires",
       "filename": "serenity_Clover-Bracelet-v1-R.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -36958,7 +36958,7 @@
       "kit": "Accessoires",
       "filename": "serenity_Clover-Bracelet-v4-L.package",
       "description": "",
-      "hasPage": true,
+      "hasPage": false,
       "status": "unknown"
     },
     {
@@ -56465,7 +56465,7 @@
     },
     {
       "name": "Non identifié",
-      "count": 2808
+      "count": 2804
     },
     {
       "name": "Northern Siberia Winds",
@@ -56561,7 +56561,7 @@
     },
     {
       "name": "Serenity-cc",
-      "count": 35
+      "count": 39
     },
     {
       "name": "Simmerxo",
